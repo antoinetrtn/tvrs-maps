@@ -57,10 +57,21 @@ for (const renderer of ["webgl", "webgpu"]) {
     await page.waitForTimeout(1800);
     const canvas = page.locator("canvas").first();
     await expect(canvas).toBeVisible();
-    await page.screenshot({
-      path: test.info().outputPath(`brazil-${renderer}.png`),
-      timeout: 60_000,
-    });
+    const bounds = await canvas.boundingBox();
+    expect(bounds).not.toBeNull();
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    for (const [zoom, delta] of [
+      ["initial", 0],
+      ["near", -350],
+      ["far", 700],
+    ]) {
+      if (delta) await page.mouse.wheel(0, delta);
+      await page.waitForTimeout(1800);
+      await page.screenshot({
+        path: test.info().outputPath(`brazil-${renderer}-${zoom}.png`),
+        timeout: 60_000,
+      });
+    }
     expect(errors).toEqual([]);
   });
 }
