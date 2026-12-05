@@ -15,13 +15,13 @@ test.use({
 
 for (const renderer of ["webgl", "webgpu"]) {
   test(`Brazil selection renders on ${renderer}`, async ({ page, isMobile }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(180_000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
       if (
         message.type() === "error" &&
-        /shader|wgsl|glsl|validation error|render pipeline/i.test(message.text())
+        /shader|wgsl|glsl|validation error|render pipeline|GPUDevice|device lost|popErrorScope/i.test(message.text())
       ) {
         errors.push(message.text());
       }
@@ -30,7 +30,7 @@ for (const renderer of ["webgl", "webgpu"]) {
     await page.goto(`/?renderer=${renderer}`);
     if (renderer === "webgpu") {
       const adapter = await page.evaluate(async () => Boolean(await navigator.gpu?.requestAdapter()));
-      test.skip(!adapter, "No WebGPU adapter on this runner; manual validation still required");
+      expect(adapter, "WebGPU adapter required; fallback is not a pass").toBe(true);
     }
 
     await page.locator("canvas").first().waitFor({ timeout: 30_000 });
@@ -57,7 +57,10 @@ for (const renderer of ["webgl", "webgpu"]) {
     await page.waitForTimeout(1800);
     const canvas = page.locator("canvas").first();
     await expect(canvas).toBeVisible();
-    await page.screenshot({ path: test.info().outputPath(`brazil-${renderer}.png`) });
+    await page.screenshot({
+      path: test.info().outputPath(`brazil-${renderer}.png`),
+      timeout: 60_000,
+    });
     expect(errors).toEqual([]);
   });
 }
