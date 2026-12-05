@@ -76,6 +76,43 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(blurSpy).toHaveBeenCalledTimes(1);
   });
 
+  it("renders explicit navigation before the deck and wraps from first to last mode", () => {
+    const setHomeMode = vi.fn();
+    render(
+      <HomeScreenCategoryCarousel
+        homeMode="countries"
+        setHomeMode={setHomeMode}
+        lang="fr"
+        onStartGame={vi.fn()}
+      />
+    );
+
+    const prev = screen.getByRole("button", { name: "Précédent" });
+    const next = screen.getByRole("button", { name: "Suivant" });
+    const stage = document.querySelector(".deck-stage");
+    expect(prev.textContent).toBe("Précédent");
+    expect(next.textContent).toBe("Suivant");
+    expect(prev.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(next.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(prev);
+    expect(setHomeMode).toHaveBeenCalledWith("rivers_mountains");
+  });
+
+  it("disables navigation buttons while exiting", () => {
+    render(
+      <HomeScreenCategoryCarousel
+        homeMode="countries"
+        setHomeMode={vi.fn()}
+        lang="en"
+        onStartGame={vi.fn()}
+        exiting
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "Previous" }).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Next" }).disabled).toBe(true);
+  });
+
   it("DeckDots exposes aria-labels and counter text '01 / 06'", () => {
     render(
       <HomeScreenCategoryCarousel
