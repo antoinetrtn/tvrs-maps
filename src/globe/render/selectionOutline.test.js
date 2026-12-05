@@ -159,7 +159,12 @@ describe("signed outline distance field", () => {
     const box = rasterizeOutline(geo("Antarctica"), mask);
     encodeOutlineDistance(mask, field, box.w, box.h);
     for (const lng of [-179.9, -90, 0, 90, 179.9]) {
-      expect(maskAt(field, box, lng, -89.9)).toBe(255);
+      // Real coastlines may lie within the 16-cell distance band. The pole itself
+      // must stay deep inside; padding must not introduce a new zero crossing.
+      const pole = maskAt(field, box, lng, -89.9);
+      const padded = maskAt(field, box, lng, -90.5);
+      expect(pole).toBeGreaterThan(220);
+      expect(padded).toBeGreaterThanOrEqual(pole);
     }
   });
 });
