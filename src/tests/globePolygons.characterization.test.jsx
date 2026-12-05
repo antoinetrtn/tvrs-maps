@@ -89,7 +89,7 @@ describe("useGlobePolygons characterization — modes, theme, and states", () =>
       // getPolygonColor from the region surface color to UI_COLORS.mapBase,
       // while the cap material switches to the isolated glitch shader using restingColor.
       expect(franceSelected.color).toBe(selectedRes.current.UI_COLORS.mapBase);
-      expect(franceSelected.stroke).toBe(selectedRes.current.UI_COLORS.accent);
+      expect(franceSelected.stroke).toBe("#f2ca83");
       expect(franceSelected.strokeWidth).toBe(7.5);
       expect(franceSelected.altitude).toBe(POLYGON_ALTITUDE.selected);
       expect(franceSelected.capMaterial.userData.isGlitchShaderCap).toBe(true);

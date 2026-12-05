@@ -98,8 +98,8 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Test desktop and mobile carousel
-        run: npm run test:e2e -- tests/desktopCarousel.spec.js
+      - name: Test desktop and mobile carousel and Graphite render
+        run: npm run test:e2e -- tests/desktopCarousel.spec.js tests/graphiteNight.spec.js
 
       - name: Upload browser report and screenshots
         if: always()

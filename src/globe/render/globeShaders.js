@@ -1,3 +1,4 @@
+import { graphiteGlsl } from "../../config/graphiteNight";
 import { DISCOVERY_DEFS, discoveryLandFn } from "./discoveryShaderChunks";
 import * as FEAT from "./featureModeShaderChunks";
 import { SELECTION_STYLE_DEFS } from "./selectionStyle";
@@ -227,12 +228,13 @@ export const GLITCH_FRAGMENT_BODY = `
   float biomeShown = max(uShowcaseLights, uIsRegionalMode);
   unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * 0.3, restBlackout * biomeAllowed * 0.34);
   unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * (0.88 + 0.18 * (1.0 - ndv)), biomeShown * biomeAllowed * 0.92);
-  vec3 selNight = mix(vec3(restLuma) * SELECT_LAND_TINT, biomeS.rgb * 0.3, biomeAllowed * 0.34);
+  vec3 selNight = ${graphiteGlsl("selected")};
+  unfoundRestColor = mix(unfoundRestColor, ${graphiteGlsl("land")}, restBlackout);
   vec3 selLand = mix(unfoundRestColor, selNight, restBlackout);
   vec3 wallTone = vec3(1.0, 0.74, 0.3) / max(uSideShade, 0.001);
   vec3 staticVec = mix(mix(litRestingColor, selLand, 1.0 - isWall), wallTone, wallOn);
   staticVec = mix(staticVec, SELECT_CITY_AMBER, cityOn * SELECT_CITY_ALPHA);
-  staticVec = mix(staticVec, SELECT_EDGE_RGB, edgeOuter);
+  staticVec = mix(staticVec, mix(SELECT_EDGE_RGB, ${graphiteGlsl("selectedBorder")}, restBlackout), edgeOuter);
   vec3 foundRestingColor = vec3(0.48, 0.34, 0.15);
   float deselectDone = step(0.994, uFadeProgress);
 
@@ -385,6 +387,7 @@ ${SELECT_CITY_DEFS}
       vec3 ownerTint = ownerHue * (0.30 + ownerLuma * 1.1);
       landSurface = mix(landSurface, ownerTint, isConquestOwned * biomeAllowed * 0.5);
       // Found land (solo tone or Conquête player colour) follows the same reveal mask.
+      landSurface = mix(landSurface, ${graphiteGlsl("land")}, blackoutAmt);
       landSurface = mix(DISC_DARK_LAND, landSurface, mix(1.0, landMask, isAwakenedCap));
       vec3 engrave = landSurface * (parallelLine * 0.04 + crossTick * 0.09) + vec3(rimSheen);
       vec3 baseLit = landSurface * limbFactor + engrave;

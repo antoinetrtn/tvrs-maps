@@ -4,6 +4,7 @@
  * a fixed luminance so the contrast stays stable if the accent is retuned.
  */
 import { ACCENT } from "./accentPresets.js";
+import { GRAPHITE_NIGHT } from "./graphiteNight.js";
 
 const INK = "#07060a";
 const REGIONS = [
@@ -79,7 +80,7 @@ const buildGlobePalette = () => {
   return {
     accent,
     paper,
-    ocean: mixHex(INK, accent, 0.02),
+    ocean: GRAPHITE_NIGHT.ocean,
     land: Object.fromEntries(REGIONS.map((region, i) => [region, land[i]])),
     label: Object.fromEntries(REGIONS.map((region, i) => [region, label[i]])),
     graticule: mixHex(INK, accent, mixForLuminance(accent, 0.12)),
