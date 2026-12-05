@@ -19,6 +19,12 @@
   display: none;
 }
 
+@media (max-width: 768px) {
+  .deck-dots-row {
+    order: 1;
+  }
+}
+
 @media (min-width: 769px) {
   /* Mode card sizing variables */
   .home-screen-overlay {
@@ -32,15 +38,15 @@
     margin: 0;
   }
 
-  /* Carousel grid layout: deck stage on top, calm navigation row below */
+  /* Carousel grid layout: explicit navigation above the deck */
   .cards-deck-wrapper {
     display: grid;
-    grid-template-columns: auto auto auto;
+    grid-template-columns: 1fr auto 1fr;
     grid-template-rows: auto auto;
     grid-template-areas:
-      "stage stage stage"
-      "prev dots next";
-    justify-content: start;
+      "prev dots next"
+      "stage stage stage";
+    justify-content: stretch;
     width: var(--deck-w);
     max-width: var(--deck-w);
     row-gap: var(--spacing-lg);
@@ -56,10 +62,12 @@
 
   .deck-click-zone.left {
     grid-area: prev;
+    justify-self: start;
   }
 
   .deck-click-zone.right {
     grid-area: next;
+    justify-self: end;
   }
 
   .deck-dots-row {

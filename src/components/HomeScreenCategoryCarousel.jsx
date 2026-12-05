@@ -35,13 +35,14 @@ const buildCarouselItems = (metadata) =>
     icon: MODE_ICONS[item.key] || null,
   }));
 
-const DeckArrow = ({ side, onClick, label, icon }) => (
+const DeckArrow = ({ side, onClick, label, icon, disabled }) => (
   <div className={`deck-click-zone ${side}`}>
     <IconButton
       size="sm"
       variant="ghost"
       label={label}
       look="deck-arrow"
+      disabled={disabled}
       onClick={(e) => {
         if (e.detail > 0) {
           e.currentTarget.blur();
@@ -50,6 +51,7 @@ const DeckArrow = ({ side, onClick, label, icon }) => (
       }}
     >
       {icon}
+      <span className="deck-arrow-label">{label}</span>
     </IconButton>
   </div>
 );
@@ -245,7 +247,26 @@ const HomeScreenCategoryCarousel = ({
         side="left"
         onClick={goToPrev}
         label={t("previous")}
+        disabled={exiting}
         icon={<ChevronLeft width={20} height={20} />}
+      />
+
+      <DeckArrow
+        side="right"
+        onClick={goToNext}
+        label={t("next")}
+        disabled={exiting}
+        icon={<ChevronRight width={20} height={20} />}
+      />
+
+      <DeckDots
+        items={gameModesCarousel}
+        activeIndex={activeIndex}
+        lang={lang}
+        onDotClick={(idx) => {
+          const direction = idx > activeIndex ? "leftSwipe" : "rightSwipe";
+          triggerAnimatedChange(direction, idx);
+        }}
       />
 
       <div className="deck-stage" ref={stageRef} onPointerDown={handlePointerDown}>
@@ -269,23 +290,6 @@ const HomeScreenCategoryCarousel = ({
           />
         ))}
       </div>
-
-      <DeckArrow
-        side="right"
-        onClick={goToNext}
-        label={t("next")}
-        icon={<ChevronRight width={20} height={20} />}
-      />
-
-      <DeckDots
-        items={gameModesCarousel}
-        activeIndex={activeIndex}
-        lang={lang}
-        onDotClick={(idx) => {
-          const direction = idx > activeIndex ? "leftSwipe" : "rightSwipe";
-          triggerAnimatedChange(direction, idx);
-        }}
-      />
     </div>
   );
 };
