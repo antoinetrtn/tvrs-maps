@@ -1,6 +1,6 @@
 import "./GlobeMap.css";
 
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import Globe from "react-globe.gl";
 
 import SpaceBackground from "../components/SpaceBackground";
@@ -430,11 +430,6 @@ const GlobeMap = (props) => {
     globeEl.current?.renderer?.()?.domElement?.classList.remove("clickable");
   }, [hoverRaycastEnabled]);
 
-  const activeAtmosphereColor = useMemo(
-    () => getOpaqueThreeColor(UI_COLORS.atmosphere),
-    [UI_COLORS.atmosphere]
-  );
-
   // On-screen disc of the globe (viewport px), read by the backdrop so its
   // limb halo / vignette follow the globe offset and zoom. Pure camera math,
   // identical for the WebGL and WebGPU renderers.
@@ -497,8 +492,7 @@ const GlobeMap = (props) => {
             globeMaterial={globeMaterial}
             backgroundImageUrl={null}
             showAtmosphere={false}
-            atmosphereColor={activeAtmosphereColor}
-            atmosphereDayQuotient={0.1}
+            atmosphereAltitude={0}
             onGlobeReady={handleGlobeReady}
             backgroundColor={GLOBE_TRANSPARENT_BACKGROUND}
             lineHoverPrecision={0}
