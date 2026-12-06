@@ -76,6 +76,7 @@ const DeckDots = ({ items, activeIndex, lang, onDotClick }) => {
             }}
             title={itemTitle}
             aria-label={itemTitle}
+            aria-current={idx === activeIndex ? "true" : undefined}
           />
         );
       })}
@@ -251,14 +252,6 @@ const HomeScreenCategoryCarousel = ({
         icon={<ChevronLeft width={20} height={20} />}
       />
 
-      <DeckArrow
-        side="right"
-        onClick={goToNext}
-        label={t("next")}
-        disabled={exiting}
-        icon={<ChevronRight width={20} height={20} />}
-      />
-
       <DeckDots
         items={gameModesCarousel}
         activeIndex={activeIndex}
@@ -267,6 +260,14 @@ const HomeScreenCategoryCarousel = ({
           const direction = idx > activeIndex ? "leftSwipe" : "rightSwipe";
           triggerAnimatedChange(direction, idx);
         }}
+      />
+
+      <DeckArrow
+        side="right"
+        onClick={goToNext}
+        label={t("next")}
+        disabled={exiting}
+        icon={<ChevronRight width={20} height={20} />}
       />
 
       <div className="deck-stage" ref={stageRef} onPointerDown={handlePointerDown}>

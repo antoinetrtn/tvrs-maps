@@ -24,13 +24,41 @@ test("desktop navigation is above the cards; mobile pagination stays below", asy
     await expect(next).toBeVisible();
     await expect(previous.locator(".deck-arrow-label")).toBeVisible();
     await expect(next.locator(".deck-arrow-label")).toBeVisible();
-    const stageBox = await stage.boundingBox();
-    for (const button of [previous, next]) {
-      const box = await button.boundingBox();
-      expect(box.y + box.height).toBeLessThanOrEqual(stageBox.y + 1);
+    const counter = dots.locator(".deck-counter");
+    for (const width of [769, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const [stageBox, previousBox, dotsBox, nextBox] = await Promise.all(
+        [stage, previous, dots, next].map((item) => item.boundingBox())
+      );
+      expect(previousBox.x + previousBox.width).toBeLessThan(dotsBox.x);
+      expect(dotsBox.x + dotsBox.width).toBeLessThan(nextBox.x);
+      expect(previousBox.width).toBeCloseTo(nextBox.width, 0);
+      expect(previousBox.y).toBeCloseTo(nextBox.y, 0);
+      expect(dotsBox.y + dotsBox.height / 2).toBeCloseTo(previousBox.y + previousBox.height / 2, 0);
+      expect(nextBox.y + nextBox.height).toBeLessThanOrEqual(stageBox.y + 1);
+      expect(
+        await counter.evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return new Set(Array.from(range.getClientRects(), ({ top }) => top)).size;
+        })
+      ).toBe(1);
+      for (const button of [previous, next]) {
+        expect(
+          await button.evaluate((element) => {
+            const buttonBox = element.getBoundingClientRect();
+            return Array.from(element.children).every((child) => {
+              const box = child.getBoundingClientRect();
+              return box.left >= buttonBox.left && box.right <= buttonBox.right;
+            });
+          })
+        ).toBe(true);
+      }
     }
     await next.click();
     await expect(card).toHaveAttribute("data-mode", "capitals");
+    await expect(dots.locator('[aria-current="true"]')).toHaveCount(1);
     await previous.click();
     await expect(card).toHaveAttribute("data-mode", "countries");
     await previous.focus();
@@ -38,6 +66,14 @@ test("desktop navigation is above the cards; mobile pagination stays below", asy
     await expect(card).not.toHaveAttribute("data-mode", "countries");
     await page.keyboard.press("ArrowRight");
     await expect(card).toHaveAttribute("data-mode", "countries");
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await next.click();
+    await expect(card).toHaveAttribute("data-mode", "capitals");
+    await page.mouse.move(0, 0);
+    await page.locator(".cards-deck-wrapper").screenshot({
+      path: test.info().outputPath("carousel-capitals.png"),
+      animations: "disabled",
+    });
   }
 
   await page.screenshot({

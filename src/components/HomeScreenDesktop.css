@@ -41,7 +41,7 @@
   /* Carousel grid layout: explicit navigation above the deck */
   .cards-deck-wrapper {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
     grid-template-rows: auto auto;
     grid-template-areas:
       "prev dots next"
@@ -50,8 +50,17 @@
     width: var(--deck-w);
     max-width: var(--deck-w);
     row-gap: var(--spacing-lg);
-    column-gap: var(--spacing-md);
+    column-gap: var(--spacing-sm);
     align-items: center;
+  }
+
+  .cards-deck-wrapper::before {
+    content: "";
+    grid-area: 1 / 1 / 2 / -1;
+    align-self: stretch;
+    background: var(--bg-color);
+    border-radius: var(--radius-sm);
+    pointer-events: none;
   }
 
   .deck-stage {
@@ -62,12 +71,12 @@
 
   .deck-click-zone.left {
     grid-area: prev;
-    justify-self: start;
+    justify-self: stretch;
   }
 
   .deck-click-zone.right {
     grid-area: next;
-    justify-self: end;
+    justify-self: stretch;
   }
 
   .deck-dots-row {
@@ -99,6 +108,7 @@
   /* Dots on desktop: 8px square mark, active: 24px wide bar in --text-main */
   .deck-dot {
     position: relative;
+    flex: none;
     width: 8px;
     height: 8px;
     border-radius: 0;
@@ -143,6 +153,9 @@
 
   .deck-counter {
     display: inline-block;
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
     font-family: var(--font-display);
     font-size: var(--font-size-xs);
     color: var(--text-muted);
