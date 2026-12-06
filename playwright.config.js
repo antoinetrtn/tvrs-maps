@@ -3,7 +3,16 @@ import { defineConfig, devices } from "@playwright/test";
 
 const webglArgs = ["--enable-unsafe-swiftshader", "--disable-blink-features=WebGPU"];
 const webgpuArgs = ["--enable-unsafe-webgpu", "--enable-unsafe-swiftshader"];
-if (process.platform === "linux") webgpuArgs.push("--use-webgpu-adapter=swiftshader");
+if (process.platform === "linux") {
+  // Use the same software Vulkan driver for the WebGPU canvas and Chromium's
+  // compositor. Forcing only the Dawn adapter can drop the GPU wire instance.
+  // https://issues.chromium.org/issues/575926500
+  webgpuArgs.push(
+    "--use-angle=swiftshader",
+    "--use-vulkan=swiftshader",
+    "--enable-features=Vulkan"
+  );
+}
 
 const viewports = [
   ["chromium", "Desktop Chrome"],

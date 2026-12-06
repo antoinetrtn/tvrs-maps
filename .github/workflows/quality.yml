@@ -99,6 +99,8 @@ jobs:
         run: npx playwright install --with-deps --no-shell chromium
 
       - name: Test desktop and mobile carousel and selection outline
+        env:
+          DEBUG: pw:browser
         run: npm run test:e2e -- --workers=1 --retries=0 tests/desktopCarousel.spec.js tests/selectionOutline.spec.js
 
       - name: Upload browser report and screenshots

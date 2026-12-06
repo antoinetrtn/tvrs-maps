@@ -1,12 +1,18 @@
 import { expect, openLearnPanel, showMode, test } from "./helpers/fixtures.js";
 
 async function activeRenderer(page) {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
     const renderer = window.__TVRS_GLOBE_EL__?.renderer();
     if (!renderer?.domElement.isConnected) return null;
     if (renderer.isWebGPURenderer && renderer.hasInitialized()) {
       if (renderer.backend.isWebGLBackend) return "webgl-fallback";
-      if (renderer.backend.isWebGPUBackend && renderer.backend.device) return "webgpu";
+      if (renderer.backend.isWebGPUBackend && renderer.backend.device) {
+        const lost = await Promise.race([
+          renderer.backend.device.lost.then(() => true),
+          new Promise((resolve) => setTimeout(resolve, 0, false)),
+        ]);
+        return lost ? "webgpu-device-lost" : "webgpu";
+      }
     }
     if (renderer.isWebGLRenderer && !renderer.getContext().isContextLost()) return "webgl";
     return null;
@@ -39,12 +45,18 @@ test("Brazil selection renders at three camera altitudes", async ({ page, isMobi
   const renderer = testInfo.project.name.endsWith("-webgpu") ? "webgpu" : "webgl";
   const errors = [];
   const gpuError =
-    /shader|wgsl|glsl|validation error|render pipeline|GPUDevice|device lost|popErrorScope|WebGPU.*fall(?:ing)? back/i;
+    /shader|wgsl|glsl|validation error|render pipeline|GPUDevice|device lost|popErrorScope|Instance reference no longer exists|WebGPU.*fall(?:ing)? back/i;
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    if (["error", "warning"].includes(message.type()) && gpuError.test(message.text())) {
-      errors.push(message.text());
+    const type = message.type();
+    const text = message.text();
+    if (
+      type === "warning" &&
+      text === "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    ) {
+      return;
     }
+    if ((type === "error" || type === "warning") && gpuError.test(text)) errors.push(text);
   });
   await page.addInitScript(() => localStorage.setItem("tvrs-guest-mode", "true"));
   await page.goto(`/?renderer=${renderer}`);
