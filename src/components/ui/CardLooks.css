@@ -180,12 +180,30 @@
     inset: calc(var(--wallet-peek) * 2) 0 auto;
     width: var(--deck-w);
     height: var(--deck-h);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
     transform: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .ui-card--mode-deck.is-top-card {
-      animation: wallet-card-enter var(--dur-fast) var(--ease-out);
+    [data-wallet-direction] .ui-card--mode-deck.is-top-card {
+      animation: wallet-card-enter var(--dur-slow) var(--ease-out) backwards;
+    }
+
+    [data-wallet-direction="prev"] .ui-card--mode-deck.is-top-card {
+      --wallet-entry-y: 26px;
+    }
+
+    .ui-card--mode-deck.is-top-card .card-title {
+      animation: none;
+    }
+
+    [data-wallet-direction] .ui-card--mode-deck.is-stacked-card[data-stack-pos="1"] {
+      animation: wallet-tab-enter var(--dur-settle) var(--ease-out) backwards;
+    }
+
+    [data-wallet-direction] .ui-card--mode-deck.is-stacked-card[data-stack-pos="2"] {
+      animation: wallet-tab-enter var(--dur-slow) var(--ease-out) backwards;
     }
   }
 

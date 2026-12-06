@@ -3,7 +3,7 @@ import "./HomeScreenCarouselMotion.css";
 import "./HomeScreenDesktop.css";
 
 import { ChevronLeft, ChevronRight } from "pixelarticons/react";
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useTranslation } from "../config/i18n";
 import { departmentsDataMap } from "../data/departmentsData";
@@ -137,43 +137,57 @@ function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
   }, [goToNext, goToPrev, exiting]);
 }
 
-function useWalletWheel(stageRef, goToNext, goToPrev, exiting) {
+function useWalletWheel(deckRef, goToNext, goToPrev, exiting) {
   const navigation = useRef({ goToNext, goToPrev });
   useEffect(() => {
     navigation.current = { goToNext, goToPrev };
   }, [goToNext, goToPrev]);
 
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || exiting) return undefined;
+    const deck = deckRef.current;
+    if (!deck || exiting) return undefined;
     const desktop = window.matchMedia?.(DESKTOP_MEDIA);
-    let lastWheel = 0;
+    let lastWheel = -Infinity;
+    let lastStep = -Infinity;
+    let lastDelta = 0;
+    let peak = 0;
     let distance = 0;
-    let advanced = false;
+    let stepped = false;
 
     const onWheel = (event) => {
       if (!desktop?.matches || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
         return;
       }
       event.preventDefault();
-      // Let trackpad momentum settle before advancing another card.
-      if (event.timeStamp - lastWheel > 180) {
+      const unit = [1, 16, deck.clientHeight][event.deltaMode] ?? 1;
+      const delta = event.deltaY * unit;
+      const magnitude = Math.abs(delta);
+      const time = event.timeStamp;
+      const reversed = Math.sign(delta) !== Math.sign(lastDelta);
+      const freshImpulse =
+        time - lastStep >= 95 && magnitude >= 24 && magnitude >= Math.abs(lastDelta) * 2.5;
+      if (reversed || time - lastWheel > 90 || freshImpulse) {
         distance = 0;
-        advanced = false;
+        peak = 0;
+        stepped = false;
       }
-      lastWheel = event.timeStamp;
-      if (advanced) return;
-      const unit = [1, 16, stage.clientHeight][event.deltaMode] ?? 1;
-      distance += event.deltaY * unit;
-      if (Math.abs(distance) < 36) return;
-      advanced = true;
-      if (distance > 0) navigation.current.goToNext();
+      lastWheel = time;
+      lastDelta = delta;
+      peak = Math.max(peak, magnitude);
+      if (stepped) return;
+
+      distance += magnitude;
+      // Small momentum tails should not start a new step after a pause.
+      if (distance < 18 || peak < 6) return;
+      stepped = true;
+      lastStep = time;
+      if (delta > 0) navigation.current.goToNext();
       else navigation.current.goToPrev();
     };
 
-    stage.addEventListener("wheel", onWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", onWheel);
-  }, [stageRef, exiting]);
+    deck.addEventListener("wheel", onWheel, { passive: false });
+    return () => deck.removeEventListener("wheel", onWheel);
+  }, [deckRef, exiting]);
 }
 
 function useCarouselNavigation({
@@ -183,6 +197,7 @@ function useCarouselNavigation({
   setHomeMode,
   exiting,
 }) {
+  const [walletDirection, setWalletDirection] = useState(null);
   const triggerAnimatedChange = useCallback(
     (direction, targetIdxOverride = null) => {
       if (exiting || !totalModes) return;
@@ -194,7 +209,8 @@ function useCarouselNavigation({
         nextIdx = (activeIndex + 1) % totalModes;
       }
       const nextMode = gameModesCarousel[nextIdx]?.key;
-      if (nextMode) {
+      if (nextMode && nextIdx !== activeIndex) {
+        setWalletDirection(direction === "leftSwipe" ? "next" : "prev");
         setHomeMode(nextMode);
       }
     },
@@ -231,7 +247,7 @@ function useCarouselNavigation({
   );
 
   return {
-    animatingDirection: null,
+    walletDirection,
     triggerAnimatedChange,
     goToNext,
     goToPrev,
@@ -256,7 +272,7 @@ const HomeScreenCategoryCarousel = ({
   const { gameModesCarousel, activeIndex, totalModes } = useGameModesList(onOpenConquest, homeMode);
 
   const {
-    animatingDirection,
+    walletDirection,
     triggerAnimatedChange,
     goToNext,
     goToPrev,
@@ -279,11 +295,14 @@ const HomeScreenCategoryCarousel = ({
   });
 
   useCarouselKeyboardNav(goToNext, goToPrev, exiting);
-  useWalletWheel(stageRef, goToNext, goToPrev, exiting);
+  const deckRef = useRef(null);
+  useWalletWheel(deckRef, goToNext, goToPrev, exiting);
   useCardChangeHaptic(activeIndex);
 
   return (
     <div
+      ref={deckRef}
+      data-wallet-direction={walletDirection}
       className={`cards-deck-wrapper ${isDragging ? "is-user-dragging" : ""} ${reducedMotion ? "is-reduced-motion" : ""}`}
     >
       <DeckArrow
@@ -308,7 +327,6 @@ const HomeScreenCategoryCarousel = ({
             idx={idx}
             activeIndex={activeIndex}
             totalModes={totalModes}
-            animatingDirection={animatingDirection}
             wasDraggingRef={wasDraggingRef}
             lang={lang}
             t={t}
