@@ -40,12 +40,15 @@ test("desktop wallet slides by wheel and Next; mobile pagination stays below", a
     await expect(card).toHaveAttribute("data-mode", "countries");
     await next.hover();
     await next.dispatchEvent("wheel", { deltaY: 1, deltaMode: 1, bubbles: true });
-    await next.dispatchEvent("wheel", { deltaY: 1, deltaMode: 1, bubbles: true });
     await expect(card).toHaveAttribute("data-mode", "capitals");
     await expect(card).toHaveCSS("animation-name", "wallet-card-enter");
-    for (const deltaY of [12, 8, 4, 2]) {
-      await next.dispatchEvent("wheel", { deltaY, bubbles: true });
-    }
+    await next.evaluate((button) => {
+      for (const deltaY of [-7, -8, -9, -8, -6, -4]) {
+        button.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true }));
+      }
+    });
+    await expect(card).toHaveAttribute("data-mode", "countries");
+    await page.keyboard.press("ArrowRight");
     await expect(card).toHaveAttribute("data-mode", "capitals");
     await page.keyboard.press("ArrowLeft");
     await expect(card).toHaveAttribute("data-mode", "countries");

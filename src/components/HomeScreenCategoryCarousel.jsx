@@ -178,7 +178,7 @@ function useWalletWheel(deckRef, goToNext, goToPrev, exiting) {
 
       distance += magnitude;
       // Small momentum tails should not start a new step after a pause.
-      if (distance < 18 || peak < 6) return;
+      if (event.deltaMode === 0 && (distance < 18 || peak < 6)) return;
       stepped = true;
       lastStep = time;
       if (delta > 0) navigation.current.goToNext();
