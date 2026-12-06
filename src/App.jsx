@@ -6,7 +6,7 @@ import { useBootGate } from "./boot/useBootGate";
 import AchievementStack from "./components/AchievementStack.jsx";
 import GameSessionView from "./components/GameSessionView.jsx";
 import GeoDataStatus from "./components/GeoDataStatus.jsx";
-import { getHomeGeoMode, getHomeGeoRequest, HOME_CONQUEST_KEY } from "./components/homeModes";
+import { getHomeGeoMode, getHomeGeoRequest } from "./components/homeModes";
 import HomeScreen from "./components/HomeScreen.jsx";
 import { ToastViewport } from "./components/ui/Toast.jsx";
 import { isValidLearnSubMode } from "./config/gameConfig";
@@ -40,7 +40,6 @@ import useSettledValue from "./hooks/useSettledValue";
 import { useTrainingRun } from "./hooks/useTrainingRun";
 import { useUserProfile } from "./hooks/useUserProfile";
 import { useViewport } from "./hooks/useViewport";
-import { isConquestEnabled } from "./multiplayer/conquestConfig";
 import { useConquestLayer } from "./multiplayer/useConquestLayer.jsx";
 import {
   readInitialPeacefulMode,
@@ -71,9 +70,7 @@ function App() {
   const [gameDuration, setGameDuration] = useState(DEFAULT_GAME_DURATION_SEC);
   const [lang, setLang] = useState("fr");
   const [selectedCountry, setSelectedCountry] = useState(null);
-  const [homeMode, setHomeMode] = useState(() =>
-    isConquestEnabled() ? HOME_CONQUEST_KEY : DEFAULT_MODE
-  );
+  const [homeMode, setHomeMode] = useState(DEFAULT_MODE);
   // Globe layer for the home screen: follows the carousel only once it settles.
   const isHomeScreenActive = currentScreen === "home";
   const layerCommitMs = prefersReducedMotion() ? 0 : HOME_LAYER_COMMIT_MS;
@@ -274,7 +271,7 @@ function App() {
     clearTraining();
     setSelectedCountry(null);
     setMode(DEFAULT_MODE);
-    setHomeMode(isConquestEnabled() ? HOME_CONQUEST_KEY : DEFAULT_MODE);
+    setHomeMode(DEFAULT_MODE);
     setShowLearnPanel(false);
     setLearnSearchQuery("");
     setShowInfoModal(false);

@@ -18,12 +18,13 @@ test.describe("Carte Conquête de l'accueil", () => {
     test.skip(!hasConquest, "Conquête désactivée (pas de Supabase / VITE_ENABLE_CONQUEST)");
   });
 
-  test("T1-CQ-01: Conquête est la première carte et celle affichée par défaut", async ({
-    freshGuestPage: page,
-  }) => {
+  test("T1-CQ-01: Pays ouvre la pile et Conquête la termine", async ({ freshGuestPage: page }) => {
     const topCard = page.locator(".ui-card--mode-deck.is-top-card");
-    await expect(topCard).toHaveAttribute("data-mode", "conquest");
+    await expect(topCard).toHaveAttribute("data-mode", "countries");
     await expect(page.locator(".deck-dots-row .deck-dot").first()).toHaveClass(/active/);
+    await page.keyboard.press("ArrowLeft");
+    await expect(topCard).toHaveAttribute("data-mode", "conquest");
+    await expect(page.locator(".deck-dots-row .deck-dot").last()).toHaveClass(/active/);
     // Le bandeau « Conquête 1v1 — Nouveau » n'existe plus
     await expect(page.locator(".conquest-home-entry")).toHaveCount(0);
   });
@@ -31,7 +32,7 @@ test.describe("Carte Conquête de l'accueil", () => {
   test("T1-CQ-02: « Règles » remplace Apprendre et ouvre la notice de Conquête", async ({
     freshGuestPage: page,
   }) => {
-    const topCard = page.locator(".ui-card--mode-deck.is-top-card");
+    const topCard = await showMode(page, "conquest");
     await expect(topCard.locator(LEARN_BTN)).toHaveCount(1);
     await expect(topCard.locator(".ui-btn--tile-rules")).toContainText(/règles/i);
     await topCard.locator(".ui-btn--tile-rules").click();

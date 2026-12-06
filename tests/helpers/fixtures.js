@@ -13,8 +13,7 @@ export const test = base.extend({
     await openGuestHome(page);
     await use(page);
   },
-  // Même accueil, en attendant la carte « Pays du Monde » (1re carte) : les scénarios solo partent de là.
-  // Conquête n'apparaît en 1re carte que si le mode est activé (Supabase + VITE_ENABLE_CONQUEST).
+  // Les scénarios solo partent de la carte « Pays du Monde ».
   guestPage: async ({ page }, use) => {
     await openGuestHome(page);
     await page.locator(".ui-card--mode-deck.is-top-card").waitFor();

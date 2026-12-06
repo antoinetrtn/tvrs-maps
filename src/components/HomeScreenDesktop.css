@@ -16,7 +16,8 @@
 }
 
 .deck-counter,
-.wallet-card-label {
+.wallet-card-label,
+.deck-arrow-detail {
   display: none;
 }
 
@@ -40,7 +41,7 @@
   }
 
   .cards-deck-wrapper {
-    --wallet-peek: var(--spacing-xl);
+    --wallet-peek: calc(var(--spacing-xl) + var(--spacing-xs));
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
     grid-template-areas:
@@ -48,7 +49,7 @@
       "dots next";
     width: var(--deck-w);
     max-width: var(--deck-w);
-    column-gap: var(--spacing-sm);
+    gap: var(--spacing-lg) var(--spacing-sm);
     align-items: center;
   }
 
@@ -58,8 +59,7 @@
     align-self: stretch;
     background: color-mix(in srgb, var(--text-main) 4%, var(--bg-color));
     border: 1px solid var(--glass-border);
-    border-top: 0;
-    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    border-radius: var(--radius-sm);
     pointer-events: none;
   }
 
@@ -101,9 +101,33 @@
     display: flex;
     align-items: center;
     height: var(--wallet-peek);
+    gap: var(--spacing-sm);
     font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--text-main);
+  }
+
+  .wallet-card-index {
+    color: var(--card-mode-accent);
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wallet-card-name {
+    white-space: nowrap;
+  }
+
+  .wallet-card-caption {
+    margin-inline-start: auto;
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .deck-arrow-detail {
+    display: block;
+    font-size: var(--font-size-2xs);
+    color: var(--text-muted);
   }
 
   /* Dots on desktop: 8px square mark, active: 24px wide bar in --text-main */
@@ -168,10 +192,6 @@
   .card-plate-meta {
     font-size: var(--font-size-xs);
     letter-spacing: 0.08em;
-  }
-
-  .card-plate-number {
-    display: none;
   }
 
   .card-plate-count {

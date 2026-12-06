@@ -180,9 +180,8 @@
     inset: calc(var(--wallet-peek) * 2) 0 auto;
     width: var(--deck-w);
     height: var(--deck-h);
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    transform: none;
+    transform: translate3d(0, calc(var(--wallet-scroll, 0) * 22px), 0);
+    transition: transform var(--dur-micro) var(--ease-out);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -211,7 +210,8 @@
     display: none;
     height: calc(var(--wallet-peek) + var(--radius-sm));
     padding: 0 var(--spacing-lg);
-    transform: none;
+    transform: translate3d(0, calc(var(--wallet-scroll, 0) * var(--wallet-tab-shift, 0px)), 0);
+    transition: transform var(--dur-micro) var(--ease-out);
     background: color-mix(in srgb, var(--card-mode-accent) 15%, var(--bg-color));
     border-color: color-mix(in srgb, var(--card-mode-accent) 35%, var(--glass-border));
   }
@@ -223,11 +223,13 @@
   }
 
   .ui-card--mode-deck[data-stack-pos="1"] {
+    --wallet-tab-shift: 12px;
     inset: var(--wallet-peek) var(--spacing-sm) auto;
     width: calc(100% - var(--spacing-sm) * 2);
   }
 
   .ui-card--mode-deck[data-stack-pos="2"] {
+    --wallet-tab-shift: 6px;
     inset: 0 var(--spacing-md) auto;
     width: calc(100% - var(--spacing-md) * 2);
   }
