@@ -18,7 +18,7 @@ import {
   getStableGlobeCapResolution,
   POLYGON_ALTITUDE,
 } from "../../config/gameConfig";
-import { GRAPHITE_NIGHT } from "../../config/graphiteNight";
+import { GRAPHITE_NIGHT } from "../../config/globePalette";
 import { countryDataMap } from "../../data/gameData";
 import { getFeatureAdmin } from "../../utils/utils";
 import { getPolygonMaterialForFeature } from "../render/globePolygonMaterial";
@@ -374,16 +374,12 @@ export function useGlobePolygons({
       const isSelected =
         !isQuietOwnedFocus(admin) && isSameAdmin(admin, selectedCountry, gameDataMap);
       const isFound = foundSet.has(admin);
-
-      const isGraphiteGame =
-        !isHomeScreen && mode !== "learn" && !isRegionalMode && !conquestOverlay;
-      if (isSelected) {
-        if (isGraphiteGame && !isFound && !isError && !isSuccess) {
-          return GRAPHITE_NIGHT.selectedBorder;
-        }
-        return resolveSelectedStroke({ isError, isSuccess, isFound, UI_COLORS, lerpColor });
+      if (!isHomeScreen && mode !== "learn" && !isRegionalMode && !conquestOverlay && !isFound) {
+        if (!isSelected) return GRAPHITE_NIGHT.border;
+        if (!isError && !isSuccess) return GRAPHITE_NIGHT.selectedBorder;
       }
-      if (isGraphiteGame && !isFound) return GRAPHITE_NIGHT.border;
+      if (isSelected)
+        return resolveSelectedStroke({ isError, isSuccess, isFound, UI_COLORS, lerpColor });
 
       return resolveUnselectedStroke({
         d,

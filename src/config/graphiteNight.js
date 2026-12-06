@@ -1,11 +1,4 @@
-/** Graphite 03, approved from the Night Render Lab prototype. Display-space sRGB. */
-export const GRAPHITE_NIGHT = Object.freeze({
-  ocean: "#101114",
-  land: "#3b3e43",
-  border: "#92969b",
-  selected: "#493c2b",
-  selectedBorder: "#f2ca83",
-});
+import { GRAPHITE_NIGHT } from "./globePalette.js";
 
 /** Keep WebGL and WebGPU sourced from exactly the same display colours. */
 export const graphiteRgb = (key) => {

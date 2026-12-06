@@ -274,7 +274,11 @@ function glitchBase(u, lit) {
   );
   const foundRestingColor = vec3(0.48, 0.34, 0.15);
 
-  const finalStatic = mix(staticVec, mix(EDGE_RGB, vec3(...graphiteRgb("selectedBorder")), restBlackout), edgeOuter);
+  const finalStatic = mix(
+    staticVec,
+    mix(EDGE_RGB, vec3(...graphiteRgb("selectedBorder")), restBlackout),
+    edgeOuter
+  );
   const finalColor = vec3(finalStatic).toVar();
   If(on(u.uIsError), () => {
     finalColor.assign(errorEffect(time, blockUv, positionWorld));

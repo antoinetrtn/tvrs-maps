@@ -4,7 +4,15 @@
  * a fixed luminance so the contrast stays stable if the accent is retuned.
  */
 import { ACCENT } from "./accentPresets.js";
-import { GRAPHITE_NIGHT } from "./graphiteNight.js";
+
+/** Graphite 03, approved from the Night Render Lab prototype. Display-space sRGB. */
+export const GRAPHITE_NIGHT = Object.freeze({
+  ocean: "#101114",
+  land: "#3b3e43",
+  border: "#92969b",
+  selected: "#493c2b",
+  selectedBorder: "#f2ca83",
+});
 
 const INK = "#07060a";
 const REGIONS = [

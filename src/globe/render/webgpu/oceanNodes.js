@@ -138,6 +138,10 @@ export function blackoutOceanOutputNode(
       specialDither.mul(float(rimStrength).mul(0.28).add(0.07))
     );
 
-    return displayOutput(vec3(...graphiteRgb("ocean")).add(waveRgb).add(graticuleRgb));
+    return displayOutput(
+      vec3(...graphiteRgb("ocean"))
+        .add(waveRgb)
+        .add(graticuleRgb)
+    );
   })();
 }
