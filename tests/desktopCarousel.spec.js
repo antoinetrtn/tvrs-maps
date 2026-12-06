@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/fixtures.js";
 
-test("desktop navigation is above the cards; mobile pagination stays below", async ({
+test("desktop wallet slides by wheel and Next; mobile pagination stays below", async ({
   guestPage: page,
   isMobile,
 }) => {
@@ -12,32 +12,46 @@ test("desktop navigation is above the cards; mobile pagination stays below", asy
 
   await expect(stage).toBeVisible();
   await expect(card).toHaveAttribute("data-mode", "countries");
+  await expect(previous).toBeHidden();
 
   if (isMobile) {
-    await expect(previous).toBeHidden();
     await expect(next).toBeHidden();
     expect((await dots.boundingBox()).y).toBeGreaterThanOrEqual(
       (await stage.boundingBox()).y + (await stage.boundingBox()).height
     );
   } else {
-    await expect(previous).toBeVisible();
-    await expect(next).toBeVisible();
-    await expect(previous.locator(".deck-arrow-label")).toBeVisible();
-    await expect(next.locator(".deck-arrow-label")).toBeVisible();
-    const stageBox = await stage.boundingBox();
-    for (const button of [previous, next]) {
-      const box = await button.boundingBox();
-      expect(box.y + box.height).toBeLessThanOrEqual(stageBox.y + 1);
-    }
+    await page.setViewportSize({ width: 769, height: 700 });
+    await expect(next.getByText("Suivant")).toBeVisible();
+    const [stageBox, nextBox] = await Promise.all([stage.boundingBox(), next.boundingBox()]);
+    expect(nextBox.y).toBeGreaterThanOrEqual(stageBox.y + stageBox.height - 1);
+    expect(nextBox.y + nextBox.height).toBeLessThan(700);
+
+    const tabs = stage.locator(".wallet-card-label:visible");
+    await expect(tabs).toHaveCount(2);
+    const rects = await tabs.evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect().top)
+    );
+    expect(new Set(rects).size).toBe(2);
+
+    await stage.hover();
+    await page.mouse.wheel(0, 100);
+    await expect(card).toHaveAttribute("data-mode", "capitals");
+    await page.waitForTimeout(220);
+    await page.mouse.wheel(0, -100);
+    await expect(card).toHaveAttribute("data-mode", "countries");
     await next.click();
     await expect(card).toHaveAttribute("data-mode", "capitals");
-    await previous.click();
-    await expect(card).toHaveAttribute("data-mode", "countries");
-    await previous.focus();
-    await page.keyboard.press("Enter");
-    await expect(card).not.toHaveAttribute("data-mode", "countries");
-    await page.keyboard.press("ArrowRight");
-    await expect(card).toHaveAttribute("data-mode", "countries");
+    await stage.getByRole("button", { name: "Départements Français" }).click();
+    await expect(card).toHaveAttribute("data-mode", "departments");
+    await page.keyboard.press("ArrowLeft");
+    await expect(card).toHaveAttribute("data-mode", "capitals");
+
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.mouse.move(0, 0);
+    await page.locator(".cards-deck-wrapper").screenshot({
+      path: test.info().outputPath("carousel-capitals.png"),
+      animations: "disabled",
+    });
   }
 
   await page.screenshot({

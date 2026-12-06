@@ -50,6 +50,10 @@ export async function deckStep(page, dir = "right") {
     await arrow.click({ force: true });
     return;
   }
+  if (await page.locator(".wallet-card-label").and(page.locator(":visible")).count()) {
+    await page.keyboard.press(dir === "right" ? "ArrowRight" : "ArrowLeft");
+    return;
+  }
   const box = await page.locator(".deck-stage").boundingBox();
   const y = box.y + box.height / 2;
   const [from, to] = dir === "right" ? [0.8, 0.2] : [0.2, 0.8];

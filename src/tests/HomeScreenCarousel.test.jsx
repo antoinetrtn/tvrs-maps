@@ -76,7 +76,7 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(blurSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("renders explicit navigation before the deck and wraps from first to last mode", () => {
+  it("keeps Next after the deck and wraps from first to last mode", () => {
     const setHomeMode = vi.fn();
     render(
       <HomeScreenCategoryCarousel
@@ -93,7 +93,7 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(prev.textContent).toBe("Précédent");
     expect(next.textContent).toBe("Suivant");
     expect(prev.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(next.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(stage.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(prev);
     expect(setHomeMode).toHaveBeenCalledWith("rivers_mountains");
   });

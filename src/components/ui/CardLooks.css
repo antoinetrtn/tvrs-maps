@@ -77,8 +77,10 @@
     opacity var(--dur-fast) ease-out;
 }
 
-.ui-card--mode-deck.is-stacked-card:hover {
-  border-color: color-mix(in srgb, var(--text-main) 24%, transparent);
+@media (hover: hover) {
+  .ui-card--mode-deck.is-stacked-card:hover {
+    border-color: color-mix(in srgb, var(--text-main) 24%, transparent);
+  }
 }
 
 .ui-card--mode-deck.is-stacked-card .card-actions {
@@ -174,16 +176,65 @@
 /* — moved from src/components/HomeScreenDesktop.css — */
 
 @media (min-width: 769px) {
-  .ui-card--mode-deck,
-  .ui-card--mode-deck.is-top-card,
-  .ui-card--mode-deck.is-stacked-card {
-    /* The JS pose scales cards by 1000/920 (perspective mimic): compensate so the
-       visible top card is exactly --deck-w x --deck-h. */
-    width: calc(var(--deck-w) * 0.92);
-    height: calc(var(--deck-h) * 0.92);
-    top: calc(var(--deck-h) * 0.04);
-    padding: var(--spacing-md) var(--spacing-lg);
+  .ui-card--mode-deck.is-top-card {
+    inset: calc(var(--wallet-peek) * 2) 0 auto;
+    width: var(--deck-w);
+    height: var(--deck-h);
+    transform: none;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-card--mode-deck.is-top-card {
+      animation: wallet-card-enter var(--dur-fast) var(--ease-out);
+    }
+  }
+
+  .ui-card--mode-deck.is-stacked-card {
+    display: none;
+    height: calc(var(--wallet-peek) + var(--radius-sm));
+    padding: 0 var(--spacing-lg);
+    transform: none;
+    background: color-mix(in srgb, var(--card-mode-accent) 15%, var(--bg-color));
+    border-color: color-mix(in srgb, var(--card-mode-accent) 35%, var(--glass-border));
+  }
+
+  .ui-card--mode-deck.is-stacked-card:is([data-stack-pos="1"], [data-stack-pos="2"]) {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ui-card--mode-deck[data-stack-pos="1"] {
+    inset: var(--wallet-peek) var(--spacing-sm) auto;
+    width: calc(100% - var(--spacing-sm) * 2);
+  }
+
+  .ui-card--mode-deck[data-stack-pos="2"] {
+    inset: 0 var(--spacing-md) auto;
+    width: calc(100% - var(--spacing-md) * 2);
+  }
+
+  .ui-card--mode-deck.is-stacked-card :is(.card-content, .card-actions, .card-plate-pattern) {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .ui-card--mode-deck.is-stacked-card:hover {
+      border-color: var(--card-mode-accent);
+    }
+  }
+
+  .ui-card--mode-deck.is-stacked-card:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: -2px;
+  }
+
+  .cards-deck-wrapper.is-reduced-motion
+    .ui-card--mode-deck.is-stacked-card:is([data-stack-pos="1"], [data-stack-pos="2"]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   .ui-card--mode-deck .card-plate-pattern {
     background:
       radial-gradient(
@@ -201,9 +252,6 @@
         color-mix(in srgb, var(--card-mode-accent, var(--text-main)) 5%, transparent) 0 1px,
         transparent 1px 40px
       );
-  }
-  .ui-card--mode-deck.is-stacked-card .card-desc {
-    visibility: hidden;
   }
 }
 

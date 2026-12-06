@@ -20,6 +20,8 @@ import IconButton from "./ui/IconButton";
 import Pressable from "./ui/Pressable";
 import useCarouselDrag from "./useCarouselDrag";
 
+const DESKTOP_MEDIA = "(min-width: 769px)";
+
 const MODE_ICONS = {
   [HOME_CONQUEST_KEY]: <HomeModePixelArt modeKey={HOME_CONQUEST_KEY} />,
   countries: <HomeModePixelArt modeKey="countries" />,
@@ -76,6 +78,7 @@ const DeckDots = ({ items, activeIndex, lang, onDotClick }) => {
             }}
             title={itemTitle}
             aria-label={itemTitle}
+            aria-current={idx === activeIndex ? "true" : undefined}
           />
         );
       })}
@@ -132,6 +135,45 @@ function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [goToNext, goToPrev, exiting]);
+}
+
+function useWalletWheel(stageRef, goToNext, goToPrev, exiting) {
+  const navigation = useRef({ goToNext, goToPrev });
+  useEffect(() => {
+    navigation.current = { goToNext, goToPrev };
+  }, [goToNext, goToPrev]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || exiting) return undefined;
+    const desktop = window.matchMedia?.(DESKTOP_MEDIA);
+    let lastWheel = 0;
+    let distance = 0;
+    let advanced = false;
+
+    const onWheel = (event) => {
+      if (!desktop?.matches || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+        return;
+      }
+      event.preventDefault();
+      // Let trackpad momentum settle before advancing another card.
+      if (event.timeStamp - lastWheel > 180) {
+        distance = 0;
+        advanced = false;
+      }
+      lastWheel = event.timeStamp;
+      if (advanced) return;
+      const unit = [1, 16, stage.clientHeight][event.deltaMode] ?? 1;
+      distance += event.deltaY * unit;
+      if (Math.abs(distance) < 36) return;
+      advanced = true;
+      if (distance > 0) navigation.current.goToNext();
+      else navigation.current.goToPrev();
+    };
+
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", onWheel);
+  }, [stageRef, exiting]);
 }
 
 function useCarouselNavigation({
@@ -237,6 +279,7 @@ const HomeScreenCategoryCarousel = ({
   });
 
   useCarouselKeyboardNav(goToNext, goToPrev, exiting);
+  useWalletWheel(stageRef, goToNext, goToPrev, exiting);
   useCardChangeHaptic(activeIndex);
 
   return (
@@ -251,25 +294,13 @@ const HomeScreenCategoryCarousel = ({
         icon={<ChevronLeft width={20} height={20} />}
       />
 
-      <DeckArrow
-        side="right"
-        onClick={goToNext}
-        label={t("next")}
-        disabled={exiting}
-        icon={<ChevronRight width={20} height={20} />}
-      />
-
-      <DeckDots
-        items={gameModesCarousel}
-        activeIndex={activeIndex}
-        lang={lang}
-        onDotClick={(idx) => {
-          const direction = idx > activeIndex ? "leftSwipe" : "rightSwipe";
-          triggerAnimatedChange(direction, idx);
+      <div
+        className="deck-stage"
+        ref={stageRef}
+        onPointerDown={(event) => {
+          if (!window.matchMedia?.(DESKTOP_MEDIA)?.matches) handlePointerDown(event);
         }}
-      />
-
-      <div className="deck-stage" ref={stageRef} onPointerDown={handlePointerDown}>
+      >
         {gameModesCarousel.map((modeItem, idx) => (
           <ModeCard
             key={modeItem.key}
@@ -290,6 +321,24 @@ const HomeScreenCategoryCarousel = ({
           />
         ))}
       </div>
+
+      <DeckDots
+        items={gameModesCarousel}
+        activeIndex={activeIndex}
+        lang={lang}
+        onDotClick={(idx) => {
+          const direction = idx > activeIndex ? "leftSwipe" : "rightSwipe";
+          triggerAnimatedChange(direction, idx);
+        }}
+      />
+
+      <DeckArrow
+        side="right"
+        onClick={goToNext}
+        label={t("next")}
+        disabled={exiting}
+        icon={<ChevronRight width={20} height={20} />}
+      />
     </div>
   );
 };

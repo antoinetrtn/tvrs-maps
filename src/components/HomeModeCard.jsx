@@ -123,7 +123,7 @@ const CardContent = ({ modeItem, lang, plateNumber, plateLabel, badgeText, badge
   </div>
 );
 
-const getCardStyle = (pose, isTopCard, reducedMotion, modeKey) => {
+const getCardStyle = (pose, reducedMotion, modeKey) => {
   const palette = MODE_PIXEL_PALETTES[modeKey] || MODE_PIXEL_PALETTES.countries;
   const clipPath = getModeClipPath();
   const modeVars = {
@@ -141,7 +141,7 @@ const getCardStyle = (pose, isTopCard, reducedMotion, modeKey) => {
       "--card-scale": 1,
       "--card-scale-eff": 1,
       "--card-z": 0,
-      zIndex: isTopCard ? 100 : 20,
+      zIndex: pose.zIndex,
     };
   }
   return {
@@ -211,7 +211,7 @@ const ModeCard = ({
     animatingDirection: reducedMotion ? null : animatingDirection,
   });
 
-  const cardStyle = getCardStyle(pose, isTopCard, reducedMotion, modeItem.key);
+  const cardStyle = getCardStyle(pose, reducedMotion, modeItem.key);
   const selectSideCard = () => onSelectSideCard(stackPos);
 
   const plateNumber = String(idx + 1).padStart(2, "0");
@@ -240,6 +240,11 @@ const ModeCard = ({
       style={cardStyle}
       {...interactiveProps}
     >
+      {!isTopCard && (
+        <span className="wallet-card-label" aria-hidden="true">
+          {(lang === "fr" ? modeItem.titleFr : modeItem.titleEn).replaceAll("\n", " ")}
+        </span>
+      )}
       <div className="card-plate-pattern" aria-hidden="true" />
       <CardContent
         modeItem={modeItem}
