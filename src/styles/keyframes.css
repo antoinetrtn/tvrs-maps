@@ -166,15 +166,18 @@
   }
 }
 
-/* — from src/components/HomeScreenCategoryCarousel.css — */
+/* — Desktop wallet — */
 @keyframes wallet-card-enter {
   from {
-    transform: translateY(4px);
-    opacity: 0.88;
+    transform: translate3d(0, var(--wallet-entry-y, -26px), 0) scale(0.965);
+    opacity: 0.75;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+}
+
+@keyframes wallet-tab-enter {
+  from {
+    transform: translate3d(0, 10px, 0);
+    opacity: 0.45;
   }
 }
 

@@ -1,6 +1,6 @@
 /* Desktop-specific layout & micro-interactions for HomeScreen
    Identity: square cells, minimalist, calm typography (Bitcount 400/500),
-   stepped transitions (no glow, no blur). */
+   smooth wallet transitions. */
 
 /* Mobile / default visually-hidden state for elements revealed only on desktop (identical to .sr-only) */
 .desktop-reveal {
@@ -48,7 +48,7 @@
       "dots next";
     width: var(--deck-w);
     max-width: var(--deck-w);
-    gap: var(--spacing-sm);
+    column-gap: var(--spacing-sm);
     align-items: center;
   }
 
@@ -56,8 +56,10 @@
     content: "";
     grid-area: 2 / 1 / 3 / -1;
     align-self: stretch;
-    background: var(--bg-color);
-    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--text-main) 4%, var(--bg-color));
+    border: 1px solid var(--glass-border);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
     pointer-events: none;
   }
 
@@ -82,7 +84,7 @@
     justify-self: end;
     width: auto;
     height: auto;
-    padding: 0;
+    padding: var(--spacing-xs);
     transform: none;
   }
 
@@ -118,7 +120,7 @@
     padding: 0;
     box-shadow: none;
     transition:
-      width var(--dur-fast) var(--steps-snap),
+      width var(--dur-fast) var(--ease-out),
       background var(--dur-fast) linear,
       opacity var(--dur-fast) linear;
   }

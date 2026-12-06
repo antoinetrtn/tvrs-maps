@@ -278,6 +278,26 @@
 
   .deck-click-zone.right .ui-icon-btn--deck-arrow {
     flex-direction: row-reverse;
+    height: var(--control-md);
+    gap: var(--spacing-sm);
+    padding-inline: var(--spacing-sm) var(--spacing-xs);
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .deck-click-zone.right .ui-icon-btn--deck-arrow svg {
+    box-sizing: content-box;
+    padding: var(--spacing-xs);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--text-main) 12%, var(--bg-color));
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .deck-click-zone.right .ui-icon-btn--deck-arrow:hover svg {
+      transform: translateX(2px);
+    }
   }
 
   .ui-icon-btn--deck-arrow svg {
