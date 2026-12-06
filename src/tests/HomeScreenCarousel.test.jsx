@@ -91,11 +91,11 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     const next = screen.getByRole("button", { name: "Suivant" });
     const stage = document.querySelector(".deck-stage");
     expect(prev.textContent).toBe("Précédent");
-    expect(next.textContent).toBe("Suivant");
+    expect(next.textContent).toBe("SuivantCapitales du Monde");
     expect(prev.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(stage.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(prev);
-    expect(setHomeMode).toHaveBeenCalledWith("rivers_mountains");
+    expect(setHomeMode).toHaveBeenCalledWith("us_states");
   });
 
   it("disables navigation buttons while exiting", () => {
@@ -275,7 +275,7 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     // Rapid second manual click within 200ms is honored (not dropped by a lock)
     fireEvent.click(nextButton);
     const topCardSecondClick = document.querySelector(".ui-card--mode-deck.is-top-card");
-    expect(topCardSecondClick.getAttribute("data-mode")).toBe("departments");
+    expect(topCardSecondClick.getAttribute("data-mode")).toBe("rivers_mountains");
     expect(topCardSecondClick.style.getPropertyValue("--card-x")).toBe("0px");
 
     // Advancing past 200ms does not snap or change the card pose
@@ -283,7 +283,7 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
       vi.advanceTimersByTime(300);
     });
     const topCardAfterTimer = document.querySelector(".ui-card--mode-deck.is-top-card");
-    expect(topCardAfterTimer.getAttribute("data-mode")).toBe("departments");
+    expect(topCardAfterTimer.getAttribute("data-mode")).toBe("rivers_mountains");
     expect(topCardAfterTimer.style.getPropertyValue("--card-x")).toBe("0px");
 
     vi.useRealTimers();

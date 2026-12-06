@@ -239,10 +239,19 @@ const ModeCard = ({
       className={`${isTopCard ? "is-top-card" : "is-stacked-card"}`}
       style={cardStyle}
       {...interactiveProps}
+      aria-description={
+        isTopCard ? undefined : lang === "fr" ? modeItem.previewFr : modeItem.previewEn
+      }
     >
       {!isTopCard && (
         <span className="wallet-card-label" aria-hidden="true">
-          {(lang === "fr" ? modeItem.titleFr : modeItem.titleEn).replaceAll("\n", " ")}
+          <span className="wallet-card-index">{plateNumber}</span>
+          <span className="wallet-card-name">
+            {(lang === "fr" ? modeItem.titleFr : modeItem.titleEn).replaceAll("\n", " ")}
+          </span>
+          <span className="wallet-card-caption">
+            {lang === "fr" ? modeItem.previewFr : modeItem.previewEn}
+          </span>
         </span>
       )}
       <div className="card-plate-pattern" aria-hidden="true" />

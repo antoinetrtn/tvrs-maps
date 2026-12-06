@@ -21,9 +21,10 @@ test("desktop wallet slides by wheel and Next; mobile pagination stays below", a
     );
   } else {
     await page.setViewportSize({ width: 769, height: 700 });
-    await expect(next.getByText("Suivant")).toBeVisible();
+    await expect(next.getByText("Capitales du Monde")).toBeVisible();
+    await expect(next).toHaveAccessibleDescription("Capitales du Monde");
     const [stageBox, nextBox] = await Promise.all([stage.boundingBox(), next.boundingBox()]);
-    expect(nextBox.y).toBeGreaterThanOrEqual(stageBox.y + stageBox.height - 1);
+    expect(nextBox.y).toBeGreaterThanOrEqual(stageBox.y + stageBox.height + 16);
     expect(nextBox.y + nextBox.height).toBeLessThan(700);
 
     const tabs = stage.locator(".wallet-card-label:visible");
@@ -34,6 +35,26 @@ test("desktop wallet slides by wheel and Next; mobile pagination stays below", a
     expect(new Set(rects).size).toBe(2);
 
     await stage.hover();
+    const deck = page.locator(".cards-deck-wrapper");
+    const partialOffset = await stage.evaluate(async (element) => {
+      element.dispatchEvent(
+        new WheelEvent("wheel", { deltaY: 28, bubbles: true, cancelable: true })
+      );
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const front = element.querySelector(".is-top-card");
+      const transition = front
+        .getAnimations()
+        .find((item) => item.transitionProperty === "transform");
+      const target = transition?.effect.getKeyframes().at(-1)?.transform;
+      return {
+        progress: getComputedStyle(element).getPropertyValue("--wallet-scroll"),
+        offset: new DOMMatrixReadOnly(target ?? getComputedStyle(front).transform).m42,
+      };
+    });
+    expect(Number(partialOffset.progress)).toBeCloseTo(28 / 72);
+    expect(partialOffset.offset).toBeGreaterThan(0);
+    await expect(card).toHaveAttribute("data-mode", "countries");
+    await expect(deck).toHaveCSS("--wallet-scroll", "0");
     await page.mouse.wheel(0, 100);
     await expect(card).toHaveAttribute("data-mode", "capitals");
     await page.mouse.wheel(0, -100);
@@ -43,7 +64,7 @@ test("desktop wallet slides by wheel and Next; mobile pagination stays below", a
     await expect(card).toHaveAttribute("data-mode", "capitals");
     await expect(card).toHaveCSS("animation-name", "wallet-card-enter");
     await next.evaluate((button) => {
-      for (const deltaY of [-7, -8, -9, -8, -6, -4]) {
+      for (const deltaY of [-14, -18, -20, -23, -8, -4]) {
         button.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true }));
       }
     });
@@ -54,8 +75,8 @@ test("desktop wallet slides by wheel and Next; mobile pagination stays below", a
     await expect(card).toHaveAttribute("data-mode", "countries");
     await next.click();
     await expect(card).toHaveAttribute("data-mode", "capitals");
-    await stage.getByRole("button", { name: "Départements Français" }).click();
-    await expect(card).toHaveAttribute("data-mode", "departments");
+    await stage.getByRole("button", { name: "Montagnes & Fleuves" }).click();
+    await expect(card).toHaveAttribute("data-mode", "rivers_mountains");
     await page.keyboard.press("ArrowLeft");
     await expect(card).toHaveAttribute("data-mode", "capitals");
 

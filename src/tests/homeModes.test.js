@@ -31,11 +31,19 @@ describe("homeModes", () => {
       includeConquest: true,
     });
 
-    expect(list[0].key).toBe(HOME_CONQUEST_KEY);
-    expect(list[0].badgeFr).toBe("1V1");
-    expect(list[0].badgeEn).toBe("1V1");
-    expect(list[0].countLabelFr).toBe("1V1 en ligne");
-    expect(list[0].countLabelEn).toBe("Online 1v1");
+    expect(list.map(({ key }) => key)).toEqual([
+      "countries",
+      "capitals",
+      "rivers_mountains",
+      "departments",
+      "us_states",
+      HOME_CONQUEST_KEY,
+    ]);
+    const conquest = list.at(-1);
+    expect(conquest.badgeFr).toBe("1V1");
+    expect(conquest.badgeEn).toBe("1V1");
+    expect(conquest.countLabelFr).toBe("1V1 en ligne");
+    expect(conquest.countLabelEn).toBe("Online 1v1");
 
     const countries = list.find((m) => m.key === "countries");
     expect(countries.badgeFr).toBe("236");

@@ -21,6 +21,7 @@ import Pressable from "./ui/Pressable";
 import useCarouselDrag from "./useCarouselDrag";
 
 const DESKTOP_MEDIA = "(min-width: 769px)";
+const WALLET_SCROLL_DISTANCE = 72;
 
 const MODE_ICONS = {
   [HOME_CONQUEST_KEY]: <HomeModePixelArt modeKey={HOME_CONQUEST_KEY} />,
@@ -37,12 +38,13 @@ const buildCarouselItems = (metadata) =>
     icon: MODE_ICONS[item.key] || null,
   }));
 
-const DeckArrow = ({ side, onClick, label, icon, disabled }) => (
+const DeckArrow = ({ side, onClick, label, icon, disabled, detail }) => (
   <div className={`deck-click-zone ${side}`}>
     <IconButton
       size="sm"
       variant="ghost"
       label={label}
+      aria-description={detail}
       look="deck-arrow"
       disabled={disabled}
       onClick={(e) => {
@@ -53,7 +55,10 @@ const DeckArrow = ({ side, onClick, label, icon, disabled }) => (
       }}
     >
       {icon}
-      <span className="deck-arrow-label">{label}</span>
+      <span className="deck-arrow-label">
+        {label}
+        {detail && <span className="deck-arrow-detail">{detail}</span>}
+      </span>
     </IconButton>
   </div>
 );
@@ -137,7 +142,7 @@ function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
   }, [goToNext, goToPrev, exiting]);
 }
 
-function useWalletWheel(deckRef, goToNext, goToPrev, exiting) {
+function useWalletWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion) {
   const navigation = useRef({ goToNext, goToPrev });
   useEffect(() => {
     navigation.current = { goToNext, goToPrev };
@@ -150,9 +155,27 @@ function useWalletWheel(deckRef, goToNext, goToPrev, exiting) {
     let lastWheel = -Infinity;
     let lastStep = -Infinity;
     let lastDelta = 0;
-    let peak = 0;
     let distance = 0;
     let stepped = false;
+    let settleTimer;
+    let frame;
+    let progress = 0;
+
+    const paintProgress = () => {
+      frame = undefined;
+      deck.style.setProperty("--wallet-scroll", String(progress));
+    };
+
+    const showProgress = (value) => {
+      if (reducedMotion) return;
+      progress = value;
+      frame ??= window.requestAnimationFrame(paintProgress);
+    };
+
+    const settle = () => {
+      distance = 0;
+      showProgress(0);
+    };
 
     const onWheel = (event) => {
       if (!desktop?.matches || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
@@ -168,17 +191,20 @@ function useWalletWheel(deckRef, goToNext, goToPrev, exiting) {
         time - lastStep >= 95 && magnitude >= 24 && magnitude >= Math.abs(lastDelta) * 2.5;
       if (reversed || time - lastWheel > 90 || freshImpulse) {
         distance = 0;
-        peak = 0;
         stepped = false;
       }
       lastWheel = time;
       lastDelta = delta;
-      peak = Math.max(peak, magnitude);
       if (stepped) return;
 
+      window.clearTimeout(settleTimer);
       distance += magnitude;
-      // Small momentum tails should not start a new step after a pause.
-      if (event.deltaMode === 0 && (distance < 18 || peak < 6)) return;
+      if (event.deltaMode === 0 && distance < WALLET_SCROLL_DISTANCE) {
+        showProgress((distance / WALLET_SCROLL_DISTANCE) * Math.sign(delta));
+        settleTimer = window.setTimeout(settle, 120);
+        return;
+      }
+      showProgress(0);
       stepped = true;
       lastStep = time;
       if (delta > 0) navigation.current.goToNext();
@@ -186,8 +212,13 @@ function useWalletWheel(deckRef, goToNext, goToPrev, exiting) {
     };
 
     deck.addEventListener("wheel", onWheel, { passive: false });
-    return () => deck.removeEventListener("wheel", onWheel);
-  }, [deckRef, exiting]);
+    return () => {
+      deck.removeEventListener("wheel", onWheel);
+      window.clearTimeout(settleTimer);
+      window.cancelAnimationFrame(frame);
+      deck.style.removeProperty("--wallet-scroll");
+    };
+  }, [deckRef, exiting, reducedMotion]);
 }
 
 function useCarouselNavigation({
@@ -296,7 +327,9 @@ const HomeScreenCategoryCarousel = ({
 
   useCarouselKeyboardNav(goToNext, goToPrev, exiting);
   const deckRef = useRef(null);
-  useWalletWheel(deckRef, goToNext, goToPrev, exiting);
+  useWalletWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion);
+  const nextMode = gameModesCarousel[(activeIndex + 1) % totalModes];
+  const nextTitle = (lang === "fr" ? nextMode.titleFr : nextMode.titleEn).replaceAll("\n", " ");
   useCardChangeHaptic(activeIndex);
 
   return (
@@ -354,6 +387,7 @@ const HomeScreenCategoryCarousel = ({
         side="right"
         onClick={goToNext}
         label={t("next")}
+        detail={nextTitle}
         disabled={exiting}
         icon={<ChevronRight width={20} height={20} />}
       />

@@ -278,11 +278,16 @@
 
   .deck-click-zone.right .ui-icon-btn--deck-arrow {
     flex-direction: row-reverse;
-    height: var(--control-md);
+    height: var(--control-lg);
     gap: var(--spacing-sm);
     padding-inline: var(--spacing-sm) var(--spacing-xs);
     border-color: transparent;
     background: transparent;
+  }
+
+  .deck-click-zone.right .deck-arrow-label {
+    text-align: start;
+    line-height: 1.15;
   }
 
   .deck-click-zone.right .ui-icon-btn--deck-arrow svg {
