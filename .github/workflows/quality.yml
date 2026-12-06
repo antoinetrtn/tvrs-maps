@@ -98,10 +98,10 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps --no-shell chromium
 
-      - name: Test desktop and mobile carousel, selection outline, and Graphite render
+      - name: Test carousel, selection outline, Graphite, and compact display
         env:
           DEBUG: pw:browser
-        run: npm run test:e2e -- --workers=1 --retries=0 tests/desktopCarousel.spec.js tests/selectionOutline.spec.js tests/graphiteNight.spec.js
+        run: npm run test:e2e -- --workers=1 --retries=0 tests/desktopCarousel.spec.js tests/selectionOutline.spec.js tests/graphiteNight.spec.js tests/compactDisplay.spec.js
 
       - name: Upload browser report and screenshots
         if: always()

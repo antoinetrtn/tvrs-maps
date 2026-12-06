@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { geoTranslations } from "./geoText";
 import { trainingTranslations } from "./trainingText";
 
-export const translations = {
+const coreTranslations = {
   fr: {
     ...geoTranslations.fr,
 
@@ -451,6 +451,22 @@ export const translations = {
     badge_night_owl_desc: "Complete a game between 10 PM and 4 AM.",
     ...trainingTranslations.en,
   },
+};
+
+const displayTranslations = {
+  fr: {
+    compact_display: "Mode compact",
+    compact_display_desc: "Des espacements réduits et moins de drapeaux sur la carte.",
+  },
+  en: {
+    compact_display: "Compact mode",
+    compact_display_desc: "Tighter spacing and fewer flags on the map.",
+  },
+};
+
+export const translations = {
+  fr: { ...coreTranslations.fr, ...displayTranslations.fr },
+  en: { ...coreTranslations.en, ...displayTranslations.en },
 };
 
 /**

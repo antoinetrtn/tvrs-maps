@@ -79,3 +79,27 @@
     box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--error) 55%, transparent);
   }
 }
+
+.globe-label-flag {
+  display: block;
+}
+
+[data-display-density="compact"][data-display-screen="game"] .globe-label-flag {
+  display: none;
+}
+
+[data-display-density="compact"] .top-hud-bar {
+  row-gap: var(--spacing-xs);
+  column-gap: var(--spacing-xs);
+}
+
+[data-display-density="compact"] .data-panel-body {
+  padding: var(--spacing-xs);
+  gap: var(--spacing-xs);
+}
+
+[data-display-density="compact"] .data-panel-header,
+[data-display-density="compact"] .data-panel-toolbar,
+[data-display-density="compact"] .ui-card--mode-deck {
+  padding-inline: var(--spacing-sm);
+}
