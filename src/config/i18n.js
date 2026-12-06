@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { geoTranslations } from "./geoText";
 import { trainingTranslations } from "./trainingText";
 
-export const translations = {
+const coreTranslations = {
   fr: {
     ...geoTranslations.fr,
 
@@ -33,8 +33,6 @@ export const translations = {
     // Home Screen Controls
     minus_one_minute: "-1 minute",
     plus_one_minute: "+1 minute",
-    compact_display: "Mode compact",
-    compact_display_desc: "Des espacements réduits et moins de drapeaux sur la carte.",
     renderer_webgpu: "WebGPU",
     renderer_webgpu_desc:
       "Moteur de rendu par défaut du globe. Désactive pour revenir à WebGL en cas de souci.",
@@ -256,8 +254,6 @@ export const translations = {
     // Home Screen Controls
     minus_one_minute: "-1 minute",
     plus_one_minute: "+1 minute",
-    compact_display: "Compact mode",
-    compact_display_desc: "Tighter spacing and fewer flags on the map.",
     renderer_webgpu: "WebGPU",
     renderer_webgpu_desc: "Default globe renderer. Turn off to go back to WebGL if needed.",
     renderer_webgpu_unsupported: "Unavailable: this browser does not support WebGPU.",
@@ -455,6 +451,22 @@ export const translations = {
     badge_night_owl_desc: "Complete a game between 10 PM and 4 AM.",
     ...trainingTranslations.en,
   },
+};
+
+const displayTranslations = {
+  fr: {
+    compact_display: "Mode compact",
+    compact_display_desc: "Des espacements réduits et moins de drapeaux sur la carte.",
+  },
+  en: {
+    compact_display: "Compact mode",
+    compact_display_desc: "Tighter spacing and fewer flags on the map.",
+  },
+};
+
+export const translations = {
+  fr: { ...coreTranslations.fr, ...displayTranslations.fr },
+  en: { ...coreTranslations.en, ...displayTranslations.en },
 };
 
 /**
