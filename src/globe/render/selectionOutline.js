@@ -1,9 +1,9 @@
 /**
  * Selection outline brick (one for every country, department and state): a coverage
- * mask of the selected feature on a lat/lng grid (1 = inside), sampled bilinearly by the
- * GLSL glitch shader and its TSL twin. The shader turns the mask's 0.5 contour into a
- * line of constant SCREEN width (fwidth), hard-stepped for a crisp pixel look, so the
- * border is equally thin on Monaco, Russia, a département or Antarctica at any zoom/DPR.
+ * mask of the selected feature on a lat/lng grid, converted to a signed distance field.
+ * GLSL and TSL sample a smooth distance ramp around the 0.5 contour, then convert the
+ * distance to screen pixels using the Euclidean gradient (not Manhattan fwidth).
+ * This keeps the crisp, flat border independent of its orientation and local zoom.
  * Polar rows are padded (no ring at the pole) and 360°-wide features wrap seamlessly
  * (no seam line on the antimeridian). Shader inputs: texture + `uSelOutlineBox`
  * (lng0°, lat0°, cell°, 360/cell or 0 when empty) + `uSelOutlinePx` (line width, device px).
@@ -24,9 +24,12 @@ export const OUTLINE_TEX_SIZE = N;
 export const INSIDE_VALUE = 255;
 /** Outline width in CSS px (× renderer pixel ratio → device px, see setSelectionOutlineDpr). */
 export const OUTLINE_CSS_PX = 1.5;
+const coverage = new Uint8Array(N * N);
 const data = new Uint8Array(N * N);
+const distances = new Uint8Array(N * N);
 let tex = null;
 let current = null;
+let currentGeometry = null;
 
 export const selectionOutlineBox = { value: new THREE.Vector4(0, 0, 1, 0) };
 export const selectionOutlinePx = { value: OUTLINE_CSS_PX };
@@ -39,7 +42,7 @@ export function setSelectionOutlineDpr(pixelRatio = 1) {
 export function getSelectionOutlineTexture() {
   if (!tex) {
     tex = new THREE.DataTexture(data, N, N, THREE.RedFormat, THREE.UnsignedByteType);
-    // Bilinear: the shader reads the mask's 0.5 contour as a smooth field.
+    // Bilinear: the shader reads the distance ramp and its 0.5 contour.
     tex.magFilter = tex.minFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
     tex.unpackAlignment = 1;
@@ -146,7 +149,7 @@ function rasterizeMicrostates({ pts, ox, oy, w, h, cell, inside }) {
 }
 
 /** Rasterises `geometry` (GeoJSON, [lng, lat]) into the outline texture. Pure data, testable. */
-export function rasterizeOutline(geometry, out = data) {
+export function rasterizeOutline(geometry, out = coverage) {
   const polys = polysOf(geometry || {}).filter((p) => p?.[0]?.length);
   out.fill(0);
   if (!polys.length) return null;
@@ -167,14 +170,75 @@ export function rasterizeOutline(geometry, out = data) {
   // Monaco or an atoll still shows an amber pixel instead of nothing.
   rasterizeMicrostates({ pts, ox, oy, w, h, cell, inside: out });
 
-  return { ox: ox * cell, oy: oy * cell, cell, period: wraps ? Math.round(360 / cell) : 0 };
+  return { ox: ox * cell, oy: oy * cell, cell, w, h, period: wraps ? Math.round(360 / cell) : 0 };
+}
+
+// Chamfer distance in sixths of a grid cell (orthogonal 6, diagonal 8).
+// Saturate at 16 cells: enough room for derivatives without wasting 8-bit precision.
+const DISTANCE_LIMIT = 96;
+
+function seedDistances(mask, w, h, stride, scratch) {
+  scratch.fill(DISTANCE_LIMIT);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * stride + x;
+      const v = mask[i];
+      if (
+        (x > 0 && mask[i - 1] !== v) ||
+        (x + 1 < w && mask[i + 1] !== v) ||
+        (y > 0 && mask[i - stride] !== v) ||
+        (y + 1 < h && mask[i + stride] !== v)
+      ) {
+        scratch[i] = 3;
+      }
+    }
+  }
+}
+
+function sweepDistances(scratch, w, h, stride, dir) {
+  const xStart = dir === 1 ? 0 : w - 1;
+  const yStart = dir === 1 ? 0 : h - 1;
+  for (let y = yStart; y >= 0 && y < h; y += dir) {
+    for (let x = xStart; x >= 0 && x < w; x += dir) {
+      const i = y * stride + x;
+      const hasX = x - dir >= 0 && x - dir < w;
+      const hasY = y - dir >= 0 && y - dir < h;
+      const hasOtherX = x + dir >= 0 && x + dir < w;
+      const prevRow = i - dir * stride;
+      scratch[i] = Math.min(
+        scratch[i],
+        hasX ? scratch[i - dir] + 6 : DISTANCE_LIMIT,
+        hasY ? scratch[prevRow] + 6 : DISTANCE_LIMIT,
+        hasX && hasY ? scratch[prevRow - dir] + 8 : DISTANCE_LIMIT,
+        hasOtherX && hasY ? scratch[prevRow + dir] + 8 : DISTANCE_LIMIT
+      );
+    }
+  }
+}
+
+/** Encodes signed distance (outside < 128, inside > 127) in a reusable byte texture. */
+export function encodeOutlineDistance(mask, out, w, h, stride = N, scratch = distances) {
+  out.fill(0);
+  seedDistances(mask, w, h, stride, scratch);
+  sweepDistances(scratch, w, h, stride, 1);
+  sweepDistances(scratch, w, h, stride, -1);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * stride + x;
+      const delta = (scratch[i] * 127.5) / DISTANCE_LIMIT;
+      out[i] = Math.round(127.5 + (mask[i] ? delta : -delta));
+    }
+  }
 }
 
 /** Called when a country gets the selection shader; rebuilds only when it changes. */
 export function setSelectionOutline(admin, geometry) {
-  if (!admin || admin === current) return;
+  if (!admin || (admin === current && geometry === currentGeometry)) return;
   current = admin;
-  const box = rasterizeOutline(geometry);
+  currentGeometry = geometry;
+  const box = rasterizeOutline(geometry, coverage);
+  if (box) encodeOutlineDistance(coverage, data, box.w, box.h);
+  else data.fill(0);
   // w: wrap period in cells for circumpolar features, else a large value (no wrap); 0 = empty.
   selectionOutlineBox.value.set(
     box?.ox ?? 0,

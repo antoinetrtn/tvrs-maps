@@ -195,8 +195,8 @@ export const GLITCH_FRAGMENT_BODY = `
   // ignition) glow dim amber in stepped order, border traced in square pixels.
   float isWall = step(0.5, uIsSide);
   // Flat selection (no extrusion): one outline brick for every feature. The coverage
-  // mask (selectionOutline.js) is read bilinearly; its 0.5 contour becomes a hard line of
-  // uSelOutlinePx device pixels via fwidth, so the width is constant on screen.
+  // field (selectionOutline.js) is read bilinearly. Euclidean screen derivatives
+  // give the 0.5 contour a hard, orientation-independent device-pixel width.
   vec2 selDeg = vec2(degrees(atan(sphereDir.x, sphereDir.z)), degrees(sphereLat));
   vec2 selOc = (selDeg - uSelOutlineBox.xy) / uSelOutlineBox.z;
   selOc.x = mod(selOc.x, min(360.0 / uSelOutlineBox.z, uSelOutlineBox.w));
@@ -204,8 +204,9 @@ export const GLITCH_FRAGMENT_BODY = `
   float selInBox = step(0.5, uSelOutlineBox.w) * step(0.0, selOc.x) * step(selOc.x, 1024.0)
     * step(0.0, selOc.y) * step(selOc.y, 1024.0);
   float selMask = texture2D(uSelOutlineMap, selOc / 1024.0).r;
-  float selFw = max(fwidth(selMask), 1e-4);
-  float selEdgeV = step(selMask, 0.5 + selFw * uSelOutlinePx) * selInBox * (1.0 - isWall);
+  float selGradient = max(length(vec2(dFdx(selMask), dFdy(selMask))), 1e-4);
+  float selThreshold = min(0.99, 0.5 + selGradient * uSelOutlinePx);
+  float selEdgeV = step(selMask, selThreshold) * selInBox * (1.0 - isWall);
   float selectIn = clamp((uTime - uSelectStart) / 0.5, 0.0, 1.0);
   float lightProg = (transitionActive > 0.5) ? 1.0 - floor(uFadeProgress * 5.0) / 5.0 : floor(selectIn * 6.0) / 6.0;
   vec2 selUv = vec2(atan(sphereDir.x, sphereDir.z) / 6.2831853 + 0.5, sphereLat / 3.14159265 + 0.5);

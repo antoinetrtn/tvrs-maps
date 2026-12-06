@@ -13,12 +13,13 @@ import {
   cameraPosition,
   clamp,
   cos,
+  dFdx,
+  dFdy,
   dot,
   float,
   floor,
   Fn,
   fract,
-  fwidth,
   If,
   length,
   materialReference,
@@ -243,8 +244,8 @@ function glitchBase(u, lit) {
   const cityOn = isCityPx.mul(step(hash(selCell.add(3.7)), lightProg.mul(1.15).sub(0.15)));
   const wallOn = side.mul(step(hash(floor(fragPx.mul(0.5)).add(7.0)), lightProg.mul(2.0)));
   const wallTone = vec3(1.0, 0.74, 0.3).div(u.uSideShade.max(0.001));
-  // Flat selection (GLSL parity): the shared outline brick — bilinear coverage mask,
-  // 0.5 contour as a hard line of uSelOutlinePx device pixels (constant screen width).
+  // Flat selection (GLSL parity): the shared signed distance field and Euclidean
+  // screen gradient produce a hard, orientation-independent line.
   const box = u.uSelOutlineBox;
   const ocRaw = vec2(atan(sphereDir.x, sphereDir.z).mul(RAD2DEG), sphereLat.mul(RAD2DEG))
     .sub(box.xy)
@@ -257,8 +258,9 @@ function glitchBase(u, lit) {
     .mul(step(0.0, oc.y))
     .mul(step(oc.y, 1024.0));
   const mask = texture(getSelectionOutlineTexture(), oc.div(1024.0)).r;
-  const fw = max(fwidth(mask), 1e-4);
-  const edgeV = step(mask, fw.mul(u.uSelOutlinePx).add(0.5)).mul(inBox).mul(float(1).sub(side));
+  const gradient = max(length(vec2(dFdx(mask), dFdy(mask))), 1e-4);
+  const threshold = min(0.99, gradient.mul(u.uSelOutlinePx).add(0.5));
+  const edgeV = step(mask, threshold).mul(inBox).mul(float(1).sub(side));
   const edgeOn = step(hash(ocCell.add(7.0)), lightProg.mul(2.0));
   const edgeOuter = edgeV.mul(edgeOn);
   const restColor = unfoundRestColor(u, lit, sphereDir, selUv, side);

@@ -81,7 +81,7 @@ jobs:
 
   browser:
     name: Browser smoke tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
@@ -96,10 +96,12 @@ jobs:
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --no-shell chromium
 
-      - name: Test desktop and mobile carousel and Graphite render
-        run: npm run test:e2e -- tests/desktopCarousel.spec.js tests/graphiteNight.spec.js
+      - name: Test desktop and mobile carousel, selection outline, and Graphite render
+        env:
+          DEBUG: pw:browser
+        run: npm run test:e2e -- --workers=1 --retries=0 tests/desktopCarousel.spec.js tests/selectionOutline.spec.js tests/graphiteNight.spec.js
 
       - name: Upload browser report and screenshots
         if: always()

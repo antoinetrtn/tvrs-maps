@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  encodeOutlineDistance,
   INSIDE_VALUE,
   OUTLINE_CSS_PX,
   OUTLINE_TEX_SIZE,
@@ -118,5 +119,52 @@ describe("rasterizeOutline — masque de couverture de la brique contour", () =>
     expect(selectionOutlinePx.value).toBeCloseTo(OUTLINE_CSS_PX * 3);
     setSelectionOutlineDpr(1);
     expect(selectionOutlinePx.value).toBeCloseTo(OUTLINE_CSS_PX);
+  });
+});
+
+describe("signed outline distance field", () => {
+  it("encodes a gradual symmetric ramp on both sides of a straight border", () => {
+    const stride = 40;
+    const mask = new Uint8Array(stride * stride);
+    const field = new Uint8Array(mask.length);
+    for (let y = 0; y < stride; y++) {
+      mask.fill(255, y * stride + 20, (y + 1) * stride);
+    }
+    encodeOutlineDistance(mask, field, stride, stride, stride, new Uint8Array(mask.length));
+    const at = (x) => field[20 * stride + x];
+    expect(at(19)).toBeLessThan(128);
+    expect(at(20)).toBeGreaterThan(127);
+    expect(at(19) + at(20)).toBe(255);
+    expect(at(18)).toBeLessThan(at(19));
+    expect(at(21)).toBeGreaterThan(at(20));
+    expect(at(23) - at(22)).toBeCloseTo(at(22) - at(21), -1);
+    expect(at(0)).toBe(0);
+    expect(at(39)).toBe(255);
+  });
+
+  it("keeps the Brazil interior positive and the Atlantic outside negative", () => {
+    const mask = new Uint8Array(N * N);
+    const field = new Uint8Array(N * N);
+    const box = rasterizeOutline(geo("Brazil"), mask);
+    encodeOutlineDistance(mask, field, box.w, box.h);
+    expect(maskAt(field, box, -52, -10)).toBe(255);
+    expect(maskAt(field, box, -36, 0)).toBe(0);
+    expect(field.some((v) => v > 128 && v < 255)).toBe(true);
+    expect(field.some((v) => v > 0 && v < 128)).toBe(true);
+  });
+
+  it("does not create a false outline at the padded Antarctic pole", () => {
+    const mask = new Uint8Array(N * N);
+    const field = new Uint8Array(N * N);
+    const box = rasterizeOutline(geo("Antarctica"), mask);
+    encodeOutlineDistance(mask, field, box.w, box.h);
+    for (const lng of [-179.9, -90, 0, 90, 179.9]) {
+      // Real coastlines may lie within the 16-cell distance band. The pole itself
+      // must stay deep inside; padding must not introduce a new zero crossing.
+      const pole = maskAt(field, box, lng, -89.9);
+      const padded = maskAt(field, box, lng, -90.5);
+      expect(pole).toBeGreaterThan(220);
+      expect(padded).toBeGreaterThanOrEqual(pole);
+    }
   });
 });
