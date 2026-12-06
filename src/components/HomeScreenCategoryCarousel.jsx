@@ -146,16 +146,17 @@ function useWalletWheel(stageRef, goToNext, goToPrev, exiting) {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || exiting) return undefined;
-    const desktop = window.matchMedia(DESKTOP_MEDIA);
+    const desktop = window.matchMedia?.(DESKTOP_MEDIA);
     let lastWheel = 0;
     let distance = 0;
     let advanced = false;
 
     const onWheel = (event) => {
-      if (!desktop.matches || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+      if (!desktop?.matches || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
         return;
       }
       event.preventDefault();
+      // Let trackpad momentum settle before advancing another card.
       if (event.timeStamp - lastWheel > 180) {
         distance = 0;
         advanced = false;
@@ -297,7 +298,7 @@ const HomeScreenCategoryCarousel = ({
         className="deck-stage"
         ref={stageRef}
         onPointerDown={(event) => {
-          if (!window.matchMedia(DESKTOP_MEDIA).matches) handlePointerDown(event);
+          if (!window.matchMedia?.(DESKTOP_MEDIA)?.matches) handlePointerDown(event);
         }}
       >
         {gameModesCarousel.map((modeItem, idx) => (
