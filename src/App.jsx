@@ -20,6 +20,7 @@ import { useTranslation } from "./config/i18n";
 import { countryDataMap } from "./data/gameData";
 import PerfSwitchOverlay from "./dev/PerfSwitchOverlay";
 import { markHomeModeSwitch } from "./dev/perfSwitchTracker";
+import { useGlobePrefs } from "./globe/globePrefs";
 import useAchievementToasts from "./hooks/useAchievementToasts.jsx";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useCountrySelectHandler } from "./hooks/useCountrySelectHandler";
@@ -51,6 +52,7 @@ const AuthModal = React.lazy(() => import("./components/AuthModal.jsx"));
 const ConfirmationModal = React.lazy(() => import("./components/ConfirmationModal.jsx"));
 
 function App() {
+  const { compact } = useGlobePrefs();
   const [currentScreen, setCurrentScreen] = useState("home");
   const { showHome, homeExiting } = useScreenExit(currentScreen, EXIT_MS);
 
@@ -410,6 +412,8 @@ function App() {
   return (
     <div
       className={`app-container ${isScreenGlitching ? "glitch-active" : ""} ${isPanelOpen ? "data-panel-open" : ""}`}
+      data-display-density={compact === "on" ? "compact" : undefined}
+      data-display-screen={isHomeScreenActive ? "home" : "game"}
       style={appStyle}
     >
       {(panicActive || lifeLostFlash) && (

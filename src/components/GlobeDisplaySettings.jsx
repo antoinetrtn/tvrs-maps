@@ -26,14 +26,23 @@ const GlobeDisplaySettings = ({ t }) => {
   }
 
   return (
-    <SettingsRow label={t("renderer_webgpu")} description={visibleDesc} srDescription={srDesc}>
-      <Switch
-        checked={isWebGPU}
-        disabled={!supported || forced}
-        onChange={(on) => setGlobePref("renderer", on ? "webgpu" : "webgl")}
-        label={t("renderer_webgpu")}
-      />
-    </SettingsRow>
+    <>
+      <SettingsRow label={t("renderer_webgpu")} description={visibleDesc} srDescription={srDesc}>
+        <Switch
+          checked={isWebGPU}
+          disabled={!supported || forced}
+          onChange={(on) => setGlobePref("renderer", on ? "webgpu" : "webgl")}
+          label={t("renderer_webgpu")}
+        />
+      </SettingsRow>
+      <SettingsRow label={t("compact_display")} description={t("compact_display_desc")}>
+        <Switch
+          checked={prefs.compact === "on"}
+          onChange={(on) => setGlobePref("compact", on ? "on" : "off")}
+          label={t("compact_display")}
+        />
+      </SettingsRow>
+    </>
   );
 };
 

@@ -19,7 +19,7 @@ function buildGlobeLabelFlagHtml(
   const scaleVar = prominent
     ? "var(--globe-flag-scale, 1.15)"
     : "var(--globe-flag-scale, var(--ui-scale, 1))";
-  return `<img src="/flags/${iso2.toLowerCase()}.svg" alt="" class="globe-label-flag${flagClass}" width="${w}" height="${h}" style="width:calc(${w}px * ${scaleVar});height:calc(${h}px * ${scaleVar});object-fit:cover;border-radius:var(--radius-sm);border:1px solid color-mix(in srgb, var(--text-main) 22%, transparent);flex-shrink:0;display:block;" />`;
+  return `<img src="/flags/${iso2.toLowerCase()}.svg" alt="" class="globe-label-flag${flagClass}" width="${w}" height="${h}" style="width:calc(${w}px * ${scaleVar});height:calc(${h}px * ${scaleVar});object-fit:cover;border-radius:var(--radius-sm);border:1px solid color-mix(in srgb, var(--text-main) 22%, transparent);flex-shrink:0;" />`;
 }
 
 function getLabelTextDimensions({ isFoundMinimized, isRegionalTag }) {

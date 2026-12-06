@@ -8,12 +8,14 @@ import { useSyncExternalStore } from "react";
 
 export const GLOBE_PREF_KEYS = {
   renderer: "tvrs-globe-renderer",
+  compact: "tvrs-compact-display",
 };
 const ALLOWED = {
   renderer: ["webgl", "webgpu"],
+  compact: ["off", "on"],
 };
 // renderer: null = no choice yet (VITE_GLOBE_RENDERER, then WebGPU when usable).
-const DEFAULTS = { renderer: null };
+const DEFAULTS = { renderer: null, compact: "off" };
 
 function readStored(name) {
   try {
@@ -28,7 +30,7 @@ function readStored(name) {
 // inside the globe.gl deps (via the three-render-objects shim) and both copies
 // must see the same choice.
 const holder = (globalThis.__TVRS_GLOBE_PREFS__ ||= {
-  state: { renderer: readStored("renderer") },
+  state: { renderer: readStored("renderer"), compact: readStored("compact") },
 });
 const listeners = new Set();
 
