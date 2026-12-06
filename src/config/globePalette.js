@@ -5,6 +5,15 @@
  */
 import { ACCENT } from "./accentPresets.js";
 
+/** Graphite 03, approved from the Night Render Lab prototype. Display-space sRGB. */
+export const GRAPHITE_NIGHT = Object.freeze({
+  ocean: "#101114",
+  land: "#3b3e43",
+  border: "#92969b",
+  selected: "#493c2b",
+  selectedBorder: "#f2ca83",
+});
+
 const INK = "#07060a";
 const REGIONS = [
   "Europe",
@@ -79,7 +88,7 @@ const buildGlobePalette = () => {
   return {
     accent,
     paper,
-    ocean: mixHex(INK, accent, 0.02),
+    ocean: GRAPHITE_NIGHT.ocean,
     land: Object.fromEntries(REGIONS.map((region, i) => [region, land[i]])),
     label: Object.fromEntries(REGIONS.map((region, i) => [region, label[i]])),
     graticule: mixHex(INK, accent, mixForLuminance(accent, 0.12)),

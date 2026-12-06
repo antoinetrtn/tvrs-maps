@@ -40,7 +40,7 @@ export default defineConfig({
     })),
     ...viewports.map(([name, device]) => ({
       name: `${name}-webgpu`,
-      testMatch: "**/selectionOutline.spec.js",
+      testMatch: ["**/selectionOutline.spec.js", "**/graphiteNight.spec.js"],
       use: { ...devices[device], channel: "chromium", launchOptions: { args: webgpuArgs } },
     })),
   ],

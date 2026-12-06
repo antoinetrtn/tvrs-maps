@@ -40,6 +40,7 @@ import {
   vec4,
 } from "three/tsl";
 
+import { graphiteRgb } from "../../../config/graphiteNight";
 import { getBiomeTexture } from "../biomeTexture";
 import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { DISCOVERY } from "../discoveryTimeline";
@@ -55,7 +56,6 @@ import {
   BLACKOUT_TINT_RGB,
   SELECT_EDGE_RGB_VALUE,
   SELECT_HALO_ALPHA_VALUE,
-  SELECT_LAND_TINT_RGB,
   SELECT_PULSE_S_VALUE,
   SELECT_PULSE_STEPS_VALUE,
 } from "../selectionStyle";
@@ -71,7 +71,6 @@ import { fromDisplay, hash, litDisplayColor, mirrorUniform } from "./tslCommon";
 const PI = 3.14159;
 const CITY_AMBER = vec3(...SELECT_CITY_AMBER_RGB);
 const EDGE_RGB = vec3(...SELECT_EDGE_RGB_VALUE);
-const LAND_TINT = vec3(...SELECT_LAND_TINT_RGB);
 const RAD2DEG = 57.29577951;
 
 let sharedNodes = null;
@@ -266,13 +265,7 @@ function glitchBase(u, lit) {
   const edgeOuter = edgeV.mul(edgeOn);
   const restColor = unfoundRestColor(u, lit, sphereDir, selUv, side);
   const restBlackout = float(1).sub(u.uShowcaseLights).mul(float(1).sub(u.uIsRegionalMode));
-  const biomeSample = texture(getBiomeTexture(), selUv);
-  const biomeAllowed = biomeSample.a.mul(float(1).sub(side));
-  const selNight = mix(
-    vec3(dot(lit, vec3(0.299, 0.587, 0.114))).mul(LAND_TINT),
-    biomeSample.rgb.mul(0.3),
-    biomeAllowed.mul(0.34)
-  );
+  const selNight = vec3(...graphiteRgb("selected"));
   const selLand = mix(restColor, selNight, restBlackout);
   const staticVec = mix(
     mix(mix(lit, selLand, float(1).sub(side)), wallTone, wallOn),
@@ -281,7 +274,11 @@ function glitchBase(u, lit) {
   );
   const foundRestingColor = vec3(0.48, 0.34, 0.15);
 
-  const finalStatic = mix(staticVec, EDGE_RGB, edgeOuter);
+  const finalStatic = mix(
+    staticVec,
+    mix(EDGE_RGB, vec3(...graphiteRgb("selectedBorder")), restBlackout),
+    edgeOuter
+  );
   const finalColor = vec3(finalStatic).toVar();
   If(on(u.uIsError), () => {
     finalColor.assign(errorEffect(time, blockUv, positionWorld));
@@ -336,7 +333,7 @@ function unfoundRestColor(u, lit, sphereDir, selUv, side) {
   const biomeShown = max(showcase, regional);
   const hinted = mix(baseRest, biomeTone.mul(0.3), restBlackout.mul(biomeAllowed).mul(0.34));
   const revealed = mix(hinted, biomeLand, biomeShown.mul(biomeAllowed).mul(0.92));
-  return applyPaintedTerrain(revealed, {
+  return applyPaintedTerrain(mix(revealed, vec3(...graphiteRgb("land")), restBlackout), {
     cartUv: selUv,
     ndv,
     ghostMask: capMask,

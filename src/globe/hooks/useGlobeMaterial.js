@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 
 import { getThemeColors } from "../../config/designSystem";
+import { graphiteGlsl } from "../../config/graphiteNight";
 import { GLSL_BAYER_4X4_FN } from "../render/globeShaders";
 import { polygonGlitchUniforms } from "../render/polygonGlitchShader";
 import { blackoutOceanOutputNode, createStandardMaterial } from "../render/webgpu/surfaceNodes";
@@ -119,7 +120,7 @@ const applyBlackoutOceanShader = (shader) => {
       vec3 graticuleColor = mix(vec3(0.55, 0.65, 0.75), uRimColor, 0.45);
       vec3 graticuleRgb = graticuleColor * (specialDither * (0.07 + uRimStrength * 0.28));
 
-      gl_FragColor.rgb += waveRgb + graticuleRgb;
+      gl_FragColor.rgb = ${graphiteGlsl("ocean")} + waveRgb + graticuleRgb;
       `
     )}
   `;
