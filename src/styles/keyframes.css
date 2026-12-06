@@ -167,6 +167,17 @@
 }
 
 /* — from src/components/HomeScreenCategoryCarousel.css — */
+@keyframes wallet-card-enter {
+  from {
+    transform: translateY(4px);
+    opacity: 0.88;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 @keyframes atlasDeckIn {
   from {
     opacity: 0;

@@ -248,10 +248,10 @@
 
 @media (min-width: 769px) {
   .ui-icon-btn--deck-arrow {
-    width: 100%;
+    width: auto;
     height: var(--control-md);
     min-width: var(--control-md);
-    padding-inline: var(--spacing-sm);
+    padding-inline: var(--spacing-md);
     gap: var(--spacing-xs);
     display: flex;
     align-items: center;
