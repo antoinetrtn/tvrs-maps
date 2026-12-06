@@ -35,7 +35,9 @@ describe("no realtime directional sun (perf path)", () => {
   it("drops ocean sun multiplier from WebGL ocean material", () => {
     const ocean = readSrc("../globe/hooks/useGlobeMaterial.js");
     expect(ocean).not.toMatch(/uSunDir|oceanSunMod|sunNdotL/);
-    expect(ocean).toContain("gl_FragColor.rgb += waveRgb + graticuleRgb;");
+    expect(ocean).toContain(
+      'gl_FragColor.rgb = ${graphiteGlsl("ocean")} + waveRgb + graticuleRgb;'
+    );
     expect(ocean).not.toContain("gl_FragColor.rgb *= oceanSunMod");
   });
 
@@ -46,7 +48,9 @@ describe("no realtime directional sun (perf path)", () => {
     const ocean = readSrc("../globe/render/webgpu/oceanNodes.js");
     expect(surface).not.toMatch(/sunNodes|landSunMods|getSunDirNode|sunLightMod|cityDayAtten/);
     expect(ocean).not.toMatch(/sunNodes|oceanSunMultiplier|getOceanSunDirNode|oceanSunMod/);
-    expect(ocean).toContain("litDisplayColor().add(waveRgb).add(graticuleRgb)");
+    expect(ocean).toMatch(
+      /vec3\(\.\.\.graphiteRgb\("ocean"\)\)\s*\.add\(waveRgb\)\s*\.add\(graticuleRgb\)/
+    );
   });
 
   it("keeps PR301 restored city amber character (not the aggressive PR298 dim path)", () => {

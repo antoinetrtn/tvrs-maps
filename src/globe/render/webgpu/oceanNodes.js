@@ -32,8 +32,9 @@ import {
   vec3,
 } from "three/tsl";
 
+import { graphiteRgb } from "../../../config/graphiteNight";
 import { polygonGlitchUniforms } from "../polygonGlitchShader";
-import { bayer4x4, displayOutput, hash, litDisplayColor, mirrorUniform } from "./tslCommon";
+import { bayer4x4, displayOutput, hash, mirrorUniform } from "./tslCommon";
 
 let oceanTimeNode = null;
 
@@ -137,6 +138,10 @@ export function blackoutOceanOutputNode(
       specialDither.mul(float(rimStrength).mul(0.28).add(0.07))
     );
 
-    return displayOutput(litDisplayColor().add(waveRgb).add(graticuleRgb));
+    return displayOutput(
+      vec3(...graphiteRgb("ocean"))
+        .add(waveRgb)
+        .add(graticuleRgb)
+    );
   })();
 }

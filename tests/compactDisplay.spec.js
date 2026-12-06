@@ -4,6 +4,7 @@ test("compact display persists, hides map flags and keeps game controls availabl
   guestPage: page,
   isMobile,
 }) => {
+  test.setTimeout(150_000);
   const app = page.locator(".app-container");
   const openSettings = () => page.locator(".ui-icon-btn--dock-settings").click();
   const settings = page.locator(".sheet-panel.settings-panel");

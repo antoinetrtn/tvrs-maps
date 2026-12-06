@@ -31,6 +31,7 @@ import {
 } from "three/tsl";
 import { MeshPhongNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
 
+import { graphiteRgb } from "../../../config/graphiteNight";
 import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { isGlobeWebGPU } from "../globeRendererFlag";
 import { polygonGlitchUniforms } from "../polygonGlitchShader";
@@ -354,7 +355,8 @@ export function countryGrainOutputNode(isGhostCountry = false) {
       uShowcaseNode: showcaseLand,
       uRegionalNode,
     });
-    const { landSurface, baseLit } = revealLand(paletteLand, ign.landMask, isAwakenedCap, {
+    const graphiteLand = mix(paletteLand, vec3(...graphiteRgb("land")), blackoutAmt);
+    const { landSurface, baseLit } = revealLand(graphiteLand, ign.landMask, isAwakenedCap, {
       parallelLine,
       crossTick,
       rimSheen,

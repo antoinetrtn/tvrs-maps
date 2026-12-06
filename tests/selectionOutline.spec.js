@@ -1,23 +1,4 @@
-import { expect, openLearnPanel, showMode, test } from "./helpers/fixtures.js";
-
-async function activeRenderer(page) {
-  return page.evaluate(async () => {
-    const renderer = window.__TVRS_GLOBE_EL__?.renderer();
-    if (!renderer?.domElement.isConnected) return null;
-    if (renderer.isWebGPURenderer && renderer.hasInitialized()) {
-      if (renderer.backend.isWebGLBackend) return "webgl-fallback";
-      if (renderer.backend.isWebGPUBackend && renderer.backend.device) {
-        const lost = await Promise.race([
-          renderer.backend.device.lost.then(() => true),
-          new Promise((resolve) => setTimeout(resolve, 0, false)),
-        ]);
-        return lost ? "webgpu-device-lost" : "webgpu";
-      }
-    }
-    if (renderer.isWebGLRenderer && !renderer.getContext().isContextLost()) return "webgl";
-    return null;
-  });
-}
+import { activeRenderer, expect, openLearnPanel, showMode, test } from "./helpers/fixtures.js";
 
 function altitude(page) {
   return page.evaluate(() => window.__TVRS_GLOBE_EL__.pointOfView().altitude);
