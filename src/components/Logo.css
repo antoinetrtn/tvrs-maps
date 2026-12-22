@@ -1,59 +1,11 @@
-.logo-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-style: preserve-3d;
-  will-change: transform;
-  container-type: inline-size;
-}
-
-.logo-wrapper {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.main-logo-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  color: var(--text-main);
-}
-
-.variant-pixel .main-logo-svg,
-.logo-container:not(.variant-vector) .main-logo-svg {
-  image-rendering: pixelated;
-  shape-rendering: crispEdges;
-}
-
-/* Sizes */
 .logo-container.small {
   width: 64px;
-  height: 48px;
+  height: auto;
 }
 .logo-container.medium {
   width: 140px;
-  height: 105px;
+  height: auto;
 }
-
-@media (max-width: 768px) {
-  .logo-container {
-    transform-style: flat;
-  }
-}
-
-/* Effects */
-@media (hover: hover) {
-  .logo-container:hover .main-logo-svg {
-    filter: brightness(1.1);
-  }
-}
-
-/* Bouncy effect for Desktop HUD Logo */
 .hud-logo-clickable {
   transition: transform var(--dur-slow) var(--steps-snap);
   display: flex;
@@ -61,66 +13,10 @@
   justify-content: center;
 }
 
-@media (hover: hover) {
-  .hud-logo-clickable:hover {
-    transform: scale(1.15);
-  }
+.hud-logo-clickable:hover {
+  transform: scale(1.15);
 }
 
 .hud-logo-clickable:active {
   transform: scale(0.95);
-}
-
-/* Star Twinkle Animations - ALWAYS BLINKING */
-.logo-stars .star {
-  opacity: 0.2;
-  fill: currentColor;
-  animation: pixel-star-twinkle var(--dur-ambient-slow) steps(2, start) infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.variant-vector .logo-stars .star {
-  animation: twinkle-goat var(--dur-ambient-slow) infinite ease-in-out;
-}
-
-.star-2 {
-  animation-delay: calc(var(--dur-step) * 2);
-}
-.star-3 {
-  animation-delay: calc(var(--dur-step) * 12);
-}
-.star-4 {
-  animation-delay: calc(var(--dur-step) * 8);
-}
-.star-5 {
-  animation-delay: calc(var(--dur-step) * 21);
-}
-.star-6 {
-  animation-delay: calc(var(--dur-step) * 5);
-}
-.star-7 {
-  animation-delay: calc(var(--dur-step) * 15);
-}
-.star-8 {
-  animation-delay: calc(var(--dur-step) * 9);
-}
-.star-9 {
-  animation-delay: calc(var(--dur-step) * 18);
-}
-.star-10 {
-  animation-delay: calc(var(--dur-step) * 24);
-}
-.star-11 {
-  animation-delay: calc(var(--dur-step) * 3);
-}
-.star-12 {
-  animation-delay: calc(var(--dur-step) * 14);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logo-stars .star {
-    animation: none;
-    opacity: 0.5;
-  }
 }

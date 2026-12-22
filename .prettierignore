@@ -5,3 +5,4 @@ test-results
 supabase
 *.md
 package-lock.json
+public/charte/

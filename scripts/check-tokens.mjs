@@ -95,7 +95,7 @@ const parseDeclarations = (body) => {
 const normalize = (value) => String(value).replace(/\s+/g, "").toLowerCase();
 
 // ---- Collect sources ------------------------------------------------------
-const cssFiles = walk(SRC_DIR, [".css"]);
+const cssFiles = [...walk(SRC_DIR, [".css"]), join(SRC_DIR, "../public/charte/tvrs.css")];
 const jsFiles = walk(SRC_DIR, [".js", ".jsx"]);
 
 const cssDefined = new Set();

@@ -1,24 +1,23 @@
 :root {
-  /* COLORS - Core (unified nocturnal theme — keep in sync with THEME.dark in
-     src/config/designSystem.js so first paint matches before React mounts) */
-  --bg-color: #0e1116;
+  /* TVRS controls the UI. The geographic palettes stay in designSystem.js. */
+  --bg-color: var(--tvrs-paper);
   --black: #0e1116;
-  --text-main: #ede6d6;
-  --text-muted: #8f948f;
-  --text-inverse: #0e1116;
+  --text-main: var(--tvrs-ink);
+  --text-muted: var(--tvrs-muted);
+  --text-inverse: var(--tvrs-paper);
 
   /* COLORS - Semantic */
-  /* Accent = ACCENT (bone, src/config/accentPresets.js) */
-  --accent: #e6dccb;
-  --accent-hover: #f4eee3;
-  --accent-soft: rgba(230, 220, 203, 0.16);
-  --accent-contrast: #0e1116;
-  --accent-glow: #e6dccb;
+  /* Interface accent, independent of the globe selection palette. */
+  --accent: var(--tvrs-blue);
+  --accent-hover: var(--tvrs-hover);
+  --accent-soft: var(--tvrs-wash);
+  --accent-contrast: var(--tvrs-reverse);
+  --accent-glow: var(--tvrs-blue);
 
   --success: #7fa36b;
   --success-soft: rgba(127, 163, 107, 0.14);
 
-  --gold: #e6dccb;
+  --gold: var(--tvrs-blue);
 
   --warning: #e08a3c;
   --warning-soft: rgba(224, 138, 60, 0.12);
@@ -34,26 +33,30 @@
   --glitch-cyan: rgba(0, 240, 255, 0.6);
   --glitch-cyan-soft: rgba(0, 240, 255, 0.5);
   --scanline-color: rgba(255, 255, 255, 0.05);
-  --home-card-bg: rgba(22, 27, 34, 0.96);
+  --home-card-bg: var(--tvrs-paper);
   --home-scanline: rgba(0, 0, 0, 0.22);
 
-  /* GLASSMORPHISM */
-  --glass-bg: rgba(22, 27, 34, 0.94);
-  --glass-border: rgba(237, 230, 214, 0.14);
-  --glass-border-strong: rgba(237, 230, 214, 0.26);
-  --glass-hover: rgba(237, 230, 214, 0.07);
-  --glass-shadow: 0 8px 24px rgba(5, 7, 10, 0.55);
-  --glass-shadow-strong: 0 12px 32px rgba(5, 7, 10, 0.55);
-  --glass-shadow-drag: 0 20px 48px rgba(5, 7, 10, 0.6);
-  --glass-blur: blur(4px);
-  --glass-blur-compact: blur(3px);
-  --overlay-bg: rgba(14, 17, 22, 0.85);
+  /* Panels */
+  --highlight: var(--tvrs-wash);
+  --subtle-tint: var(--tvrs-wash);
+  --selection-highlight: var(--tvrs-blue);
+  --bg-elevated: var(--tvrs-paper);
+  --glass-bg: var(--tvrs-paper);
+  --glass-border: var(--tvrs-line);
+  --glass-border-strong: var(--tvrs-ink);
+  --glass-hover: var(--tvrs-wash);
+  --glass-shadow: none;
+  --glass-shadow-strong: none;
+  --glass-shadow-drag: none;
+  --glass-blur: none;
+  --glass-blur-compact: none;
+  --overlay-bg: var(--tvrs-shade);
   --settings-backdrop-bg: rgba(0, 0, 0, 0.45);
-  --modal-header-bg: rgba(22, 27, 34, 0.92);
+  --modal-header-bg: var(--tvrs-paper);
 
   /* DESIGN SYSTEM TOKENS */
-  --radius-sm: 4px;
-  --radius-md: calc(var(--radius-sm) + var(--spacing-xs));
+  --radius-sm: 0px;
+  --radius-md: 0px;
   --radius-lg: calc(var(--radius-md) + var(--spacing-xs) * 1.5);
 
   --spacing-xxs: 2px;
@@ -64,10 +67,8 @@
   --spacing-lg: 24px;
   --spacing-xl: 32px;
 
-  --font-main: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  /* Display face for headings, scores, timers and large numerals */
-  --font-display:
-    "Bitcount Single", "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-main: var(--tvrs-text);
+  --font-display: var(--tvrs-mono);
 
   /* TYPOGRAPHY SCALE — canonical steps (keep in sync with STYLE_TOKENS.fontSize
      in designSystem.js). Off-scale sizes still hardcoded in component sheets
@@ -111,10 +112,7 @@
   --xp-success-bg: rgba(127, 163, 107, 0.1);
   --xp-success-border: rgba(127, 163, 107, 0.3);
 
-  /* ELEVATION — themed shadows for floating surfaces.
-     --shadow-card: carousel deck cards (dark keeps the historical opaque black
-     shadow that masks the globe behind the stack). */
-  --shadow-card: 0 12px 28px rgba(5, 7, 10, 0.7);
+  --shadow-card: none;
 }
 
 /* Visible keyboard focus (mouse/touch clicks keep a clean look via :focus-visible).
