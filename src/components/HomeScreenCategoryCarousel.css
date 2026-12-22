@@ -58,35 +58,6 @@
   cursor: grabbing;
 }
 
-/* Atlas plate: faint orthogonal graticule + mode-tinted radial gradient */
-.card-plate-pattern {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  z-index: var(--z-raised);
-  background:
-    radial-gradient(
-      circle at 86% 24%,
-      color-mix(in srgb, var(--card-mode-accent, var(--accent)) 16%, transparent) 0%,
-      transparent 58%
-    ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--card-mode-accent, var(--text-main)) 6%, transparent) 0 1px,
-      transparent 1px 32px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--card-mode-accent, var(--text-main)) 6%, transparent) 0 1px,
-      transparent 1px 32px
-    );
-}
-
-.card-plate-pattern::after {
-  content: none;
-}
-
 .card-plate-meta {
   font-family: var(--font-display);
   display: flex;
@@ -176,57 +147,48 @@
   margin-top: auto;
 }
 
-/* Dots Row - Pixel Squares */
+/* Index des planches, directement accessible au clavier et au toucher. */
 .deck-dots-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-md);
   width: 100%;
 }
-
+.home-stage-container .deck-dots-row {
+  margin: 0;
+  gap: 0;
+  padding-inline: 0;
+  background: var(--tvrs-paper);
+}
 .deck-dot {
-  position: relative;
-  width: 6px;
-  height: 6px;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
-  opacity: 0.7;
-  border: none;
-  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: var(--tvrs-target);
+  height: var(--tvrs-target);
   padding: 0;
-  box-shadow: none;
-  transition:
-    width var(--dur-fast) var(--steps-snap),
-    background var(--dur-fast) linear,
-    opacity var(--dur-fast) linear;
+  border: 0;
+  background: none;
+  color: var(--tvrs-blue);
+  font: 1rem var(--tvrs-mono);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
-
-.deck-dot::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  min-width: var(--control-md);
-  min-height: var(--control-md);
-}
-
-.deck-dot:hover {
-  opacity: 0.9;
-  background: var(--text-main);
-}
-
 .deck-dot.active {
-  width: 16px;
-  height: 6px;
-  border-radius: 0;
-  background: var(--text-main);
-  opacity: 1;
-  box-shadow: none;
+  color: var(--tvrs-reverse);
+  background: var(--tvrs-blue);
+  text-decoration: none;
+  font-style: italic;
 }
-
+.deck-dot:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .deck-dot:not(.active):hover {
+    background: var(--tvrs-wash);
+  }
+}
 @media (max-width: 768px) {
   .cards-deck-wrapper {
     max-width: 100%;
@@ -253,16 +215,134 @@
     width: 60px;
   }
 
-  .deck-dots-row {
-    margin-top: var(--spacing-md);
+  .home-stage-container .deck-dots-row {
+    margin-bottom: var(--spacing-ms);
+    width: fit-content;
   }
 }
 
+/* La planche active se lit de haut en bas, du numéro aux trois actions. */
+.home-stage-container .ui-card--mode-deck.is-top-card {
+  background: var(--tvrs-paper);
+  border: var(--tvrs-rule);
+  box-shadow: none;
+  justify-content: space-between;
+  padding: 0;
+}
+.home-stage-container .card-content {
+  padding: var(--spacing-md) var(--spacing-lg) 0;
+  gap: var(--spacing-sm);
+}
+.home-stage-container .card-plate-meta {
+  font: 0.875rem/1.2 var(--tvrs-mono);
+  color: var(--tvrs-ink);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--tvrs-line);
+}
+.home-stage-container .card-plate-count,
+.home-stage-container .card-plate-number {
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  letter-spacing: 0;
+  background: none;
+}
 .home-stage-container .card-title {
   font-family: var(--tvrs-text);
+  font-size: clamp(2.15rem, 3.2vw, 3rem);
+  font-style: italic;
   font-weight: 400;
+  line-height: 1;
+  white-space: normal;
+  text-wrap: balance;
+  color: var(--tvrs-ink);
+}
+.home-stage-container .card-header-row {
+  min-height: 4.7rem;
+}
+.home-stage-container .card-mode-icon {
+  color: var(--tvrs-blue);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.home-stage-container .card-desc.desktop-reveal {
+  margin: 0;
+  font: 1rem/1.15 var(--tvrs-text);
+  color: var(--tvrs-muted);
+}
+.home-stage-container .card-actions {
+  width: 100%;
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border-top: var(--tvrs-rule);
+}
+.home-stage-container .card-actions .ui-btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: var(--tvrs-target);
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tvrs-blue);
+  font: 1.15rem/1 var(--tvrs-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home-stage-container .card-actions .ui-btn + .ui-btn {
+  border-left: var(--tvrs-rule);
+}
+.home-stage-container .card-actions .ui-btn--cta {
+  color: var(--tvrs-reverse);
+  background: var(--tvrs-blue);
   font-style: italic;
 }
-.home-stage-container .card-plate-number {
-  color: var(--accent);
+.home-stage-container .card-actions .ui-btn span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: inherit;
+}
+.home-stage-container .card-actions svg {
+  display: none;
+}
+@media (hover: hover) {
+  .home-stage-container .card-actions .ui-btn:hover:not(:disabled) {
+    background: var(--tvrs-ink);
+    color: var(--tvrs-paper);
+    transform: none;
+  }
+}
+.home-stage-container .card-actions .ui-btn:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: -4px;
+}
+@media (max-width: 768px) {
+  .home-stage-container .card-content {
+    padding: var(--spacing-ms) var(--spacing-md) 0;
+  }
+  .home-stage-container .card-title {
+    font-size: 1.95rem;
+  }
+  .home-stage-container .card-actions .ui-btn {
+    font-size: 1rem;
+  }
+  .home-stage-container .deck-stage {
+    height: 198px;
+    width: min(100%, 368px);
+  }
+  .home-stage-container .deck-stage .ui-card--mode-deck {
+    width: 90%;
+    height: 166px;
+    top: 16px;
+  }
 }

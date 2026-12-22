@@ -102,7 +102,7 @@ const HomeScreen = ({
         inert={exiting ? "" : undefined}
         aria-hidden={exiting ? "true" : undefined}
       >
-        <header className="home-hero">
+        <header className="home-hero tvrs-bar">
           <div className="home-hero-brand">
             <a
               className="home-tvrs"
@@ -111,10 +111,10 @@ const HomeScreen = ({
             >
               <Logo size="medium" className="home-hero-logo" />
             </a>
-            <tvrs-mode key={lang} lang={lang} />
           </div>
-          <h1 className="home-hero-title tvrs-title">{hero.title}</h1>
-          <p className="home-hero-sub sr-only">{hero.sub}</p>
+          <h1 className="home-hero-title tvrs-title">Maps</h1>
+          <p className="home-hero-sub">{hero.title}</p>
+          <p className="sr-only">{hero.sub}</p>
         </header>
         <div className="home-stage-container">
           <HomeScreenCategoryCarousel
@@ -129,7 +129,7 @@ const HomeScreen = ({
           />
         </div>
 
-        <div className="home-bottom-right" role="toolbar" aria-label={t("settings")}>
+        <div className="home-bottom-right tvrs-bar" role="toolbar" aria-label={t("settings")}>
           <GlassIconButton
             look={["dock-segment", "dock-podium"]}
             onClick={(e) => {
