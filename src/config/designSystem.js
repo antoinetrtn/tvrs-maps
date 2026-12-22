@@ -7,38 +7,15 @@
 // ==========================================
 // 1. DESIGN TOKENS (Base values)
 // ==========================================
-//
-// --- Radius scale & concentric rule ---
-//
-// The radius scale follows a *concentric* model:
-//   outerRadius = innerRadius + padding
-//
-// This keeps nested borders visually parallel. Each tier is built
-// from the previous one plus a spacing increment.
-//
-//   sm  =  4px  — Atomic elements: buttons, inputs, tags, badges.
-//                  This is the default "boxy" radius used across
-//                  the GameHUD and all interactive controls.
-//   md  =  8px  — Containers & cards that wrap `sm` children with
-//                  ~4px (spacing-xs) padding. Settings toggles,
-//                  modals, panels, game-mode buttons.
-//   lg  = 14px  — Reserved / exceptional: only for containers that
-//                  wrap `md` children with extra spacing. Rarely
-//                  needed in practice.
-//   full= 9999px — Circles (gauges, spinners) and thin progress
-//                  bars only.
-//
-// When choosing a radius, always check the element's parent
-// padding so the rule  inner + padding ≈ outer  holds.
-// ==========================================
+// Square controls and panels follow the TVRS rules. Large shapes retain a small inset.
 
 import { ACCENT_OVERRIDES } from "./accentPresets.js";
 import { GLOBE_PALETTE } from "./globePalette.js";
 
 const STYLE_TOKENS = {
   radius: {
-    sm: "4px",
-    md: "calc(var(--radius-sm) + var(--spacing-xs))",
+    sm: "0px",
+    md: "0px",
     lg: "calc(var(--radius-md) + var(--spacing-xs) * 1.5)",
   },
   spacing: {
@@ -86,7 +63,7 @@ const STYLE_TOKENS = {
 // 2. CORE THEMES
 // ==========================================
 
-// Unified nocturnal palette. KEEP IN SYNC with :root in src/index.css (first-paint mirror).
+// Nocturnal canvas palette. UI tokens live in index.css and the shared TVRS stylesheet.
 const THEME = {
   dark: {
     bg: "#0e1116",
@@ -243,6 +220,7 @@ const buildColors = (settings, locked = null) => ({
 /** Globe colours (polygons, ocean, glow, graticule) for the unified theme. */
 export const getThemeColors = () => buildColors(GLOBE_ONLY_SETTINGS, GLOBE_LOCKED_COLORS);
 
+// Leave interface colours in CSS so a change of mode also reaches portals.
 export const getThemeCssVariables = ({ uiScale = 1 } = {}) => {
   const theme = buildColors(GLOBE_SETTINGS);
 
@@ -250,36 +228,11 @@ export const getThemeCssVariables = ({ uiScale = 1 } = {}) => {
   const s = (px) => `${Math.round(px * scale)}px`;
 
   return {
-    "--bg-color": theme.bg,
-    "--bg-elevated": theme.bgElevated,
-    "--text-main": theme.textMain,
-    "--text-muted": theme.textMuted,
-    "--text-inverse": theme.textInverse,
-    "--accent": theme.accent,
-    "--accent-hover": theme.accentHover,
-    "--accent-soft": theme.accentSoft,
-    "--accent-glow": theme.accentGlow,
-    "--accent-contrast": theme.accentContrast,
     "--xp-yellow-inner": theme.accent,
     "--xp-yellow-outer": theme.accentGrid,
     "--success": theme.success,
-    "--selection-highlight": theme.selectionHighlight,
-    "--gold": theme.gold,
     "--warning": theme.warning,
     "--error": theme.error,
-    "--glass-bg": theme.glassBg,
-    "--glass-border": theme.glassBorder,
-    "--glass-border-strong": theme.glassBorderStrong,
-    "--glass-hover": theme.glassHover,
-    "--glass-shadow": theme.glassShadow,
-    "--glass-shadow-strong": theme.glassShadowStrong,
-    "--glass-shadow-drag": theme.glassShadowDrag,
-    "--glass-blur": STYLE_TOKENS.blur.glass,
-    "--glass-blur-compact": STYLE_TOKENS.blur.glassCompact,
-    "--overlay-bg": theme.overlayBg,
-    "--modal-header-bg": theme.modalHeaderBg,
-    "--subtle-tint": theme.subtleTint,
-    "--highlight": theme.highlight,
     "--map-border": theme.mapBorder,
     "--grid-dot": theme.gridDot,
     "--radius-sm": STYLE_TOKENS.radius.sm,
