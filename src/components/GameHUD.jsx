@@ -99,7 +99,7 @@ function HudHomeButton({ isMobile, onGoHome, t }) {
       aria-label={t("return_home")}
       title={t("return_home")}
     >
-      <Logo size="small" variant="hud" />
+      <Logo size="small" />
     </Button>
   );
 }

@@ -1,51 +1,11 @@
-.logo-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-style: preserve-3d;
-  will-change: transform;
-  container-type: inline-size;
-}
-
-.logo-wrapper {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.main-logo-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  color: var(--text-main);
-}
-
-/* Sizes */
 .logo-container.small {
   width: 64px;
-  height: 48px;
+  height: auto;
 }
 .logo-container.medium {
   width: 140px;
-  height: 105px;
+  height: auto;
 }
-
-@media (max-width: 768px) {
-  .logo-container {
-    transform-style: flat;
-  }
-}
-
-/* Effects */
-.logo-container:hover .main-logo-svg {
-  filter: brightness(1.1);
-}
-
-/* Bouncy effect for Desktop HUD Logo */
 .hud-logo-clickable {
   transition: transform var(--dur-slow) var(--steps-snap);
   display: flex;
@@ -59,47 +19,4 @@
 
 .hud-logo-clickable:active {
   transform: scale(0.95);
-}
-
-/* Star Twinkle Animations - ALWAYS BLINKING */
-.logo-stars .star {
-  opacity: 0.2;
-  fill: currentColor;
-  animation: twinkle-goat 3s infinite ease-in-out;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.star-2 {
-  animation-delay: 0.2s;
-}
-.star-3 {
-  animation-delay: 1.2s;
-}
-.star-4 {
-  animation-delay: 0.8s;
-}
-.star-5 {
-  animation-delay: 2.1s;
-}
-.star-6 {
-  animation-delay: 0.5s;
-}
-.star-7 {
-  animation-delay: 1.5s;
-}
-.star-8 {
-  animation-delay: 0.9s;
-}
-.star-9 {
-  animation-delay: 1.8s;
-}
-.star-10 {
-  animation-delay: 2.4s;
-}
-.star-11 {
-  animation-delay: 0.3s;
-}
-.star-12 {
-  animation-delay: 1.4s;
 }

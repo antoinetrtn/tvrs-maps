@@ -103,8 +103,17 @@ const HomeScreen = ({
         aria-hidden={exiting ? "true" : undefined}
       >
         <header className="home-hero">
-          <Logo size="medium" className="home-hero-logo" />
-          <h1 className="home-hero-title">{hero.title}</h1>
+          <div className="home-hero-brand">
+            <a
+              className="home-tvrs"
+              href="https://tvrs.fr/"
+              aria-label={lang === "en" ? "Back to TVRS" : "Retour à TVRS"}
+            >
+              <Logo size="medium" className="home-hero-logo" />
+            </a>
+            <tvrs-mode key={lang} lang={lang} />
+          </div>
+          <h1 className="home-hero-title tvrs-title">{hero.title}</h1>
           <p className="home-hero-sub sr-only">{hero.sub}</p>
         </header>
         <div className="home-stage-container">

@@ -368,3 +368,8 @@
   border-radius: var(--radius-sm);
   box-shadow: 2px 2px 0 var(--black);
 }
+
+.ui-card--mode-deck.is-top-card {
+  background: var(--tvrs-paper);
+  border: var(--tvrs-rule);
+}

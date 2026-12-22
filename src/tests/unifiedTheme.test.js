@@ -32,11 +32,19 @@ describe("unified nocturnal theme", () => {
     expect(contrast(ACCENT.contrast, ACCENT.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("drives CSS variables from the bone accent", () => {
+  it("leaves the shared CSS palette free to switch mode", () => {
     const vars = getThemeCssVariables();
-    expect(vars["--accent"]).toBe(ACCENT.accent);
-    expect(vars["--accent-hover"]).toBe(ACCENT.hover);
-    expect(vars["--accent-contrast"]).toBe(ACCENT.contrast);
+    for (const token of [
+      "--bg-color",
+      "--text-main",
+      "--accent",
+      "--accent-hover",
+      "--accent-contrast",
+      "--glass-bg",
+    ]) {
+      expect(vars).not.toHaveProperty(token);
+    }
+    expect(vars["--map-border"]).toBeDefined();
   });
 
   it("pins globe colours to the globe palette", () => {
@@ -56,13 +64,13 @@ describe("unified nocturnal theme", () => {
     });
   });
 
-  it("is always dark and purges retired theme keys once", () => {
+  it("keeps UI colours in CSS and purges retired theme keys once", () => {
     RETIRED_STORAGE_KEYS.forEach((key) => localStorage.setItem(key, "x"));
     localStorage.setItem("tvrs-globe-renderer", "webgl");
     const { result } = renderHook(() => useAppTheme(1200));
     act(() => {});
     expect(Object.keys(result.current)).toEqual(["appStyle"]);
-    expect(result.current.appStyle["--accent"]).toBe(ACCENT.accent);
+    expect(result.current.appStyle).not.toHaveProperty("--accent");
     RETIRED_STORAGE_KEYS.forEach((key) => expect(localStorage.getItem(key)).toBeNull());
     expect(localStorage.getItem("tvrs-globe-renderer")).toBe("webgl");
     localStorage.clear();
