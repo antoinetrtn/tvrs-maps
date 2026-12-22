@@ -5,7 +5,9 @@
  */
 /* — moved from src/components/HomeScreenCategoryCarousel.css — */
 
-.home-stage-container .card-actions .ui-btn {
+.home-stage-container
+  .card-actions
+  :is(.ui-btn--cta, .ui-btn--tile, .ui-btn--tile-train, .ui-btn--tile-rules) {
   flex: 1;
   width: auto;
   min-width: 0;
