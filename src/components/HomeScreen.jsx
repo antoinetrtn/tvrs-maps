@@ -105,7 +105,14 @@ const HomeScreen = ({
       >
         <header className="home-hero">
           <div className="home-hero-brand">
-            <Logo size="medium" className="home-hero-logo" />
+            <a
+              className="home-tvrs"
+              href="https://tvrs.fr/"
+              aria-label={lang === "en" ? "Back to TVRS" : "Retour à TVRS"}
+            >
+              <Logo size="medium" className="home-hero-logo" />
+            </a>
+            <tvrs-mode key={lang} lang={lang} />
             {isDevMarkEnabled() && (
               <span
                 className="home-dev-badge"
@@ -116,7 +123,7 @@ const HomeScreen = ({
               </span>
             )}
           </div>
-          <h1 className="home-hero-title">{hero.title}</h1>
+          <h1 className="home-hero-title tvrs-title">{hero.title}</h1>
           <p className="home-hero-sub sr-only">{hero.sub}</p>
         </header>
         <div className="home-stage-container">

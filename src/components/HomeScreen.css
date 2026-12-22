@@ -220,7 +220,7 @@
   }
 }
 
-/* ── Hero: original TVRS logo (vector) + tagline over the globe ── */
+/* ── Hero: TVRS / Orchids + tagline over the globe ── */
 .home-hero {
   position: relative;
   z-index: var(--z-home-content);
@@ -229,6 +229,7 @@
   gap: var(--spacing-xs);
   pointer-events: none;
   --hero-logo-w: 150px;
+  width: min(100%, var(--deck-w, 440px));
 }
 
 .home-hero-brand {
@@ -236,6 +237,9 @@
   align-items: center;
   gap: var(--spacing-sm);
   pointer-events: auto;
+  width: 100%;
+  border-bottom: var(--tvrs-rule);
+  padding-bottom: var(--spacing-xs);
 }
 
 .home-dev-badge {
@@ -256,26 +260,19 @@
 
 .home-hero .home-hero-logo.logo-container.medium {
   width: var(--hero-logo-w);
-  height: calc(var(--hero-logo-w) * 0.75);
-  margin-left: calc(var(--hero-logo-w) * -0.028);
+  height: auto;
 }
-
-.home-hero-logo .main-logo-svg {
-  color: var(--text-main);
-  animation: home-logo-fade var(--dur-slow) var(--ease-out) both;
-  image-rendering: pixelated;
-  shape-rendering: crispEdges;
+.home-tvrs {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tvrs-target);
 }
-
-.home-hero-logo .logo-stars .star {
-  fill: var(--accent);
+.home-hero-brand tvrs-mode {
+  margin-left: auto;
 }
-
 .home-hero-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: clamp(3rem, 5vw, 5rem);
-  font-weight: 600;
   line-height: 0.95;
   white-space: pre-line;
   color: var(--text-main);
@@ -292,7 +289,11 @@
   }
 
   .home-hero-title {
-    font-size: clamp(1.75rem, 7.5vw, 2.25rem);
+    white-space: normal;
+    width: fit-content;
+    background: var(--tvrs-paper);
+    padding-right: var(--spacing-xs);
+    font-size: clamp(1.65rem, 7vw, 2.25rem);
     line-height: 1.05;
   }
 }
@@ -309,13 +310,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .home-hero-logo .main-logo-svg {
-    animation: none;
-  }
-}
-
-/* Desktop hero typography & hierarchy: Bitcount weight 400, calm scale, gap >= 32px */
+/* Desktop hero typography & hierarchy: TVRS italic, calm scale, gap >= 32px */
 @media (min-width: 769px) {
   .home-screen-overlay {
     gap: var(--spacing-xl);

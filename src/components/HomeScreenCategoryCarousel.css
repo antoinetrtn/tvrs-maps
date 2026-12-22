@@ -257,3 +257,12 @@
     margin-top: var(--spacing-md);
   }
 }
+
+.home-stage-container .card-title {
+  font-family: var(--tvrs-text);
+  font-weight: 400;
+  font-style: italic;
+}
+.home-stage-container .card-plate-number {
+  color: var(--accent);
+}

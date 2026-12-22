@@ -464,3 +464,13 @@
     animation: none;
   }
 }
+
+.ui-btn--cta,
+.ui-btn--cta span,
+.ui-btn--tile .card-btn-label {
+  font-family: var(--tvrs-text);
+  font-size: var(--font-size-lg);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
