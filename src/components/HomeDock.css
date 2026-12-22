@@ -6,19 +6,6 @@
   padding-bottom: var(--safe-bottom);
   pointer-events: auto;
 }
-.home-bottom-right .ui-icon-btn.ui-icon-btn--dock-segment {
-  display: inline-flex;
-  width: auto;
-  min-width: var(--tvrs-target);
-  min-height: clamp(var(--tvrs-target), 7dvh, 80px);
-  padding: 0;
-  gap: var(--spacing-sm);
-  color: var(--tvrs-blue);
-  border: none;
-  background: none;
-  box-shadow: none;
-  backdrop-filter: none;
-}
 .home-bottom-right .home-dock-label {
   display: inline;
   font: clamp(1rem, 1.55vw, 1.625rem)/1.1 var(--tvrs-text);
