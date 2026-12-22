@@ -141,7 +141,8 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(learnLabel.className).toContain("desktop-reveal");
 
     expect(document.querySelector(".card-pixel-ornaments")).toBeNull();
-    expect(document.querySelector(".card-plate-pattern")).not.toBeNull();
+    expect(document.querySelector(".card-plate-number").textContent).toBe("Planche 01");
+    expect(document.querySelector(".card-plate-count").textContent).toContain("236");
   });
 
   it("ModeCard in conquest mode renders rules button with desktop-reveal label", () => {

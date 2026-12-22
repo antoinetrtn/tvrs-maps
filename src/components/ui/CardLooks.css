@@ -184,24 +184,6 @@
     top: calc(var(--deck-h) * 0.04);
     padding: var(--spacing-md) var(--spacing-lg);
   }
-  .ui-card--mode-deck .card-plate-pattern {
-    background:
-      radial-gradient(
-        circle at 86% 26%,
-        color-mix(in srgb, var(--card-mode-accent, var(--accent)) 18%, transparent) 0%,
-        transparent 56%
-      ),
-      repeating-linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--card-mode-accent, var(--text-main)) 5%, transparent) 0 1px,
-        transparent 1px 40px
-      ),
-      repeating-linear-gradient(
-        0deg,
-        color-mix(in srgb, var(--card-mode-accent, var(--text-main)) 5%, transparent) 0 1px,
-        transparent 1px 40px
-      );
-  }
   .ui-card--mode-deck.is-stacked-card .card-desc {
     visibility: hidden;
   }
@@ -369,7 +351,17 @@
   box-shadow: 2px 2px 0 var(--black);
 }
 
-.ui-card--mode-deck.is-top-card {
+.home-stage-container .ui-card--mode-deck.is-top-card {
   background: var(--tvrs-paper);
   border: var(--tvrs-rule);
+  box-shadow: none;
+  justify-content: space-between;
+  padding: 0;
+}
+@media (max-width: 768px) {
+  .home-stage-container .deck-stage .ui-card--mode-deck {
+    width: 90%;
+    height: 166px;
+    top: 16px;
+  }
 }

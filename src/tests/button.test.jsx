@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
+import PanelCloseButton from "../components/ui/PanelCloseButton";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -154,8 +155,7 @@ describe("IconButton", () => {
 });
 
 describe("PanelCloseButton / IconButton title", () => {
-  it("PanelCloseButton is a labelled ghost icon button that closes", async () => {
-    const { default: PanelCloseButton } = await import("../components/ui/PanelCloseButton");
+  it("PanelCloseButton is a labelled ghost icon button that closes", () => {
     const onClick = vi.fn();
     render(<PanelCloseButton label="Fermer" onClick={onClick} />);
     const el = screen.getByRole("button", { name: "Fermer" });

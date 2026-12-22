@@ -3,7 +3,10 @@
    ========================================================================== */
 .top-hud-bar {
   position: fixed;
-  top: calc(var(--spacing-md) + var(--safe-top));
+  top: var(--safe-top);
+  background: var(--tvrs-paper);
+  border-bottom: var(--tvrs-rule);
+  min-height: clamp(54px, 7dvh, 76px);
   left: 0;
   width: 100%;
   padding: 0 var(--spacing-md);
@@ -207,8 +210,7 @@
   background: transparent;
   border: none;
   color: var(--text-main);
-  font-size: var(--font-size-base);
-  font-weight: 500;
+  font: 1.25rem var(--tvrs-text);
   padding: 0;
   -webkit-appearance: none;
   appearance: none;
@@ -442,4 +444,17 @@
   gap: var(--spacing-sm);
   align-items: center;
   pointer-events: auto;
+}
+
+.top-hud-bar .ui-btn--hud-island,
+.top-hud-bar .hud-mini-pill {
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+.bottom-hud-islands .input-island {
+  border-color: var(--tvrs-line);
+}
+.bottom-hud-islands .input-island:focus-within {
+  border-color: var(--tvrs-blue);
 }

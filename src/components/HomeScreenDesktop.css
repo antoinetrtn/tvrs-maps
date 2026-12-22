@@ -35,7 +35,7 @@
   /* Carousel grid layout: deck stage on top, calm navigation row below */
   .cards-deck-wrapper {
     display: grid;
-    grid-template-columns: auto auto auto;
+    grid-template-columns: 1fr auto 1fr;
     grid-template-rows: auto auto;
     grid-template-areas:
       "stage stage stage"
@@ -43,7 +43,7 @@
     justify-content: start;
     width: var(--deck-w);
     max-width: var(--deck-w);
-    row-gap: var(--spacing-lg);
+    row-gap: var(--spacing-ms);
     column-gap: var(--spacing-md);
     align-items: center;
   }
@@ -86,60 +86,6 @@
     margin: 0;
     border: none;
     background: transparent;
-  }
-
-  /* Dots on desktop: 8px square mark, active: 24px wide bar in --text-main */
-  .deck-dot {
-    position: relative;
-    width: 8px;
-    height: 8px;
-    border-radius: 0;
-    background: color-mix(in srgb, var(--text-muted) 45%, transparent);
-    opacity: 0.7;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    box-shadow: none;
-    transition:
-      width var(--dur-fast) var(--steps-snap),
-      background var(--dur-fast) linear,
-      opacity var(--dur-fast) linear;
-  }
-
-  .deck-dot::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: var(--control-sm);
-    min-height: var(--control-sm);
-  }
-
-  .deck-dot:hover {
-    opacity: 0.9;
-    background: var(--text-main);
-  }
-
-  .deck-dot:focus-visible {
-    outline: 2px solid var(--text-main);
-    outline-offset: 2px;
-  }
-
-  .deck-dot.active {
-    width: 24px;
-    height: 8px;
-    background: var(--text-main);
-    opacity: 1;
-  }
-
-  .deck-counter {
-    display: inline-block;
-    font-family: var(--font-display);
-    font-size: var(--font-size-xs);
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    margin-left: var(--spacing-sm);
   }
 
   /* Top row metadata */

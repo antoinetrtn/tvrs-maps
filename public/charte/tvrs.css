@@ -91,7 +91,7 @@
 }
 
 /* Le mode concerne les commandes et le papier. Les illustrations gardent leurs encres. */
-:root[data-tvrs-theme="dark"] {
+:root:not([data-tvrs-theme="light"]) {
   color-scheme: dark;
   --tvrs-paper: var(--tvrs-print-ink);
   --tvrs-ink: var(--tvrs-stock);
@@ -99,27 +99,8 @@
   --tvrs-reverse: var(--tvrs-print-ink);
   --tvrs-shade: rgb(0 0 0 / 65%);
 }
-tvrs-mode { display: inline-flex; pointer-events: auto }
-tvrs-mode button {
-  display: grid;
-  place-items: center;
-  min-width: var(--tvrs-target);
-  min-height: var(--tvrs-target);
-  color: var(--tvrs-blue);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-tvrs-mode button::before {
-  content: "";
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  border: 1.5px solid;
-  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
-}
-tvrs-mode button[aria-pressed="true"]::before { transform: rotate(180deg) }
-tvrs-mode button:hover { background-color: var(--tvrs-wash) }
 .tvrs-signature { display: block; object-fit: contain }
-:root[data-tvrs-theme="dark"] .tvrs-signature { content: url("./tvrs-orchidee.svg#nuit") }
+:root:not([data-tvrs-theme="light"]) .tvrs-signature { content: url("./tvrs-orchidee.svg#nuit") }
+/* F14 est un dessin noir sur fond transparent. */
+.tvrs-cercle { display:block; object-fit:contain; width:auto }
+:root:not([data-tvrs-theme="light"]) .tvrs-cercle { filter:invert(1) }
