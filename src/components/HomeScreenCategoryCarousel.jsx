@@ -14,8 +14,8 @@ import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { triggerSelectionHaptic } from "../utils/haptics";
 import { getGameModesMetadata } from "./homeHeroText";
 import ModeCard from "./HomeModeCard";
-import { HomeModePixelArt } from "./HomeModePixelArt";
 import { HOME_CONQUEST_KEY } from "./homeModes";
+import { ModeIllustration } from "./ModeIllustration";
 import IconButton from "./ui/IconButton";
 import Pressable from "./ui/Pressable";
 import useCarouselDrag from "./useCarouselDrag";
@@ -24,12 +24,12 @@ const DESKTOP_MEDIA = "(min-width: 769px)";
 const WALLET_SCROLL_DISTANCE = 72;
 
 const MODE_ICONS = {
-  [HOME_CONQUEST_KEY]: <HomeModePixelArt modeKey={HOME_CONQUEST_KEY} />,
-  countries: <HomeModePixelArt modeKey="countries" />,
-  capitals: <HomeModePixelArt modeKey="capitals" />,
-  departments: <HomeModePixelArt modeKey="departments" />,
-  us_states: <HomeModePixelArt modeKey="us_states" />,
-  rivers_mountains: <HomeModePixelArt modeKey="rivers_mountains" />,
+  [HOME_CONQUEST_KEY]: <ModeIllustration modeKey={HOME_CONQUEST_KEY} />,
+  countries: <ModeIllustration modeKey="countries" />,
+  capitals: <ModeIllustration modeKey="capitals" />,
+  departments: <ModeIllustration modeKey="departments" />,
+  us_states: <ModeIllustration modeKey="us_states" />,
+  rivers_mountains: <ModeIllustration modeKey="rivers_mountains" />,
 };
 
 const buildCarouselItems = (metadata) =>
@@ -72,7 +72,6 @@ const DeckDots = ({ items, activeIndex, lang, onDotClick }) => {
       {items.map((item, idx) => {
         const itemTitle = lang === "fr" ? item.titleFr : item.titleEn;
         return (
-          // pagination dot: kit Pressable, not Button (6px visual, 24px hit area via ::after)
           <Pressable
             type="button"
             key={item.key}
@@ -84,7 +83,9 @@ const DeckDots = ({ items, activeIndex, lang, onDotClick }) => {
             title={itemTitle}
             aria-label={itemTitle}
             aria-current={idx === activeIndex ? "true" : undefined}
-          />
+          >
+            {String(idx + 1).padStart(2, "0")}
+          </Pressable>
         );
       })}
       <span className="deck-counter" aria-hidden="true">

@@ -16,7 +16,6 @@ export default [
     ignores: ["dist/**", "node_modules/**", "supabase/**", "tests/**"],
   },
   js.configs.recommended,
-  { files: ["public/charte/mode.js"], languageOptions: { globals: globals.browser } },
   {
     files: ["src/**/*.{js,jsx}"],
     languageOptions: {

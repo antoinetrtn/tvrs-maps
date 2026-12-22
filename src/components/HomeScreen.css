@@ -1,47 +1,94 @@
+/* Le globe reste manipulable entre les deux filets. */
 .home-screen-overlay {
+  --edge: max(var(--tvrs-margin), env(safe-area-inset-left), env(safe-area-inset-right));
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  inset: 0;
   z-index: var(--z-screen);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  /* "safe" keeps the top reachable when the column is taller than the window. */
-  justify-content: safe center;
-  padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-xl) clamp(var(--spacing-xl), 6vw, 96px);
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+  padding-inline: var(--edge);
   overflow-y: auto;
   box-sizing: border-box;
-  gap: var(--spacing-xl);
   pointer-events: none;
-  background: transparent;
-  perspective: 1000px;
   animation: ui-fade-in var(--dur-slow) var(--ease-out) both;
 }
 
-.home-stage-container {
-  pointer-events: auto;
+.home-hero {
   position: relative;
+  z-index: var(--z-hud);
+  padding-top: var(--safe-top);
+  border-bottom: var(--tvrs-rule);
+}
+.home-hero-brand,
+.home-tvrs {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--spacing-md);
-  width: clamp(320px, 88vw, 440px);
+  gap: var(--spacing-xs);
+  pointer-events: auto;
+}
+.home-tvrs {
+  min-height: var(--tvrs-target);
+}
+.home-tvrs .home-hero-logo.logo-container.medium {
+  height: clamp(44px, 7.3dvh, 85px);
+  width: auto;
+  margin-block: var(--spacing-xs);
+}
+.home-hero-title {
+  font-size: clamp(2rem, 3.2vw, 3.625rem);
+}
+.home-hero-sub {
+  margin: 0;
+  font: italic clamp(1.15rem, 1.65vw, 2rem)/1 var(--tvrs-text);
+  text-align: right;
+  text-wrap: balance;
+}
+
+.home-stage-container {
+  position: relative;
   z-index: var(--z-home-content);
+  width: min(100%, 440px);
+  align-self: center;
+  justify-self: start;
+  margin-inline-start: clamp(0px, 3vw, 76px);
+  padding-block: var(--spacing-md);
+  pointer-events: auto;
   animation: home-card-enter var(--dur-base) var(--steps-band) both;
 }
 
-.home-bottom-right {
-  position: fixed;
-  bottom: var(--spacing-lg);
-  right: var(--spacing-lg);
-  pointer-events: auto;
-  display: flex;
+@media (max-width: 768px) {
+  .home-hero-title {
+    font-size: clamp(1.65rem, 6.6vw, 2rem);
+  }
+  .home-hero-sub {
+    font-size: 1rem;
+    white-space: pre-line;
+  }
+  .home-tvrs .home-hero-logo.logo-container.medium {
+    height: 40px;
+  }
+  .home-stage-container {
+    align-self: end;
+    justify-self: center;
+    margin: 0;
+    padding-block: 0;
+  }
+}
+.home-dev-badge {
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  z-index: var(--z-hud);
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xs);
+  line-height: 1;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-xxs) var(--spacing-xs);
+  user-select: none;
 }
 
 .sheet-panel:not(.profile-panel) .panel-body {
@@ -64,49 +111,6 @@
 .home-screen-overlay.is-exiting .home-bottom-right {
   animation: home-block-exit var(--dur-screen-exit) var(--steps-band) forwards;
   pointer-events: none;
-}
-
-@media (max-width: 768px) {
-  .home-screen-overlay {
-    align-items: stretch;
-    justify-content: space-between;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    padding: calc(var(--spacing-lg) + env(safe-area-inset-top, 0px))
-      max(var(--spacing-md), env(safe-area-inset-right, 0px))
-      calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px))
-      max(var(--spacing-md), env(safe-area-inset-left, 0px));
-    height: 100dvh;
-    overflow-y: auto;
-    box-sizing: border-box;
-  }
-
-  .home-stage-container {
-    align-self: center;
-    width: min(100%, 440px);
-    gap: var(--spacing-md);
-    margin-top: auto;
-  }
-
-  .home-bottom-right {
-    position: relative;
-    bottom: auto;
-    left: auto;
-    transform: none;
-    right: auto;
-    top: auto;
-    align-self: center;
-    flex-shrink: 0;
-    margin-top: 0;
-    gap: var(--spacing-sm);
-    z-index: var(--z-hud);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-screen-overlay {
-    perspective: none;
-  }
 }
 
 /* Podium widget spots */
@@ -217,137 +221,5 @@
     flex: 1;
     overflow-y: auto;
     padding-bottom: calc(var(--spacing-md) + var(--safe-bottom));
-  }
-}
-
-/* ── Hero: TVRS / Orchids + tagline over the globe ── */
-.home-hero {
-  position: relative;
-  z-index: var(--z-home-content);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  pointer-events: none;
-  --hero-logo-w: 150px;
-  width: min(100%, var(--deck-w, 440px));
-}
-
-.home-hero-brand {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  pointer-events: auto;
-  width: 100%;
-  border-bottom: var(--tvrs-rule);
-  padding-bottom: var(--spacing-xs);
-}
-
-.home-dev-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: var(--font-size-2xs);
-  line-height: 1;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  padding: var(--spacing-xxs) var(--spacing-xs);
-  user-select: none;
-}
-
-.home-hero .home-hero-logo.logo-container.medium {
-  width: var(--hero-logo-w);
-  height: auto;
-}
-.home-tvrs {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tvrs-target);
-}
-.home-hero-brand tvrs-mode {
-  margin-left: auto;
-}
-.home-hero-title {
-  margin: 0;
-  font-size: clamp(3rem, 5vw, 5rem);
-  line-height: 0.95;
-  white-space: pre-line;
-  color: var(--text-main);
-}
-
-.home-hero-sub {
-  margin: 0;
-}
-
-@media (max-width: 768px) {
-  .home-hero {
-    --hero-logo-w: 96px;
-    gap: var(--spacing-xs);
-  }
-
-  .home-hero-title {
-    white-space: normal;
-    width: fit-content;
-    background: var(--tvrs-paper);
-    padding-right: var(--spacing-xs);
-    font-size: clamp(1.65rem, 7vw, 2.25rem);
-    line-height: 1.05;
-  }
-}
-
-/* Short phones (SE, landscape-ish): tighter hero, keep the card + dock on screen. */
-@media (max-width: 768px) and (max-height: 700px) {
-  .home-hero {
-    --hero-logo-w: 80px;
-  }
-
-  .home-hero-title {
-    font-size: clamp(1.5rem, 7vw, 1.95rem);
-    line-height: 1.05;
-  }
-}
-
-/* Desktop hero typography & hierarchy: TVRS italic, calm scale, gap >= 32px */
-@media (min-width: 769px) {
-  .home-screen-overlay {
-    gap: var(--spacing-xl);
-    padding-left: clamp(var(--spacing-xl), 6vw, 112px);
-  }
-
-  .home-hero {
-    --hero-logo-w: clamp(96px, 8vw, 128px);
-    gap: var(--spacing-sm);
-  }
-
-  .home-hero-title {
-    font-weight: 400;
-    font-size: clamp(2rem, 2.8vw, 3.35rem);
-    line-height: 1.12;
-    letter-spacing: 0;
-    text-shadow: none;
-  }
-}
-
-/* Desktop/tablet windows that are short (e.g. 1024x700, 1280x720): compact the
-   hero and deck height, keeping gap >= 32px so stacked cards do not overlap title,
-   and ensure bottom dock clearance. */
-@media (min-width: 769px) and (max-height: 760px) {
-  .home-screen-overlay {
-    gap: var(--spacing-lg);
-    padding-bottom: calc(var(--control-lg) + var(--spacing-lg) * 2);
-  }
-
-  .home-hero {
-    --hero-logo-w: clamp(76px, 6vw, 92px);
-    gap: var(--spacing-xs);
-  }
-
-  .home-hero-title {
-    font-size: clamp(1.6rem, 2.2vw, 2.1rem);
-    line-height: 1.12;
-    font-weight: 400;
   }
 }

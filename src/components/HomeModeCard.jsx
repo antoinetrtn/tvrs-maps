@@ -4,8 +4,8 @@ import React from "react";
 import { MODE_PIXEL_PALETTES } from "../config/accentPresets";
 import { getCardPose } from "./homeCardPose";
 import { getModeClipPath } from "./homeModeFrameData";
-import { HomeModePixelArt } from "./HomeModePixelArt";
 import { HOME_CONQUEST_KEY } from "./homeModes";
+import { ModeIllustration } from "./ModeIllustration";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
 
@@ -101,20 +101,22 @@ const CardActions = ({
   );
 };
 
-const CardContent = ({ modeItem, lang, plateNumber, plateLabel, badgeText, badgeLabel }) => (
+const CardContent = ({ modeItem, lang, plateLabel, badgeLabel }) => (
   <div className="card-content">
     <div className="card-plate-meta">
       <span className="card-plate-number" title={plateLabel} aria-label={plateLabel}>
-        {plateNumber}
+        {plateLabel}
       </span>
       <span className="card-plate-count" title={badgeLabel} aria-label={badgeLabel}>
-        {badgeText}
+        {badgeLabel}
       </span>
     </div>
     <div className="card-header-row">
-      <h2 className="card-title">{lang === "fr" ? modeItem.titleFr : modeItem.titleEn}</h2>
+      <h2 className="card-title tvrs-title">
+        {lang === "fr" ? modeItem.titleFr : modeItem.titleEn}
+      </h2>
       <span className="card-mode-icon" aria-hidden="true">
-        {modeItem.icon || <HomeModePixelArt modeKey={modeItem.key} />}
+        {modeItem.icon || <ModeIllustration modeKey={modeItem.key} />}
       </span>
     </div>
     <p id={`card-desc-${modeItem.key}`} className="card-desc desktop-reveal">
@@ -216,7 +218,6 @@ const ModeCard = ({
 
   const plateNumber = String(idx + 1).padStart(2, "0");
   const plateLabel = lang === "fr" ? `Planche ${plateNumber}` : `Plate ${plateNumber}`;
-  const badgeText = lang === "fr" ? modeItem.badgeFr : modeItem.badgeEn;
   const badgeLabel =
     lang === "fr"
       ? modeItem.countLabelFr || modeItem.badgeFr
@@ -254,13 +255,10 @@ const ModeCard = ({
           </span>
         </span>
       )}
-      <div className="card-plate-pattern" aria-hidden="true" />
       <CardContent
         modeItem={modeItem}
         lang={lang}
-        plateNumber={plateNumber}
         plateLabel={plateLabel}
-        badgeText={badgeText}
         badgeLabel={badgeLabel}
       />
       <CardActions

@@ -1,63 +1,55 @@
-/* Action dock — three calm, equal-height items (Classement, Profil, Réglages)
-   Identity: pixel/square, 1px neutral grey borders, light blur, stepped transitions.
-   Mobile (<= 768px): compact equal-height segments; Desktop (>= 769px): visible labels. */
-
-.home-dock-label {
-  display: none;
+/* Les trois entrées conservent leur libellé sur téléphone. */
+.home-bottom-right {
+  position: relative;
+  z-index: var(--z-hud);
+  border-top: var(--tvrs-rule);
+  padding-bottom: var(--safe-bottom);
+  pointer-events: auto;
 }
-
-@media (min-width: 769px) {
-  .home-bottom-right {
-    position: fixed;
-    bottom: var(--spacing-lg);
-    right: var(--spacing-lg);
-    z-index: var(--z-hud);
-    display: inline-flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 0;
-    margin: 0;
-    gap: var(--spacing-ms);
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    box-shadow: none;
-    overflow: visible;
-    pointer-events: auto;
-  }
-
-  .home-dock-label {
-    display: inline-block;
-    font-family: var(--font-main);
-    font-size: var(--font-size-xs);
-    font-weight: 500;
-    color: var(--text-muted);
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    transition: color var(--dur-fast) linear;
-  }
-
-  .home-bottom-right .home-podium-spots {
-    border-right: 1px solid color-mix(in srgb, var(--text-main) 12%, transparent);
-  }
-
-  /* .profile-icon / .settings-icon sizing + SVG centering live in HomeScreen.css
-     (all breakpoints). Desktop keeps color inherit via base rule. */
+.home-bottom-right .ui-icon-btn.ui-icon-btn--dock-segment {
+  display: inline-flex;
+  width: auto;
+  min-width: var(--tvrs-target);
+  min-height: clamp(var(--tvrs-target), 7dvh, 80px);
+  padding: 0;
+  gap: var(--spacing-sm);
+  color: var(--tvrs-blue);
+  border: none;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
 }
-
-/* >= 1440px: clamp margin up to 32px */
-@media (min-width: 1440px) {
-  .home-bottom-right {
-    bottom: clamp(var(--spacing-lg), 2vw, var(--spacing-xl));
-    right: clamp(var(--spacing-lg), 2vw, var(--spacing-xl));
-  }
+.home-bottom-right .home-dock-label {
+  display: inline;
+  font: clamp(1rem, 1.55vw, 1.625rem)/1.1 var(--tvrs-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: inherit;
 }
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .home-dock-label {
-    transition: none;
+.home-bottom-right .home-podium-spots {
+  color: var(--tvrs-ink);
+}
+.home-bottom-right .profile-btn-level-tag {
+  font-family: var(--tvrs-mono);
+}
+.home-bottom-right .profile-icon,
+.home-bottom-right .settings-icon {
+  display: flex;
+}
+.home-bottom-right .ui-icon-btn--dock-segment:focus-visible,
+.home-tvrs:focus-visible {
+  outline: 2px dashed var(--tvrs-blue);
+  outline-offset: -2px;
+}
+@media (max-width: 768px) {
+  .home-bottom-right
+    :is(
+      .home-podium-spots,
+      .profile-icon,
+      .profile-btn-level-tag,
+      .profile-btn-xp-bar,
+      .settings-icon
+    ) {
+    display: none;
   }
 }

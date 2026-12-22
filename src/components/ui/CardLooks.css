@@ -234,7 +234,7 @@
     width: calc(100% - var(--spacing-md) * 2);
   }
 
-  .ui-card--mode-deck.is-stacked-card :is(.card-content, .card-actions, .card-plate-pattern) {
+  .ui-card--mode-deck.is-stacked-card :is(.card-content, .card-actions) {
     display: none;
   }
 
@@ -253,25 +253,6 @@
     .ui-card--mode-deck.is-stacked-card:is([data-stack-pos="1"], [data-stack-pos="2"]) {
     opacity: 1;
     pointer-events: auto;
-  }
-
-  .ui-card--mode-deck .card-plate-pattern {
-    background:
-      radial-gradient(
-        circle at 86% 26%,
-        color-mix(in srgb, var(--card-mode-accent, var(--accent)) 18%, transparent) 0%,
-        transparent 56%
-      ),
-      repeating-linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--card-mode-accent, var(--text-main)) 5%, transparent) 0 1px,
-        transparent 1px 40px
-      ),
-      repeating-linear-gradient(
-        0deg,
-        color-mix(in srgb, var(--card-mode-accent, var(--text-main)) 5%, transparent) 0 1px,
-        transparent 1px 40px
-      );
   }
 }
 
