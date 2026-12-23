@@ -42,6 +42,7 @@ test("Graphite renders the selected country", async ({ page, isMobile }, testInf
       errors.push(message.text());
     }
   });
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() => localStorage.setItem("tvrs-guest-mode", "true"));
   await page.goto(`/?renderer=${renderer}`);
   const card = await showMode(page, "countries");

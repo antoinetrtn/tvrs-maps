@@ -16,6 +16,7 @@ import { resolveEffectiveMode } from "./effectiveMode";
 import { useFoundProgramWarmup } from "./hooks/useFoundProgramWarmup";
 import { useGlobeBoats } from "./hooks/useGlobeBoats";
 import { useGlobeCamera } from "./hooks/useGlobeCamera";
+import { useGlobeEnvironment } from "./hooks/useGlobeEnvironment";
 import { useGlobeInteractions } from "./hooks/useGlobeInteractions";
 import { useGlobeLabels } from "./hooks/useGlobeLabels";
 import {
@@ -170,6 +171,7 @@ const GlobeMap = (props) => {
     transitionStep,
   });
 
+  const environment = useGlobeEnvironment(UI_COLORS);
   const {
     updateGlobeLighting,
     styleGlobeGraticules,
@@ -180,7 +182,7 @@ const GlobeMap = (props) => {
   } = useGlobeLighting({
     globeEl,
     globeLightingEnabled,
-    UI_COLORS,
+    UI_COLORS: environment,
     perfProfile,
     safeColor: safeOpaqueColor,
   });
@@ -358,7 +360,7 @@ const GlobeMap = (props) => {
     countriesWithGeometry,
   });
 
-  const globeMaterial = useGlobeMaterial({ UI_COLORS });
+  const globeMaterial = useGlobeMaterial({ UI_COLORS: environment });
 
   const lightingGlowConfig = {
     globeLightingRef,

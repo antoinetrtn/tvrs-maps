@@ -41,12 +41,14 @@
   background: radial-gradient(
     circle farthest-corner at var(--globe-cx, 50%) var(--globe-cy, 50%),
     transparent 0%,
-    var(--bg-color) 100%
+    var(--tvrs-print-ink) 100%
   );
   opacity: 0.6;
 }
 
 .globe-map-shell {
+  /* The starfield and CRT vignette stay in space, independent of the UI paper. */
+  background: var(--tvrs-print-ink);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -115,11 +117,15 @@
      centre so the play area stays clean and only the rim reads as "CRT". */
   background: repeating-linear-gradient(
     0deg,
-    color-mix(in srgb, var(--bg-color) 14%, transparent) 0 1px,
+    color-mix(in srgb, var(--tvrs-print-ink) 14%, transparent) 0 1px,
     transparent 1px 2px
   );
-  -webkit-mask-image: radial-gradient(ellipse at center, transparent 30%, var(--bg-color) 95%);
-  mask-image: radial-gradient(ellipse at center, transparent 30%, var(--bg-color) 95%);
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    transparent 30%,
+    var(--tvrs-print-ink) 95%
+  );
+  mask-image: radial-gradient(ellipse at center, transparent 30%, var(--tvrs-print-ink) 95%);
 }
 
 /* Soft curved-glass vignette, kept separate from the masked scanlines. */
@@ -132,7 +138,7 @@
   background: radial-gradient(
     ellipse at center,
     transparent 64%,
-    color-mix(in srgb, var(--bg-color) 32%, transparent) 100%
+    color-mix(in srgb, var(--tvrs-print-ink) 32%, transparent) 100%
   );
 }
 

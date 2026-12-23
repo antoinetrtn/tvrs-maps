@@ -26,7 +26,9 @@ const applyBlackoutOceanShader = (shader) => {
   shader.fragmentShader = `
     varying vec3 vWorldNormal;
     varying vec3 vWorldPos;
-        uniform vec3 uRimColor;
+    uniform vec3 uRimColor;
+    uniform vec3 uOceanTint;
+    uniform vec3 uHorizonTint;
     uniform float uRimStrength;
     uniform float uPixelScale;
     uniform float uTime;
@@ -121,12 +123,13 @@ const applyBlackoutOceanShader = (shader) => {
       vec3 graticuleRgb = graticuleColor * (specialDither * (0.07 + uRimStrength * 0.28));
 
       gl_FragColor.rgb = ${graphiteGlsl("ocean")} + waveRgb + graticuleRgb;
+      gl_FragColor.rgb += mix(uOceanTint, uHorizonTint, limb);
       `
     )}
   `;
 };
 
-/** Globe ocean material: flat nocturnal sea with a dithered rim and graticule. */
+/** Globe ocean material: system-aware sea with a dithered rim and graticule. */
 export function useGlobeMaterial({ UI_COLORS = getThemeColors() } = {}) {
   const globeMaterial = useMemo(() => {
     const baseColor = UI_COLORS.globeMaterialColor || UI_COLORS.mapSea;
@@ -137,13 +140,16 @@ export function useGlobeMaterial({ UI_COLORS = getThemeColors() } = {}) {
     });
     const rimColor = new THREE.Color(UI_COLORS.oceanRimColor);
     const rimStrength = Number(UI_COLORS.oceanRimStrength) || 0.07;
-    if (mat.isNodeMaterial) mat.outputNode = blackoutOceanOutputNode(rimColor, rimStrength);
+    const oceanTint = new THREE.Vector3().fromArray(UI_COLORS.oceanTint ?? [0, 0, 0]);
+    const horizonTint = new THREE.Vector3().fromArray(UI_COLORS.horizonTint ?? [0, 0, 0]);
+    if (mat.isNodeMaterial)
+      mat.outputNode = blackoutOceanOutputNode(rimColor, rimStrength, oceanTint, horizonTint);
     else
       mat.onBeforeCompile = (shader) => {
         shader.uniforms.uRimColor = { value: rimColor };
         shader.uniforms.uRimStrength = { value: rimStrength };
-        shader.uniforms.uPixelScale = polygonGlitchUniforms.uPixelScale;
-        shader.uniforms.uTime = polygonGlitchUniforms.uTime;
+        shader.uniforms.uOceanTint = { value: oceanTint };
+        shader.uniforms.uHorizonTint = { value: horizonTint };
         mat.userData.shader = shader;
         applyBlackoutOceanShader(shader);
       };
