@@ -1,6 +1,14 @@
 import "./HomeScreenCategoryCarousel.css";
 
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { useTranslation } from "../config/i18n";
 import { departmentsDataMap } from "../data/departmentsData";
@@ -163,7 +171,8 @@ function useCardChangeHaptic(activeIndex) {
 }
 
 function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
-  useEffect(() => {
+  // A key can arrive after a wheel commit but before passive effects run.
+  useLayoutEffect(() => {
     const handleKeyDown = (e) => {
       if (
         exiting ||
@@ -187,7 +196,7 @@ function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
 
 function useModeWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion) {
   const navigation = useRef({ goToNext, goToPrev });
-  useEffect(() => {
+  useLayoutEffect(() => {
     navigation.current = { goToNext, goToPrev };
   }, [goToNext, goToPrev]);
 
