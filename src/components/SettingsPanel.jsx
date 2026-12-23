@@ -39,7 +39,6 @@ const SettingsPanel = ({
       variant="panel"
       open={open}
       onClose={onClose}
-
       labelledBy="settings-panel-title"
       className="settings-panel glass-panel"
     >
@@ -49,7 +48,7 @@ const SettingsPanel = ({
       </div>
 
       <div className="panel-body scrollbar-styled">
-        <SettingsSection title={t("settings_section_game")} hideTitle>
+        <SettingsSection title={t("settings_section_game")}>
           <SettingsRow layout="stacked">
             <Slider
               label={t("game_duration_short")}
@@ -75,7 +74,7 @@ const SettingsPanel = ({
           </SettingsRow>
         </SettingsSection>
 
-        <SettingsSection title={t("settings_section_display")} hideTitle>
+        <SettingsSection title={t("settings_section_display")}>
           <SettingsRow layout="stacked">
             <OptionGroup
               label="Language / Langue"

@@ -69,10 +69,6 @@
   user-select: none;
 }
 
-.sheet-panel:not(.profile-panel) .panel-body {
-  gap: var(--spacing-xl);
-}
-
 .section-label {
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -99,20 +95,5 @@
     max-height: calc(100vh - 140px);
     max-height: calc(100dvh - 140px);
     overflow: hidden;
-  }
-}
-
-/* Mobile settings layout — fullscreen positioning comes from the shared
-   .sheet-panel rules in panelSystem.css; only settings-specific tweaks here. */
-@media (max-width: 1024px) {
-  .settings-panel.sheet-panel {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .settings-panel.sheet-panel .panel-body {
-    flex: 1;
-    overflow-y: auto;
-    padding-bottom: calc(var(--spacing-md) + var(--safe-bottom));
   }
 }

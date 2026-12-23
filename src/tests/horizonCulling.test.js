@@ -5,6 +5,7 @@ import {
   cullPolygonsBeyondHorizon,
   featureCap,
   isCapVisible,
+  setDormantLayerIds,
 } from "../globe/render/horizonCulling";
 
 const square = (lng, lat, half = 2) => ({
@@ -78,6 +79,47 @@ describe("horizon culling", () => {
     camera.updateMatrixWorld();
     expect(cullPolygonsBeyondHorizon(scene, camera)).toBe(0);
     expect(outside.visible).toBe(true);
+  });
+
+  it("uploads dormant caps and strokes in bounded batches without drawing or hiding shared materials", async () => {
+    const camera = { position: camAbove(0, 0) };
+    const shared = { visible: true };
+    const groups = Array.from({ length: 20 }, (_, i) => ({
+      __globeObjType: "polygon",
+      __data: { ...square(0, 0), data: { __id: `d${i}` } },
+      children: [
+        { geometry: { drawRange: { count: 36 } }, material: [null, shared] },
+        { geometry: { drawRange: { count: 12 } }, material: { userData: {}, visible: true } },
+      ],
+    }));
+    const scene = { children: groups };
+    setDormantLayerIds(groups.map((g) => g.__data.data.__id));
+    try {
+      expect(cullPolygonsBeyondHorizon(scene, camera)).toBe(groups.length);
+      const submitted = groups.filter((g) => g.visible);
+      expect(submitted.length).toBeGreaterThan(0);
+      expect(submitted.length).toBeLessThan(groups.length);
+      expect(scene.__tvrsDepartmentsWarm).toBe(false);
+      for (const group of submitted) {
+        expect(group.children.map((c) => c.geometry.drawRange.count)).toEqual([0, 0]);
+        expect(group.children[1].material.visible).toBe(true);
+      }
+      expect(shared.visible).toBe(true);
+      await Promise.resolve();
+      expect(groups.every((g) => !g.visible)).toBe(true);
+      for (let i = 0; i < groups.length && !scene.__tvrsDepartmentsWarm; i++) {
+        cullPolygonsBeyondHorizon(scene, camera);
+        await Promise.resolve();
+      }
+      expect(scene.__tvrsDepartmentsWarm).toBe(true);
+    } finally {
+      setDormantLayerIds([]);
+    }
+    expect(cullPolygonsBeyondHorizon(scene, camera)).toBe(0);
+    for (const group of groups) {
+      expect(group.visible).toBe(true);
+      expect(group.children.map((c) => c.geometry.drawRange.count)).toEqual([36, 12]);
+    }
   });
 
   it("toggles polygon objects only", () => {

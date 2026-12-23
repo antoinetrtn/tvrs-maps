@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 
-/** SettingsSection — titled group of rows (one card in the settings sheet). */
+/** SettingsSection — titled group of rows. */
 export const SettingsSection = ({ title, children, className = "", hideTitle = false }) => {
   const id = useId();
   return (

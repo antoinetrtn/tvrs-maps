@@ -6,7 +6,7 @@ import IconButton from "./IconButton";
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 /**
- * Slider — pixel range input with optional −/+ steppers and a value readout.
+ * Slider — range input with optional −/+ steppers and a value readout.
  * Native <input type="range"> underneath: arrow keys, PageUp/Down, Home/End and
  * touch dragging all work out of the box and are announced by screen readers.
  */
@@ -43,7 +43,7 @@ const Slider = ({
       <div className="ui-slider-body">
         {showSteppers && (
           <IconButton
-            variant="outline"
+            variant="ghost"
             size="lg"
             label={decrementLabel}
             className="ui-icon-step"
@@ -66,7 +66,7 @@ const Slider = ({
         />
         {showSteppers && (
           <IconButton
-            variant="outline"
+            variant="ghost"
             size="lg"
             label={incrementLabel}
             className="ui-icon-step"

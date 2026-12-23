@@ -2,6 +2,7 @@ import { useGlobeIdlePrewarm } from "./useGlobeIdlePrewarm";
 import { useGlobeRenderData } from "./useGlobeRenderData";
 
 export function useGlobeRenderPipeline({
+  globeEl,
   isDepartmentMode,
   isUsStatesMode,
   isHomeScreen,
@@ -18,7 +19,7 @@ export function useGlobeRenderPipeline({
   canonicalRef,
 }) {
   const residentLayers = useGlobeIdlePrewarm({
-    countriesData,
+    globeEl,
     departmentsData,
     usStatesData,
     resolution: perfProfile?.polygonCapCurvatureResolution ?? 1.5,
@@ -69,6 +70,5 @@ export function useGlobeRenderPipeline({
     transitionLive,
     effectiveDepartmentMode,
     effectiveUsStatesMode,
-    residentLayers,
   };
 }

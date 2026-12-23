@@ -67,32 +67,32 @@ export function isDormantForCull(obj) {
   return Boolean(obj?.__data?.data?.isDormantLayerFeature);
 }
 
-// Warm at most 48 dormant polygon VBOs per frame so WebGL buffer uploads stay tiny.
-const MAX_VBO_WARM_PER_FRAME = 48;
+// A hidden material skips buffer creation on WebGPU. Submit small batches
+// through the real scene with zero vertices instead. Both the cap and the
+// stroke then have their buffers and pipelines before the first close-up.
+const MAX_VBO_WARM_PER_FRAME = 12;
 
-function hideCapMaterial(obj) {
-  const cap = obj.children?.[1]?.material;
-  if (cap) cap.visible = false;
-}
+function warmDormantPolygon(obj, scene, batch) {
+  obj.visible = false;
+  if (obj.__vboWarm) return;
+  const [cap, stroke] = obj.children;
+  if (!cap?.geometry?.drawRange || !stroke?.geometry?.drawRange) return;
+  scene.__tvrsForceNextCull = true;
+  if (batch.length >= MAX_VBO_WARM_PER_FRAME) return;
 
-function showCapMaterial(obj) {
-  const cap = obj.children?.[1]?.material;
-  if (cap && !cap.visible) cap.visible = true;
-}
-
-function warmDormantPolygon(obj, scene, budget) {
-  if (obj.__vboWarm || budget.warmed >= MAX_VBO_WARM_PER_FRAME) {
-    if (!obj.__vboWarm && scene) scene.__tvrsForceNextCull = true;
-    if (obj.visible) obj.visible = false;
-    return true;
-  }
-  budget.warmed += 1;
+  stylePolygonBorderLine(stroke);
+  featureCap(obj.__data);
   obj.__vboWarm = true;
-  if (obj.children?.[1]?.material?.userData) stylePolygonBorderLine(obj.children[1]);
-  hideCapMaterial(obj);
-  if (!obj.visible) obj.visible = true;
-  if (scene) scene.__tvrsForceNextCull = true;
-  return false;
+  obj.visible = true;
+  const ranges = obj.children.map(({ geometry }) => geometry.drawRange);
+  const counts = ranges.map((range) => range.count);
+  for (const range of ranges) range.count = 0;
+  batch.push(() => {
+    obj.visible = false;
+    ranges.forEach((range, i) => {
+      range.count = counts[i];
+    });
+  });
 }
 
 function forEachCoordinate(geometry, fn) {
@@ -185,7 +185,9 @@ function classifyVisibleMesh(obj, counts) {
  */
 export function cullPolygonsBeyondHorizon(scene, camera, globeRadius = 100) {
   let hidden = 0;
-  const budget = { warmed: 0 };
+  const batch = [];
+  let departments = 0;
+  let pendingDepartments = 0;
   const counts = { departments: 0, us: 0, world: 0, dormant: 0 };
   const camPos = camera.position;
   const hasProjection = camera.projectionMatrix && camera.matrixWorldInverse;
@@ -197,14 +199,15 @@ export function cullPolygonsBeyondHorizon(scene, camera, globeRadius = 100) {
   const visit = (obj) => {
     if (obj.__globeObjType === "polygon") {
       if (isDormantForCull(obj)) {
-        const stillHidden = warmDormantPolygon(obj, scene, budget);
-        if (stillHidden) {
-          hidden += 1;
-          counts.dormant += 1;
+        warmDormantPolygon(obj, scene, batch);
+        if (getPolygonFeatureId(obj)?.startsWith("d")) {
+          departments += 1;
+          if (!obj.__vboWarm) pendingDepartments += 1;
         }
+        hidden += 1;
+        counts.dormant += 1;
         return;
       }
-      showCapMaterial(obj);
       const cap = featureCap(obj.__data);
       const visible =
         isCapVisible(cap, camPos, globeRadius) && (!hasProjection || inView(cap, globeRadius));
@@ -220,6 +223,9 @@ export function cullPolygonsBeyondHorizon(scene, camera, globeRadius = 100) {
     for (const child of obj.children) visit(child);
   };
   visit(scene);
+  if (departments) scene.__tvrsDepartmentsWarm = pendingDepartments === 0;
+  // Three consumes draw ranges synchronously after scene.onBeforeRender.
+  if (batch.length) queueMicrotask(() => batch.forEach((restore) => restore()));
   publishLayerTestVisible(counts);
   return hidden;
 }

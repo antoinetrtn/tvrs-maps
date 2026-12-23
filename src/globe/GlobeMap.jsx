@@ -34,7 +34,7 @@ import { useGlobeRenderPipeline } from "./hooks/useGlobeRenderPipeline";
 import { useGlobeRings } from "./hooks/useGlobeRings";
 import { useGlobeSceneAnimation } from "./hooks/useGlobeSceneAnimation";
 import { useGlobeSelectionTransition } from "./hooks/useGlobeSelectionTransition";
-import { useGlobeShaderWarmup, useResidentLayerCompile } from "./hooks/useGlobeShaderWarmup";
+import { useGlobeShaderWarmup } from "./hooks/useGlobeShaderWarmup";
 import { useMicroBeacons } from "./hooks/useMicroBeacons";
 import { usePolygonMaterialEviction } from "./hooks/usePolygonMaterialEviction";
 import { clearFeatureMask, setFeatureMask } from "./render/featureMask";
@@ -115,8 +115,8 @@ const GlobeMap = (props) => {
     transitionLive,
     effectiveDepartmentMode = isDepartmentMode,
     effectiveUsStatesMode = isUsStatesMode,
-    residentLayers,
   } = useGlobeRenderPipeline({
+    globeEl,
     globeLightingEnabled,
     isDepartmentMode,
     isUsStatesMode,
@@ -263,7 +263,6 @@ const GlobeMap = (props) => {
     `${mode}|${learnSubMode}|${isHomeScreen}|${isEndScreen}|${selectedCountry}|${isError}|${isSuccess}`,
     { holdFrames: !isHomeScreen }
   );
-  useResidentLayerCompile(globeEl, residentLayers);
 
   // Life: pixel boats between found coastal countries (lazy, world modes only).
   useGlobeBoats(globeEl, {
