@@ -1,14 +1,6 @@
 import "./HomeScreenCategoryCarousel.css";
 
-import React, {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 
 import { useTranslation } from "../config/i18n";
 import { departmentsDataMap } from "../data/departmentsData";
@@ -21,7 +13,7 @@ import { getGameModesMetadata } from "./homeHeroText";
 import ModeCard from "./HomeModeCard";
 import { ModeIllustration } from "./ModeIllustration";
 import IconButton from "./ui/IconButton";
-import { BarAction, MenuBar } from "./ui/Navigation";
+import { MenuBar } from "./ui/Navigation";
 import Pressable from "./ui/Pressable";
 import useCarouselDrag from "./useCarouselDrag";
 
@@ -57,87 +49,6 @@ const DeckArrow = ({ side, onClick, label, disabled, detail }) => (
 );
 
 const titleOf = (item, lang) => (lang === "fr" ? item.titleFr : item.titleEn).replaceAll("\n", " ");
-
-function ModeIndex({
-  items,
-  activeIndex,
-  lang,
-  onSelect,
-  wasDraggingRef,
-  viewportRef,
-  onPointerDown,
-}) {
-  const [open, setOpen] = useState(false);
-  const trigger = useRef(null);
-  const id = useId();
-  const close = () => {
-    setOpen(false);
-    trigger.current?.focus({ preventScroll: true });
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const dismiss = (e) => {
-      if (!viewportRef.current?.contains(e.target)) setOpen(false);
-    };
-    const escape = (e) => {
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("pointerdown", dismiss, true);
-    document.addEventListener("focusin", dismiss);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", dismiss, true);
-      document.removeEventListener("focusin", dismiss);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open, viewportRef]);
-
-  return (
-    <div className="deck-stage" ref={viewportRef}>
-      <h2 className="card-title tvrs-title">
-        <BarAction
-          ref={trigger}
-          className="mode-toggle"
-          onPointerDown={onPointerDown}
-          aria-controls={id}
-          aria-expanded={open}
-          onClick={() => {
-            if (!wasDraggingRef.current) setOpen(!open);
-          }}
-        >
-          <ModeIllustration modeKey={items[activeIndex].key} />
-          <span aria-live="polite">{titleOf(items[activeIndex], lang)}</span>
-          <svg className="mode-chevron" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true">
-            <path d="M1 8 7 2l6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        </BarAction>
-      </h2>
-      <div className="deck-dots-row" id={id} hidden={!open}>
-        {items.map((item, index) => {
-          const title = titleOf(item, lang);
-          return (
-            <Pressable
-              key={item.key}
-              className={`deck-dot ${index === activeIndex ? "active" : ""}`}
-              aria-current={index === activeIndex ? "true" : undefined}
-              aria-label={title}
-              title={title}
-              onClick={() => {
-                onSelect(index);
-                close();
-              }}
-            >
-              <span className="tvrs-meta">{String(index + 1).padStart(2, "0")}</span>
-              {title}
-              <ModeIllustration modeKey={item.key} />
-            </Pressable>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 function useGameModesList(onOpenConquest, homeMode) {
   const gameModesCarousel = useMemo(() => {
@@ -230,12 +141,7 @@ function useModeWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion) {
     };
 
     const onWheel = (event) => {
-      if (
-        event.target.closest(".deck-dots-row") ||
-        !desktop?.matches ||
-        event.ctrlKey ||
-        Math.abs(event.deltaX) >= Math.abs(event.deltaY)
-      ) {
+      if (!desktop?.matches || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
         return;
       }
       event.preventDefault();
@@ -281,8 +187,6 @@ function useModeWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion) {
 const HomeScreenCategoryCarousel = ({
   onStartGame,
   onOpenConquest = null,
-  onOpenConquestRules = null,
-  onOpenTraining = null,
   lang,
   homeMode,
   setHomeMode,
@@ -301,7 +205,7 @@ const HomeScreenCategoryCarousel = ({
   );
   const goToNext = useCallback(() => select(activeIndex + 1), [select, activeIndex]);
   const goToPrev = useCallback(() => select(activeIndex - 1), [select, activeIndex]);
-  const { stageRef, wasDraggingRef, handlePointerDown } = useCarouselDrag({
+  const { stageRef, handlePointerDown } = useCarouselDrag({
     activeIndex,
     totalModes,
     onSelectIndex: select,
@@ -322,20 +226,14 @@ const HomeScreenCategoryCarousel = ({
         t={t}
         onStartGame={onStartGame}
         onOpenConquest={onOpenConquest}
-        onOpenConquestRules={onOpenConquestRules}
-        onOpenTraining={onOpenTraining}
       >
         <MenuBar className="mode-picker" aria-label={t("game_modes")}>
           <DeckArrow side="left" label={t("previous")} onClick={goToPrev} disabled={exiting} />
-          <ModeIndex
-            items={gameModesCarousel}
-            activeIndex={activeIndex}
-            lang={lang}
-            onSelect={select}
-            wasDraggingRef={wasDraggingRef}
-            viewportRef={stageRef}
-            onPointerDown={handlePointerDown}
-          />
+          <div className="deck-stage" ref={stageRef} onPointerDown={handlePointerDown}>
+            <h2 className="card-title tvrs-title" aria-live="polite">
+              {titleOf(gameModesCarousel[activeIndex], lang)}
+            </h2>
+          </div>
           <DeckArrow
             side="right"
             label={t("next")}
@@ -343,6 +241,24 @@ const HomeScreenCategoryCarousel = ({
             disabled={exiting}
             detail={titleOf(nextMode, lang)}
           />
+          <div className="deck-dots-row">
+            {gameModesCarousel.map((item, index) => {
+              const title = titleOf(item, lang);
+              return (
+                <Pressable
+                  key={item.key}
+                  className={`deck-dot ${index === activeIndex ? "active" : ""}`}
+                  aria-current={index === activeIndex ? "true" : undefined}
+                  title={title}
+                  disabled={exiting}
+                  onClick={() => select(index)}
+                >
+                  <ModeIllustration modeKey={item.key} />
+                  <span className="sr-only">{title}</span>
+                </Pressable>
+              );
+            })}
+          </div>
         </MenuBar>
       </ModeCard>
     </div>

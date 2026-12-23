@@ -165,9 +165,7 @@ test.describe("Tier 2: Boundary & Corner Cases (30 Tests)", () => {
 
   // 15. Clear search query input in Learn mode data panel
   test("T2-DESEL-04: Clear Search Input in Learn Data Panel", async ({ guestPage: page }) => {
-    await page
-      .locator(".ui-card--mode-deck.is-top-card .ui-btn--tile:not(.ui-btn--tile-train)")
-      .click();
+    await page.locator(".ui-icon-btn--dock-learn").click();
     await openLearnPanel(page);
     const inputField = page.locator(".data-panel-search-input");
 

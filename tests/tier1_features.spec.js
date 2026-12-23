@@ -7,7 +7,7 @@ import {
   test,
 } from "./helpers/fixtures.js";
 
-const LEARN_BTN = ".ui-btn--tile:not(.ui-btn--tile-train)";
+const LEARN_BTN = ".ui-icon-btn--dock-learn";
 
 test.describe("Carte Conquête de l'accueil", () => {
   test.beforeEach(async ({ page }) => {
@@ -28,16 +28,12 @@ test.describe("Carte Conquête de l'accueil", () => {
     await expect(page.locator(".conquest-home-entry")).toHaveCount(0);
   });
 
-  test("T1-CQ-02: « Règles » remplace Apprendre et ouvre la notice de Conquête", async ({
+  test("T1-CQ-02: Apprendre ouvre la carte des pays depuis Conquête", async ({
     freshGuestPage: page,
   }) => {
-    const topCard = page.locator(".ui-card--mode-deck.is-top-card");
-    await expect(topCard.locator(LEARN_BTN)).toHaveCount(1);
-    await expect(topCard.locator(".ui-btn--tile-rules")).toContainText(/règles/i);
-    await topCard.locator(".ui-btn--tile-rules").click();
-    await expect(page.locator(".conquest-rules-dialog")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".conquest-rules-dialog")).toHaveCount(0);
+    await page.locator(LEARN_BTN).click();
+    await openLearnPanel(page);
+    await expect(page.locator(".game-data-panel")).toBeVisible();
   });
 });
 
@@ -126,7 +122,6 @@ test.describe("Tier 1: Feature Coverage (20 Tests)", () => {
 
   // 8. Direct mode selection from the index
   test("T1-MODE-08: Direct mode selection from the index", async ({ guestPage: page }) => {
-    await page.locator(".mode-toggle").click();
     const dots = page.locator(".deck-dots-row .deck-dot");
     const rivers = dots.filter({ hasText: "Montagnes" });
     await rivers.click();
@@ -138,9 +133,8 @@ test.describe("Tier 1: Feature Coverage (20 Tests)", () => {
   });
 
   // 9. Learn Mode Launch
-  test("T1-MODE-09: Launch Learn Mode from Home Card", async ({ guestPage: page }) => {
-    const topCard = page.locator(".ui-card--mode-deck.is-top-card");
-    await topCard.locator(LEARN_BTN).click();
+  test("T1-MODE-09: Launch Learn Mode from Dock", async ({ guestPage: page }) => {
+    await page.locator(".ui-icon-btn--dock-learn").click();
     await openLearnPanel(page);
 
     const dataPanel = page.locator(".game-data-panel");
@@ -149,8 +143,7 @@ test.describe("Tier 1: Feature Coverage (20 Tests)", () => {
 
   // 10. Learn Sub-Mode TabBar Navigation
   test("T1-MODE-10: Learn Mode Sub-Mode Carousel Navigation", async ({ guestPage: page }) => {
-    const topCard = page.locator(".ui-card--mode-deck.is-top-card");
-    await topCard.locator(LEARN_BTN).click();
+    await page.locator(".ui-icon-btn--dock-learn").click();
     await openLearnPanel(page);
 
     const learnControl = page.locator(".learn-carousel-control");

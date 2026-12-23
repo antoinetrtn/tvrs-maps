@@ -77,7 +77,9 @@ function buildTerrainReliefAndRivers(p) {
     uReducedMotionNode,
     ghostMask,
   } = p;
-  const reliefMask = ghostMask
+  const stampScale = mix(0.16, 1, smoothstep(0.14, 0.65, fwidth(cartUv.y).mul(1800)));
+  const stamps = ghostMask.mul(stampScale);
+  const reliefMask = stamps
     .mul(float(1).sub(homeActive.mul(0.64)))
     .mul(mix(float(1.0), cityPower.mul(0.36), uRegionalNode));
   const spurMask = reliefMask.mul(float(1.0).sub(uRegionalNode));
@@ -112,7 +114,7 @@ function buildTerrainReliefAndRivers(p) {
   const terrainPower = p.terrainPower || cityPower;
   const reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
 
-  const riverMask = ghostMask
+  const riverMask = stamps
     .mul(float(1).sub(homeActive.mul(0.44)))
     .mul(mix(float(1.0), cityPower.mul(0.52), uRegionalNode));
   const riverCore = step(0.65, capitalSample.a).mul(riverMask);

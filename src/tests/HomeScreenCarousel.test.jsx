@@ -53,7 +53,7 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(blurSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("opens a named index, jumps to a mode and returns focus on selection or Escape", () => {
+  it("exposes all illustrated modes and selects one directly", () => {
     const setHomeMode = vi.fn();
     render(
       <HomeScreenCategoryCarousel
@@ -64,36 +64,21 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
         onOpenConquest={vi.fn()}
       />
     );
-    const trigger = screen.getByRole("button", { name: "Pays du Monde" });
-    const index = document.getElementById(trigger.getAttribute("aria-controls"));
-    expect(index.hidden).toBe(true);
-    fireEvent.click(trigger);
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    expect(index.querySelectorAll("button")).toHaveLength(6);
-    expect(index.querySelector("[aria-current=true]").title).toBe("Pays du Monde");
+    const buttons = document.querySelectorAll(".deck-dot");
+    expect(buttons).toHaveLength(6);
+    expect(document.querySelector("[aria-current=true]").title).toBe("Pays du Monde");
     fireEvent.click(screen.getByRole("button", { name: "Conquête 1v1" }));
     expect(setHomeMode).toHaveBeenCalledWith("conquest");
-    expect(index.hidden).toBe(true);
-    expect(document.activeElement).toBe(trigger);
-    fireEvent.click(trigger);
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(index.hidden).toBe(true);
-    expect(document.activeElement).toBe(trigger);
-    fireEvent.click(trigger);
-    fireEvent.pointerDown(document.body);
-    expect(index.hidden).toBe(true);
   });
 
-  it("keeps all three solo actions and the mode description available", () => {
+  it("only offers play and the description on the active card", () => {
     const onStartGame = vi.fn();
-    const onOpenTraining = vi.fn();
     render(
       <HomeScreenCategoryCarousel
         lang="fr"
         homeMode="countries"
         setHomeMode={vi.fn()}
         onStartGame={onStartGame}
-        onOpenTraining={onOpenTraining}
       />
     );
     const actions = screen.getByRole("navigation", { name: "Pays du Monde" });
@@ -105,22 +90,18 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(play.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
     fireEvent.click(play);
     expect(onStartGame).toHaveBeenCalledWith("countries");
-    fireEvent.click(screen.getByText("Entraîner"));
-    expect(onOpenTraining).toHaveBeenCalledWith("countries");
-    fireEvent.click(screen.getByText("Apprendre"));
-    expect(onStartGame).toHaveBeenCalledWith("learn", "countries");
+    expect(screen.queryByText("Entraîner")).toBeNull();
+    expect(screen.queryByText("Apprendre")).toBeNull();
   });
 
-  it("exposes only the duel and its rules for Conquest", () => {
+  it("launches the duel directly for Conquest", () => {
     const onOpenConquest = vi.fn();
-    const onOpenConquestRules = vi.fn();
     render(
       <HomeScreenCategoryCarousel
         homeMode="conquest"
         lang="fr"
         setHomeMode={vi.fn()}
         onOpenConquest={onOpenConquest}
-        onOpenConquestRules={onOpenConquestRules}
       />
     );
     const play = screen.getByRole("button", { name: "Jouer" });
@@ -128,8 +109,6 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(play.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
     fireEvent.click(play);
     expect(onOpenConquest).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByText("Règles"));
-    expect(onOpenConquestRules).toHaveBeenCalledOnce();
     expect(screen.queryByText("Entraîner")).toBeNull();
     expect(screen.queryByText("Apprendre")).toBeNull();
   });

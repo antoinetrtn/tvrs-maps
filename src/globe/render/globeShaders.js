@@ -405,7 +405,9 @@ ${SELECT_CITY_DEFS}
       float regCenterDot = step(0.28, regSub.x) * step(regSub.x, 0.72) * step(0.28, regSub.y) * step(regSub.y, 0.72);
       float regMicroSpark = regCenterDot + (1.0 - regCenterDot) * step(0.84, regSubHash) * 0.65;
 
-      float reliefMask = (1.0 - 0.64 * homeActive()) * (1.0 - uIsGhost) * mix(1.0, 0.36 * cityPower, uIsRegionalMode);
+      // Fade coarse rivers and ridges as the finer atlas takes over.
+      float stamps = (1.0 - uIsGhost) * mix(0.16, 1.0, smoothstep(0.14, 0.65, fwidth(cartUv.y) * 1800.0));
+      float reliefMask = stamps * (1.0 - 0.64 * homeActive()) * mix(1.0, 0.36 * cityPower, uIsRegionalMode);
       float spurMask = reliefMask * (1.0 - uIsRegionalMode);
       float rawCrest = step(0.76, mountainRelief);
       float rawSpur = (1.0 - rawCrest) * step(0.38, mountainRelief);
@@ -425,7 +427,7 @@ ${SELECT_CITY_DEFS}
       awakeReliefLit = mix(awakeReliefLit, awakenedCrestTone, ridgeCrest * 0.86);
       vec3 reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
 
-      float riverMask = (1.0 - 0.44 * homeActive()) * (1.0 - uIsGhost) * mix(1.0, 0.52 * cityPower, uIsRegionalMode);
+      float riverMask = stamps * (1.0 - 0.44 * homeActive()) * mix(1.0, 0.52 * cityPower, uIsRegionalMode);
       float riverCore = step(0.65, riverVal) * riverMask;
       float riverBank = (1.0 - step(0.65, riverVal)) * step(0.25, riverVal) * riverMask * (1.0 - uIsRegionalMode);
       float riverShimmer = 0.78 + 0.22 * sin(uTime * 2.2 + (cartUv.x * 140.0 + cartUv.y * 90.0));

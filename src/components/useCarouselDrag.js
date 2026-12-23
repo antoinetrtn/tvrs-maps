@@ -46,7 +46,6 @@ export default function useCarouselDrag({
   const startXRef = useRef(0);
   const currentDxRef = useRef(0);
   const startTimeRef = useRef(0);
-  const wasDraggingRef = useRef(false);
   const rafIdRef = useRef(null);
   const releaseTimerRef = useRef(null);
 
@@ -61,14 +60,13 @@ export default function useCarouselDrag({
 
   const handlePointerDown = useCallback(
     (e) => {
-      if (exiting || e.target.closest("button:not(.mode-toggle)")) return;
+      if (exiting || e.target.closest("button")) return;
       const startX = getEventClientX(e);
       if (!startX) return;
 
       startXRef.current = startX;
       currentDxRef.current = 0;
       startTimeRef.current = Date.now();
-      wasDraggingRef.current = false;
       setIsDragging(true);
 
       const onMove = (moveEvt) => {
@@ -76,7 +74,6 @@ export default function useCarouselDrag({
         if (!currentX) return;
         const dx = currentX - startXRef.current;
         currentDxRef.current = dx;
-        if (Math.abs(dx) > 8) wasDraggingRef.current = true;
         scheduleRaf();
       };
 
@@ -118,9 +115,6 @@ export default function useCarouselDrag({
         }
 
         currentDxRef.current = 0;
-        setTimeout(() => {
-          wasDraggingRef.current = false;
-        }, 100);
       };
 
       window.addEventListener("pointermove", onMove);
@@ -139,5 +133,5 @@ export default function useCarouselDrag({
     };
   }, []);
 
-  return { stageRef, isDragging, wasDraggingRef, handlePointerDown };
+  return { stageRef, isDragging, handlePointerDown };
 }

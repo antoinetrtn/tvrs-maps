@@ -2,9 +2,15 @@
 
 Les classes de végétation et la luminosité de Blue Marble déterminent la couleur des terres. Le tirage par défaut distingue le vert froid de la taïga, les verts feuillus, les ocres des déserts et les terres de Sienne des reliefs. Les lacs et cours d’eau sont bleus. Les shaders WebGL et WebGPU teintent aussi les berges pour conserver un tracé lisible au zoom monde. La bathymétrie et les couleurs de l’océan restent indépendantes de cette palette.
 
-Sur l’accueil, le ciel passe du papier ivoire au bleu nuit en 18 secondes, puis revient au clair. Le crépuscule repose sur six encres tramées. Les trois fonds ont les mêmes positions d’étoiles et ne sont redessinés qu’au montage et au redimensionnement. Le globe lit la progression de l’animation CSS sur le fond jour. La lumière se retire vers le bas à gauche, en suivant le ciel. Les terres et les océans passent à l’ombre et les villes s’allument. Le cycle se met en pause en jeu. Avec la réduction des animations, seul le crépuscule fixe est dessiné.
+Sur l’accueil, le ciel passe du papier ivoire au bleu nuit en 18 secondes, puis revient au clair. Le crépuscule repose sur six encres tramées. Les étoiles sont des disques de points tramés, plus serrés au centre. Les trois fonds ont les mêmes positions d’étoiles et ne sont redessinés qu’au montage et au redimensionnement. Le globe lit la progression de l’animation CSS sur le fond jour. La lumière se retire vers le bas à gauche, en suivant le ciel. Les terres et les océans passent à l’ombre et les villes s’allument. Le cycle se met en pause en jeu. Avec la réduction des animations, seul le crépuscule fixe est dessiné.
 
-La variante **Bleu unique** (`/?tirage=bleu`) garde les terres indigo et le ciel papier fixe. Les deux tirages utilisent les quatre encres de chaque biome définies dans [worldPaletteTokens.js](../src/config/worldPaletteTokens.js). Sur la France, les shaders transposent la luminance de la texture détaillée dans ces encres.
+La variante **Bleu unique** (`/?tirage=bleu`) garde les terres indigo et le ciel papier fixe. Les deux tirages utilisent les quatre encres de chaque biome définies dans [worldPaletteTokens.js](../src/config/worldPaletteTokens.js). Une couche de contraste locale précise les reliefs dans les deux tirages.
+
+## Détail au zoom
+
+La commande `python3 scripts/build-terrain-detail.py Whole_world_-_land_and_oceans_12000.jpg` utilise la même source NASA que la carte des biomes. Elle requiert Pillow, NumPy et SciPy. Elle produit `public/textures/terrain-detail.webp` (4096 × 3072) avec un gris neutre à 128. Les 2048 premières lignes couvrent le monde entier. Les 1024 suivantes détaillent l’Europe de l’Ouest, entre 20° O et 28° E, de 34° N à 58° N. Ces limites correspondent à `EUROPE_BOUNDS`.
+
+WebGL et WebGPU appliquent le même fondu sur les 16 % extérieurs de cette zone, quel que soit le mode. Le relief reste donc continu au-delà des départements et dans les pays voisins. La texture GPU n’emploie qu’un canal avec des niveaux de détail filtrés au loin. De près, le contraste passe progressivement à une trame de 16 cellules par degré, ancrée aux coordonnées géographiques. Les tracés schématiques de fleuves et de crêtes s’atténuent à cette échelle.
 
 ## Références (URLs vérifiées le 30/10/2026)
 

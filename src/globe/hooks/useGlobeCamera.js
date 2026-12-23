@@ -368,7 +368,10 @@ export function useGlobeCamera(props) {
   const globePanelShift = {
     x: panelLayoutWidth > 0 ? -panelLayoutWidth / 2 : 0,
     y: isHomeScreen
-      ? -Math.round(viewport.height * 0.06)
+      ? -Math.round(
+          viewport.height *
+            (viewport.width <= BREAKPOINTS.mobile && viewport.height > 500 ? 0.126 : 0.06)
+        )
       : getKeyboardShift({
           viewport,
           isKeyboardMode,

@@ -43,7 +43,7 @@ describe("deselect fade settles to the unfound blackout look", () => {
       /vec3 selLand = mix\(unfoundRestColor, selNight, restBlackout\);/
     );
     expect(PAINTED_SELECTION_GLSL_BODY).toMatch(
-      /unfoundRestColor = mix\(unfoundRestColor, paintedNight/
+      /unfoundRestColor \*= 1.0 \+ terrainDetail\(selUv\)/
     );
     // Outline and halo dissolve progressively without abruptly vanishing on frame 1 of deselect
     expect(GLITCH_FRAGMENT_BODY).not.toMatch(/edgeOn = .*\(1\.0 - transitionActive\)/);

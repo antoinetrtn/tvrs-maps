@@ -1,19 +1,9 @@
 import * as THREE from "three";
 
-import { WORLD_PALETTE } from "../../config/worldPaletteTokens";
-import { hexToRgb } from "./worldPalette";
-
-/**
- * Smooth "painted" high-res France terrain for the regional (Départements) mode.
- * 2048x1366 WebP (~135 KB, NASA Blue Marble NG 500 m, scripts/build-painted-france.py),
- * preloaded on first material use. Until it decodes the biome inks remain
- * visible. The thin borders and selection outline are drawn on top.
- */
-export const PAINTED_FRANCE_BOUNDS = { lngMin: -5.6, lngMax: 10.0, latMin: 41.0, latMax: 51.4 };
-const PAINTED_URL = "/textures/painted-france-2048.webp";
-
-const b = PAINTED_FRANCE_BOUNDS;
-// cartUv = (lng / 360 + 0.5, lat / 180 + 0.5) in both shaders.
+// One channel of local contrast, centred on 50% grey, north up. The top
+// two thirds cover Earth. The last third continues well past France.
+export const EUROPE_BOUNDS = { lngMin: -20, lngMax: 28, latMin: 34, latMax: 58 };
+const b = EUROPE_BOUNDS;
 export const PAINTED_RECT = new THREE.Vector4(
   b.lngMin / 360 + 0.5,
   b.latMin / 180 + 0.5,
@@ -21,16 +11,19 @@ export const PAINTED_RECT = new THREE.Vector4(
   (b.latMax - b.latMin) / 180
 );
 
-function placeholder() {
-  const tex = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
+function detailTexture(bytes, width, height) {
+  const tex = new THREE.DataTexture(bytes, width, height, THREE.RedFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
   tex.needsUpdate = true;
   return tex;
 }
 
 export const paintedTerrainUniforms = {
-  uPaintedMap: { value: placeholder() },
+  uPaintedMap: { value: detailTexture(new Uint8Array([128]), 1, 1) },
   uPaintedRect: { value: PAINTED_RECT },
-  uPaintedReady: { value: 0 },
 };
 
 const listeners = new Set();
@@ -39,75 +32,74 @@ export function onPaintedTerrainReady(fn) {
   return () => listeners.delete(fn);
 }
 
+// Bound the temporary RGBA allocation and yield between bands on slow
+// devices. The globe keeps its base colours until the atlas is complete.
+async function decodeDetail(image) {
+  const { width, height } = image;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return;
+  const data = new Uint8Array(width * height);
+  let start = performance.now();
+  for (let y = 0; y < height; y += canvas.height) {
+    ctx.drawImage(image, 0, -y);
+    const rgba = ctx.getImageData(0, 0, width, canvas.height).data;
+    for (let i = 0, j = y * width; i < rgba.length; i += 4) data[j++] = rgba[i];
+    if (performance.now() - start > 5) {
+      await new Promise(requestAnimationFrame);
+      start = performance.now();
+    }
+  }
+  const tex = detailTexture(data, width, height);
+  const placeholder = paintedTerrainUniforms.uPaintedMap.value;
+  paintedTerrainUniforms.uPaintedMap.value = tex;
+  listeners.forEach((fn) => fn(tex));
+  placeholder.dispose();
+}
+
 let requested = false;
 export function ensurePaintedTerrain() {
   if (requested || typeof Image === "undefined") return;
   requested = true;
-  new THREE.TextureLoader().load(
-    PAINTED_URL,
-    (tex) => {
-      tex.colorSpace = THREE.NoColorSpace;
-      tex.wrapS = THREE.ClampToEdgeWrapping;
-      tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.anisotropy = 4;
-      tex.generateMipmaps = true;
-      tex.needsUpdate = true;
-      paintedTerrainUniforms.uPaintedMap.value = tex;
-      paintedTerrainUniforms.uPaintedReady.value = 1;
-      listeners.forEach((fn) => fn(tex));
-    },
-    undefined,
-    () => {
-      requested = false;
-    }
-  );
+  const image = new Image();
+  image.decoding = "async";
+  image.onload = () => decodeDetail(image);
+  image.onerror = () => {
+    requested = false;
+  };
+  image.src = "/textures/terrain-detail.webp";
 }
 
-// Use the original relief as a value plate for the same inks as the globe.
-export const TERRAIN_INKS = [
-  WORLD_PALETTE.taiga[0],
-  WORLD_PALETTE.temperate[1],
-  WORLD_PALETTE.meadow[2],
-  WORLD_PALETTE.ice[2],
-].map((hex) => hexToRgb(hex).map((v) => v / 255));
-
-const [shade, mid, light, paper] = TERRAIN_INKS.map((rgb) => `vec3(${rgb.join(", ")})`);
+export const DETAIL_STRENGTH = 1.04;
+// Geographic print cells. Fade the screen out before it aliases at a distance.
+export const PRINT_CELLS = [5760, 2880];
 
 export const PAINTED_GLSL_DECLARATIONS = `
     uniform sampler2D uPaintedMap;
     uniform vec4 uPaintedRect;
-    uniform float uPaintedReady;
-    vec3 terrainInk(float value) {
-      float v = value * 1.65 + 0.06;
-      vec3 ink = mix(${shade}, ${mid}, smoothstep(0.18, 0.38, v));
-      ink = mix(ink, ${light}, smoothstep(0.38, 0.62, v));
-      return mix(ink, ${paper}, smoothstep(0.62, 0.84, v));
+    float terrainDetail(vec2 uv) {
+      vec2 region = (uv - uPaintedRect.xy) / uPaintedRect.zw;
+      vec2 edge = min(region, 1.0 - region);
+      float blend = smoothstep(0.0, 0.16, min(edge.x, edge.y));
+      float world = texture2D(uPaintedMap, vec2(uv.x, (1.0 - uv.y) * 2.0 / 3.0)).r;
+      float local = texture2D(uPaintedMap, vec2(region.x, 1.0 - region.y / 3.0)).r;
+      float detail = (mix(world, local, blend) - 128.0 / 255.0) * ${DETAIL_STRENGTH};
+      vec2 grid = uv * vec2(${PRINT_CELLS.join(", ")});
+      vec2 footprint = fwidth(grid);
+      float zoom = 1.0 - smoothstep(0.55, 1.4, max(footprint.x, footprint.y));
+      float seed = fract(dot(floor(grid), vec2(0.75487766, 0.56984029)));
+      float printed = floor(detail * 6.0 + seed) / 6.0;
+      return mix(detail, printed, zoom);
     }
 `;
 
-/**
- * Painted France on unfound regional caps (rest state of the home and the game). Awakened (found) caps keep their
- * tone and only borrow the painted relief as a light luminance modulation.
- */
+// Preserve the inks of the base map, including subdued neighbouring countries.
 export const PAINTED_GLSL_BODY = `
-      vec2 paintedUv = (cartUv - uPaintedRect.xy) / uPaintedRect.zw;
-      float paintedIn = step(0.0, paintedUv.x) * step(paintedUv.x, 1.0) * step(0.0, paintedUv.y) * step(paintedUv.y, 1.0);
-      vec4 paintedSample = texture2D(uPaintedMap, clamp(paintedUv, 0.0, 1.0));
-      float paintedAmt = uPaintedReady * uIsRegionalMode * (1.0 - uIsGhost) * paintedIn * paintedSample.a;
-      float paintedLuma = dot(paintedSample.rgb, vec3(0.299, 0.587, 0.114));
-      vec3 paintedNight = terrainInk(paintedLuma) * (0.88 + 0.18 * (1.0 - ndv));
-      landSurface = mix(landSurface, paintedNight, paintedAmt * isUnfoundDarkCap * 0.94);
-      landSurface *= mix(1.0, 0.7 + paintedLuma * 1.2, paintedAmt * isAwakenedCap * 0.6);
+      landSurface *= 1.0 + terrainDetail(cartUv) * mix(1.0, 0.6, isAwakenedCap);
 `;
 
 export const PAINTED_SELECTION_GLSL_BODY = `
-  vec2 paintedUv = (selUv - uPaintedRect.xy) / uPaintedRect.zw;
-  float paintedIn = step(0.0, paintedUv.x) * step(paintedUv.x, 1.0) * step(0.0, paintedUv.y) * step(paintedUv.y, 1.0);
-  vec4 paintedSample = texture2D(uPaintedMap, clamp(paintedUv, 0.0, 1.0));
-  float paintedAmt = uPaintedReady * uIsRegionalMode * (1.0 - isWall) * paintedIn * paintedSample.a;
-  float paintedLuma = dot(paintedSample.rgb, vec3(0.299, 0.587, 0.114));
-  vec3 paintedNight = terrainInk(paintedLuma) * (0.88 + 0.18 * (1.0 - ndv));
-  unfoundRestColor = mix(unfoundRestColor, paintedNight, paintedAmt * 0.94);
+  unfoundRestColor *= 1.0 + terrainDetail(selUv) * (1.0 - isWall);
 `;

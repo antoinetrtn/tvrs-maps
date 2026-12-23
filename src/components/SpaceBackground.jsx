@@ -55,18 +55,24 @@ function printBand(ctx, width, height, random, sky) {
   }
 }
 
-function printStar(ctx, x, y, r) {
-  // Long points with concave shoulders, like the tips of the TVRS lettering.
-  ctx.save();
-  ctx.translate(x, y);
+// A small circular screen, in the same two inks as the surrounding band.
+// Stagger the rows and let bare paper show through as the dots recede.
+function printStar(ctx, x, y, radius) {
+  const pitch = radius > 10 ? 3 : 2;
+  const rings = Math.ceil(radius / pitch);
   ctx.beginPath();
-  ctx.moveTo(0, -r);
-  for (let i = 0; i < 4; i++) {
-    ctx.quadraticCurveTo(r * 0.09, -r * 0.09, r, 0);
-    ctx.rotate(Math.PI / 2);
+  for (let row = -rings; row <= rings; row++) {
+    for (let col = -rings; col <= rings; col++) {
+      const dx = (col + (row % 2) * 0.5) * pitch;
+      const dy = row * pitch * 0.87;
+      const density = 1 - (dx * dx + dy * dy) / (radius * radius);
+      if (density <= 0) continue;
+      const size = pitch * (0.12 + 0.4 * density ** 2);
+      ctx.moveTo(x + dx + size, y + dy);
+      ctx.arc(x + dx, y + dy, size, 0, Math.PI * 2);
+    }
   }
   ctx.fill();
-  ctx.restore();
 }
 
 function printSky(canvas, sky) {
@@ -92,10 +98,10 @@ function printSky(canvas, sky) {
     const y = Math.floor(random() * height);
     const strength = random();
     const ink = inkAt(x / width, y / height);
-    ctx.fillStyle = i % 7 === 0 ? ink.flare : ink.star;
+    ctx.fillStyle = ink.star;
     ctx.globalAlpha = 0.2 + strength * 0.74;
-    if (strength > 0.965) {
-      printStar(ctx, x, y, 3 + random() * 5);
+    if (strength > 0.978) {
+      printStar(ctx, x, y, 4 + random() * 5);
     } else {
       const size = strength > 0.85 ? 2 : 1;
       ctx.fillRect(x, y, size, size);
@@ -118,8 +124,8 @@ function printSky(canvas, sky) {
         ];
   for (const [x, y, size] of anchors) {
     const ink = inkAt(x, y);
-    ctx.fillStyle = size > 12 ? ink.star : ink.flare;
-    printStar(ctx, width * x, height * y, size);
+    ctx.fillStyle = ink.star;
+    printStar(ctx, width * x, height * y, size * 1.45);
   }
 }
 

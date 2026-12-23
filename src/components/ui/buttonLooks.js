@@ -13,9 +13,6 @@ export const LOOKS = [
   "row-guest",
   "row-tvrs",
   "submit",
-  "tile",
-  "tile-rules",
-  "tile-train",
   "training-cancel",
   "training-confirm",
   "training-reset",
@@ -26,6 +23,7 @@ export const LOOKS = [
 export const ICON_LOOKS = [
   "conquest-copy",
   "deck-arrow",
+  "dock-learn",
   "dock-podium",
   "dock-profile",
   "dock-segment",
