@@ -95,6 +95,7 @@ test.describe("Tier 3: Cross-Feature Combinations (10 Tests)", () => {
   test("T3-COMB-06: Rivers & Mountains Mountain Scale Consistency (AGENTS.md Rule 4)", async ({
     guestPage: page,
   }) => {
+    await page.locator(".mode-toggle").click();
     const dots = page.locator(".deck-dots-row .deck-dot");
     await dots.nth(5).click();
     await page.waitForTimeout(200);
@@ -119,7 +120,7 @@ test.describe("Tier 3: Cross-Feature Combinations (10 Tests)", () => {
     await expect(inputField).toBeVisible();
 
     // Click home logo to return to home screen
-    const homeLogo = page.locator(".hud-logo-clickable, .hud-top-left .ui-icon-btn--hud").first();
+    const homeLogo = page.locator(".hud-logo-clickable").first();
     await homeLogo.click();
 
     const topCard = page.locator(".ui-card--mode-deck.is-top-card");

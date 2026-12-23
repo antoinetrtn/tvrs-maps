@@ -1,25 +1,13 @@
-/* === Hardcore lives (pixel hearts) === */
 .hud-hearts {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  pointer-events: auto;
+  gap: 0.2em;
 }
-
-/* Desktop: hearts sit in the top-right group, next to play/stop */
-.hud-top-right .hud-hearts {
-  margin-right: var(--spacing-sm);
+.hud-hearts svg {
+  color: var(--tvrs-ink);
 }
-
-.hud-hearts .heart-full {
-  color: var(--error);
-}
-
-.hud-hearts .heart-lost {
-  color: var(--text-muted);
-  opacity: 0.35;
-}
-
-.hearts-shake {
-  animation: hearts-shake 0.45s steps(2);
+@media (prefers-reduced-motion: no-preference) {
+  .hearts-shake {
+    animation: hearts-shake var(--dur-slow) steps(2);
+  }
 }

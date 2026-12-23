@@ -31,36 +31,3 @@ export const ACCENT_OVERRIDES = Object.freeze({
   graticule: ACCENT.grid,
   selectionRingColor: ACCENT.accent,
 });
-
-export const MODE_PIXEL_PALETTES = {
-  conquest: {
-    primary: "#f59e0b",
-    secondary: "#2dd4bf",
-    spark: "#fde047",
-  },
-  countries: {
-    primary: "#f6b93b",
-    secondary: "#38bdf8",
-    spark: "#fef08a",
-  },
-  capitals: {
-    primary: "#fbbf24",
-    secondary: "#fb923c",
-    spark: "#fffbeb",
-  },
-  departments: {
-    primary: "#60a5fa",
-    secondary: "#f87171",
-    spark: "#fde047",
-  },
-  us_states: {
-    primary: "#fb923c",
-    secondary: "#38bdf8",
-    spark: "#fef08a",
-  },
-  rivers_mountains: {
-    primary: "#2dd4bf",
-    secondary: "#f59e0b",
-    spark: "#a5f3fc",
-  },
-};

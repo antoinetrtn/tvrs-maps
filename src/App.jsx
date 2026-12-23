@@ -60,7 +60,6 @@ function App() {
     userProfile,
     setUserProfile,
     localRecords,
-    topExplorers,
     updateGameRecord,
     lastScores,
     localGameHistory,
@@ -428,7 +427,6 @@ function App() {
           setHardcoreMode={setHardcoreMode}
           peacefulMode={peacefulMode}
           setPeacefulMode={persistPeacefulMode}
-          topExplorers={topExplorers}
           userProfile={userProfile}
           setUserProfile={setUserProfile}
           localRecords={localRecords}

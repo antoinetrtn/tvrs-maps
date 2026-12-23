@@ -1,20 +1,16 @@
 import "./HomeScreen.css";
-import "./HomeDock.css";
 
-import { Settings2, User } from "pixelarticons/react";
 import React, { useCallback, useEffect, useState } from "react";
 
 import { isDevMarkEnabled } from "../config/deployEnv";
 import { useTranslation } from "../config/i18n";
 import useMountedOnce from "../hooks/useMountedOnce";
-import { getLevelAndProgress } from "../utils/gamification";
-import GlassIconButton from "./GlassIconButton";
 import { getHomeHeroText } from "./homeHeroText";
 import HomeScreenCategoryCarousel from "./HomeScreenCategoryCarousel";
-import InvaderAvatar from "./InvaderAvatar";
 import Logo from "./Logo";
 import ModeShutter from "./ModeShutter";
-import XpBar from "./XpBar";
+import IconButton from "./ui/IconButton";
+import { MenuBar, Navbar } from "./ui/Navigation";
 
 const ConquestRulesSheet = React.lazy(() => import("../multiplayer/ConquestRulesSheet.jsx"));
 const LeaderboardScreen = React.lazy(() => import("./LeaderboardScreen"));
@@ -33,7 +29,6 @@ const HomeScreen = ({
   setHardcoreMode,
   peacefulMode = false,
   setPeacefulMode,
-  topExplorers = [],
   userProfile,
   setUserProfile,
   localRecords = {},
@@ -78,23 +73,6 @@ const HomeScreen = ({
     setLeaderboardOpen(false);
     onOpenAuth?.();
   }, [onOpenAuth]);
-  const { level, xpInLevel, xpNeededForNext, percent } = getLevelAndProgress(userProfile?.xp || 0);
-
-  const displayExplorers = [...topExplorers];
-
-  while (displayExplorers.length < 3) {
-    displayExplorers.push({
-      id: `placeholder-${displayExplorers.length}`,
-      score: 0,
-      time_spent_seconds: 0,
-      profiles: {
-        username: "???",
-        avatar_id: "invader_1",
-        avatar_color: "gray",
-      },
-    });
-  }
-
   return (
     <>
       <ModeShutter screen="home" />
@@ -103,7 +81,7 @@ const HomeScreen = ({
         inert={exiting ? "" : undefined}
         aria-hidden={exiting ? "true" : undefined}
       >
-        <header className="home-hero tvrs-bar">
+        <Navbar className="home-hero">
           <div className="home-hero-brand">
             <a
               className="home-tvrs"
@@ -123,9 +101,11 @@ const HomeScreen = ({
             )}
           </div>
           <h1 className="home-hero-title tvrs-title">Maps</h1>
-          <p className="home-hero-sub">{hero.title}</p>
-          <p className="sr-only">{hero.sub}</p>
-        </header>
+          <p className="home-hero-sub">
+            {hero.title}
+            <span className="sr-only">{hero.sub}</span>
+          </p>
+        </Navbar>
         <div className="home-stage-container">
           <HomeScreenCategoryCarousel
             onStartGame={onStartGame}
@@ -139,91 +119,25 @@ const HomeScreen = ({
           />
         </div>
 
-        <div className="home-bottom-right tvrs-bar" role="toolbar" aria-label={t("settings")}>
-          <GlassIconButton
-            look={["dock-segment", "dock-podium"]}
-            onClick={(e) => {
-              e.stopPropagation();
-              setLeaderboardOpen((prev) => !prev);
-              setProfileOpen(false);
-              setSettingsOpen(false);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            aria-label={t("leaderboard")}
-            data-tooltip={t("leaderboard")}
-            label={t("leaderboard")}
-          >
-            <div className="home-podium-spots">
-              <div className="widget-spot rank-2">
-                <span className="widget-rank-num">2</span>
-                <InvaderAvatar
-                  invaderId={displayExplorers[1].profiles?.avatar_id || "invader_1"}
-                  color="currentColor"
-                  size={16}
-                />
-              </div>
-              <div className="widget-spot rank-1">
-                <span className="widget-rank-num">1</span>
-                <InvaderAvatar
-                  invaderId={displayExplorers[0].profiles?.avatar_id || "invader_1"}
-                  color="currentColor"
-                  size={16}
-                />
-              </div>
-              <div className="widget-spot rank-3">
-                <span className="widget-rank-num">3</span>
-                <InvaderAvatar
-                  invaderId={displayExplorers[2].profiles?.avatar_id || "invader_1"}
-                  color="currentColor"
-                  size={16}
-                />
-              </div>
-            </div>
-          </GlassIconButton>
-
-          <GlassIconButton
-            look={["dock-segment", "dock-profile"]}
-            onClick={(e) => {
-              e.stopPropagation();
-              setProfileOpen((prev) => !prev);
-              setSettingsOpen(false);
-              setLeaderboardOpen(false);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            aria-label={t("profile")}
-            data-tooltip={t("profile")}
-            label={t("profile")}
-          >
-            <div className="profile-icon">
-              <User width={18} height={18} aria-hidden />
-            </div>
-            <XpBar
-              variant="mini"
-              percent={percent}
-              label={t("xp_label", { current: xpInLevel, next: xpNeededForNext })}
-              className="profile-btn-xp-bar"
-            />
-            <span className="profile-btn-level-tag">{level}</span>
-          </GlassIconButton>
-
-          <GlassIconButton
-            look={["dock-segment", "dock-settings"]}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSettingsOpen((prev) => !prev);
-              setProfileOpen(false);
-              setLeaderboardOpen(false);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            aria-label={t("settings")}
-            data-tooltip={t("settings")}
-            label={t("settings")}
-          >
-            <div className="settings-icon">
-              <Settings2 width={18} height={18} aria-hidden />
-            </div>
-          </GlassIconButton>
-        </div>
+        <MenuBar className="home-bottom-right" aria-label={t("home")}>
+          {[
+            ["podium", "leaderboard", setLeaderboardOpen],
+            ["profile", "profile", setProfileOpen],
+            ["settings", "settings", setSettingsOpen],
+          ].map(([look, key, open]) => (
+            <IconButton
+              key={key}
+              variant="ghost"
+              look={["dock-segment", `dock-${look}`]}
+              label={t(key)}
+              title={null}
+              data-tooltip={t(key)}
+              onClick={() => open(true)}
+            >
+              <span className="home-dock-label">{t(key)}</span>
+            </IconButton>
+          ))}
+        </MenuBar>
       </div>
 
       <div

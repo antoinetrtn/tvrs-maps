@@ -187,7 +187,6 @@ export async function syncGameRecordToSupabase({
   nextBestTime,
   nextGamesPlayed,
   isNewBestRun,
-  fetchTopExplorers,
 }) {
   const { data: upsertedProfileData, error: profileErr } = await upsertProfile(
     activeUserId,
@@ -226,8 +225,6 @@ export async function syncGameRecordToSupabase({
     );
     if (scoreErr) {
       console.error("Error submitting score to Supabase:", scoreErr);
-    } else {
-      fetchTopExplorers();
     }
   }
 }

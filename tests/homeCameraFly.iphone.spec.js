@@ -14,15 +14,20 @@ async function armClickClock(page) {
     window.__TVRS_CLICK_ARMED__ = true;
     window.__TVRS_CLICK_T__ = 0;
     document.querySelectorAll(".deck-dots-row button").forEach((b) => {
-      b.addEventListener("click", () => {
-        window.__TVRS_CLICK_T__ = performance.now();
-      }, true);
+      b.addEventListener(
+        "click",
+        () => {
+          window.__TVRS_CLICK_T__ = performance.now();
+        },
+        true
+      );
     });
   });
 }
 
 async function clickModeDot(page, mode) {
   await armClickClock(page);
+  await page.locator(".mode-toggle").click();
   const buttons = page.locator(".deck-dots-row button");
   const n = await buttons.count();
   const re = DOT[mode];
@@ -142,7 +147,10 @@ test.describe("Homepage camera fly (iPhone viewport, touch)", () => {
     expect(worldFlies.length, "camera should fly back to world framing").toBeGreaterThan(0);
 
     // Sample the France-area crop from a screenshot: not a flat grey/black fill.
-    const png = await page.screenshot({ type: "png", clip: { x: 90, y: 140, width: 210, height: 260 } });
+    const png = await page.screenshot({
+      type: "png",
+      clip: { x: 90, y: 140, width: 210, height: 260 },
+    });
     expect(png.byteLength).toBeGreaterThan(2_000);
   });
 });

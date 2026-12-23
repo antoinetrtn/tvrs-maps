@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
-  getLeaderboard,
   getProfile,
   getSupabase,
   getUserRecords,
@@ -111,26 +110,6 @@ export function useUserProfile() {
     } catch {}
     return [];
   });
-
-  const [topExplorers, setTopExplorers] = useState([]);
-
-  // Fetch top explorers
-  const fetchTopExplorers = useCallback(async () => {
-    if (!isSupabaseConfigured) return;
-    try {
-      const { data, error } = await getLeaderboard("countries", 3);
-      if (!error && data) {
-        setTopExplorers(data);
-      }
-    } catch (err) {
-      console.error("Erreur lors de la récupération du Top 3 :", err);
-    }
-  }, []);
-
-  // Fetch top explorers on mount
-  useEffect(() => {
-    fetchTopExplorers();
-  }, [fetchTopExplorers]);
 
   // Listen to Supabase Auth State changes
   useEffect(() => {
@@ -286,7 +265,6 @@ export function useUserProfile() {
           nextBestTime,
           nextGamesPlayed,
           isNewBestRun,
-          fetchTopExplorers,
         });
       }
 
@@ -298,7 +276,7 @@ export function useUserProfile() {
         newlyUnlockedBadges: totalNewlyUnlocked,
       };
     },
-    [session, userProfile, localRecords, lastScores, localGameHistory, fetchTopExplorers]
+    [session, userProfile, localRecords, lastScores, localGameHistory]
   );
 
   return {
@@ -306,9 +284,7 @@ export function useUserProfile() {
     userProfile,
     setUserProfile,
     localRecords,
-    topExplorers,
     updateGameRecord,
-    fetchTopExplorers,
     lastScores,
     localGameHistory,
   };
