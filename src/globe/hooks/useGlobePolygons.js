@@ -512,11 +512,13 @@ export function useGlobePolygons({
     ]
   );
 
-  const getPolygonMaterial = useCallback(
-    (d, kind) => {
+  const getPolygonCapMaterial = useCallback(
+    (d) => {
+      // Use the resting cap for the zero-vertex upload, without changing the visible mode.
+      const warmCap = isHomeScreen && d.isDepartmentFeature && d.isDormantLayerFeature;
+      if (d.isDormantLayerFeature && !warmCap) return invisibleMaterial;
       const admin = getFeatureAdmin(d) || "unknown";
-      const cache = polygonMaterialCacheRef.current[kind];
-      const color = kind === "cap" ? getPolygonColor(d) : getPolygonSideColor(d);
+      const color = warmCap ? REGIONAL_HOME_RESTING_LAND : getPolygonColor(d);
       const quiet = isQuietOwnedFocus(admin);
       // Conquête: un pays possédé ne rejoue pas la dissolution de (dé)sélection (pas de flash).
       const owned = Boolean(conquestOverlay?.colors?.[admin]);
@@ -529,7 +531,7 @@ export function useGlobePolygons({
 
       const restingColor = resolveRestingColorForFeature({
         d,
-        kind,
+        kind: "cap",
         admin,
         isFound,
         isEndScreen,
@@ -548,7 +550,7 @@ export function useGlobePolygons({
 
       const material = getPolygonMaterialForFeature({
         d,
-        kind,
+        kind: "cap",
         color,
         admin,
         selectedCountry: quiet ? null : selectedCountry,
@@ -576,13 +578,12 @@ export function useGlobePolygons({
         restingColor,
       });
 
-      cache.set(admin, material);
+      polygonMaterialCacheRef.current.cap.set(admin, material);
       return material;
     },
     [
       conquestOverlay,
       getPolygonColor,
-      getPolygonSideColor,
       globeLightingEnabled,
       UI_COLORS,
       selectedCountry,
@@ -607,11 +608,6 @@ export function useGlobePolygons({
       REGION_COLORS_LABELS,
       isQuietOwnedFocus,
     ]
-  );
-
-  const getPolygonCapMaterial = useCallback(
-    (d) => (d?.isDormantLayerFeature ? invisibleMaterial : getPolygonMaterial(d, "cap")),
-    [getPolygonMaterial]
   );
 
   // Flat selection: no visible side walls (the outline lives on the cap surface).

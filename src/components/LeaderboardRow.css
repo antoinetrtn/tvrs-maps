@@ -4,7 +4,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 0;
   margin: 0;
   padding: 0 0 var(--spacing-md);
   overflow-y: auto;
@@ -18,13 +18,13 @@
   column-gap: var(--spacing-sm);
   min-height: var(--control-lg);
   padding: var(--spacing-xs) var(--spacing-sm);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  background: var(--glass-bg);
+}
+
+.lb-row + .lb-row {
+  border-top: 1px solid var(--glass-border);
 }
 
 .lb-row.is-me {
-  border-color: var(--accent);
   background: var(--accent-soft);
   box-shadow: inset 3px 0 0 var(--accent);
 }
@@ -162,8 +162,7 @@
   flex-shrink: 0;
   margin: 0 0 var(--spacing-sm);
   padding: var(--spacing-xs) var(--spacing-md);
-  border: 1px dashed var(--glass-border-strong);
-  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
@@ -176,7 +175,7 @@
 /* Header + tabs */
 .leaderboard-panel .tab-bar {
   flex-shrink: 0;
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-xs);
 }
 
 .leaderboard-panel .leaderboard-controls .tab-bar {

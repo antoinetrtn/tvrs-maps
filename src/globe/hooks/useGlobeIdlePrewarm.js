@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 
-import { getPolygonCapResolution, getStableGlobeCapResolution } from "../../config/gameConfig";
+import { getPolygonCapResolution } from "../../config/gameConfig";
 import ConicPolygonGeometry from "../render/cachedConicPolygonGeometry";
 import GeoJsonGeometry from "../render/cachedGeoJsonGeometry";
-import { ensurePaintedTerrain } from "../render/paintedTerrain";
 
 // Must match three-globe's polygon layer call:
 // new ConicPolygonGeometry(coords, 0, GLOBE_RADIUS, false, hasCap, hasSide, res)
 const GLOBE_RADIUS = 100;
-const IDLE_SLICE_MS = 8;
+const IDLE_SLICE_MS = 6;
+// The upload budget is per frame. A slow first frame must not exhaust the
+// fallback before the renderer has even seen the newly mounted meshes.
+const MAX_UPLOAD_FRAMES = 30;
 
 const nowMs = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -25,10 +27,6 @@ const cancelIdle = (id) =>
     ? window.cancelIdleCallback(id)
     : window.clearTimeout(id);
 
-function markLayerReady(key) {
-  return (prev) => (prev[key] ? prev : { ...prev, [key]: true });
-}
-
 const ringsOf = (feature) => {
   const geo = feature?.renderGeometry || feature?.geometry;
   if (!geo) return [];
@@ -37,86 +35,69 @@ const ringsOf = (feature) => {
   return [];
 };
 
-function enqueueRingJobs(features, resolutionFor, jobs) {
-  (features || []).forEach((f) => {
-    const res = resolutionFor(f);
-    ringsOf(f).forEach((coords) => jobs.push({ coords, res }));
-  });
+function runPrewarmJob(coords, res) {
+  try {
+    new ConicPolygonGeometry(coords, 0, GLOBE_RADIUS, false, true, true, res).dispose();
+    new GeoJsonGeometry({ type: "Polygon", coordinates: coords }, GLOBE_RADIUS, res).dispose();
+  } catch {
+    // A failed optimization must never prevent a normal layer mount.
+  }
 }
 
-function runPrewarmJob(job) {
-  new ConicPolygonGeometry(job.coords, 0, GLOBE_RADIUS, false, true, true, job.res).dispose();
-  new GeoJsonGeometry(
-    { type: "Polygon", coordinates: job.coords },
-    GLOBE_RADIUS,
-    job.res
-  ).dispose();
-}
-
-/**
- * After first load, triangulate (and memoize/pool, see cachedConicPolygonGeometry
- * and cachedGeoJsonGeometry) every polygon cap and border stroke geometry the
- * modes will need, in small bounded slices, then signal `useGlobeRenderData` to
- * mount dormant regional layers so the first switch to departments / US states
- * does zero geometry triangulation and zero VBO creation on click.
- */
-export function useGlobeIdlePrewarm({ countriesData, departmentsData, usStatesData, resolution }) {
-  const [residentLayers, setResidentLayers] = useState({
-    departmentsReady: false,
-    usStatesReady: false,
-  });
-
+// Keep each queue independent. Arrival of the US file must not restart
+// triangulation of France, and the world is already mounted at this point.
+function useRegionalGeometry(features, resolution) {
+  const [prepared, setPrepared] = useState(null);
   useEffect(() => {
-    const jobs = [];
-    const regionalRes = getPolygonCapResolution({
+    if (!features?.length) return undefined;
+    const res = getPolygonCapResolution({
       baseResolution: resolution,
       isGhost: false,
       isRegional: true,
     });
-
-    if (Array.isArray(departmentsData) && departmentsData.length > 0) {
-      enqueueRingJobs(departmentsData, () => regionalRes, jobs);
-      jobs.push({ done: "departments" });
-    }
-
-    if (Array.isArray(usStatesData) && usStatesData.length > 0) {
-      enqueueRingJobs(usStatesData, () => regionalRes, jobs);
-      jobs.push({ done: "usStates" });
-    }
-
-    if (Array.isArray(countriesData) && countriesData.length > 0) {
-      enqueueRingJobs(countriesData, (f) => getStableGlobeCapResolution(f, resolution), jobs);
-    }
-
-    ensurePaintedTerrain();
-
-    if (jobs.length === 0) return undefined;
-
+    const rings = features.flatMap(ringsOf);
     let index = 0;
-    let handle = null;
+    let handle;
     const work = () => {
-      const sliceStart = nowMs();
-      while (index < jobs.length && nowMs() - sliceStart < IDLE_SLICE_MS) {
-        const job = jobs[index++];
-        if (job.done === "departments") {
-          setResidentLayers(markLayerReady("departmentsReady"));
-          break;
-        }
-        if (job.done === "usStates") {
-          setResidentLayers(markLayerReady("usStatesReady"));
-          break;
-        }
-        try {
-          runPrewarmJob(job);
-        } catch {}
+      const start = nowMs();
+      while (index < rings.length && nowMs() - start < IDLE_SLICE_MS) {
+        runPrewarmJob(rings[index++], res);
       }
-      handle = index < jobs.length ? scheduleIdle(work) : null;
+      if (index < rings.length) handle = scheduleIdle(work);
+      else setPrepared({ features, resolution });
     };
     handle = scheduleIdle(work);
-    return () => {
-      if (handle != null) cancelIdle(handle);
-    };
-  }, [countriesData, departmentsData, usStatesData, resolution]);
+    return () => cancelIdle(handle);
+  }, [features, resolution]);
+  return prepared?.features === features && prepared?.resolution === resolution;
+}
 
-  return residentLayers;
+export function useGlobeIdlePrewarm({ globeEl, departmentsData, usStatesData, resolution }) {
+  const departmentsReady = useRegionalGeometry(departmentsData, resolution);
+  const usStatesReady = useRegionalGeometry(usStatesData, resolution);
+  const [uploaded, setUploaded] = useState(null);
+
+  // The camera can fly immediately. Only replace France with its departments
+  // once the dormant batches have rendered. Bound the wait for paused renderers.
+  useEffect(() => {
+    if (!departmentsReady) return undefined;
+    let frames = 0;
+    let frame;
+    const check = () => {
+      frames += 1;
+      if (globeEl.current?.scene?.()?.__tvrsDepartmentsWarm || frames >= MAX_UPLOAD_FRAMES) {
+        setUploaded(departmentsData);
+      } else {
+        frame = requestAnimationFrame(check);
+      }
+    };
+    frame = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(frame);
+  }, [departmentsReady, departmentsData, globeEl]);
+
+  return {
+    departmentsReady,
+    usStatesReady,
+    departmentsUploaded: departmentsReady && uploaded === departmentsData,
+  };
 }

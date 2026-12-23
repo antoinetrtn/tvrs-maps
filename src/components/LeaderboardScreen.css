@@ -48,9 +48,6 @@
   gap: var(--spacing-md);
   margin-top: var(--spacing-sm);
   margin-bottom: var(--spacing-sm);
-  /* Clear but not excessive gap after the main tabs (Classement / Mon Historique).
-     The mode selector feels grouped with the data below. */
-  border-bottom: 1px solid var(--glass-border);
   padding-bottom: var(--spacing-xs);
   flex-shrink: 0;
 }
@@ -116,10 +113,7 @@
   display: flex;
   flex-direction: column;
   padding: var(--spacing-sm) var(--spacing-md);
-  /* TODO(design): same dead --glass-bg-subtle token as .personal-stat-card above */
   background: transparent;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
   flex-shrink: 0;
 }
 
