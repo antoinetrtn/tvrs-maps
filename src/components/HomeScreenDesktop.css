@@ -108,7 +108,7 @@
   }
 
   .wallet-card-index {
-    color: var(--card-mode-accent);
+    color: var(--tvrs-blue);
     font-family: var(--font-display);
     font-variant-numeric: tabular-nums;
   }
@@ -128,64 +128,6 @@
     display: block;
     font-size: var(--font-size-2xs);
     color: var(--text-muted);
-  }
-
-  /* Dots on desktop: 8px square mark, active: 24px wide bar in --text-main */
-  .deck-dot {
-    position: relative;
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 0;
-    background: color-mix(in srgb, var(--text-muted) 45%, transparent);
-    opacity: 0.7;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    box-shadow: none;
-    transition:
-      width var(--dur-fast) var(--ease-out),
-      background var(--dur-fast) linear,
-      opacity var(--dur-fast) linear;
-  }
-
-  .deck-dot::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: var(--control-sm);
-    min-height: var(--control-sm);
-  }
-
-  .deck-dot:hover {
-    opacity: 0.9;
-    background: var(--text-main);
-  }
-
-  .deck-dot:focus-visible {
-    outline: 2px solid var(--text-main);
-    outline-offset: 2px;
-  }
-
-  .deck-dot.active {
-    width: 24px;
-    height: 8px;
-    background: var(--text-main);
-    opacity: 1;
-  }
-
-  .deck-counter {
-    display: inline-block;
-    flex: none;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-    font-family: var(--font-display);
-    font-size: var(--font-size-xs);
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    margin-left: var(--spacing-sm);
   }
 
   /* Top row metadata */
