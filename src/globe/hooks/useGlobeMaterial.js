@@ -3,6 +3,7 @@ import * as THREE from "three";
 
 import { getThemeColors } from "../../config/designSystem";
 import { GLSL_BAYER_4X4_FN } from "../render/globeShaders";
+import { HOME_LIGHT_GLSL, homeSun, SEA_SHADOW } from "../render/homeLight";
 import { getOceanRelief } from "../render/oceanRelief";
 import { polygonGlitchUniforms } from "../render/polygonGlitchShader";
 import { blackoutOceanOutputNode, createStandardMaterial } from "../render/webgpu/surfaceNodes";
@@ -10,6 +11,7 @@ import { blackoutOceanOutputNode, createStandardMaterial } from "../render/webgp
 const applyBlackoutOceanShader = (shader) => {
   shader.uniforms.uPixelScale = polygonGlitchUniforms.uPixelScale;
   shader.uniforms.uTime = polygonGlitchUniforms.uTime;
+  shader.uniforms.uHomeSun = homeSun;
   shader.uniforms.uGlobeMotion = polygonGlitchUniforms.uGlobeMotion;
   shader.uniforms.uGlobeVelocity = polygonGlitchUniforms.uGlobeVelocity;
   shader.vertexShader = `
@@ -36,6 +38,7 @@ const applyBlackoutOceanShader = (shader) => {
     uniform float uRimStrength;
     uniform float uPixelScale;
     uniform float uTime;
+    ${HOME_LIGHT_GLSL}
     uniform float uGlobeMotion;
     uniform vec2 uGlobeVelocity;
 
@@ -136,6 +139,7 @@ const applyBlackoutOceanShader = (shader) => {
       #else
         gl_FragColor.rgb += waveRgb + graticuleRgb;
       #endif
+      gl_FragColor.rgb *= 1.0 - vec3(${SEA_SHADOW.join(", ")}) * homeShadow(sphereDir);
       `
     )}
   `;

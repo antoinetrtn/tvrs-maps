@@ -66,7 +66,6 @@ export function ensurePaintedTerrain() {
 }
 
 // Use the original relief as a value plate for the same inks as the globe.
-// UV-anchored hatching stays on the terrain while panning and zooming.
 export const TERRAIN_INKS = [
   WORLD_PALETTE.taiga[0],
   WORLD_PALETTE.temperate[1],
@@ -80,10 +79,8 @@ export const PAINTED_GLSL_DECLARATIONS = `
     uniform sampler2D uPaintedMap;
     uniform vec4 uPaintedRect;
     uniform float uPaintedReady;
-    vec3 terrainInk(vec2 uv, float value) {
-      vec2 cell = floor(uv * vec2(512.0, 342.0));
-      float hatch = fract((cell.x + cell.y) * 0.25) - 0.375;
-      float v = value * 1.65 + 0.06 + hatch * 0.13;
+    vec3 terrainInk(float value) {
+      float v = value * 1.65 + 0.06;
       vec3 ink = mix(${shade}, ${mid}, smoothstep(0.18, 0.38, v));
       ink = mix(ink, ${light}, smoothstep(0.38, 0.62, v));
       return mix(ink, ${paper}, smoothstep(0.62, 0.84, v));
@@ -100,7 +97,7 @@ export const PAINTED_GLSL_BODY = `
       vec4 paintedSample = texture2D(uPaintedMap, clamp(paintedUv, 0.0, 1.0));
       float paintedAmt = uPaintedReady * uIsRegionalMode * (1.0 - uIsGhost) * paintedIn * paintedSample.a;
       float paintedLuma = dot(paintedSample.rgb, vec3(0.299, 0.587, 0.114));
-      vec3 paintedNight = terrainInk(paintedUv, paintedLuma) * (0.88 + 0.18 * (1.0 - ndv));
+      vec3 paintedNight = terrainInk(paintedLuma) * (0.88 + 0.18 * (1.0 - ndv));
       landSurface = mix(landSurface, paintedNight, paintedAmt * isUnfoundDarkCap * 0.94);
       landSurface *= mix(1.0, 0.7 + paintedLuma * 1.2, paintedAmt * isAwakenedCap * 0.6);
 `;
@@ -111,6 +108,6 @@ export const PAINTED_SELECTION_GLSL_BODY = `
   vec4 paintedSample = texture2D(uPaintedMap, clamp(paintedUv, 0.0, 1.0));
   float paintedAmt = uPaintedReady * uIsRegionalMode * (1.0 - isWall) * paintedIn * paintedSample.a;
   float paintedLuma = dot(paintedSample.rgb, vec3(0.299, 0.587, 0.114));
-  vec3 paintedNight = terrainInk(paintedUv, paintedLuma) * (0.88 + 0.18 * (1.0 - ndv));
+  vec3 paintedNight = terrainInk(paintedLuma) * (0.88 + 0.18 * (1.0 - ndv));
   unfoundRestColor = mix(unfoundRestColor, paintedNight, paintedAmt * 0.94);
 `;

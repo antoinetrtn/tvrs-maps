@@ -3,10 +3,10 @@ import * as THREE from "three";
 import { bakeLandcover } from "./worldPalette";
 
 /**
- * 1440x720 (0.25°/texel) NearestFilter RGBA texture of baked pixel-art land
+ * 1440x720 (0.25°/texel) filtered RGBA texture of land
  * cover, built from real NASA Blue Marble classes (public/textures/
  * world-landcover-1440.png, see scripts/build-world-landcover.py). One fetch in
- * the shaders, hard square texels, no mipmaps, no blur. Alpha = data present:
+ * the shaders, with mipmaps for distant terrain. Alpha = data present:
  * the texture starts empty (alpha 0 → shaders keep the current look) and is
  * filled in place once the 200 KB PNG is decoded.
  */
@@ -42,10 +42,10 @@ export function getBiomeTexture() {
   const tex = new THREE.DataTexture(data, BIOME_TEX_WIDTH, BIOME_TEX_HEIGHT, THREE.RGBAFormat);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.flipY = false;
-  tex.generateMipmaps = false;
+  tex.generateMipmaps = true;
   tex.needsUpdate = true;
   sharedBiomeTexture = tex;
   loadLandcoverInto(tex);

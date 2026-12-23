@@ -262,7 +262,7 @@ function glitchBase(u, lit) {
   const biomeAllowed = biomeSample.a.mul(float(1).sub(side));
   const selNight = mix(
     vec3(dot(lit, vec3(0.299, 0.587, 0.114))).mul(LAND_TINT),
-    biomeSample.rgb.mul(0.3),
+    biomeSample.rgb.div(max(biomeSample.a, 0.001)).mul(0.3),
     biomeAllowed.mul(0.34)
   );
   const selLand = mix(restColor, selNight, restBlackout);
@@ -319,7 +319,7 @@ function unfoundRestColor(u, lit, sphereDir, selUv, side) {
     mix(float(1.0), mix(float(0.36), float(0.74), regional), float(1).sub(showcase))
   );
   const biomeSample = texture(getBiomeTexture(), selUv);
-  const biomeTone = biomeSample.rgb;
+  const biomeTone = biomeSample.rgb.div(max(biomeSample.a, 0.001));
   const viewDir = normalize(cameraPosition.sub(positionWorld));
   const ndv = clamp(dot(sphereDir, viewDir), 0.0, 1.0);
   const biomeLand = biomeTone.mul(float(1.0).sub(ndv).mul(0.18).add(0.88));

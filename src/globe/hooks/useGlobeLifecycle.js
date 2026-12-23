@@ -44,7 +44,7 @@ function useGlobeHorizonCulling(globeEl) {
     let scene = null;
     let previous = null;
     let waitId = null;
-    const last = { x: Number.NaN, y: Number.NaN, z: Number.NaN, at: 0, rev: -1 };
+    const last = { x: Number.NaN, y: Number.NaN, z: Number.NaN, at: 0, rev: -1, aspect: 0, fov: 0 };
     const install = () => {
       waitId = null;
       const globe = globeEl.current;
@@ -66,11 +66,15 @@ function useGlobeHorizonCulling(globeEl) {
           Math.abs(p.x - last.x) + Math.abs(p.y - last.y) + Math.abs(p.z - last.z) > 0.01;
         if (
           moved ||
+          camera.aspect !== last.aspect ||
+          camera.fov !== last.fov ||
           rev !== last.rev ||
           sc.__tvrsForceNextCull ||
           now - last.at > CULL_REFRESH_MS
         ) {
           cullPolygonsBeyondHorizon(sc, camera, radius);
+          last.aspect = camera.aspect;
+          last.fov = camera.fov;
           last.x = p.x;
           last.y = p.y;
           last.z = p.z;

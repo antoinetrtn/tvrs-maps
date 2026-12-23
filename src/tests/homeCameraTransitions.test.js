@@ -142,13 +142,10 @@ describe("useGlobeCamera home mode transitions", () => {
     rerender();
 
     // Must target France directly instead of falling back to zoomed-out world POV
-    expect(globeEl.current.pointOfView).toHaveBeenCalledWith(
-      expect.objectContaining({
-        lat: expect.closeTo(46.2, 1),
-        lng: expect.closeTo(2.2, 1),
-      }),
-      CAMERA_MS.home
-    );
+    expect(globalThis.__TVRS_CAMERA_TEST__).toMatchObject({
+      target: { lat: expect.closeTo(46.2, 1), lng: expect.closeTo(2.2, 1) },
+      durationMs: CAMERA_MS.home,
+    });
   });
 });
 
@@ -234,15 +231,16 @@ describe("home card camera fly duration and interruption", () => {
     props.cameraMode = "capitals";
     rerender();
     expect(globeEl.current.pointOfView.mock.calls.filter(([p]) => p)).toHaveLength(0);
+    const before = globalThis.__TVRS_CAMERA_TEST__.flights.length;
     props.cameraMode = "departments";
     rerender();
     props.mode = props.learnSubMode = "departments";
     props.selectedCountry = "75";
     props.gameDataMap = { 75: { lat: 48.86, lng: 2.35 } };
     rerender();
-    const flights = globeEl.current.pointOfView.mock.calls.filter(([, ms]) => ms > 0);
+    const flights = globalThis.__TVRS_CAMERA_TEST__.flights.slice(before);
     expect(flights).toHaveLength(1);
-    expect(flights[0][0].lat).toBeCloseTo(46.2, 1);
+    expect(flights[0].target.lat).toBeCloseTo(46.2, 1);
   });
 
   it("allows a game to take over an unfinished home flight even for the same selection", () => {
@@ -284,13 +282,10 @@ describe("home card camera fly duration and interruption", () => {
     globeEl.current.pointOfView.mockClear();
     mode = "departments";
     rerender();
-    expect(globeEl.current.pointOfView).toHaveBeenCalledWith(
-      expect.objectContaining({
-        lat: expect.closeTo(46.2, 1),
-        lng: expect.closeTo(2.2, 1),
-      }),
-      CAMERA_MS.home
-    );
+    expect(globalThis.__TVRS_CAMERA_TEST__).toMatchObject({
+      target: { lat: expect.closeTo(46.2, 1), lng: expect.closeTo(2.2, 1) },
+      durationMs: CAMERA_MS.home,
+    });
   });
 
   it("retargets from the current pose when a second card change interrupts the fly", () => {
@@ -312,31 +307,13 @@ describe("home card camera fly duration and interruption", () => {
     // Mid-fly pose (still over the Atlantic, not yet France).
     const mid = { lat: 30, lng: -20, altitude: 1.2 };
     globeEl._setCurrent(mid);
-    // Mark a tween as active so cancel writes the current pose at duration 0.
-    // animateGlobePov records povTweenEndsAt; call it the way the hook does.
     globeEl.current.pointOfView.mockClear();
     mode = "us_states";
     rerender();
-
-    const calls = globeEl.current.pointOfView.mock.calls.filter((c) => c[0]);
-    const snappedToUsa = calls.some(
-      ([pov, ms]) =>
-        Math.abs((pov.lat ?? 0) - 36.95) < 1 && Math.abs((pov.lng ?? 0) + 95.85) < 1 && ms === 0
-    );
-    expect(snappedToUsa, "must not snap to the USA framing").toBe(false);
-
-    const usaFly = calls.find(
-      ([pov, ms]) =>
-        Math.abs((pov.lat ?? 0) - 36.95) < 1 && Math.abs((pov.lng ?? 0) + 95.85) < 1 && ms > 0
-    );
-    expect(usaFly, "should retarget to the USA with a positive duration").toBeTruthy();
-    expect(usaFly[1]).toBe(CAMERA_MS.home);
-
-    // Cancel (if a tween was active) writes the mid pose at 0, never a jump.
-    const zeroCalls = calls.filter(([, ms]) => ms === 0);
-    for (const [pov] of zeroCalls) {
-      expect(pov.lat).toBeCloseTo(mid.lat, 5);
-      expect(pov.lng).toBeCloseTo(mid.lng, 5);
-    }
+    expect(globalThis.__TVRS_CAMERA_TEST__).toMatchObject({
+      target: { lat: expect.closeTo(36.95, 1), lng: expect.closeTo(-95.85, 1) },
+      durationMs: CAMERA_MS.home,
+    });
+    expect(globeEl.current.pointOfView()).toEqual(mid);
   });
 });

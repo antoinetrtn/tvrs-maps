@@ -1,10 +1,10 @@
-# Palette « monde » — base pixel du globe
+# Palette « monde » — rendu des terres et éclairage
 
-Les classes de végétation et la luminosité de Blue Marble déterminent la couleur des terres. Les trames reprennent les planches d’orchidées TVRS. Le tirage par défaut distingue le vert froid de la taïga, les verts feuillus, les ocres des déserts et les terres de Sienne des reliefs. Les lacs et cours d’eau sont bleus. Les shaders WebGL et WebGPU teintent aussi les berges pour conserver un tracé lisible au zoom monde. La bathymétrie et les couleurs de l’océan restent indépendantes de cette palette.
+Les classes de végétation et la luminosité de Blue Marble déterminent la couleur des terres. Le tirage par défaut distingue le vert froid de la taïga, les verts feuillus, les ocres des déserts et les terres de Sienne des reliefs. Les lacs et cours d’eau sont bleus. Les shaders WebGL et WebGPU teintent aussi les berges pour conserver un tracé lisible au zoom monde. La bathymétrie et les couleurs de l’océan restent indépendantes de cette palette.
 
-Sur l’accueil, le ciel passe du papier ivoire au bleu nuit en 18 secondes, puis revient au clair. Le crépuscule repose sur six encres tramées. Les trois fonds ont les mêmes positions d’étoiles et ne sont redessinés qu’au montage et au redimensionnement. Seule leur opacité change. Le cycle se met en pause en jeu. Avec la réduction des animations, seul le crépuscule fixe est dessiné.
+Sur l’accueil, le ciel passe du papier ivoire au bleu nuit en 18 secondes, puis revient au clair. Le crépuscule repose sur six encres tramées. Les trois fonds ont les mêmes positions d’étoiles et ne sont redessinés qu’au montage et au redimensionnement. Le globe lit la progression de l’animation CSS sur le fond jour. La lumière se retire vers le bas à gauche, en suivant le ciel. Les terres et les océans passent à l’ombre et les villes s’allument. Le cycle se met en pause en jeu. Avec la réduction des animations, seul le crépuscule fixe est dessiné.
 
-La variante **Bleu unique** (`/?tirage=bleu`) garde les terres indigo et le ciel papier fixe. Les deux tirages utilisent les quatre encres de chaque biome définies dans [worldPaletteTokens.js](../src/config/worldPaletteTokens.js). Sur la France, les shaders transposent la luminance de la texture détaillée dans ces encres. Les hachures suivent les coordonnées de la carte.
+La variante **Bleu unique** (`/?tirage=bleu`) garde les terres indigo et le ciel papier fixe. Les deux tirages utilisent les quatre encres de chaque biome définies dans [worldPaletteTokens.js](../src/config/worldPaletteTokens.js). Sur la France, les shaders transposent la luminance de la texture détaillée dans ces encres.
 
 ## Références (URLs vérifiées le 30/10/2026)
 
@@ -23,7 +23,7 @@ La variante **Bleu unique** (`/?tirage=bleu`) garde les terres indigo et le ciel
 
 Eau intérieure (lacs), eaux peu profondes côtières (bordure terre uniquement, shader océan intact), glace / inlandsis, toundra, taïga (forêt boréale), forêt tempérée, prairie / bocage, forêt tropicale, savane, steppe, désert de sable (ergs), désert de roche (regs, centre australien), montagne + neige d'altitude, zones humides.
 
-Le rendu combine une trame diagonale irrégulière sur quatre rangs et des motifs locaux, avec des couronnes de canopée 2×2 en forêt, acacias épars en savane/steppe, lichens en toundra, crêtes de dunes, neige sur les sommets (niveau ≥ 11), crevasses sur la glace.
+Chaque classe conserve les 16 niveaux de luminosité du raster. Une table précalculée les convertit en dégradés entre les quatre encres de la classe. Une même valeur donne la même teinte sur toute la carte.
 
 ## Palette de référence avant les tirages TVRS
 
@@ -52,6 +52,6 @@ Points témoins : Rub al-Khali #fdf8b6, centre rouge australien #8e6244, Amazoni
 
 `scripts/build-world-landcover.py <blue-marble.jpg>` réduit la Blue Marble en 1440×720 (0,25°), retire la mer par remplissage depuis des graines océaniques (Méditerranée, mer Noire, mer Rouge, Baltique, golfe Persique, Caspienne… comprises), classe chaque texel (couleur + latitude, sable testé avant glace), propage la terre de 3 texels sur la côte, et écrit `public/textures/world-landcover-1440.png` en gris : `classe*16 + niveau de luminance (0–15)`. Pas de pseudo-aléatoire.
 
-Runtime : `biomeTexture.js` charge le PNG, `worldPalette.js#bakeLandcover` convertit en RGBA dans une DataTexture 1440×720 NearestFilter sans mipmaps (alpha = donnée présente), échantillonnée en coordonnées lat/lng (`cartUv`). Coût GPU : 1 lecture de texture par fragment de terre.
+`biomeTexture.js` charge le PNG et `worldPalette.js#bakeLandcover` le convertit en RGBA dans une texture de 1440 × 720 pixels. Le filtrage est bilinéaire au zoom et trilinéaire à distance. Le shader divise la couleur par la couverture pour éviter les franges noires sur les côtes.
 
 Parité : bloc GLSL dans `globeShaders.js` et jumeau TSL dans `webgpu/biomeNodes.js` (mêmes poids : révélation 0,92, indice 0,34 × 0,3, désactivé en fantôme et satellite, indice coupé en mode régional).

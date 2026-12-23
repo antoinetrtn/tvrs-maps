@@ -8,7 +8,6 @@ import { bindSwitchTraceGlobe } from "../../dev/switchTrace";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import { createZoomHapticTracker, primeHapticsOnUserGesture } from "../../utils/haptics";
 import {
-  animateGlobePov,
   cancelGlobePovTween,
   getGlobeMinAltitude,
   GLOBE_MAX_ALTITUDE,
@@ -79,6 +78,7 @@ const createOrbitControlHandlers = (ctx) => {
 
   const startHandler = () => {
     isInteractingRef.current = true;
+    beginHomeCardFly(0);
     cancelGlobePovTween(globeEl.current);
   };
 
@@ -111,8 +111,7 @@ export function useGlobeCamera(props) {
   const maxWindowWidthRef = useRef(window.innerWidth),
     maxWindowHeightRef = useRef(window.innerHeight);
   const previousSelectedCountryRef = useRef(null),
-    previousModeKeyRef = useRef(null),
-    flyTimer = useRef(null);
+    previousModeKeyRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
   const isRegionalMap = Boolean(getActiveModeConfig(modeForCamera, learnSubMode)?.bounds);
   isRegionalMapRef.current = isRegionalMap;
@@ -124,7 +123,7 @@ export function useGlobeCamera(props) {
   useEffect(() => {
     if (isRegionalMap) {
       setGlobeMinAltitude(REGIONAL_MIN_ALTITUDE);
-    } else if (!isGlobePovTweenActive()) {
+    } else if (!isGlobePovTweenActive() && !isHomeCardFlyActive()) {
       setGlobeMinAltitude(GLOBE_MIN_ALTITUDE);
     } else {
       const raiseId = setTimeout(() => setGlobeMinAltitude(GLOBE_MIN_ALTITUDE), CAMERA_MS.home);
@@ -251,7 +250,6 @@ export function useGlobeCamera(props) {
 
   useEffect(
     () => () => {
-      window.clearTimeout(flyTimer.current);
       beginHomeCardFly(0);
     },
     []
@@ -277,7 +275,6 @@ export function useGlobeCamera(props) {
     previousModeKeyRef.current = modeKey;
     const camMs = (ms) => cameraDuration(ms, reducedMotion);
     if (modeChanged) {
-      window.clearTimeout(flyTimer.current);
       beginHomeCardFly(0);
       if (leavingHome) cancelGlobePovTween(globeEl.current);
     }
@@ -290,8 +287,6 @@ export function useGlobeCamera(props) {
         isPanelOpen,
       });
       const ms = initial ? 0 : camMs(CAMERA_MS.home);
-      if (initial) animateGlobePov(globeEl.current, target, 0);
-      else flyHomeCardCamera(globeEl.current, target, ms);
       lastTargetRef.current = target;
       const syncPose = () => {
         const pov = readClampedGlobePov(globeEl.current);
@@ -299,8 +294,7 @@ export function useGlobeCamera(props) {
         setZoomLevel(pov.altitude);
         setCameraPOV({ lat: pov.lat, lng: pov.lng });
       };
-      if (ms > 0) flyTimer.current = window.setTimeout(syncPose, ms);
-      else syncPose();
+      flyHomeCardCamera(globeEl.current, target, ms, syncPose);
     } else if (!isHomeScreen && selectedCountry && globeEl.current) {
       handleSelectedCountryCamera({
         globeEl,

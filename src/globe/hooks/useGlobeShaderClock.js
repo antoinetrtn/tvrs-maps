@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import { prefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { stepRegionalModeUniform } from "../render/homeCardFly";
+import { stepHomeLight } from "../render/homeLight";
 import { homeWakeState, polygonGlitchUniforms } from "../render/polygonGlitchShader";
 
 const stepGlobeMotionState = (state, cam, dt, reduced) => {
@@ -113,6 +114,7 @@ export function useGlobeShaderClock({ globeEl, globeMaterialRef, needsSharedTime
         polygonGlitchUniforms.uReducedMotion.value = reduced ? 1 : 0;
         polygonGlitchUniforms.uHomeWake.value = showcase ? motionState.wake : 0;
         const cam = args[2] || globeEl.current?.camera?.();
+        stepHomeLight(cam);
         stepGlobeMotionState(motionState, cam, dt, reduced);
 
         polygonGlitchUniforms.uGlobeMotion.value = motionState.smoothMotion;
