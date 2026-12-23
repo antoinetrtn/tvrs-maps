@@ -1,7 +1,7 @@
 export const HOME_DESKTOP_LAT = 16;
 export const HOME_DESKTOP_LNG = 28;
-export const HOME_DESKTOP_ALT_MIN = 1.45;
-export const HOME_DESKTOP_ALT_MAX = 1.9;
+export const HOME_DESKTOP_ALT_MIN = 2.42;
+export const HOME_DESKTOP_ALT_MAX = 2.68;
 
 const HOME_MIN_ASPECT = 1.2;
 const HOME_MAX_ASPECT = 2.0;

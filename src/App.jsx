@@ -5,19 +5,20 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import AchievementStack from "./components/AchievementStack.jsx";
 import GameSessionView from "./components/GameSessionView.jsx";
 import GeoDataStatus from "./components/GeoDataStatus.jsx";
-import { getHomeGeoMode, getHomeLearnSubMode, HOME_CONQUEST_KEY } from "./components/homeModes";
+import { getHomeGeoMode, getHomeGeoRequest } from "./components/homeModes";
 import HomeScreen from "./components/HomeScreen.jsx";
 import { ToastViewport } from "./components/ui/Toast.jsx";
 import { isValidLearnSubMode } from "./config/gameConfig";
 import {
   DEFAULT_GAME_DURATION_SEC,
   DEFAULT_MODE,
-  HOME_AUTOROTATE_INTERVAL_MS,
   HOME_GLOBE_SETTLE_MS,
   STORAGE_KEYS,
 } from "./config/gameConstants";
 import { useTranslation } from "./config/i18n";
 import { countryDataMap } from "./data/gameData";
+import PerfSwitchOverlay from "./dev/PerfSwitchOverlay";
+import { markHomeModeSwitch } from "./dev/perfSwitchTracker";
 import useAchievementToasts from "./hooks/useAchievementToasts.jsx";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useCountrySelectHandler } from "./hooks/useCountrySelectHandler";
@@ -26,64 +27,26 @@ import { useGameDataPanelState } from "./hooks/useGameDataPanelState";
 import { useGameSession } from "./hooks/useGameSession";
 import { useGameSessionProps } from "./hooks/useGameSessionProps";
 import { useGeoData } from "./hooks/useGeoData";
+import { useHomeGlobeShowcase } from "./hooks/useHomeGlobeShowcase";
 import { useHudAnswerHandler } from "./hooks/useHudAnswerHandler";
 import useMountedOnce from "./hooks/useMountedOnce";
 import { usePerfProfile } from "./hooks/usePerfProfile";
+import { prefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 import useScreenExit, { EXIT_MS } from "./hooks/useScreenExit";
 import useScreenGlitch from "./hooks/useScreenGlitch";
 import useSettledValue from "./hooks/useSettledValue";
 import { useTrainingRun } from "./hooks/useTrainingRun";
 import { useUserProfile } from "./hooks/useUserProfile";
 import { useViewport } from "./hooks/useViewport";
-import { isGuestLaunch } from "./multiplayer/conquestLink";
 import { useConquestLayer } from "./multiplayer/useConquestLayer.jsx";
-import { isSupabaseConfigured } from "./services/supabaseClient";
-import { secureRandomInt } from "./utils/secureRandom";
+import {
+  readInitialPeacefulMode,
+  shouldShowInitialAuthModal,
+  tryFocusGameInput,
+} from "./utils/appHelpers";
 
 const AuthModal = React.lazy(() => import("./components/AuthModal.jsx"));
 const ConfirmationModal = React.lazy(() => import("./components/ConfirmationModal.jsx"));
-
-function readInitialPeacefulMode() {
-  try {
-    const p = localStorage.getItem(STORAGE_KEYS.peacefulMode);
-    if (p !== null) return p === "true";
-    const h = localStorage.getItem(STORAGE_KEYS.hardcoreMode);
-    if (h !== null) return h === "false";
-  } catch {}
-  return false;
-}
-
-function tryFocusGameInput(input) {
-  if (!input || document.activeElement === input) return;
-  try {
-    input.focus({ preventScroll: true });
-  } catch {
-    input.focus();
-  }
-}
-
-function pickRandomHomeKey(activeDataMap) {
-  if (!activeDataMap) return null;
-  const keys = Object.keys(activeDataMap).filter((k) => activeDataMap[k]?.lat !== undefined);
-  if (keys.length === 0) return null;
-  const index = secureRandomInt(0, keys.length);
-  return keys[index];
-}
-
-function pickNextAutorotateKey(activeDataMap) {
-  if (!activeDataMap) return null;
-  const freshKeys = Object.keys(activeDataMap).filter((k) => activeDataMap[k]?.lat !== undefined);
-  if (freshKeys.length === 0) return null;
-  const nextIndex = secureRandomInt(0, freshKeys.length);
-  return freshKeys[nextIndex];
-}
-
-function shouldShowInitialAuthModal(session) {
-  if (isSupabaseConfigured && session === null) {
-    return !isGuestLaunch();
-  }
-  return false;
-}
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState("home");
@@ -103,12 +66,18 @@ function App() {
   const [gameDuration, setGameDuration] = useState(DEFAULT_GAME_DURATION_SEC);
   const [lang, setLang] = useState("fr");
   const [selectedCountry, setSelectedCountry] = useState(null);
-  const [homeMode, setHomeMode] = useState(HOME_CONQUEST_KEY);
-  const prevActiveDataMapRef = useRef(null);
+  const [homeMode, setHomeMode] = useState(DEFAULT_MODE);
   // Globe layer for the home screen: follows the carousel only once it settles.
   const isHomeScreenActive = currentScreen === "home";
-  const globeHomeMode = useSettledValue(homeMode, HOME_GLOBE_SETTLE_MS, isHomeScreenActive);
-  const prevHomeModeRef = useRef(globeHomeMode);
+  const layerCommitMs = prefersReducedMotion() ? 0 : HOME_GLOBE_SETTLE_MS;
+  const globeHomeMode = useSettledValue(homeMode, layerCommitMs, isHomeScreenActive);
+  const prevHomeModeRef = useRef(homeMode);
+  useEffect(() => {
+    if (prevHomeModeRef.current !== homeMode) {
+      markHomeModeSwitch(homeMode);
+      prevHomeModeRef.current = homeMode;
+    }
+  }, [homeMode]);
 
   const [peacefulMode, setPeacefulMode] = useState(readInitialPeacefulMode);
 
@@ -176,22 +145,19 @@ function App() {
     allCountryKeys,
     totalPossible,
     geoStatus,
-  } = useGeoData({
-    mode: currentScreen === "home" ? getHomeGeoMode(globeHomeMode) : mode,
-    learnSubMode: currentScreen === "home" ? getHomeLearnSubMode(globeHomeMode) : learnSubMode,
-  });
+  } = useGeoData(
+    isHomeScreenActive ? getHomeGeoRequest(homeMode) : { mode, learnSubMode },
+    isHomeScreenActive ? getHomeGeoMode(globeHomeMode) : undefined
+  );
 
-  if (
-    currentScreen === "home" &&
-    (activeDataMap !== prevActiveDataMapRef.current || globeHomeMode !== prevHomeModeRef.current)
-  ) {
-    prevActiveDataMapRef.current = activeDataMap;
-    prevHomeModeRef.current = globeHomeMode;
-    const randomKey = pickRandomHomeKey(activeDataMap);
-    if (randomKey) {
-      setSelectedCountry(randomKey);
-    }
-  }
+  useHomeGlobeShowcase({
+    currentScreen,
+    homeMode,
+    globeHomeMode,
+    activeDataMap,
+    selectedCountry,
+    setSelectedCountry,
+  });
 
   const { trainingPool, setTrainingPool, clearTraining, sessionKeys, sessionTotal } =
     useTrainingRun({ allCountryKeys, totalPossible });
@@ -302,34 +268,13 @@ function App() {
     clearTraining();
     setSelectedCountry(null);
     setMode(DEFAULT_MODE);
-    setHomeMode(HOME_CONQUEST_KEY);
+    setHomeMode(DEFAULT_MODE);
     setShowLearnPanel(false);
     setLearnSearchQuery("");
     setShowInfoModal(false);
     setShowResultsTable(false);
     setCurrentScreen("home");
   }, [resetGame, setSelectedCountry, clearTraining]);
-
-  useEffect(() => {
-    if (currentScreen === "home") {
-      setSelectedCountry(null);
-    }
-  }, [currentScreen]);
-
-  useEffect(() => {
-    if (currentScreen !== "home" || !activeDataMap) {
-      return;
-    }
-
-    const interval = setInterval(() => {
-      const nextKey = pickNextAutorotateKey(activeDataMap);
-      if (nextKey) setSelectedCountry(nextKey);
-    }, HOME_AUTOROTATE_INTERVAL_MS);
-
-    return () => {
-      clearInterval(interval);
-    };
-  }, [currentScreen, activeDataMap, globeHomeMode]);
 
   const handleCustomConfirm = (message, action) =>
     setConfirmState({
@@ -451,6 +396,7 @@ function App() {
     livesLeft,
     isHardcoreRun,
     homeMode: getHomeGeoMode(globeHomeMode),
+    cameraHomeMode: getHomeGeoMode(homeMode),
   });
 
   const cq = useConquestLayer({ currentScreen, setCurrentScreen, lang, userProfile, sessionView });
@@ -509,6 +455,7 @@ function App() {
       <ToastViewport />
       <AchievementStack achievements={achievements} onDismiss={dismissAchievement} />
       <GeoDataStatus status={geoStatus.status} onRetry={geoStatus.retry} lang={lang} />
+      <PerfSwitchOverlay />
       {authMounted && (
         <React.Suspense fallback={null}>
           <AuthModal

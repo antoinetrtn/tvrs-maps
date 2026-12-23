@@ -1,6 +1,10 @@
 # Palette « monde » — base pixel du globe
 
-Objectif : quand la carte est activée (pays trouvés, accueil illuminé), la terre affiche des couleurs crédibles de la vraie Terre, en **pixels carrés stricts** (NearestFilter, pas d'étirement, pas de flou). L'océan n'est pas touché. Les pays non trouvés restent en blackout (avec un léger indice de teinte à 34 % × 0,3 hors modes régionaux).
+Les classes de végétation et la luminosité de Blue Marble déterminent la couleur des terres. Les trames reprennent les planches d’orchidées TVRS. Le tirage par défaut distingue le vert froid de la taïga, les verts feuillus, les ocres des déserts et les terres de Sienne des reliefs. Les lacs et cours d’eau sont bleus. Les shaders WebGL et WebGPU teintent aussi les berges pour conserver un tracé lisible au zoom monde. La bathymétrie et les couleurs de l’océan restent indépendantes de cette palette.
+
+Sur l’accueil, le ciel passe du papier ivoire au bleu nuit en 18 secondes, puis revient au clair. Le crépuscule repose sur six encres tramées. Les trois fonds ont les mêmes positions d’étoiles et ne sont redessinés qu’au montage et au redimensionnement. Seule leur opacité change. Le cycle se met en pause en jeu. Avec la réduction des animations, seul le crépuscule fixe est dessiné.
+
+La variante **Bleu unique** (`/?tirage=bleu`) garde les terres indigo et le ciel papier fixe. Les deux tirages utilisent les quatre encres de chaque biome définies dans [worldPaletteTokens.js](../src/config/worldPaletteTokens.js). Sur la France, les shaders transposent la luminance de la texture détaillée dans ces encres. Les hachures suivent les coordonnées de la carte.
 
 ## Références (URLs vérifiées le 30/10/2026)
 
@@ -19,11 +23,11 @@ Objectif : quand la carte est activée (pays trouvés, accueil illuminé), la te
 
 Eau intérieure (lacs), eaux peu profondes côtières (bordure terre uniquement, shader océan intact), glace / inlandsis, toundra, taïga (forêt boréale), forêt tempérée, prairie / bocage, forêt tropicale, savane, steppe, désert de sable (ergs), désert de roche (regs, centre australien), montagne + neige d'altitude, zones humides.
 
-Détails pixel-art (runtime, sur la vraie luminance) : tramage Bayer 4×4, couronnes de canopée 2×2 en forêt, acacias épars en savane/steppe, lichens en toundra, crêtes de dunes, neige sur les sommets (niveau ≥ 11), crevasses sur la glace.
+Le rendu combine une trame diagonale irrégulière sur quatre rangs et des motifs locaux, avec des couronnes de canopée 2×2 en forêt, acacias épars en savane/steppe, lichens en toundra, crêtes de dunes, neige sur les sommets (niveau ≥ 11), crevasses sur la glace.
 
-## Palette
+## Palette de référence avant les tirages TVRS
 
-Échantillon brut = percentiles 15/50/85 % mesurés sur la Blue Marble pour les texels de la classe. Version « éveillée » = [ombre, base, lumière, accent] utilisée par le shader (rehaussée pour l'affichage sombre de l'app, teintes conservées). Version « blackout » = éveillée × 0,3 mélangée à 34 % sur les pays non trouvés.
+Échantillon brut = percentiles 15/50/85 % mesurés sur la Blue Marble pour les texels de la classe. La colonne « Éveillé » donne les anciennes valeurs [ombre, base, lumière, accent] (rehaussée pour l'affichage sombre de l'app, teintes conservées). Version « blackout » = éveillée × 0,3 mélangée à 34 % sur les pays non trouvés.
 
 | Élément | Blue Marble brut (15/50/85) | Éveillé (ombre / base / lumière / accent) |
 |---|---|---|

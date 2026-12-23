@@ -1,3 +1,5 @@
+import { publishCameraFly } from "../../dev/cameraTestHook";
+
 const GLOBE_RADIUS = 100;
 
 const GLOBE_CAMERA_NEAR = 1;
@@ -320,8 +322,11 @@ export function animateGlobePov(globeEl, pov, durationMs = 0) {
   if (!globeEl?.pointOfView || !pov) return;
   const ms = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 0;
   povTweenEndsAt = ms ? nowMs() + ms : 0;
-  syncCameraMapProjection(globeEl, pov.altitude);
+  // OrbitControls updates the projection at each actual altitude. Applying the
+  // destination FOV here would flash the close-up lens before the first frame.
+  if (!ms) syncCameraMapProjection(globeEl, pov.altitude);
   globeEl.pointOfView(pov, ms);
+  publishCameraFly(pov, ms);
 }
 
 export function isGlobePovTweenActive() {

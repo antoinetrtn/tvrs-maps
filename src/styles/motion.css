@@ -22,6 +22,7 @@
   --dur-count: 1000ms; /* Counters, flashes, blinks */
   --dur-ambient: 2000ms; /* Slow ambient loops */
   --dur-ambient-slow: 3000ms; /* Slowest ambient loops (twinkle) */
+  --dur-sky: 18s; /* One way from ivory to night on the home screen */
   --dur-toast: 4000ms; /* Auto-dismissing toast lifetime */
   --dur-step: 100ms; /* Unit for staggered delays: calc(var(--dur-step) * n) */
   --dur-reduced: 0.01ms; /* Reduced-motion collapse */

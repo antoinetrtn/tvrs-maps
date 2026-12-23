@@ -1,15 +1,12 @@
+import { RIVER_INK } from "../../config/worldPaletteTokens";
 import { DISCOVERY_DEFS, discoveryLandFn } from "./discoveryShaderChunks";
 import * as FEAT from "./featureModeShaderChunks";
 import { SELECTION_STYLE_DEFS } from "./selectionStyle";
 
 export { DISCOVERY_DEFS };
 export { GLSL_DISCOVERY_LAND_FN } from "./discoveryShaderChunks";
-/** Raw GLSL for the custom atmosphere halo and globe shaders. */
 
-/**
- * Exact 4x4 Bayer matrix lookup in [0, 15/16].
- * Periodic mod 4 in x and y, matching SpaceBackground.jsx's BAYER_4X4 matrix.
- */
+/** Exact 4×4 Bayer matrix lookup in [0, 15/16]. */
 export function evaluateBayer4x4(x, y) {
   const xi = ((Math.floor(x) % 4) + 4) % 4;
   const yi = ((Math.floor(y) % 4) + 4) % 4;
@@ -215,24 +212,25 @@ export const GLITCH_FRAGMENT_BODY = `
   float wallOn = isWall * step(hash(floor(fragPx * 0.5) + 7.0), lightProg * 2.0);
   float edgeOn = step(hash(selOcCell + 7.0), lightProg * 2.0);
   float edgeOuter = selEdgeV * edgeOn;
-  // Warm night umber under the selection instead of the cold map grey.
-  vec3 selLand = vec3(dot(litRestingColor, vec3(0.299, 0.587, 0.114))) * SELECT_LAND_TINT;
+  // Resting unfound land (surface blackout + biome): shared by selection and settle.
+  float restBlackout = (1.0 - uShowcaseLights) * (1.0 - uIsRegionalMode);
+  float restLuma = dot(litRestingColor, vec3(0.299, 0.587, 0.114));
+  vec3 restGrey = vec3(restLuma) * mix(BLACKOUT_TINT, BLACKOUT_TINT_HOME, uShowcaseLights);
+  vec3 unfoundRestColor = mix(litRestingColor, restGrey, restBlackout * 0.88)
+    * mix(1.0, mix(0.36, 0.74, uIsRegionalMode), 1.0 - uShowcaseLights);
+  vec4 biomeS = texture2D(uBiomeMap, selUv);
+  float ndv = clamp(dot(sphereDir, normalize(cameraPosition - vWorldPosition)), 0.0, 1.0);
+  float biomeAllowed = biomeS.a * (1.0 - isWall);
+  float biomeShown = max(uShowcaseLights, uIsRegionalMode);
+  unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * 0.3, restBlackout * biomeAllowed * 0.34);
+  unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * (0.88 + 0.18 * (1.0 - ndv)), biomeShown * biomeAllowed * 0.92);
+  vec3 selNight = mix(vec3(restLuma) * SELECT_LAND_TINT, biomeS.rgb * 0.3, biomeAllowed * 0.34);
+  vec3 selLand = mix(unfoundRestColor, selNight, restBlackout);
   vec3 wallTone = vec3(1.0, 0.74, 0.3) / max(uSideShade, 0.001);
   vec3 staticVec = mix(mix(litRestingColor, selLand, 1.0 - isWall), wallTone, wallOn);
   staticVec = mix(staticVec, SELECT_CITY_AMBER, cityOn * SELECT_CITY_ALPHA);
   staticVec = mix(staticVec, SELECT_EDGE_RGB, edgeOuter);
   vec3 foundRestingColor = vec3(0.48, 0.34, 0.15);
-  // Resting unfound land, same formula as the surface blackout pass (unfoundLand): the
-  // deselect fade settles to it instead of the raw lit grey (grey flash on deselect).
-  float restBlackout = (1.0 - uShowcaseLights) * (1.0 - uIsRegionalMode);
-  vec3 restGrey = vec3(dot(litRestingColor, vec3(0.299, 0.587, 0.114)))
-    * mix(BLACKOUT_TINT, BLACKOUT_TINT_HOME, uShowcaseLights);
-  vec3 unfoundRestColor = mix(litRestingColor, restGrey, restBlackout * 0.88)
-    * mix(1.0, mix(0.36, 0.74, uIsRegionalMode), 1.0 - uShowcaseLights);
-  vec4 biomeS = texture2D(uBiomeMap, selUv);
-  float ndv = clamp(dot(sphereDir, normalize(cameraPosition - vWorldPosition)), 0.0, 1.0);
-  unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * (0.88 + 0.18 * (1.0 - ndv)),
-    uShowcaseLights * uIsRegionalMode * biomeS.a * (1.0 - isWall) * 0.92);
   float deselectDone = step(0.994, uFadeProgress);
 
   vec3 finalColor = gl_FragColor.rgb;
@@ -299,7 +297,9 @@ ${SELECT_CITY_DEFS}
       float isSoloFound = step(0.45, gl_FragColor.g)
         * step(gl_FragColor.b * 1.32, gl_FragColor.g)
         * step(gl_FragColor.r * 2.2, gl_FragColor.b);
-      float isConquestOwned = (1.0 - isSoloFound) * step(0.15, chroma) * step(0.36, maxC);
+      // Regional print inks are saturated too. Only world maps have Conquête owners.
+      float isConquestOwned = (1.0 - isSoloFound) * step(0.15, chroma) * step(0.36, maxC)
+        * (1.0 - uIsRegionalMode);
       float isAwakenedCap = max(isSoloFound, isConquestOwned) * (1.0 - uIsGhost);
       float lumaThreshold = mix(0.44, 0.64, uIsRegionalMode);
       float lumaMask = 1.0 - smoothstep(lumaThreshold, lumaThreshold + 0.14, surfaceLuma);
@@ -429,10 +429,11 @@ ${SELECT_CITY_DEFS}
       float riverShimmer = 0.78 + 0.22 * sin(uTime * 2.2 + (cartUv.x * 140.0 + cartUv.y * 90.0));
       vec3 darkRiverTone = mix(vec3(0.08, 0.14, 0.19), vec3(0.10, 0.105, 0.11), blackoutAmt);
       vec3 darkRiverLit = mix(reliefLit * (1.0 - riverBank * 0.10), darkRiverTone, riverCore * mix(0.58, 0.34, blackoutAmt));
-      vec3 soloRiverColor = mix(vec3(0.14, 0.46, 0.58), vec3(0.38, 0.80, 0.88), riverShimmer);
+      vec3 soloRiverColor = mix(vec3(${RIVER_INK.deep.join(", ")}), vec3(${RIVER_INK.light.join(", ")}), riverShimmer);
       vec3 conquestRiverColor = mix(vec3(0.05, 0.12, 0.34), vec3(0.36, 0.66, 0.98), riverShimmer * 0.6);
       vec3 awakeRiverTone = mix(soloRiverColor, conquestRiverColor, isConquestOwned);
-      vec3 awakeRiverLit = mix(reliefLit * (1.0 - riverBank * 0.22), awakeRiverTone, riverCore * 0.88);
+      float riverInk = mix(riverCore * 0.96 + riverBank * 0.56, riverCore * 0.88, isConquestOwned);
+      vec3 awakeRiverLit = mix(reliefLit * (1.0 - riverBank * 0.22), awakeRiverTone, riverInk);
       vec3 terrainLit = mix(darkRiverLit, awakeRiverLit, terrainPower);
 
 ${FEAT.FEATURE_SURFACE_CHUNK}

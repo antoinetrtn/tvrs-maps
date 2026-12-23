@@ -4,6 +4,7 @@ import { getLearnLabelLimit, getPlayVisibleCountryKeys } from "../../config/game
 import { countryDataMap } from "../../data/gameData";
 import { getCanonicalPosition, getFlagEmoji, getLabelRenderRadius } from "../../utils/utils";
 import { createGlobeLabelElement } from "../render/globeLabelBuilder";
+import { isHomeCardFlyActive } from "../render/homeCardFly";
 
 function getLabelVisibilityThreshold({
   isDepartmentMode,
@@ -13,9 +14,11 @@ function getLabelVisibilityThreshold({
   isRivMount,
   size,
 }) {
+  // Reserve the flag and quiz callout for close-ups. The home overview
+  // should stay readable even when its showcase target is near the limb.
+  if (isHomeScreen) return isDepartmentMode ? 0.35 : 1.8;
   if (isDepartmentMode) return 1.05;
   if (isSelected) return 10;
-  if (isHomeScreen) return 1.8;
   if (isRivMount) return 2.5;
   if (isLearnMode) return Math.min(2.1, 0.55 + size * 1.4);
   return Math.min(3.0, 0.8 + size * 2.0);
@@ -338,6 +341,7 @@ export function useGlobeLabels({
   };
 
   const labelsData = useMemo(() => {
+    if (isHomeScreen && isHomeCardFlyActive()) return [];
     if (perfProfile?.maxLabels === 0 || !globeEl.current) return [];
 
     const labelsToProcess = collectLabelsToProcess({

@@ -2,6 +2,7 @@ import fs from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { RIVER_INK } from "../config/worldPaletteTokens";
 import { getBiomeTexture } from "../globe/render/biomeTexture";
 import {
   bakeLandcover,
@@ -36,6 +37,18 @@ describe("world palette", () => {
         expect(px[3]).toBe(255);
         expect(allowed.has(`${px[0]},${px[1]},${px[2]}`)).toBe(true);
       }
+    }
+  });
+
+  it("keeps forest inks green and inland water blue across the default tonal range", () => {
+    for (const biome of ["taiga", "temperate", "tropical"]) {
+      for (const [r, g, b] of WORLD_PALETTE[biome].map(hexToRgb)) {
+        expect(g).toBeGreaterThan(Math.max(r, b));
+      }
+    }
+    const inland = [...WORLD_PALETTE.water, ...WORLD_PALETTE.shallow].map(hexToRgb);
+    for (const [r, g, b] of [...inland, RIVER_INK.deep, RIVER_INK.light]) {
+      expect(b).toBeGreaterThan(Math.max(r, g));
     }
   });
 

@@ -100,7 +100,7 @@ export const DAYLIGHT = Object.freeze({
   oceanTint: [8 / 255, 3 / 255, 222 / 255],
   horizonTint: [163 / 255, 172 / 255, 1],
   oceanRelief: 0.65,
-  glowColorHex: 0x7ad5ff,
+  glowColorHex: 0x9b8cff,
   glowPower: 1.35,
-  glowCoef: 0.95,
+  glowCoef: 0.34,
 });
