@@ -102,3 +102,13 @@ const buildGlobePalette = () => {
 };
 
 export const GLOBE_PALETTE = Object.freeze(buildGlobePalette());
+
+// Additive sRGB tints over the night sea. Both renderers already compute
+// the viewing angle at the horizon, so the haze follows the sphere at any zoom.
+export const DAYLIGHT = Object.freeze({
+  oceanTint: [0.015, 0.235, 0.435],
+  horizonTint: [0.25, 0.69, 0.86],
+  glowColorHex: 0x7ad5ff,
+  glowPower: 1.35,
+  glowCoef: 0.95,
+});
