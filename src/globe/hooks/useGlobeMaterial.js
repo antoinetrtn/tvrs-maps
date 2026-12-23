@@ -31,7 +31,7 @@ const applyBlackoutOceanShader = (shader) => {
     uniform vec3 uRimColor;
     uniform vec3 uOceanTint;
     uniform vec3 uHorizonTint;
-    #ifdef TVRS_DAYLIGHT
+    #ifdef TVRS_OCEAN_RELIEF
       uniform sampler2D uOceanRelief;
       uniform float uReliefMix;
     #endif
@@ -129,7 +129,7 @@ const applyBlackoutOceanShader = (shader) => {
       vec3 graticuleColor = mix(vec3(0.55, 0.65, 0.75), uRimColor, 0.45);
       vec3 graticuleRgb = graticuleColor * (specialDither * (0.07 + uRimStrength * 0.28));
 
-      #ifdef TVRS_DAYLIGHT
+      #ifdef TVRS_OCEAN_RELIEF
         // North-up equirectangular map. The original lighting only shades the base blue.
         vec2 uvDepth = vec2(atan(sphereDir.x, sphereDir.z) / 6.2831853 + 0.5, 1.0 - latNorm);
         vec4 relief = texture2D(uOceanRelief, uvDepth);
@@ -170,7 +170,7 @@ export function useGlobeMaterial({ UI_COLORS = getThemeColors() } = {}) {
       return mat;
     }
 
-    if (relief) mat.defines.TVRS_DAYLIGHT = 1;
+    if (relief) mat.defines.TVRS_OCEAN_RELIEF = 1;
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uRimColor = { value: rimColor };
       shader.uniforms.uRimStrength = { value: rimStrength };
