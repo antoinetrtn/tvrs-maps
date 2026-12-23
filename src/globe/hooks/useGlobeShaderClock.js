@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { prefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { stepRegionalModeUniform } from "../render/homeCardFly";
 import { homeWakeState, polygonGlitchUniforms } from "../render/polygonGlitchShader";
 
 const stepGlobeMotionState = (state, cam, dt, reduced) => {
@@ -51,7 +52,7 @@ const stepGlobeMotionState = (state, cam, dt, reduced) => {
  * so shader animation (including the magnetic-field dithered ocean currents and
  * country selection effects) runs at the real render rate and reacts to globe motion.
  */
-export const HOME_WAKE_SECONDS = 9;
+export const HOME_WAKE_SECONDS = 2.4;
 
 /**
  * Advance the homepage wake-up (0 = blackout, 1 = awake) by one frame. Driven by the
@@ -108,6 +109,7 @@ export function useGlobeShaderClock({ globeEl, globeMaterialRef, needsSharedTime
           motionState.prevWakeSec != null ? Math.min(0.25, timeSec - motionState.prevWakeSec) : 0;
         motionState.prevWakeSec = timeSec;
         motionState.wake = stepHomeWake(motionState.wake, wakeDt, reduced);
+        stepRegionalModeUniform();
         polygonGlitchUniforms.uReducedMotion.value = reduced ? 1 : 0;
         polygonGlitchUniforms.uHomeWake.value = showcase ? motionState.wake : 0;
         const cam = args[2] || globeEl.current?.camera?.();

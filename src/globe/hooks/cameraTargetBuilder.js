@@ -8,7 +8,16 @@ import { countryDataMap } from "../../data/gameData";
 import { riversMountainsDataMap } from "../../data/riversMountainsData";
 import { prefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { getCanonicalPosition } from "../../utils/utils";
-import { animateGlobePov, clampGlobeAltitude, frameBoundsAltitude } from "../render/globeAltitude";
+import {
+  animateGlobePov,
+  CAMERA_FOV_DEG,
+  cancelGlobePovTween,
+  clampGlobeAltitude,
+  computeEffectiveCameraFov,
+  frameBoundsAltitude,
+  isGlobePovTweenActive,
+} from "../render/globeAltitude";
+import { beginHomeCardFly } from "../render/homeCardFly";
 import { CAMERA_MS, cameraDuration, selectCameraDuration } from "./cameraTiming";
 import { getHomeDesktopPov } from "./homePov";
 
@@ -40,6 +49,37 @@ export const getCustomModePointOfView = (mode, learnSubMode, viewport, isPanelOp
     lng: config.viewPoint.lng,
     altitude: isMobile ? config.viewPoint.altitude.mobile : config.viewPoint.altitude.desktop,
   };
+};
+
+/** Homepage card framing: regional bounds (France / USA) or the default world home POV. */
+export const getHomeCardPointOfView = ({ mode, learnSubMode, viewport, isPanelOpen }) => {
+  const customPOV = getCustomModePointOfView(mode, learnSubMode, viewport, isPanelOpen);
+  if (customPOV) {
+    // The deck obscures the bottom of the canvas. Fit the region inside the
+    // remaining stage, accounting for the narrower lens at close range.
+    const bounds = getActiveModeConfig(mode, learnSubMode).bounds;
+    const base = frameBoundsAltitude(bounds, viewport.width / viewport.height, 0.68);
+    let altitude = base;
+    for (let i = 0; i < 5; i++) {
+      const fov = computeEffectiveCameraFov(altitude);
+      const fit =
+        (base * Math.tan((CAMERA_FOV_DEG * Math.PI) / 360)) / Math.tan((fov * Math.PI) / 360);
+      altitude = (altitude + fit) / 2;
+    }
+    return { ...customPOV, altitude: clampGlobeAltitude(altitude) };
+  }
+  if (viewport.width >= BREAKPOINTS.mobile) return getHomeDesktopPov(viewport);
+  const aspect = viewport.width / viewport.height;
+  const altitude = clampGlobeAltitude(Math.hypot(1, 2.35 / aspect) - 1);
+  return { lat: 18, lng: 20, altitude: Math.max(2.6, altitude) };
+};
+
+/** Interruptible fly: stop on the current pose (no snap), then tween to target. */
+export const flyHomeCardCamera = (globe, target, durationMs) => {
+  if (!globe || !target) return;
+  beginHomeCardFly(durationMs);
+  if (isGlobePovTweenActive()) cancelGlobePovTween(globe);
+  animateGlobePov(globe, target, durationMs);
 };
 
 export const getKeyboardShift = ({ viewport, isKeyboardMode, isHomeScreen, canvasHeight }) => {
@@ -122,7 +162,9 @@ const buildSelectedCountryCameraTarget = (opts) => {
   const defaultAltitude = resolveDefaultTargetAltitude(isHomeScreen, isMobile);
   const fallbackAltitude = customModeAltitude ?? defaultAltitude;
   const preservedAltitude =
-    currentPOV && Number.isFinite(currentPOV.altitude) ? currentPOV.altitude : fallbackAltitude;
+    hasPreviousSelection && Number.isFinite(currentPOV?.altitude)
+      ? currentPOV.altitude
+      : fallbackAltitude;
 
   const { targetLat, targetLng, isAntarctica } = resolveTargetCoordinates({
     data,

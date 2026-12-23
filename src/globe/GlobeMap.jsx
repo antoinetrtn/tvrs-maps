@@ -1,6 +1,6 @@
 import "./GlobeMap.css";
 
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import Globe from "react-globe.gl";
 
 import SpaceBackground from "../components/SpaceBackground";
@@ -11,6 +11,7 @@ import {
 } from "../config/designSystem";
 import { DEFAULT_LEARN_SUB_MODE, GLITCH_SELECTION_TRANSITION_MS } from "../config/gameConfig";
 import { useTranslation } from "../config/i18n";
+import { noteGlobeMapRender } from "../dev/switchTrace";
 import { resolveEffectiveMode } from "./effectiveMode";
 import { useFoundProgramWarmup } from "./hooks/useFoundProgramWarmup";
 import { useGlobeBoats } from "./hooks/useGlobeBoats";
@@ -33,7 +34,7 @@ import { useGlobeRenderPipeline } from "./hooks/useGlobeRenderPipeline";
 import { useGlobeRings } from "./hooks/useGlobeRings";
 import { useGlobeSceneAnimation } from "./hooks/useGlobeSceneAnimation";
 import { useGlobeSelectionTransition } from "./hooks/useGlobeSelectionTransition";
-import { useGlobeShaderWarmup } from "./hooks/useGlobeShaderWarmup";
+import { useGlobeShaderWarmup, useResidentLayerCompile } from "./hooks/useGlobeShaderWarmup";
 import { useMicroBeacons } from "./hooks/useMicroBeacons";
 import { usePolygonMaterialEviction } from "./hooks/usePolygonMaterialEviction";
 import { clearFeatureMask, setFeatureMask } from "./render/featureMask";
@@ -44,6 +45,7 @@ import { polygonGlitchUniforms } from "./render/polygonGlitchShader";
 const safeOpaqueColor = (c) => getOpaqueThreeColor(c);
 
 const GlobeMap = (props) => {
+  noteGlobeMapRender();
   const {
     mode,
     lang,
@@ -67,6 +69,7 @@ const GlobeMap = (props) => {
     activeDataMap,
     learnSubMode = DEFAULT_LEARN_SUB_MODE,
     isPanelOpen = false,
+    cameraMode,
   } = props;
   const t = useTranslation(lang);
 
@@ -106,6 +109,7 @@ const GlobeMap = (props) => {
     transitionLive,
     effectiveDepartmentMode = isDepartmentMode,
     effectiveUsStatesMode = isUsStatesMode,
+    residentLayers,
   } = useGlobeRenderPipeline({
     isDepartmentMode,
     isUsStatesMode,
@@ -133,6 +137,7 @@ const GlobeMap = (props) => {
     getPolygonAltitude,
     getPolygonStrokeWidth,
     getPolygonCurvatureResolution,
+    getStablePolygonCurvatureResolution,
     getPolygonCapColorWrapped,
     getPolygonSideColorWrapped,
     getPolygonStrokeColorWrapped,
@@ -195,6 +200,7 @@ const GlobeMap = (props) => {
       perfProfile,
       isPanelOpen,
       mode,
+      cameraMode,
       selectionTransition,
       canonicalPositions: canonicalRef.current,
     });
@@ -241,8 +247,10 @@ const GlobeMap = (props) => {
   });
   useGlobeShaderWarmup(
     globeEl,
-    `${mode}|${learnSubMode}|${isHomeScreen}|${isEndScreen}|${selectedCountry}|${isError}|${isSuccess}`
+    `${mode}|${learnSubMode}|${isHomeScreen}|${isEndScreen}|${selectedCountry}|${isError}|${isSuccess}`,
+    { holdFrames: !isHomeScreen }
   );
+  useResidentLayerCompile(globeEl, residentLayers);
 
   // Life: pixel boats between found coastal countries (lazy, world modes only).
   useGlobeBoats(globeEl, {
@@ -416,34 +424,6 @@ const GlobeMap = (props) => {
     globeEl.current?.renderer?.()?.domElement?.classList.remove("clickable");
   }, [hoverRaycastEnabled]);
 
-  const activeAtmosphereColor = useMemo(
-    () => getOpaqueThreeColor(UI_COLORS.atmosphere),
-    [UI_COLORS.atmosphere]
-  );
-
-  // On-screen disc of the globe (viewport px), read by the backdrop so its
-  // limb halo / vignette follow the globe offset and zoom. Pure camera math,
-  // identical for the WebGL and WebGPU renderers.
-  const getGlobeFrame = useCallback(() => {
-    const globe = globeEl.current;
-    const camera = globe?.camera?.();
-    const canvas = globe?.renderer?.()?.domElement;
-    if (!camera || !canvas || !camera.isPerspectiveCamera) return null;
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-    const radius = globe.getGlobeRadius?.() || 100;
-    const dist = camera.position.length();
-    if (dist <= radius) return null;
-    const center = camera.position.clone().set(0, 0, 0).project(camera);
-    const halfFov = (camera.fov * Math.PI) / 360;
-    const angular = Math.asin(radius / dist);
-    return {
-      cx: rect.left + ((center.x + 1) / 2) * rect.width,
-      cy: rect.top + ((1 - center.y) / 2) * rect.height,
-      r: (Math.tan(angular) / Math.tan(halfFov)) * (rect.height / 2),
-    };
-  }, []);
-
   return (
     <div
       className={`globe-map-shell ${isHomeScreen ? "home-layout" : "game-layout"} ${isPanelOpen ? "panel-open" : ""}`}
@@ -456,15 +436,7 @@ const GlobeMap = (props) => {
         onPointerLeave={handlePointerLeave}
         onPointerUp={handlePointerUp}
       >
-        <div className="globe-backdrop">
-          <SpaceBackground getGlobeFrame={getGlobeFrame} />
-          <div className="globe-backdrop-grid" />
-
-          <div className="globe-backdrop-vignette" />
-          {/* The two 80 px and 100 px blurred decorative gradients were removed:
-              their `--decor-glow-*` variables are defined nowhere, so they painted
-              nothing (background: none) while still costing a full-screen blur layer. */}
-        </div>
+        <SpaceBackground />
         <div
           ref={globeContentWrapperRef}
           className="globe-content-wrapper"
@@ -483,8 +455,7 @@ const GlobeMap = (props) => {
             globeMaterial={globeMaterial}
             backgroundImageUrl={null}
             showAtmosphere={false}
-            atmosphereColor={activeAtmosphereColor}
-            atmosphereDayQuotient={0.1}
+            atmosphereAltitude={0}
             onGlobeReady={handleGlobeReady}
             backgroundColor={GLOBE_TRANSPARENT_BACKGROUND}
             lineHoverPrecision={0}
@@ -494,7 +465,9 @@ const GlobeMap = (props) => {
             enablePointerInteraction={hoverRaycastEnabled}
             polygonsData={polygonsData}
             polygonGeoJsonGeometry="renderGeometry"
-            polygonCapCurvatureResolution={getPolygonCurvatureResolution}
+            polygonCapCurvatureResolution={
+              getStablePolygonCurvatureResolution ?? getPolygonCurvatureResolution
+            }
             polygonAltitude={getPolygonAltitude}
             polygonCapColor={getPolygonCapColorWrapped}
             polygonCapMaterial={globeLightingEnabled ? getPolygonCapMaterial : undefined}
@@ -502,16 +475,18 @@ const GlobeMap = (props) => {
             polygonSideMaterial={getPolygonSideMaterial}
             polygonStrokeColor={getPolygonStrokeColorWrapped}
             polygonStrokeWidth={getPolygonStrokeWidth}
-            polygonAltitudeUpdateMs={50}
-            // No altitude tween while a layer cross-fade is live (new polygons start at full height).
-            polygonsTransitionDuration={transitionLive ? 0 : GLITCH_SELECTION_TRANSITION_MS}
+            polygonAltitudeUpdateMs={isHomeScreen ? 0 : 50}
+            // Homepage switches must not tween polygon geometry (main-thread hitch + pop).
+            polygonsTransitionDuration={
+              isHomeScreen ? 0 : transitionLive ? 0 : GLITCH_SELECTION_TRANSITION_MS
+            }
             pointsData={markersData}
             pointLat="lat"
             pointLng="lng"
             pointColor={getPointColorWrapped}
             pointRadius={getPointRadius}
             pointAltitude={getPointAltitude}
-            pointsTransitionDuration={GLITCH_SELECTION_TRANSITION_MS}
+            pointsTransitionDuration={isHomeScreen ? 0 : GLITCH_SELECTION_TRANSITION_MS}
             htmlElementsData={labelsData}
             htmlElement={createLabelElement}
             htmlLat={getLatWrapped}
