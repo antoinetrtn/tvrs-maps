@@ -29,6 +29,14 @@ it("switches the sea and atmosphere with the system without recoloring countries
       fragmentShader: "#include <dithering_fragment>",
     };
     result.current.material.onBeforeCompile(shader);
+    if (result.current.colors === base) {
+      expect(result.current.material.defines.TVRS_DAYLIGHT).toBeUndefined();
+      expect(shader.uniforms.uOceanRelief).toBeUndefined();
+    } else {
+      expect(result.current.material.defines.TVRS_DAYLIGHT).toBe(1);
+      expect(shader.uniforms.uReliefMix.value).toBe(0.65);
+      expect(shader.uniforms.uOceanRelief.value.isDataTexture).toBe(true);
+    }
     return [
       shader.uniforms.uOceanTint.value.toArray(),
       shader.uniforms.uHorizonTint.value.toArray(),
