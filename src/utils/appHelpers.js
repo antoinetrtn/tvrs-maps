@@ -1,7 +1,6 @@
 import { STORAGE_KEYS } from "../config/gameConstants";
 import { isGuestLaunch } from "../multiplayer/conquestLink";
 import { isSupabaseConfigured } from "../services/supabaseClient";
-import { secureRandomInt } from "./secureRandom";
 
 export function readInitialPeacefulMode() {
   try {
@@ -26,28 +25,6 @@ export function tryFocusGameInput(input) {
   } catch {
     input.focus();
   }
-}
-
-export function pickRandomHomeKey(activeDataMap, excludeKey = null) {
-  if (!activeDataMap) {
-    return null;
-  }
-  const keys = Object.keys(activeDataMap).filter((k) => activeDataMap[k]?.lat !== undefined);
-  if (keys.length === 0) {
-    return null;
-  }
-  if (excludeKey && keys.length > 1) {
-    const candidates = keys.filter((k) => k !== excludeKey);
-    if (candidates.length > 0) {
-      return candidates[secureRandomInt(0, candidates.length)];
-    }
-  }
-  const index = secureRandomInt(0, keys.length);
-  return keys[index];
-}
-
-export function pickNextAutorotateKey(activeDataMap, currentKey = null) {
-  return pickRandomHomeKey(activeDataMap, currentKey);
 }
 
 export function shouldShowInitialAuthModal(session) {

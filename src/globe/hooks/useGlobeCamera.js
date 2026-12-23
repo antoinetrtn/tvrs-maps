@@ -37,7 +37,6 @@ export { getKeyboardShift };
 
 const ORBIT_POLE_GUARD_ANGLE = 0.005;
 const MAX_GLOBE_PIXEL_RATIO = 2;
-const TOOLBAR_HEIGHT_TOLERANCE_PX = 140;
 
 const readGlobeAltitude = (globe) => {
   try {
@@ -108,8 +107,6 @@ export function useGlobeCamera(props) {
     wasHomeScreenRef = useRef(isHomeScreen);
   const isInteractingRef = useRef(false),
     isRegionalMapRef = useRef(false);
-  const maxWindowWidthRef = useRef(window.innerWidth),
-    maxWindowHeightRef = useRef(window.innerHeight);
   const previousSelectedCountryRef = useRef(null),
     previousModeKeyRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -255,6 +252,12 @@ export function useGlobeCamera(props) {
     []
   );
 
+  // One stable render surface for both the sky and the globe. A keyboard
+  // changes the visible crop, not the aspect ratio used to frame a region.
+  const mobile = viewport.width < BREAKPOINTS.desktop;
+  const globeHeight = viewport.sceneHeight ?? viewport.height;
+  const globeWidth = Math.max(320, Math.round(viewport.width));
+
   // Layout effect so a home card click starts the camera fly before paint / layer work.
   useLayoutEffect(() => {
     if (globeEl.current) {
@@ -263,10 +266,9 @@ export function useGlobeCamera(props) {
     }
     const leavingHome = !isHomeScreen && wasHomeScreenRef.current;
     const selectionChanged = leavingHome || selectedCountry !== previousSelectedCountryRef.current;
-    const customPOV = getCustomModePointOfView(modeForCamera, learnSubMode, viewport, isPanelOpen);
-    // On home only the visible card owns the camera. The delayed mesh
-    // commit also changes learnSubMode, and showcase picks change labels.
-    // Neither should restart a flight or zoom back into a random country.
+    const frame = { ...viewport, height: globeHeight };
+    const customPOV = getCustomModePointOfView(modeForCamera, learnSubMode, frame, isPanelOpen);
+    // Only the visible mode owns the home camera, never the delayed mesh commit.
     const modeKey = isHomeScreen
       ? `home|${isRegionalMap ? modeForCamera : "world"}|${viewport.width}|${viewport.height}`
       : `${modeForCamera}|${learnSubMode}`;
@@ -334,6 +336,7 @@ export function useGlobeCamera(props) {
     selectedCountry,
     viewport.width,
     viewport.height,
+    globeHeight,
     isHomeScreen,
     perfProfile,
     isKeyboardMode,
@@ -346,26 +349,14 @@ export function useGlobeCamera(props) {
     globeEl,
   ]);
 
-  const isMobileSize = viewport.width < BREAKPOINTS.desktop;
-  const isKeyboardLikelyOpening =
-    isMobileSize &&
-    window.innerHeight < maxWindowHeightRef.current * 0.85 &&
-    window.innerWidth === maxWindowWidthRef.current;
-
-  if (!isKeyboardLikelyOpening) {
-    const widthChanged = window.innerWidth !== maxWindowWidthRef.current;
-    const heightDrop = maxWindowHeightRef.current - window.innerHeight;
-    maxWindowWidthRef.current = window.innerWidth;
-    if (widthChanged || heightDrop < 0 || heightDrop > TOOLBAR_HEIGHT_TOLERANCE_PX) {
-      maxWindowHeightRef.current = window.innerHeight;
-    }
-  }
-
   const panelLayoutWidth =
     isPanelOpen && !isHomeScreen && viewport.width >= BREAKPOINTS.desktop
       ? getDataPanelLayoutWidth(viewport.width)
       : 0;
   const globePanelShift = {
+    // A small optical zoom keeps the target legible without changing the
+    // orbit distance chosen by the player or accumulating zoom on each focus.
+    zoom: isKeyboardMode && !isHomeScreen && selectedCountry && mobile ? 1.1 : 1,
     x: panelLayoutWidth > 0 ? -panelLayoutWidth / 2 : 0,
     y: isHomeScreen
       ? -Math.round(
@@ -376,23 +367,17 @@ export function useGlobeCamera(props) {
           viewport,
           isKeyboardMode,
           isHomeScreen,
-          canvasHeight: maxWindowHeightRef.current,
+          canvasHeight: globeHeight,
         }),
   };
-  const globeWidth = Math.max(320, maxWindowWidthRef.current);
-  const globeHeight = maxWindowHeightRef.current;
-  const homeGlobeOffset =
-    !isKeyboardMode && maxWindowWidthRef.current >= 769
-      ? Math.round(maxWindowWidthRef.current * 0.14)
-      : 0;
+  const homeGlobeOffset = globeWidth > BREAKPOINTS.mobile ? Math.round(globeWidth * 0.14) : 0;
   const globeRenderWidth = globeWidth + homeGlobeOffset * 2;
 
   return {
     zoomLevel,
     cameraPOV,
-    maxWindowWidthRef,
-    maxWindowHeightRef,
     globeRenderWidth,
+    globeWidth,
     globeHeight,
     homeGlobeOffset,
     globePanelShift,

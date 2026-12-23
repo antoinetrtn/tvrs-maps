@@ -36,10 +36,6 @@
   .sky-night {
     animation: sky-ink var(--dur-sky) ease-in-out infinite alternate;
   }
-
-  .game-layout .globe-backdrop canvas {
-    animation-play-state: paused;
-  }
 }
 
 .globe-map-shell {

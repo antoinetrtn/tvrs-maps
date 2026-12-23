@@ -95,9 +95,9 @@ export const flyHomeCardCamera = (globe, target, durationMs, onComplete) => {
 };
 
 export const getKeyboardShift = ({ viewport, isKeyboardMode, isHomeScreen, canvasHeight }) => {
-  if (isHomeScreen || !isKeyboardMode || viewport.width >= BREAKPOINTS.mobile) return 0;
+  if (isHomeScreen || !isKeyboardMode || viewport.width >= BREAKPOINTS.desktop) return 0;
   const visibleCenter = (viewport.top || 0) + viewport.height / 2;
-  return Math.min(0, Math.round(visibleCenter - canvasHeight / 2));
+  return Math.round(visibleCenter - canvasHeight / 2);
 };
 
 function resolveTargetCoordinates({
@@ -188,15 +188,17 @@ const buildSelectedCountryCameraTarget = (opts) => {
     isHomeScreen,
   });
 
-  const altitude = resolveTargetAltitude({
-    isAntarctica,
-    customPOV,
-    isHomeScreen,
-    isMobile,
-    preservedAltitude,
-    fallbackAltitude,
-    hasPreviousSelection,
-  });
+  const altitude = opts.selectionChanged
+    ? resolveTargetAltitude({
+        isAntarctica,
+        customPOV,
+        isHomeScreen,
+        isMobile,
+        preservedAltitude,
+        fallbackAltitude,
+        hasPreviousSelection,
+      })
+    : preservedAltitude;
 
   return {
     lat: targetLat,
@@ -264,15 +266,19 @@ export function handleSelectedCountryCamera({
 
   if (data?.lat !== undefined) {
     const hasPreviousSelection = Boolean(previousSelectedCountry);
-    const currentPOV = globeEl.current.pointOfView();
+    // When the keyboard opens mid-flight, keep the destination altitude.
+    // A resize is not a second regional pick, even on the first question.
+    const pt = lastTargetRef.current;
+    const currentPOV =
+      !selectionChanged && pt && isGlobePovTweenActive() ? pt : globeEl.current.pointOfView();
     const target = buildSelectedCountryCameraTarget({
       ...props,
       data,
       customPOV,
       hasPreviousSelection,
+      selectionChanged,
       currentPOV,
     });
-    const pt = lastTargetRef.current;
     const targetChanged =
       !pt ||
       Math.abs(pt.lat - target.lat) >= 0.001 ||

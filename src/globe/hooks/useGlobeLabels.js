@@ -4,19 +4,14 @@ import { getLearnLabelLimit, getPlayVisibleCountryKeys } from "../../config/game
 import { countryDataMap } from "../../data/gameData";
 import { getCanonicalPosition, getFlagEmoji, getLabelRenderRadius } from "../../utils/utils";
 import { createGlobeLabelElement } from "../render/globeLabelBuilder";
-import { isHomeCardFlyActive } from "../render/homeCardFly";
 
 function getLabelVisibilityThreshold({
   isDepartmentMode,
   isLearnMode,
   isSelected,
-  isHomeScreen,
   isRivMount,
   size,
 }) {
-  // Reserve the flag and quiz callout for close-ups. The home overview
-  // should stay readable even when its showcase target is near the limb.
-  if (isHomeScreen) return isDepartmentMode ? 0.35 : 1.8;
   if (isDepartmentMode) return 1.05;
   if (isSelected) return 10;
   if (isRivMount) return 2.5;
@@ -118,17 +113,6 @@ function buildNewLabel({
   };
 }
 
-function collectHomeScreenLabels(selectedCountry, gameDataMap, mode) {
-  if (!selectedCountry) return [];
-  return [
-    {
-      key: selectedCountry,
-      data: gameDataMap[selectedCountry] || countryDataMap[selectedCountry],
-      modeName: mode,
-    },
-  ];
-}
-
 function collectDepartmentLabels(getLabelSourceKeys, gameDataMap, mode, learnSubMode) {
   const modeName =
     mode === "us_states" || learnSubMode === "us_states" ? "us_states" : "departments";
@@ -170,7 +154,6 @@ function collectStandardPlayLabels(isEndScreen, selectedCountry, foundList, mode
 }
 
 function collectLabelsToProcess({
-  isHomeScreen,
   isDepartmentMode,
   isRiversMountainsMode,
   mode,
@@ -181,9 +164,6 @@ function collectLabelsToProcess({
   isEndScreen,
   foundList,
 }) {
-  if (isHomeScreen) {
-    return collectHomeScreenLabels(selectedCountry, gameDataMap, mode);
-  }
   if (isDepartmentMode) {
     return collectDepartmentLabels(getLabelSourceKeys, gameDataMap, mode, learnSubMode);
   }
@@ -221,7 +201,6 @@ function resolveLabelEntry({ key, data, modeName, hideCountryLine = false }, ctx
     selectedCountry,
     foundSet,
     countrySizes,
-    isHomeScreen,
     isEndScreen,
     isDepartmentMode,
     zoomLevel,
@@ -237,7 +216,7 @@ function resolveLabelEntry({ key, data, modeName, hideCountryLine = false }, ctx
   const isSelected = key === selectedCountry;
   const isFound = foundSet.has(key);
   const size = countrySizes[key] || 0.5;
-  const isPlayMode = mode !== "learn" && !isHomeScreen && !isEndScreen;
+  const isPlayMode = mode !== "learn" && !isEndScreen;
   if (isPlayMode && !isFound && !isSelected) return null;
 
   const isRivMount = modeName === "rivers_mountains";
@@ -246,7 +225,6 @@ function resolveLabelEntry({ key, data, modeName, hideCountryLine = false }, ctx
     isDepartmentMode,
     isLearnMode,
     isSelected,
-    isHomeScreen,
     isRivMount,
     size,
   });
@@ -341,11 +319,10 @@ export function useGlobeLabels({
   };
 
   const labelsData = useMemo(() => {
-    if (isHomeScreen && isHomeCardFlyActive()) return [];
+    if (isHomeScreen) return [];
     if (perfProfile?.maxLabels === 0 || !globeEl.current) return [];
 
     const labelsToProcess = collectLabelsToProcess({
-      isHomeScreen,
       isDepartmentMode,
       isRiversMountainsMode,
       mode,
@@ -362,7 +339,6 @@ export function useGlobeLabels({
       selectedCountry,
       foundSet,
       countrySizes,
-      isHomeScreen,
       isEndScreen,
       isDepartmentMode,
       zoomLevel,

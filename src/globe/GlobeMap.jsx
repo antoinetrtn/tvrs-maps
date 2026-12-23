@@ -97,7 +97,12 @@ const GlobeMap = (props) => {
     perfProfile,
   });
 
-  const selectionTransition = useGlobeSelectionTransition(selectedCountry, mode, gameDataMap);
+  const selectionTransition = useGlobeSelectionTransition(
+    selectedCountry,
+    mode,
+    gameDataMap,
+    isHomeScreen
+  );
 
   const {
     selectableFeatureIndex,
@@ -187,26 +192,33 @@ const GlobeMap = (props) => {
     safeColor: safeOpaqueColor,
   });
 
-  const { zoomLevel, cameraPOV, globeRenderWidth, globeHeight, homeGlobeOffset, globePanelShift } =
-    useGlobeCamera({
-      globeEl,
-      selectedCountry,
-      shouldAutoRotate,
-      viewport,
-      isHomeScreen,
-      isKeyboardMode,
-      isEndScreen,
-      learnSubMode,
-      gameDataMap,
-      perfProfile,
-      isPanelOpen,
-      mode,
-      cameraMode,
-      selectionTransition,
-      canonicalPositions: canonicalRef.current,
-    });
+  const {
+    zoomLevel,
+    cameraPOV,
+    globeRenderWidth,
+    globeWidth,
+    globeHeight,
+    homeGlobeOffset,
+    globePanelShift,
+  } = useGlobeCamera({
+    globeEl,
+    selectedCountry,
+    shouldAutoRotate,
+    viewport,
+    isHomeScreen,
+    isKeyboardMode,
+    isEndScreen,
+    learnSubMode,
+    gameDataMap,
+    perfProfile,
+    isPanelOpen,
+    mode,
+    cameraMode,
+    selectionTransition,
+    canonicalPositions: canonicalRef.current,
+  });
 
-  useGlobePanelShift(globePanelShift, globeContentWrapperRef);
+  useGlobePanelShift(globePanelShift, globeContentWrapperRef, globeEl);
 
   // Stash fresh POV/zoom for next render's renderData call.
   lastCameraPOVRef.current = cameraPOV;
@@ -444,13 +456,14 @@ const GlobeMap = (props) => {
         onPointerLeave={handlePointerLeave}
         onPointerUp={handlePointerUp}
       >
-        <SpaceBackground isHomeScreen={isHomeScreen} />
+        <SpaceBackground isHomeScreen={isHomeScreen} width={globeWidth} height={globeHeight} />
         <div
           ref={globeContentWrapperRef}
           className="globe-content-wrapper"
           style={{
             background: "transparent",
             width: globeRenderWidth,
+            height: globeHeight,
             left: -homeGlobeOffset,
             "--globe-panel-shift": `${globePanelShift.x}px`,
           }}

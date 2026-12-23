@@ -18,8 +18,6 @@ export const DEFAULT_MODE = "countries";
 // --- Timing ------------------------------------------------------------------
 export const DEFAULT_GAME_DURATION_SEC = 15 * 60; // 15 minutes
 
-// Home-screen showcase: how often the auto-targeted demo country rotates.
-export const HOME_AUTOROTATE_INTERVAL_MS = 5500;
 /** Debounce after the last card change before the home globe starts its layer crossfade (ms).
  *  Kept short so a discrete click/dot/key starts MODE_TRANSITION almost with the card;
  *  long enough to coalesce rapid hops. Load of the target dataset starts immediately
