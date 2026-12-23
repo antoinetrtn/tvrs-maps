@@ -28,13 +28,14 @@ import {
   select,
   sin,
   step,
+  texture,
   vec2,
   vec3,
 } from "three/tsl";
 
 import { graphiteRgb } from "../../../config/graphiteNight";
 import { polygonGlitchUniforms } from "../polygonGlitchShader";
-import { bayer4x4, displayOutput, hash, mirrorUniform } from "./tslCommon";
+import { bayer4x4, displayOutput, hash, litDisplayColor, mirrorUniform } from "./tslCommon";
 
 let oceanTimeNode = null;
 
@@ -42,8 +43,7 @@ let oceanTimeNode = null;
 export function blackoutOceanOutputNode(
   rimColor = new THREE.Color(0.85, 0.88, 0.92),
   rimStrength = 0.07,
-  oceanTint = new THREE.Vector3(),
-  horizonTint = new THREE.Vector3()
+  { oceanTint, horizonTint, relief, reliefMix } = {}
 ) {
   const uTimeNode = (oceanTimeNode ||= mirrorUniform(polygonGlitchUniforms.uTime));
   return Fn(() => {
@@ -121,7 +121,6 @@ export function blackoutOceanOutputNode(
     const limb = pow(clamp(float(1.0).sub(viewIncidence), 0.0, 1.0), 2.2);
     const limbBit = step(bayer.add(0.12), limb.mul(0.52)).mul(0.09);
 
-    const seaTint = mix(vec3(oceanTint), vec3(horizonTint), limb);
     const rimColorVec = vec3(rimColor.r, rimColor.g, rimColor.b);
     const pixelAlpha = wavePixel.mul(float(rimStrength).mul(0.34).add(0.145)).add(limbBit);
     const waveRgb = mix(vec3(0.78, 0.82, 0.86), rimColorVec, 0.45).mul(pixelAlpha);
@@ -141,11 +140,20 @@ export function blackoutOceanOutputNode(
       specialDither.mul(float(rimStrength).mul(0.28).add(0.07))
     );
 
+    if (relief) {
+      const uv = vec2(
+        atan(sphereDir.x, sphereDir.z).div(6.2831853).add(0.5),
+        float(1).sub(latNorm)
+      );
+      const sample = texture(relief, uv);
+      const blue = vec3(oceanTint).mul(litDisplayColor().g.mul(1.4).add(0.84));
+      const water = mix(blue, sample.rgb, sample.a.mul(reliefMix));
+      return displayOutput(mix(water, vec3(horizonTint), limb).add(waveRgb).add(graticuleRgb));
+    }
     return displayOutput(
       vec3(...graphiteRgb("ocean"))
         .add(waveRgb)
         .add(graticuleRgb)
-        .add(seaTint)
     );
   })();
 }
