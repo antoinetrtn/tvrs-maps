@@ -216,13 +216,14 @@ export function useGlobeRenderData({
 
   let isTargetReady = true;
   if (targetMode === "departments") {
-    isTargetReady = hasDepartments;
+    isTargetReady =
+      hasDepartments && (!isHomeScreen || residentLayers?.departmentsUploaded !== false);
   } else if (targetMode === "us_states") {
     isTargetReady = hasUsStates;
   }
 
   let initialEffectiveMode = "world";
-  if (isDepartmentMode && hasDepartments) {
+  if (isDepartmentMode && isTargetReady) {
     initialEffectiveMode = "departments";
   } else if (isUsStatesMode && hasUsStates) {
     initialEffectiveMode = "us_states";

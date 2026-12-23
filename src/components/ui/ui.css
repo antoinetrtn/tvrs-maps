@@ -4,19 +4,9 @@
   --ui-well: color-mix(in srgb, var(--bg-color) 75%, black);
 }
 
-/* ==========================================================================
-   UI kit — pixel/glitch primitives (Slider, Switch, OptionGroup, Settings*).
-   Square-ish (radius-sm), 1px ink borders, hard 2px offset shadows, accent
-   from the user-selected preset. No glows, no fills behind whole groups.
-   ========================================================================== */
-
-/* ---- Settings section / row ---- */
+/* Settings groups follow the spacing of their parent panel. */
 .ui-settings-section {
-  padding: var(--spacing-md);
-  margin-bottom: var(--spacing-ms);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  background: var(--glass-bg);
+  flex-shrink: 0;
 }
 
 .ui-settings-title {
@@ -79,8 +69,7 @@
 
 /* ---- Icon stepper button (−/+) ---- */
 .ui-icon-step {
-  border-color: var(--glass-border-strong);
-  color: var(--text-main);
+  color: var(--accent);
 }
 
 /* ---- Slider ---- */
@@ -121,59 +110,40 @@
   -webkit-appearance: none;
 }
 
-/* Track: recessed ink well with a subtle panel line; accent fill up to --fill */
+/* A single ink line with a square handle. */
 .ui-slider-input::-webkit-slider-runnable-track {
-  height: 8px;
-  border: 1px solid var(--glass-border);
+  height: 2px;
   background: linear-gradient(
     to right,
     var(--accent) 0 var(--fill),
-    var(--ui-well) var(--fill) 100%
+    var(--glass-border) var(--fill) 100%
   );
-  box-shadow: inset 1px 1px 0 var(--ui-ink);
 }
 
 .ui-slider-input::-moz-range-track {
-  height: 8px;
-  border: 1px solid var(--glass-border);
-  background: var(--ui-well);
-  box-shadow: inset 1px 1px 0 var(--ui-ink);
+  height: 2px;
+  background: var(--glass-border);
 }
 
 .ui-slider-input::-moz-range-progress {
-  height: 8px;
+  height: 2px;
   background: var(--accent);
 }
 
-/* Thumb: accent pixel block, ink outline + hard ink shadow (no bright border) */
 .ui-slider-input::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   margin-top: -7px;
-  border: 2px solid var(--ui-ink);
-  border-radius: 0;
   background: var(--accent);
-  box-shadow: 2px 2px 0 var(--ui-ink);
-  transition: transform var(--transition-instant);
 }
 
 .ui-slider-input::-moz-range-thumb {
   width: 16px;
   height: 16px;
-  border: 2px solid var(--ui-ink);
+  border: 0;
   border-radius: 0;
   background: var(--accent);
-  box-shadow: 2px 2px 0 var(--ui-ink);
-}
-
-.ui-slider-input:hover::-webkit-slider-thumb {
-  background: var(--accent-hover);
-}
-
-.ui-slider-input:active::-webkit-slider-thumb {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ui-ink);
 }
 
 /* Focus ring moves to the thumb */
@@ -200,8 +170,7 @@
   padding: 0;
   border: 1px solid var(--glass-border);
   border-radius: 0;
-  background: var(--ui-well);
-  box-shadow: inset 2px 2px 0 var(--ui-ink);
+  background: transparent;
   cursor: pointer;
   transition:
     border-color var(--transition-fast),
@@ -234,7 +203,6 @@
 .ui-switch.is-on {
   border-color: var(--accent);
   background: var(--accent);
-  box-shadow: 2px 2px 0 var(--ui-ink);
 }
 
 .ui-switch.is-on .ui-switch-knob {
@@ -280,8 +248,7 @@
 }
 
 .ui-option:hover:not(.active) {
-  border-color: var(--glass-border-strong);
-  color: var(--text-main);
+  color: var(--accent);
 }
 
 .ui-option.active {

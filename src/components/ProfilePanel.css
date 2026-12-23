@@ -95,9 +95,8 @@
 }
 
 .avatar-option.active {
-  border-color: var(--accent);
+  border: 2px solid var(--accent);
   background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .avatar-lock-overlay {
@@ -145,7 +144,6 @@
 
 .xp-avatar-wrap {
   background: var(--subtle-tint);
-  border: 1px solid var(--glass-border);
   padding: var(--spacing-xs);
   border-radius: 0;
   display: flex;
