@@ -351,7 +351,7 @@ export function getPolygonMaterialForFeature({
     isIsolated,
     showFoundOnGlobe: showFoundOnGlobeToUse,
     isHighlightedOnGlobe: isHighlightedOnGlobeToUse,
-    isDepartmentMode,
+    isDepartmentMode: isDepartmentMode || (isHomeScreen && d.isDepartmentFeature),
     isGhostCountry: d.isGhostCountry,
     globeLightingEnabled,
     UI_COLORS,

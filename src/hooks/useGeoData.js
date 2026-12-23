@@ -22,7 +22,7 @@ const REGIONAL_PREFETCH_IDLE_TIMEOUT_MS = 800;
 /**
  * True once countries have been ready for `delayMs`, then at most
  * `idleTimeoutMs` of requestIdleCallback (or immediately if rIC is missing).
- * Used to prefetch département / US GeoJSON without waiting up to several
+ * Used to prefetch US GeoJSON without waiting up to several
  * seconds for a true idle (the globe RAF loop rarely goes idle).
  */
 function useRegionalPrefetch(countriesReady) {
@@ -60,11 +60,11 @@ export function useGeoData({ mode, learnSubMode = DEFAULT_LEARN_SUB_MODE }, disp
     transform: transformCountries,
   });
 
-  // Regional maps (≈1 MB of GeoJSON, parsed and triangulated on the main
-  // thread) are no longer loaded at startup: they load when their mode opens,
-  // or shortly after countries are ready, whichever comes first.
-  const idleRegional = useRegionalPrefetch(countriesResource.status === "ready");
-  const wantDepartments = isDepartmentsMode || idleRegional;
+  // France is next to World. Consume the low-priority HTML preload as soon
+  // as the world is ready. Keep the US layer off this first render path.
+  const countriesReady = countriesResource.status === "ready";
+  const idleRegional = useRegionalPrefetch(countriesReady);
+  const wantDepartments = isDepartmentsMode || countriesReady;
   const wantUsStates = isUsStatesMode || idleRegional;
 
   const departmentsResource = useGeoResource({

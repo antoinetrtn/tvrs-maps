@@ -8,12 +8,16 @@
 .ui-icon-btn--panel-close {
   flex-shrink: 0;
   margin-left: auto;
+  min-width: var(--tvrs-target);
+  min-height: var(--tvrs-target);
+}
+.ui-icon-btn--panel-close:focus-visible {
+  outline-offset: -3px;
 }
 @media (max-width: 1024px) {
-  .ui-icon-btn--panel-close,
   .ui-icon-btn--panel-back {
-    width: 44px;
-    height: 44px;
+    width: var(--tvrs-target);
+    height: var(--tvrs-target);
   }
 }
 
