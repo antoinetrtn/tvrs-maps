@@ -13,9 +13,12 @@ export function Navbar({ className = "", children, ...props }) {
   );
 }
 
-export function MenuBar({ className = "", centered = false, children, ...props }) {
+export function MenuBar({ className = "", illustrated = false, children, ...props }) {
   return (
-    <nav className={`maps-bar tvrs-bar ${centered ? "maps-center" : ""} ${className}`} {...props}>
+    <nav
+      className={`maps-bar tvrs-bar ${illustrated ? "maps-illustrated" : ""} ${className}`}
+      {...props}
+    >
       {children}
     </nav>
   );

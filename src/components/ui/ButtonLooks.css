@@ -264,8 +264,7 @@
 }
 
 .card-actions .ui-btn.ui-btn--cta {
-  font-style: italic;
-  font-size: 1.12em;
+  font: italic clamp(1.65rem, 2.45vw, 2.75rem)/1 var(--tvrs-text);
 }
 
 .maps-bar .ui-btn--hud-island > span {
