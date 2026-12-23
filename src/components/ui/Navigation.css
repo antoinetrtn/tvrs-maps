@@ -5,11 +5,13 @@
   display: grid;
   box-sizing: border-box;
   width: 100%;
-  padding-inline: var(--edge);
   font: clamp(1.05rem, 1.65vw, 1.625rem)/1.1 var(--tvrs-text);
   pointer-events: auto;
 }
+/* Keep the gutters and type above the universal reset in every bundle order. */
 .maps-bar {
+  padding-inline: var(--edge);
+  font-family: var(--tvrs-text);
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 .maps-bar::after {
@@ -29,7 +31,7 @@
   top: auto;
   bottom: 0;
 }
-.maps-navbar .logo-container {
+.maps-navbar .logo-container.tvrs-cercle {
   width: auto;
   height: clamp(36px, 6dvh, 68px);
 }
@@ -84,7 +86,7 @@
   min-width: var(--tvrs-target);
 }
 @media (max-width: 768px) {
-  .maps-navbar .logo-container {
+  .maps-navbar .logo-container.tvrs-cercle {
     height: 36px;
   }
 }
