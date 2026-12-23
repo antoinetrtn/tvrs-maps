@@ -1,8 +1,10 @@
 # Palette « monde » — base pixel du globe
 
-La carte conserve les biomes et la luminosité de Blue Marble. Les couleurs viennent des planches d’orchidées TVRS. Le tirage **Encres** associe un ciel nuit, des verts olive, du jaune pollen et des roches carmin. La variante **Bleu unique** (`/?tirage=bleu`) imprime les terres à l’indigo sur un ciel papier. Ce choix par URL reste indépendant du thème système et ne change ni la bathymétrie ni les couleurs de l’océan.
+Les classes de végétation et la luminosité de Blue Marble déterminent la couleur des terres. Les trames reprennent les planches d’orchidées TVRS. Le tirage par défaut distingue le vert froid de la taïga, les verts feuillus, les ocres des déserts et les terres de Sienne des reliefs. Les lacs et cours d’eau sont bleus. Les shaders WebGL et WebGPU teintent aussi les berges pour conserver un tracé lisible au zoom monde. La bathymétrie et les couleurs de l’océan restent indépendantes de cette palette.
 
-Les deux tirages utilisent les quatre encres de chaque biome définies dans [worldPaletteTokens.js](../src/config/worldPaletteTokens.js). Sur la France, les shaders WebGL et WebGPU transposent la luminance de la texture détaillée dans ces encres. Les hachures suivent les coordonnées de la carte. La Voie lactée est dessinée au chargement et au redimensionnement de la fenêtre.
+Sur l’accueil, le ciel passe du papier ivoire au bleu nuit en 18 secondes, puis revient au clair. Le crépuscule repose sur six encres tramées. Les trois fonds ont les mêmes positions d’étoiles et ne sont redessinés qu’au montage et au redimensionnement. Seule leur opacité change. Le cycle se met en pause en jeu. Avec la réduction des animations, seul le crépuscule fixe est dessiné.
+
+La variante **Bleu unique** (`/?tirage=bleu`) garde les terres indigo et le ciel papier fixe. Les deux tirages utilisent les quatre encres de chaque biome définies dans [worldPaletteTokens.js](../src/config/worldPaletteTokens.js). Sur la France, les shaders transposent la luminance de la texture détaillée dans ces encres. Les hachures suivent les coordonnées de la carte.
 
 ## Références (URLs vérifiées le 30/10/2026)
 

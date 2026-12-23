@@ -32,6 +32,7 @@ import {
 import { MeshPhongNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
 
 import { graphiteRgb } from "../../../config/graphiteNight";
+import { RIVER_INK } from "../../../config/worldPaletteTokens";
 import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { isGlobeWebGPU } from "../globeRendererFlag";
 import { polygonGlitchUniforms } from "../polygonGlitchShader";
@@ -125,13 +126,19 @@ function buildTerrainReliefAndRivers(p) {
     darkRiver.tone,
     riverCore.mul(darkRiver.strength)
   );
-  const soloRiverColor = mix(vec3(0.14, 0.46, 0.58), vec3(0.38, 0.8, 0.88), riverShimmer);
+  const soloRiverColor = mix(vec3(...RIVER_INK.deep), vec3(...RIVER_INK.light), riverShimmer);
   const conquestRiverColor = mix(CONQUEST_RIVER_DEEP, CONQUEST_RIVER_SHINE, riverShimmer.mul(0.6));
   const awakeRiverTone = mix(soloRiverColor, conquestRiverColor, isConquestOwned);
+  // A centre texel can fall between pixels at world scale. Tint the stamped bank too.
+  const riverInk = mix(
+    riverCore.mul(0.96).add(riverBank.mul(0.56)),
+    riverCore.mul(0.88),
+    isConquestOwned
+  );
   const awakeRiverLit = mix(
     reliefLit.mul(float(1.0).sub(riverBank.mul(0.22))),
     awakeRiverTone,
-    riverCore.mul(0.88)
+    riverInk
   );
 
   return {

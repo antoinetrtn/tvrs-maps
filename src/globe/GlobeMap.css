@@ -12,7 +12,8 @@
   height: 100%;
 }
 
-.globe-backdrop {
+.globe-backdrop,
+.globe-backdrop canvas {
   position: absolute;
   top: 0;
   left: 0;
@@ -22,8 +23,26 @@
   z-index: var(--z-base);
 }
 
+.sky-day,
+.sky-night {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-day {
+    animation: sky-paper var(--dur-sky) ease-in-out infinite alternate;
+  }
+
+  .sky-night {
+    animation: sky-ink var(--dur-sky) ease-in-out infinite alternate;
+  }
+
+  .game-layout .globe-backdrop canvas {
+    animation-play-state: paused;
+  }
+}
+
 .globe-map-shell {
-  /* The starfield and CRT vignette stay in space, independent of the UI paper. */
   background: var(--tvrs-print-ink);
   position: absolute;
   inset: 0;

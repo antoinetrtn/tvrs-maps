@@ -1,10 +1,38 @@
 import React, { useEffect, useRef } from "react";
 
 import { SKY } from "../config/worldPaletteTokens";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
+
+// The twilight edge cuts diagonally across the paper. Keep it independent
+// of the globe so the screen never crawls when the camera moves.
+function skyDepth(u, v) {
+  return 0.5 + (u - 0.5) * 0.74 - (v - 0.46) * 0.9;
+}
+
+function printDusk(ctx, width, height) {
+  // A staggered halftone between neighbouring ink densities, in CSS pixels.
+  const pitch = Math.max(3, Math.round(Math.min(width, height) / 270));
+  const inks = SKY.dusk;
+  for (let y = 0; y < height; y += pitch) {
+    for (let x = 0; x < width; x += pitch) {
+      const u = x / width;
+      const v = y / height;
+      const wave = 0.04 * Math.sin(12 * u + 5 * v) + 0.017 * Math.sin(17 * v - 23 * u);
+      const depth = Math.max(0, Math.min(1, skyDepth(u, v) + wave));
+      const ink = depth * (inks.length - 1);
+      const low = Math.min(inks.length - 2, Math.floor(ink));
+      const size = pitch * Math.sqrt(ink - low);
+      ctx.fillStyle = inks[low];
+      ctx.fillRect(x, y, pitch, pitch);
+      ctx.fillStyle = inks[low + 1];
+      ctx.fillRect(x, y, size, size);
+    }
+  }
+}
 
 // A fixed screen of two inks. Stagger the rows and let the width of the
 // printed dots follow the folds in the band, with gaps for dry ink.
-function printBand(ctx, width, height, random) {
+function printBand(ctx, width, height, random, sky) {
   const scale = Math.min(width, height);
   const pitch = Math.max(3, Math.round(scale / 240));
   const slope = width < height ? (height / width) * 0.65 : 0.37;
@@ -19,7 +47,8 @@ function printBand(ctx, width, height, random) {
       if (random() > mass * 1.4) continue;
       const size = pitch * (0.22 + 0.62 * fibre * mass);
       ctx.globalAlpha = (0.18 + random() * 0.48) * (0.4 + fibre * 0.6);
-      ctx.fillStyle = fold > 0.025 + 0.06 * sin(6 * u) ? SKY.veil : SKY.dust;
+      const ink = sky ?? (skyDepth(x / width, y / height) > 0.5 ? SKY.night : SKY.day);
+      ctx.fillStyle = fold > 0.025 + 0.06 * sin(6 * u) ? ink.veil : ink.dust;
       ctx.fillRect(x, y, size, size);
     }
   }
@@ -39,7 +68,7 @@ function printStar(ctx, x, y, r) {
   ctx.restore();
 }
 
-function printSky(canvas) {
+function printSky(canvas, sky) {
   const width = (canvas.width = window.innerWidth);
   const height = (canvas.height = window.innerHeight);
   const ctx = canvas.getContext("2d");
@@ -49,14 +78,20 @@ function printSky(canvas) {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  ctx.fillStyle = SKY.ground;
-  ctx.fillRect(0, 0, width, height);
-  printBand(ctx, width, height, random);
+  if (sky) {
+    ctx.fillStyle = sky.ground;
+    ctx.fillRect(0, 0, width, height);
+  } else {
+    printDusk(ctx, width, height);
+  }
+  const inkAt = (u, v) => sky ?? (skyDepth(u, v) > 0.44 ? SKY.night : SKY.day);
+  printBand(ctx, width, height, random, sky);
   for (let i = 0; i < (width * height) / 850; i++) {
     const x = Math.floor(random() * width);
     const y = Math.floor(random() * height);
     const strength = random();
-    ctx.fillStyle = i % 7 === 0 ? SKY.flare : SKY.star;
+    const ink = inkAt(x / width, y / height);
+    ctx.fillStyle = i % 7 === 0 ? ink.flare : ink.star;
     ctx.globalAlpha = 0.2 + strength * 0.74;
     if (strength > 0.965) {
       printStar(ctx, x, y, 3 + random() * 5);
@@ -81,22 +116,37 @@ function printSky(canvas) {
           [0.91, 0.57, 15],
         ];
   for (const [x, y, size] of anchors) {
-    ctx.fillStyle = size > 12 ? SKY.star : SKY.flare;
+    const ink = inkAt(x, y);
+    ctx.fillStyle = size > 12 ? ink.star : ink.flare;
     printStar(ctx, width * x, height * y, size);
   }
 }
 
-// Space stays fixed as the camera travels. No layout reads, texture uploads
-// or full-viewport redraws on orbit, zoom or mode changes.
+// Register the stars on all three plates with the same seed. The compositor
+// animates opacity only. Camera movement never repaints the canvases.
 const SpaceBackground = React.memo(() => {
-  const ref = useRef(null);
+  const reduced = usePrefersReducedMotion();
+  const animate = SKY.cycle && !reduced;
+  const day = useRef(null);
+  const dusk = useRef(null);
+  const night = useRef(null);
   useEffect(() => {
-    const draw = () => printSky(ref.current);
+    const draw = () => {
+      if (day.current) printSky(day.current, SKY.day);
+      if (dusk.current) printSky(dusk.current, null);
+      if (night.current) printSky(night.current, SKY.night);
+    };
     draw();
     window.addEventListener("resize", draw);
     return () => window.removeEventListener("resize", draw);
-  }, []);
-  return <canvas className="globe-backdrop" ref={ref} aria-hidden="true" />;
+  }, [animate]);
+  return (
+    <div className="globe-backdrop" aria-hidden="true">
+      {SKY.cycle && <canvas ref={dusk} />}
+      {(!SKY.cycle || animate) && <canvas ref={day} className={animate ? "sky-day" : undefined} />}
+      {animate && <canvas ref={night} className="sky-night" />}
+    </div>
+  );
 });
 
 export default SpaceBackground;

@@ -1,36 +1,52 @@
 /**
  * TVRS / Orchids. Four sRGB inks per Blue Marble class, from shade to fleck.
- * The alternate print can be compared by opening the same view with ?tirage=bleu.
  * Ocean colour and bathymetry are independent of these inks.
  */
 const blue = new URLSearchParams(globalThis.location?.search).get("tirage") === "bleu";
-
-const foliage = ["#44441a", "#7d851d", "#b2bc26", "#e7eb56"];
-const pollen = ["#a13d34", "#dd7935", "#ffb72b", "#fff29a"];
-const petal = ["#640f32", "#99143e", "#d62c59", "#ff50a4"];
-const paper = ["#99879c", "#e1cdd1", "#f6f3e7", "#fffefa"];
 
 const indigo = ["#171261", "#3934b9", "#746de0", "#b2b6ff"];
 const lilac = ["#3634a8", "#706be8", "#adaeff", "#e4e0ff"];
 const porcelain = ["#7974d6", "#b7b7f4", "#e5e3f3", "#f8f7ef"];
 
 export const WORLD_PALETTE = {
-  water: ["#1d3b5a", "#24506e", "#2f6584", "#4f86a0"],
-  shallow: ["#1f5868", "#2a7080", "#3a8a94", "#5aa8a8"],
-  ice: blue ? porcelain : paper,
-  tundra: blue ? lilac : ["#773447", "#b4564f", "#e48663", "#ffb59c"],
-  taiga: blue ? indigo : ["#25351a", "#486320", "#839027", "#c8d643"],
-  temperate: blue ? indigo : foliage,
-  meadow: blue ? lilac : ["#727318", "#a9ae24", "#d8d834", "#f8ee78"],
-  tropical: blue ? indigo : ["#173819", "#366121", "#78941e", "#c5e328"],
-  savanna: blue ? lilac : ["#81541a", "#af8c19", "#e4bb20", "#ffde64"],
-  steppe: blue ? lilac : pollen,
-  sand: blue ? porcelain : ["#c96930", "#f29d1c", "#ffcc32", "#ffea86"],
-  rock: blue ? indigo : petal,
-  alpine: blue ? porcelain : ["#7a2146", "#c04a72", "#ec9caa", "#f8f7ef"],
-  wetland: blue ? indigo : foliage,
+  water: ["#153875", "#2259a5", "#4281ce", "#83b4ec"],
+  shallow: ["#214e89", "#396ea7", "#569ccc", "#8dc8e1"],
+  ice: blue ? porcelain : ["#8694a7", "#c5ced5", "#efeee6", "#fffefa"],
+  tundra: blue ? lilac : ["#665550", "#a47b62", "#ceab81", "#ecd1b0"],
+  taiga: blue ? indigo : ["#203e37", "#376447", "#678556", "#abb581"],
+  temperate: blue ? indigo : ["#284832", "#507d46", "#8eaa60", "#c8d88d"],
+  meadow: blue ? lilac : ["#536438", "#82974d", "#b2bf70", "#dcdd98"],
+  tropical: blue ? indigo : ["#123929", "#286038", "#5a924c", "#9bbb60"],
+  savanna: blue ? lilac : ["#795837", "#ac8848", "#d9b560", "#ebd692"],
+  steppe: blue ? lilac : ["#965043", "#c27b50", "#e1a961", "#f3d996"],
+  sand: blue ? porcelain : ["#b06945", "#da9755", "#edbf72", "#f7e1a8"],
+  rock: blue ? indigo : ["#683639", "#96504a", "#c66d58", "#eb9d81"],
+  alpine: blue ? porcelain : ["#66434b", "#9c6a69", "#cea59b", "#f8f7ef"],
+  wetland: blue ? indigo : ["#214b46", "#3e745a", "#79a57f", "#acc6a4"],
 };
 
-export const SKY = blue
-  ? { ground: "#f8f7ef", dust: "#0803de", veil: "#4b44cf", star: "#0803de", flare: "#0803de" }
-  : { ground: "#0c091b", dust: "#6761ff", veil: "#e13094", star: "#f8f7ef", flare: "#ffcb35" };
+export const RIVER_INK = {
+  deep: [0.06, 0.21, 0.59],
+  light: [0.24, 0.61, 0.94],
+};
+
+const day = {
+  ground: "#f8f7ef",
+  dust: "#0803de",
+  veil: "#4b44cf",
+  star: "#0803de",
+  flare: "#0803de",
+};
+const night = {
+  ground: "#0c091b",
+  dust: "#6761ff",
+  veil: "#d14886",
+  star: "#f8f7ef",
+  flare: "#ffcb68",
+};
+export const SKY = {
+  day,
+  night,
+  dusk: ["#f8f7ef", "#dddff7", "#8f94df", "#383891", "#17163e", "#0c091b"],
+  cycle: !blue,
+};
