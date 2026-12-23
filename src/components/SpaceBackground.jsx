@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 
 import { SKY } from "../config/worldPaletteTokens";
 import { bindHomeSky } from "../globe/render/homeLight";
@@ -76,8 +76,7 @@ function printStar(ctx, x, y, radius) {
 }
 
 function printSky(canvas, sky) {
-  const width = (canvas.width = window.innerWidth);
-  const height = (canvas.height = window.innerHeight);
+  const { width, height } = canvas;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   let seed = 1977;
@@ -129,34 +128,37 @@ function printSky(canvas, sky) {
   }
 }
 
-// Register the stars on all three plates with the same seed. The compositor
-// animates opacity only. Camera movement never repaints the canvases.
-const SpaceBackground = React.memo(({ isHomeScreen }) => {
-  const reduced = usePrefersReducedMotion();
-  const animate = SKY.cycle && !reduced;
-  const day = useRef(null);
-  const dusk = useRef(null);
-  const night = useRef(null);
-  useEffect(() => {
-    if (isHomeScreen) return bindHomeSky(day.current);
-  }, [animate, isHomeScreen]);
-  useEffect(() => {
-    const draw = () => {
-      if (day.current) printSky(day.current, SKY.day);
-      if (dusk.current) printSky(dusk.current, null);
-      if (night.current) printSky(night.current, SKY.night);
-    };
-    draw();
-    window.addEventListener("resize", draw);
-    return () => window.removeEventListener("resize", draw);
-  }, [animate]);
+// The scene keeps its full dimensions behind a software keyboard. Only an
+// actual change of scene size (e.g. rotation) needs another print.
+const SkyPlate = React.memo(({ ink, width, height, className }) => {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    printSky(ref.current, ink);
+  }, [ink, width, height]);
+  useLayoutEffect(() => {
+    if (className === "sky-day") return bindHomeSky(ref.current);
+  }, [className]);
   return (
-    <div className="globe-backdrop" aria-hidden="true">
-      {SKY.cycle && <canvas aria-hidden="true" ref={dusk} />}
-      {(!SKY.cycle || animate) && (
-        <canvas aria-hidden="true" ref={day} className={animate ? "sky-day" : undefined} />
+    <canvas aria-hidden="true" ref={ref} width={width} height={height} className={className} />
+  );
+});
+
+const SpaceBackground = React.memo(({ isHomeScreen, width, height }) => {
+  const reduced = usePrefersReducedMotion();
+  const animate = isHomeScreen && SKY.cycle && !reduced;
+  useLayoutEffect(() => {
+    if (isHomeScreen && !animate) return bindHomeSky(null);
+  }, [isHomeScreen, animate]);
+  const size = { width, height };
+  return (
+    <div className="globe-backdrop" aria-hidden="true" style={size}>
+      {isHomeScreen && SKY.cycle && <SkyPlate {...size} ink={null} />}
+      {isHomeScreen && (!SKY.cycle || animate) && (
+        <SkyPlate {...size} ink={SKY.day} className={animate ? "sky-day" : undefined} />
       )}
-      {animate && <canvas aria-hidden="true" ref={night} className="sky-night" />}
+      {(!isHomeScreen || animate) && (
+        <SkyPlate {...size} ink={SKY.night} className={animate ? "sky-night" : undefined} />
+      )}
     </div>
   );
 });
