@@ -5,12 +5,8 @@ import { SELECTION_STYLE_DEFS } from "./selectionStyle";
 
 export { DISCOVERY_DEFS };
 export { GLSL_DISCOVERY_LAND_FN } from "./discoveryShaderChunks";
-/** Raw GLSL for the custom atmosphere halo and globe shaders. */
 
-/**
- * Exact 4x4 Bayer matrix lookup in [0, 15/16].
- * Periodic mod 4 in x and y, matching SpaceBackground.jsx's BAYER_4X4 matrix.
- */
+/** Exact 4×4 Bayer matrix lookup in [0, 15/16]. */
 export function evaluateBayer4x4(x, y) {
   const xi = ((Math.floor(x) % 4) + 4) % 4;
   const yi = ((Math.floor(y) % 4) + 4) % 4;
@@ -303,7 +299,9 @@ ${SELECT_CITY_DEFS}
       float isSoloFound = step(0.45, gl_FragColor.g)
         * step(gl_FragColor.b * 1.32, gl_FragColor.g)
         * step(gl_FragColor.r * 2.2, gl_FragColor.b);
-      float isConquestOwned = (1.0 - isSoloFound) * step(0.15, chroma) * step(0.36, maxC);
+      // Regional print inks are saturated too. Only world maps have Conquête owners.
+      float isConquestOwned = (1.0 - isSoloFound) * step(0.15, chroma) * step(0.36, maxC)
+        * (1.0 - uIsRegionalMode);
       float isAwakenedCap = max(isSoloFound, isConquestOwned) * (1.0 - uIsGhost);
       float lumaThreshold = mix(0.44, 0.64, uIsRegionalMode);
       float lumaMask = 1.0 - smoothstep(lumaThreshold, lumaThreshold + 0.14, surfaceLuma);

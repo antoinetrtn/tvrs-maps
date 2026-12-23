@@ -301,7 +301,8 @@ export function countryGrainOutputNode(isGhostCountry = false) {
     const isConquestOwned = float(1.0)
       .sub(isSoloFound)
       .mul(step(0.15, chroma))
-      .mul(step(0.36, maxC));
+      .mul(step(0.36, maxC))
+      .mul(float(1).sub(uRegionalNode));
     const isAwakenedCap = max(isSoloFound, isConquestOwned).mul(ghostMask);
     const lumaThresh = mix(float(0.44), float(0.64), uRegionalNode);
     const isUnfoundDarkCap = float(1.0)

@@ -47,11 +47,11 @@ function useRegionalPrefetch(countriesReady) {
   return ready;
 }
 
-export function useGeoData({ mode, learnSubMode = DEFAULT_LEARN_SUB_MODE }) {
+// Fetch the clicked card immediately, but keep the labels and coordinates
+// paired with the polygons on screen until the carousel has settled.
+export function useGeoData({ mode, learnSubMode = DEFAULT_LEARN_SUB_MODE }, displayMode) {
   const isLearn = mode === "learn";
   const isDepartmentsMode = mode === "departments" || (isLearn && learnSubMode === "departments");
-  const isRiversMountainsMode =
-    mode === "rivers_mountains" || (isLearn && learnSubMode === "rivers_mountains");
   const isUsStatesMode = mode === "us_states" || (isLearn && learnSubMode === "us_states");
 
   const countriesResource = useGeoResource({
@@ -123,12 +123,13 @@ export function useGeoData({ mode, learnSubMode = DEFAULT_LEARN_SUB_MODE }) {
     [status, failed, retry]
   );
 
+  const visibleMode = displayMode ?? (isLearn ? learnSubMode : mode);
   const activeDataMap = useMemo(() => {
-    if (isRiversMountainsMode) return riversMountainsDataMap;
-    if (isDepartmentsMode) return departmentsDataMap;
-    if (isUsStatesMode) return usStatesDataMap;
+    if (visibleMode === "rivers_mountains") return riversMountainsDataMap;
+    if (visibleMode === "departments") return departmentsDataMap;
+    if (visibleMode === "us_states") return usStatesDataMap;
     return countryDataMap;
-  }, [isDepartmentsMode, isRiversMountainsMode, isUsStatesMode]);
+  }, [visibleMode]);
 
   const allCountryKeys = useMemo(() => Object.keys(activeDataMap), [activeDataMap]);
   const totalPossible = allCountryKeys.length;

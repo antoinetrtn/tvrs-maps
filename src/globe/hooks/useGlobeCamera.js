@@ -5,9 +5,10 @@ import { getActiveModeConfig } from "../../config/gameConfig";
 import { BREAKPOINTS, getDataPanelLayoutWidth } from "../../config/gameConstants";
 import { bindCameraTestGlobe } from "../../dev/cameraTestHook";
 import { bindSwitchTraceGlobe } from "../../dev/switchTrace";
-import { prefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import { createZoomHapticTracker, primeHapticsOnUserGesture } from "../../utils/haptics";
 import {
+  animateGlobePov,
   cancelGlobePovTween,
   getGlobeMinAltitude,
   GLOBE_MAX_ALTITUDE,
@@ -20,7 +21,7 @@ import {
   syncGlobeCameraAndZoomLimits,
   syncGlobeControlsForAltitude,
 } from "../render/globeAltitude";
-import { isHomeCardFlyActive } from "../render/homeCardFly";
+import { beginHomeCardFly, isHomeCardFlyActive } from "../render/homeCardFly";
 import { polygonGlitchUniforms } from "../render/polygonGlitchShader";
 import { setSelectionOutlineDpr } from "../render/selectionOutline";
 import {
@@ -111,7 +112,8 @@ export function useGlobeCamera(props) {
     maxWindowHeightRef = useRef(window.innerHeight);
   const previousSelectedCountryRef = useRef(null),
     previousModeKeyRef = useRef(null),
-    wasRegionalMapRef = useRef(false);
+    flyTimer = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
   const isRegionalMap = Boolean(getActiveModeConfig(modeForCamera, learnSubMode)?.bounds);
   isRegionalMapRef.current = isRegionalMap;
   const isMobileRef = useRef(false);
@@ -172,10 +174,13 @@ export function useGlobeCamera(props) {
         const controls = globeEl.current.controls?.();
         if (controls) {
           controlsRef = controls;
-          controls.autoRotate = shouldAutoRotate;
+          controls.autoRotate =
+            shouldAutoRotate || (isHomeScreen && !isRegionalMap && !reducedMotion);
           controls.autoRotateSpeed = 0.3;
           controls.enableZoom = true;
-          controls.enableDamping = true;
+          // OrbitControls accumulates auto-rotation in its damping buffer.
+          // Letting it coast through the next zoom can push France off screen.
+          controls.enableDamping = !controls.autoRotate;
           controls.dampingFactor = perfProfile?.isMobile ? 0.12 : 0.08;
           controls.minPolarAngle = ORBIT_POLE_GUARD_ANGLE;
           controls.maxPolarAngle = Math.PI - ORBIT_POLE_GUARD_ANGLE;
@@ -234,12 +239,23 @@ export function useGlobeCamera(props) {
         domRef?.removeEventListener("touchmove", touchZoomHandler);
       } catch {}
     };
-  }, [shouldAutoRotate, perfProfile?.pixelRatio, perfProfile?.isMobile, isHomeScreen, globeEl]);
+  }, [
+    shouldAutoRotate,
+    perfProfile?.pixelRatio,
+    perfProfile?.isMobile,
+    isHomeScreen,
+    isRegionalMap,
+    reducedMotion,
+    globeEl,
+  ]);
 
-  const homeModeFlyUntilRef = useRef(0);
-  const isHomeModeFlyActive = () =>
-    homeModeFlyUntilRef.current >
-    (typeof performance !== "undefined" ? performance.now() : Date.now());
+  useEffect(
+    () => () => {
+      window.clearTimeout(flyTimer.current);
+      beginHomeCardFly(0);
+    },
+    []
+  );
 
   // Layout effect so a home card click starts the camera fly before paint / layer work.
   useLayoutEffect(() => {
@@ -247,55 +263,49 @@ export function useGlobeCamera(props) {
       bindCameraTestGlobe(globeEl.current);
       bindSwitchTraceGlobe(globeEl.current);
     }
-    const selectionChanged = selectedCountry !== previousSelectedCountryRef.current;
+    const leavingHome = !isHomeScreen && wasHomeScreenRef.current;
+    const selectionChanged = leavingHome || selectedCountry !== previousSelectedCountryRef.current;
     const customPOV = getCustomModePointOfView(modeForCamera, learnSubMode, viewport, isPanelOpen);
-    const modeKey = `${modeForCamera}|${learnSubMode}`;
-    const prevKey = previousModeKeyRef.current;
-    const modeChanged = prevKey !== modeKey;
-    const isInitial = prevKey == null;
+    // On home only the visible card owns the camera. The delayed mesh
+    // commit also changes learnSubMode, and showcase picks change labels.
+    // Neither should restart a flight or zoom back into a random country.
+    const modeKey = isHomeScreen
+      ? `home|${isRegionalMap ? modeForCamera : "world"}|${viewport.width}|${viewport.height}`
+      : `${modeForCamera}|${learnSubMode}`;
+    const initial = previousModeKeyRef.current == null;
+    const modeChanged = previousModeKeyRef.current !== modeKey;
     previousModeKeyRef.current = modeKey;
-    const isEnteringHomeFromGame = isHomeScreen && !wasHomeScreenRef.current;
-    const reduced = prefersReducedMotion();
-    const camMs = (ms) => cameraDuration(ms, reduced);
-    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-
-    if (isEnteringHomeFromGame && globeEl.current) {
-      applyIdleCameraPointOfView({
-        globeEl,
-        viewport,
-        isEndScreen,
-        isHomeScreen,
-        customPOV,
-        wasHomeScreen: false,
-      });
-      lastTargetRef.current = null;
-    } else if (isHomeScreen && modeChanged && !isInitial && globeEl.current) {
-      const targetIsRegional = Boolean(getActiveModeConfig(modeForCamera, learnSubMode)?.bounds);
-      // Lower the zoom floor before computing the target so France/USA altitudes are not clamped.
-      if (targetIsRegional) setGlobeMinAltitude(REGIONAL_MIN_ALTITUDE);
+    const camMs = (ms) => cameraDuration(ms, reducedMotion);
+    if (modeChanged) {
+      window.clearTimeout(flyTimer.current);
+      beginHomeCardFly(0);
+      if (leavingHome) cancelGlobePovTween(globeEl.current);
+    }
+    if (isHomeScreen && modeChanged && globeEl.current) {
+      if (isRegionalMap) setGlobeMinAltitude(REGIONAL_MIN_ALTITUDE);
       const target = getHomeCardPointOfView({
         mode: modeForCamera,
         learnSubMode,
         viewport,
         isPanelOpen,
       });
-      const ms = camMs(CAMERA_MS.home);
-      flyHomeCardCamera(globeEl.current, target, ms);
+      const ms = initial ? 0 : camMs(CAMERA_MS.home);
+      if (initial) animateGlobePov(globeEl.current, target, 0);
+      else flyHomeCardCamera(globeEl.current, target, ms);
       lastTargetRef.current = target;
-      homeModeFlyUntilRef.current = now + ms;
-      if (ms > 0) {
-        window.setTimeout(() => {
-          const pov = readClampedGlobePov(globeEl.current);
-          if (!pov) return;
-          setZoomLevel(pov.altitude);
-          setCameraPOV({ lat: pov.lat, lng: pov.lng });
-        }, ms);
-      }
-    } else if (selectedCountry && globeEl.current && !isHomeModeFlyActive()) {
+      const syncPose = () => {
+        const pov = readClampedGlobePov(globeEl.current);
+        if (!pov) return;
+        setZoomLevel(pov.altitude);
+        setCameraPOV({ lat: pov.lat, lng: pov.lng });
+      };
+      if (ms > 0) flyTimer.current = window.setTimeout(syncPose, ms);
+      else syncPose();
+    } else if (!isHomeScreen && selectedCountry && globeEl.current) {
       handleSelectedCountryCamera({
         globeEl,
         selectedCountry,
-        previousSelectedCountry: previousSelectedCountryRef.current,
+        previousSelectedCountry: leavingHome ? null : previousSelectedCountryRef.current,
         gameDataMap,
         customPOV,
         selectionChanged,
@@ -309,7 +319,7 @@ export function useGlobeCamera(props) {
     } else if (
       (selectionChanged || modeChanged || isHomeScreen !== wasHomeScreenRef.current) &&
       globeEl.current &&
-      !isHomeModeFlyActive()
+      !isHomeScreen
     ) {
       applyIdleCameraPointOfView({
         globeEl,
@@ -324,11 +334,12 @@ export function useGlobeCamera(props) {
 
     wasHomeScreenRef.current = isHomeScreen;
     previousSelectedCountryRef.current = selectedCountry;
-    wasRegionalMapRef.current = isRegionalMap;
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     selectedCountry,
     viewport.width,
+    viewport.height,
     isHomeScreen,
     perfProfile,
     isKeyboardMode,
@@ -362,12 +373,14 @@ export function useGlobeCamera(props) {
       : 0;
   const globePanelShift = {
     x: panelLayoutWidth > 0 ? -panelLayoutWidth / 2 : 0,
-    y: getKeyboardShift({
-      viewport,
-      isKeyboardMode,
-      isHomeScreen,
-      canvasHeight: maxWindowHeightRef.current,
-    }),
+    y: isHomeScreen
+      ? -Math.round(viewport.height * 0.06)
+      : getKeyboardShift({
+          viewport,
+          isKeyboardMode,
+          isHomeScreen,
+          canvasHeight: maxWindowHeightRef.current,
+        }),
   };
   const globeWidth = Math.max(320, maxWindowWidthRef.current);
   const globeHeight = maxWindowHeightRef.current;

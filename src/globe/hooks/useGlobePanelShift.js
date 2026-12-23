@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import { prefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
 const VARS = { x: "--globe-panel-shift", y: "--globe-keyboard-shift" };
@@ -28,7 +30,7 @@ export function useGlobePanelShift(target, elementRef, durationMs = 420) {
       }
     };
 
-    if (Math.abs(toX - from.x) < 0.5 && Math.abs(toY - from.y) < 0.5) {
+    if (prefersReducedMotion() || (Math.abs(toX - from.x) < 0.5 && Math.abs(toY - from.y) < 0.5)) {
       apply(toX, toY);
       return undefined;
     }

@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/fixtures.js";
+import { advanceHomeFlight, pauseHomeClock } from "./helpers/homeFlight.js";
 
 const IPHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
@@ -8,37 +9,10 @@ const DOT = {
   us_states: /États/,
 };
 
-async function armClickClock(page) {
-  await page.evaluate(() => {
-    if (window.__TVRS_CLICK_ARMED__) return;
-    window.__TVRS_CLICK_ARMED__ = true;
-    window.__TVRS_CLICK_T__ = 0;
-    document.querySelectorAll(".deck-dots-row button").forEach((b) => {
-      b.addEventListener(
-        "click",
-        () => {
-          window.__TVRS_CLICK_T__ = performance.now();
-        },
-        true
-      );
-    });
-  });
-}
-
 async function clickModeDot(page, mode) {
-  await armClickClock(page);
   await page.locator(".mode-toggle").click();
-  const buttons = page.locator(".deck-dots-row button");
-  const n = await buttons.count();
-  const re = DOT[mode];
-  for (let i = 0; i < n; i++) {
-    const title = ((await buttons.nth(i).getAttribute("title")) || "").replace(/\n/g, " ");
-    if (re.test(title)) {
-      await buttons.nth(i).click({ force: true });
-      return;
-    }
-  }
-  throw new Error("no dot for " + mode);
+  const button = page.locator(".deck-dots-row button").filter({ hasText: DOT[mode] }).first();
+  await button.click();
 }
 
 async function waitForGlobe(page) {
@@ -47,24 +21,34 @@ async function waitForGlobe(page) {
 }
 
 async function startCameraLog(page, ms = 1400) {
+  // Start at the actual selection. Opening the menu can take longer than
+  // the entire measurement window on a software-rendered browser.
   await page.evaluate((duration) => {
-    window.__TVRS_CAMERA_LOG__ = [];
-    const t0 = performance.now();
-    const id = setInterval(() => {
-      const cam = window.__TVRS_CAMERA_TEST__;
-      const layer = window.__TVRS_LAYER_TEST__;
-      const pov = cam?.getCurrent?.() || null;
-      window.__TVRS_CAMERA_LOG__.push({
-        t: performance.now() - t0,
-        durationMs: cam?.durationMs ?? null,
-        startedAt: cam?.startedAt ?? null,
-        target: cam?.target || null,
-        pov,
-        effectiveMode: layer?.effectiveMode,
-        progress: layer?.transitionProgress,
-      });
-      if (performance.now() - t0 > duration) clearInterval(id);
-    }, 16);
+    const row = document.querySelector(".deck-dots-row");
+    row.addEventListener(
+      "click",
+      () => {
+        window.__TVRS_CAMERA_LOG__ = [];
+        const t0 = performance.now();
+        window.__TVRS_CLICK_T__ = t0;
+        const id = setInterval(() => {
+          const cam = window.__TVRS_CAMERA_TEST__;
+          const layer = window.__TVRS_LAYER_TEST__;
+          const pov = cam?.getCurrent?.() || null;
+          window.__TVRS_CAMERA_LOG__.push({
+            t: performance.now() - t0,
+            durationMs: cam?.durationMs ?? null,
+            startedAt: cam?.startedAt ?? null,
+            target: cam?.target || null,
+            pov,
+            effectiveMode: layer?.effectiveMode,
+            progress: layer?.transitionProgress,
+          });
+          if (performance.now() - t0 >= duration) clearInterval(id);
+        }, 16);
+      },
+      { once: true, capture: true }
+    );
   }, ms);
 }
 
@@ -73,24 +57,33 @@ async function readCameraLog(page) {
 }
 
 test.use(IPHONE);
+test.beforeEach(async ({ page }) => {
+  await page.clock.install();
+});
 
 test.describe("Homepage camera fly (iPhone viewport, touch)", () => {
   test("world → départements → US → world has no blank frame and monotonic camera progress", async ({
     freshGuestPage: page,
   }) => {
     await waitForGlobe(page);
-    await clickModeDot(page, "countries");
+    await expect(page.locator(".ui-card--mode-deck.is-top-card")).toHaveAttribute(
+      "data-mode",
+      "countries"
+    );
     await page.waitForTimeout(2000);
+    await pauseHomeClock(page);
 
+    const worldAltitude = await page.evaluate(() => window.__TVRS_CAMERA_TEST__.target.altitude);
     await startCameraLog(page, 1400);
     await clickModeDot(page, "departments");
-    await page.waitForTimeout(1400);
+    await advanceHomeFlight(page, 1400);
     const toFrance = await readCameraLog(page);
     const clickT = await page.evaluate(() => window.__TVRS_CLICK_T__ || 0);
     const flights = await page.evaluate(() => window.__TVRS_CAMERA_TEST__?.flights || []);
     const franceFlight = flights.find(
       (f) => f.target && Math.abs(f.target.lat - 46.2) < 2 && (f.durationMs ?? 0) > 0
     );
+    expect(flights.filter((f) => Math.abs(f.target.lat - 46.2) < 2)).toHaveLength(1);
     expect(franceFlight, "camera fly toward France should start on click").toBeTruthy();
     expect(clickT, "in-page click timestamp should be recorded").toBeGreaterThan(0);
     expect(
@@ -119,14 +112,13 @@ test.describe("Homepage camera fly (iPhone viewport, touch)", () => {
     );
     expect(noAltSnap, "altitude should not snap between samples").toBe(true);
 
-    const mid = later[0] || povs[povs.length - 1];
     // Canvas must not go fully blank/grey over the globe mid-area.
     const shot = await page.screenshot({ type: "png" });
     expect(shot.byteLength).toBeGreaterThan(20_000);
 
     await startCameraLog(page, 1400);
     await clickModeDot(page, "us_states");
-    await page.waitForTimeout(1400);
+    await advanceHomeFlight(page, 1400);
     const toUs = await readCameraLog(page);
     const usFlies = toUs.filter(
       (s) => s.target && Math.abs(s.target.lng + 95.85) < 3 && (s.durationMs ?? 0) > 0
@@ -139,10 +131,13 @@ test.describe("Homepage camera fly (iPhone viewport, touch)", () => {
 
     await startCameraLog(page, 1400);
     await clickModeDot(page, "countries");
-    await page.waitForTimeout(1400);
+    await advanceHomeFlight(page, 1400);
     const toWorld = await readCameraLog(page);
     const worldFlies = toWorld.filter(
-      (s) => s.target && (s.durationMs ?? 0) > 0 && Math.abs((s.target.altitude ?? 0) - 2.2) < 0.6
+      (s) =>
+        s.target &&
+        (s.durationMs ?? 0) > 0 &&
+        Math.abs((s.target.altitude ?? 0) - worldAltitude) < 0.01
     );
     expect(worldFlies.length, "camera should fly back to world framing").toBeGreaterThan(0);
 
