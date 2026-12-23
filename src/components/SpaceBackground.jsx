@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 
 import { SKY } from "../config/worldPaletteTokens";
+import { bindHomeSky } from "../globe/render/homeLight";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 
 // The twilight edge cuts diagonally across the paper. Keep it independent
@@ -124,12 +125,15 @@ function printSky(canvas, sky) {
 
 // Register the stars on all three plates with the same seed. The compositor
 // animates opacity only. Camera movement never repaints the canvases.
-const SpaceBackground = React.memo(() => {
+const SpaceBackground = React.memo(({ isHomeScreen }) => {
   const reduced = usePrefersReducedMotion();
   const animate = SKY.cycle && !reduced;
   const day = useRef(null);
   const dusk = useRef(null);
   const night = useRef(null);
+  useEffect(() => {
+    if (isHomeScreen) return bindHomeSky(day.current);
+  }, [animate, isHomeScreen]);
   useEffect(() => {
     const draw = () => {
       if (day.current) printSky(day.current, SKY.day);

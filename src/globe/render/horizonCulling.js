@@ -9,6 +9,8 @@
  * spherical cap (centre direction + angular radius) per feature.
  */
 
+import { Frustum, Matrix4, Sphere } from "three";
+
 import { publishLayerTestVisible } from "../../dev/layerTestHook";
 import { stylePolygonBorderLine } from "./globePolygonMaterial";
 
@@ -86,6 +88,7 @@ function warmDormantPolygon(obj, scene, budget) {
   }
   budget.warmed += 1;
   obj.__vboWarm = true;
+  if (obj.children?.[1]?.material?.userData) stylePolygonBorderLine(obj.children[1]);
   hideCapMaterial(obj);
   if (!obj.visible) obj.visible = true;
   if (scene) scene.__tvrsForceNextCull = true;
@@ -156,6 +159,19 @@ export function isCapVisible(cap, camPos, globeRadius) {
   return angle - cap.radius < horizon + HORIZON_MARGIN;
 }
 
+// Only the surface patch is drawn (the radial walls have invisible material).
+// The longest chord of a cap plus a margin for the raised border encloses it.
+const projection = new Matrix4();
+const frustum = new Frustum();
+const footprint = new Sphere();
+
+function inView(cap, radius) {
+  if (!cap || cap.radius >= Math.PI / 2) return true;
+  footprint.center.set(cap.x, cap.y, cap.z).multiplyScalar(radius);
+  footprint.radius = radius * (2 * Math.sin(cap.radius / 2) + 0.005);
+  return frustum.intersectsSphere(footprint);
+}
+
 function classifyVisibleMesh(obj, counts) {
   const id = getPolygonFeatureId(obj) || "";
   if (id.startsWith("d")) counts.departments += 1;
@@ -172,6 +188,11 @@ export function cullPolygonsBeyondHorizon(scene, camera, globeRadius = 100) {
   const budget = { warmed: 0 };
   const counts = { departments: 0, us: 0, world: 0, dormant: 0 };
   const camPos = camera.position;
+  const hasProjection = camera.projectionMatrix && camera.matrixWorldInverse;
+  if (hasProjection) {
+    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(projection, camera.coordinateSystem);
+  }
   if (scene) scene.__tvrsForceNextCull = false;
   const visit = (obj) => {
     if (obj.__globeObjType === "polygon") {
@@ -184,7 +205,9 @@ export function cullPolygonsBeyondHorizon(scene, camera, globeRadius = 100) {
         return;
       }
       showCapMaterial(obj);
-      const visible = isCapVisible(featureCap(obj.__data), camPos, globeRadius);
+      const cap = featureCap(obj.__data);
+      const visible =
+        isCapVisible(cap, camPos, globeRadius) && (!hasProjection || inView(cap, globeRadius));
       if (obj.visible !== visible) obj.visible = visible;
       if (!visible) {
         hidden += 1;

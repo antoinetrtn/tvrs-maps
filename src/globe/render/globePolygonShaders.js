@@ -7,6 +7,7 @@ import {
   GLSL_BAYER_4X4_FN,
   GLSL_DISCOVERY_LAND_FN,
 } from "./globeShaders";
+import { HOME_LIGHT_GLSL, homeSun } from "./homeLight";
 import {
   PAINTED_GLSL_BODY,
   PAINTED_GLSL_DECLARATIONS,
@@ -36,12 +37,13 @@ export function defineIgniteReferences(material, igniteHolder) {
 
 export function applyCountrySurfaceGrainShader(
   shader,
-  { isGhostCountry = false, igniteHolder = null } = {}
+  { isGhostCountry = false, homeWorld = false, igniteHolder = null } = {}
 ) {
   // A country mid-reveal reads its own holder (origin, timeline, radii); others the globals.
   const g = polygonGlitchUniforms;
   shader.uniforms.uPixelScale = polygonGlitchUniforms.uPixelScale;
   shader.uniforms.uTime = polygonGlitchUniforms.uTime;
+  shader.uniforms.uHomeSun = homeSun;
   shader.uniforms.uShowcaseLights = polygonGlitchUniforms.uShowcaseLights;
   shader.uniforms.uIsRegionalMode = polygonGlitchUniforms.uIsRegionalMode;
   shader.uniforms.uFeatureMode = polygonGlitchUniforms.uFeatureMode;
@@ -55,6 +57,7 @@ export function applyCountrySurfaceGrainShader(
   shader.uniforms.uLandRadius = igniteHolder ? igniteHolder.landRadius : g.uLandRadius;
   shader.uniforms.uReducedMotion = polygonGlitchUniforms.uReducedMotion;
   shader.uniforms.uHomeWake = polygonGlitchUniforms.uHomeWake;
+  shader.uniforms.uHomeWorld = { value: Number(homeWorld) };
   shader.uniforms.uIsGhost = { value: isGhostCountry ? 1.0 : 0.0 };
   shader.uniforms.uIgniteSelf = igniteHolder ? igniteHolder.self : { value: 0.0 };
   shader.uniforms.uCapitalLightsMap = { value: getCapitalLightsTexture() };
@@ -83,11 +86,13 @@ export function applyCountrySurfaceGrainShader(
     varying vec3 vViewDir;
     uniform float uPixelScale;
     uniform float uTime;
+    ${HOME_LIGHT_GLSL}
     uniform float uShowcaseLights;
     uniform float uIsRegionalMode;
     uniform float uFeatureMode;
     uniform float uFeatureFoundStart;
     uniform sampler2D uFeatureMap;
+    uniform float uHomeWorld;
     uniform float uIsGhost;
     uniform float uIgniteSelf;
     uniform vec3 uIgniteOrigin;

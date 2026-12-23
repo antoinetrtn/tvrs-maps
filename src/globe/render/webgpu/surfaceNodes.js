@@ -40,6 +40,7 @@ import { applyBiomePalette } from "./biomeNodes";
 import { blackoutRiverTone, buildBlackoutLand } from "./blackoutNodes.js";
 import { applyDiscoveryAmber, revealLand, wakePower } from "./discoveryNodes";
 import { applyFeatureMode } from "./featureNodes";
+import { homeActive, lightHomeTerrain } from "./homeLightNodes";
 import { buildIgnition, homeShowcase, igniteSpark } from "./igniteNodes";
 import { blackoutOceanOutputNode } from "./oceanNodes";
 import { displayOutput, hash, litDisplayColor, mirrorUniform } from "./tslCommon";
@@ -77,7 +78,9 @@ function buildTerrainReliefAndRivers(p) {
     uReducedMotionNode,
     ghostMask,
   } = p;
-  const reliefMask = ghostMask.mul(mix(float(1.0), cityPower.mul(0.36), uRegionalNode));
+  const reliefMask = ghostMask
+    .mul(float(1).sub(homeActive.mul(0.64)))
+    .mul(mix(float(1.0), cityPower.mul(0.36), uRegionalNode));
   const spurMask = reliefMask.mul(float(1.0).sub(uRegionalNode));
   const rawCrest = step(0.76, capitalSample.b);
   const rawSpur = float(1.0).sub(rawCrest).mul(step(0.38, capitalSample.b));
@@ -110,7 +113,9 @@ function buildTerrainReliefAndRivers(p) {
   const terrainPower = p.terrainPower || cityPower;
   const reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
 
-  const riverMask = ghostMask.mul(mix(float(1.0), cityPower.mul(0.52), uRegionalNode));
+  const riverMask = ghostMask
+    .mul(float(1).sub(homeActive.mul(0.44)))
+    .mul(mix(float(1.0), cityPower.mul(0.52), uRegionalNode));
   const riverCore = step(0.65, capitalSample.a).mul(riverMask);
   const riverBank = float(1.0)
     .sub(step(0.65, capitalSample.a))
@@ -161,18 +166,19 @@ function buildTerrainReliefAndRivers(p) {
 }
 
 function buildCityLightsLayer(p) {
-  const { cartUv, cityPower, isConquestOwned, uTimeNode, uRegionalNode, uFeatureNode } = p;
+  const { cartUv, isConquestOwned, uTimeNode, uRegionalNode, uFeatureNode } = p;
   const cityCellId = floor(cartUv.mul(vec2(3600.0, 1800.0)));
   const capitalSample = texture(getCapitalLightsTexture(), cartUv);
   const cityDensity = capitalSample.r;
   const cityAura = capitalSample.g;
   const cityHash = hash(cityCellId);
   const cityHash2 = hash(cityCellId.add(vec2(37.2, 91.7)));
-  const { terrainLit } = buildTerrainReliefAndRivers({
+  const { terrainLit: terrain } = buildTerrainReliefAndRivers({
     ...p,
     capitalSample,
     cityHash,
   });
+  const { terrainLit, cityPower } = lightHomeTerrain(terrain, p);
   const isRegionalPin = step(0.975, cityAura);
   const worldAura = cityAura.mul(float(1.0).sub(isRegionalPin.mul(step(cityDensity, 0.25))));
   const effectiveAura = mix(worldAura, isRegionalPin.mul(0.42), uRegionalNode).mul(
@@ -371,6 +377,7 @@ export function countryGrainOutputNode(isGhostCountry = false) {
       limbFactor,
     });
     const { capRgb } = buildCityLightsLayer({
+      sphereNormal,
       cartUv,
       baseLit,
       cityPower,

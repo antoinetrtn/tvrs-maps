@@ -17,7 +17,7 @@ import {
   frameBoundsAltitude,
   isGlobePovTweenActive,
 } from "../render/globeAltitude";
-import { beginHomeCardFly } from "../render/homeCardFly";
+import { beginHomeCardFly, startHomeFlight } from "../render/homeCardFly";
 import { CAMERA_MS, cameraDuration, selectCameraDuration } from "./cameraTiming";
 import { getHomeDesktopPov } from "./homePov";
 
@@ -75,11 +75,13 @@ export const getHomeCardPointOfView = ({ mode, learnSubMode, viewport, isPanelOp
 };
 
 /** Interruptible fly: stop on the current pose (no snap), then tween to target. */
-export const flyHomeCardCamera = (globe, target, durationMs) => {
+export const flyHomeCardCamera = (globe, target, durationMs, onComplete) => {
   if (!globe || !target) return;
-  beginHomeCardFly(durationMs);
   if (isGlobePovTweenActive()) cancelGlobePovTween(globe);
-  animateGlobePov(globe, target, durationMs);
+  if (durationMs > 0) return startHomeFlight(globe, target, durationMs, onComplete);
+  beginHomeCardFly(0);
+  animateGlobePov(globe, target, 0);
+  onComplete?.();
 };
 
 export const getKeyboardShift = ({ viewport, isKeyboardMode, isHomeScreen, canvasHeight }) => {

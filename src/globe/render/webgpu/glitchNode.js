@@ -324,7 +324,7 @@ function unfoundRestColor(u, lit, sphereDir, selUv, side) {
     mix(float(1.0), mix(float(0.36), float(0.74), regional), float(1).sub(showcase))
   );
   const biomeSample = texture(getBiomeTexture(), selUv);
-  const biomeTone = biomeSample.rgb;
+  const biomeTone = biomeSample.rgb.div(max(biomeSample.a, 0.001));
   const viewDir = normalize(cameraPosition.sub(positionWorld));
   const ndv = clamp(dot(sphereDir, viewDir), 0.0, 1.0);
   const biomeLand = biomeTone.mul(float(1.0).sub(ndv).mul(0.18).add(0.88));

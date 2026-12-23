@@ -35,6 +35,7 @@ import {
 
 import { graphiteRgb } from "../../../config/graphiteNight";
 import { polygonGlitchUniforms } from "../polygonGlitchShader";
+import { oceanLight } from "./homeLightNodes";
 import { bayer4x4, displayOutput, hash, litDisplayColor, mirrorUniform } from "./tslCommon";
 
 let oceanTimeNode = null;
@@ -148,12 +149,18 @@ export function blackoutOceanOutputNode(
       const sample = texture(relief, uv);
       const blue = vec3(oceanTint).mul(litDisplayColor().g.mul(1.4).add(0.84));
       const water = mix(blue, sample.rgb, sample.a.mul(reliefMix));
-      return displayOutput(mix(water, vec3(horizonTint), limb).add(waveRgb).add(graticuleRgb));
+      return displayOutput(
+        mix(water, vec3(horizonTint), limb)
+          .add(waveRgb)
+          .add(graticuleRgb)
+          .mul(oceanLight(sphereDir))
+      );
     }
     return displayOutput(
       vec3(...graphiteRgb("ocean"))
         .add(waveRgb)
         .add(graticuleRgb)
+        .mul(oceanLight(sphereDir))
     );
   })();
 }

@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 
+// MediaQueryList.matches is live. Reuse it across all materials in a frame.
+let media;
+let matchMedia;
 export function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true
-  );
+  if (typeof window === "undefined") return false;
+  if (matchMedia !== window.matchMedia) {
+    matchMedia = window.matchMedia;
+    media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  }
+  return media?.matches === true;
 }
 
 export default function usePrefersReducedMotion() {
