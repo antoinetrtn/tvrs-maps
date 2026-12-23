@@ -164,3 +164,8 @@
   border-radius: var(--radius-sm);
   box-shadow: 2px 2px 0 var(--black);
 }
+
+.ui-card--mode-deck {
+  background: var(--tvrs-paper);
+  user-select: none;
+}
