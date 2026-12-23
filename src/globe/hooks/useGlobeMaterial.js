@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { getThemeColors } from "../../config/designSystem";
 import { graphiteGlsl } from "../../config/graphiteNight";
 import { GLSL_BAYER_4X4_FN } from "../render/globeShaders";
+import { getOceanRelief } from "../render/oceanRelief";
 import { polygonGlitchUniforms } from "../render/polygonGlitchShader";
 import { blackoutOceanOutputNode, createStandardMaterial } from "../render/webgpu/surfaceNodes";
 
@@ -29,6 +30,10 @@ const applyBlackoutOceanShader = (shader) => {
     uniform vec3 uRimColor;
     uniform vec3 uOceanTint;
     uniform vec3 uHorizonTint;
+    #ifdef TVRS_DAYLIGHT
+      uniform sampler2D uOceanRelief;
+      uniform float uReliefMix;
+    #endif
     uniform float uRimStrength;
     uniform float uPixelScale;
     uniform float uTime;
@@ -122,8 +127,16 @@ const applyBlackoutOceanShader = (shader) => {
       vec3 graticuleColor = mix(vec3(0.55, 0.65, 0.75), uRimColor, 0.45);
       vec3 graticuleRgb = graticuleColor * (specialDither * (0.07 + uRimStrength * 0.28));
 
-      gl_FragColor.rgb = ${graphiteGlsl("ocean")} + waveRgb + graticuleRgb;
-      gl_FragColor.rgb += mix(uOceanTint, uHorizonTint, limb);
+      #ifdef TVRS_DAYLIGHT
+        // North-up equirectangular map. The original lighting only shades the base blue.
+        vec2 uvDepth = vec2(atan(sphereDir.x, sphereDir.z) / 6.2831853 + 0.5, 1.0 - latNorm);
+        vec4 relief = texture2D(uOceanRelief, uvDepth);
+        vec3 blue = uOceanTint * (0.84 + gl_FragColor.g * 1.4);
+        vec3 water = mix(blue, relief.rgb, relief.a * uReliefMix);
+        gl_FragColor.rgb = mix(water, uHorizonTint, limb) + waveRgb + graticuleRgb;
+      #else
+        gl_FragColor.rgb = ${graphiteGlsl("ocean")} + waveRgb + graticuleRgb;
+      #endif
       `
     )}
   `;
@@ -142,17 +155,31 @@ export function useGlobeMaterial({ UI_COLORS = getThemeColors() } = {}) {
     const rimStrength = Number(UI_COLORS.oceanRimStrength) || 0.07;
     const oceanTint = new THREE.Vector3().fromArray(UI_COLORS.oceanTint ?? [0, 0, 0]);
     const horizonTint = new THREE.Vector3().fromArray(UI_COLORS.horizonTint ?? [0, 0, 0]);
-    if (mat.isNodeMaterial)
-      mat.outputNode = blackoutOceanOutputNode(rimColor, rimStrength, oceanTint, horizonTint);
-    else
-      mat.onBeforeCompile = (shader) => {
-        shader.uniforms.uRimColor = { value: rimColor };
-        shader.uniforms.uRimStrength = { value: rimStrength };
-        shader.uniforms.uOceanTint = { value: oceanTint };
-        shader.uniforms.uHorizonTint = { value: horizonTint };
-        mat.userData.shader = shader;
-        applyBlackoutOceanShader(shader);
-      };
+    const reliefMix = UI_COLORS.oceanRelief ?? 0;
+    const relief = reliefMix ? getOceanRelief() : null;
+    if (mat.isNodeMaterial) {
+      mat.outputNode = blackoutOceanOutputNode(rimColor, rimStrength, {
+        oceanTint,
+        horizonTint,
+        relief,
+        reliefMix,
+      });
+      return mat;
+    }
+
+    if (relief) mat.defines.TVRS_DAYLIGHT = 1;
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uRimColor = { value: rimColor };
+      shader.uniforms.uRimStrength = { value: rimStrength };
+      shader.uniforms.uOceanTint = { value: oceanTint };
+      shader.uniforms.uHorizonTint = { value: horizonTint };
+      if (relief) {
+        shader.uniforms.uOceanRelief = { value: relief };
+        shader.uniforms.uReliefMix = { value: reliefMix };
+      }
+      mat.userData.shader = shader;
+      applyBlackoutOceanShader(shader);
+    };
     return mat;
   }, [UI_COLORS]);
 
