@@ -73,7 +73,7 @@ describe("HomeScreen Action Dock", () => {
     render(<HomeScreen {...defaultProps} />);
     const menu = screen.getByRole("navigation", { name: "Accueil" });
     expect(menu.classList.contains("tvrs-bar")).toBe(true);
-    expect(menu.querySelectorAll("button")).toHaveLength(3);
+    expect(menu.querySelectorAll("button")).toHaveLength(4);
     for (const action of menu.querySelectorAll("button")) {
       expect(action.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
       expect(action.textContent).toBe(action.getAttribute("aria-label"));
