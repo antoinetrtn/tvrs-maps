@@ -67,7 +67,8 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     const prev = screen.getByRole("button", { name: "Précédent" });
     const next = screen.getByRole("button", { name: "Suivant" });
     const stage = document.querySelector(".deck-stage");
-    expect(prev.textContent).toBe("←");
+    expect(prev.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    expect(next.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
     expect(next.getAttribute("aria-description")).toBe("Capitales du Monde");
     expect(prev.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(stage.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -137,7 +138,10 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(document.getElementById(actions.getAttribute("aria-describedby")).textContent).toContain(
       "pays"
     );
-    fireEvent.click(screen.getByText("Jouer"));
+    const play = screen.getByRole("button", { name: "Jouer" });
+    expect(play.classList.contains("tvrs-inverse")).toBe(true);
+    expect(play.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    fireEvent.click(play);
     expect(onStartGame).toHaveBeenCalledWith("countries");
     fireEvent.click(screen.getByText("Entraîner"));
     expect(onOpenTraining).toHaveBeenCalledWith("countries");
@@ -157,7 +161,10 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
         onOpenConquestRules={onOpenConquestRules}
       />
     );
-    fireEvent.click(screen.getByText("Jouer"));
+    const play = screen.getByRole("button", { name: "Jouer" });
+    expect(play.classList.contains("tvrs-inverse")).toBe(true);
+    expect(play.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    fireEvent.click(play);
     expect(onOpenConquest).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByText("Règles"));
     expect(onOpenConquestRules).toHaveBeenCalledOnce();

@@ -1,13 +1,13 @@
 .maps-bar.mode-picker {
   grid-template-columns: var(--tvrs-target) minmax(0, 1fr) var(--tvrs-target);
-  padding-top: clamp(4px, 1dvh, 14px);
+  padding-block: clamp(4px, 0.75dvh, 12px);
 }
 .deck-stage {
   min-width: 0;
   text-align: center;
 }
 .mode-picker .card-title {
-  font-size: clamp(1.3rem, 6.25vw, 2.75rem);
+  font-size: clamp(1.25rem, 5.85vw, 2.75rem);
   text-wrap: balance;
   touch-action: pan-y;
   overflow: hidden;
@@ -54,23 +54,66 @@
   padding: 0.2em;
 }
 .maps-bar.card-actions {
-  padding-bottom: clamp(4px, 1dvh, 14px);
-  font-size: clamp(1.125rem, 2vw, 1.75rem);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: stretch;
+  grid-template-rows: minmax(clamp(54px, 7dvh, 78px), auto);
+  padding-bottom: clamp(8px, 1.25dvh, 16px);
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
+}
+.maps-bar.card-actions::after {
+  display: none;
+}
+.maps-bar.card-actions > button {
+  justify-self: stretch;
+}
+.card-actions button.ui-btn--tile + button.ui-btn--tile {
+  border-inline-start: 1px solid var(--tvrs-line);
+}
+@media (max-width: 1024px) {
+  .card-actions .ui-btn--tile .maps-navigation-icon {
+    width: 1.5em;
+    height: 1.5em;
+  }
+  .card-actions button.ui-btn--tile {
+    flex-direction: column;
+    gap: 3px;
+  }
 }
 @media (max-width: 360px) {
-  .card-actions.maps-center {
-    gap: 0.8rem;
-    font-size: 1.05rem;
+  .maps-bar.card-actions {
+    font-size: 0.9375rem;
+  }
+  .mode-picker .card-title {
+    font-size: 1.125rem;
+  }
+}
+@media (min-width: 769px) {
+  .home-stage-container .ui-card--mode-deck {
+    display: grid;
+    grid-template-columns: 46% 54%;
+    align-items: center;
+    padding-block: clamp(8px, 1.5dvh, 18px);
+    border-top: var(--tvrs-rule);
+  }
+  .maps-bar.mode-picker::after {
+    display: none;
+  }
+  .mode-picker .card-title {
+    font-size: clamp(1.5rem, 2.55vw, 2.75rem);
+  }
+  .maps-bar.card-actions {
+    padding-bottom: 0;
+    padding-left: 0;
   }
 }
 @media (max-height: 480px) {
   .maps-bar.mode-picker {
-    padding-top: 0;
-  }
-  .mode-picker .card-title {
-    font-size: 1.5rem;
+    padding-block: 0;
   }
   .maps-bar.card-actions {
     padding-bottom: 0;
+    grid-template-rows: minmax(var(--tvrs-target), auto);
   }
 }
