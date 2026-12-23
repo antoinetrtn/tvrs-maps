@@ -1,22 +1,33 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BREAKPOINTS, KEYBOARD_CLOSE_DELAY_MS } from "../config/gameConstants";
 
-export function useViewport() {
-  const getViewport = useCallback(() => {
-    const vv = window.visualViewport;
-    return {
-      width: vv ? vv.width : window.innerWidth,
-      height: vv ? vv.height : window.innerHeight,
-      top: vv ? vv.offsetTop : 0,
-      left: vv ? vv.offsetLeft : 0,
-    };
-  }, []);
+// A software keyboard can shrink both viewports (Android) or only the
+// visual viewport (iOS). Keep one full-size scene across all intermediate
+// resize events. A width change, including rotation, starts a new frame.
+function measureViewport(previous) {
+  const vv = window.visualViewport;
+  const width = vv?.width ?? window.innerWidth;
+  const editing = document.activeElement?.matches("input, textarea, [contenteditable=true]");
+  const keepFrame =
+    previous &&
+    width < BREAKPOINTS.desktop &&
+    Math.abs(width - previous.width) <= 2 &&
+    (editing || previous.height < previous.sceneHeight * 0.85);
+  return {
+    width,
+    height: vv?.height ?? window.innerHeight,
+    top: vv?.offsetTop ?? 0,
+    left: vv?.offsetLeft ?? 0,
+    sceneHeight: keepFrame
+      ? Math.max(previous.sceneHeight, window.innerHeight)
+      : window.innerHeight,
+  };
+}
 
-  const [viewport, setViewport] = useState(getViewport);
+export function useViewport() {
+  const [viewport, setViewport] = useState(measureViewport);
   const viewportFrameRef = useRef(null);
-  const initialWidth = useRef(window.innerWidth);
-  const initialHeight = useRef(window.innerHeight);
 
   useEffect(() => {
     const handleResize = () => {
@@ -24,9 +35,10 @@ export function useViewport() {
         cancelAnimationFrame(viewportFrameRef.current);
       }
       viewportFrameRef.current = requestAnimationFrame(() => {
-        const nextViewport = getViewport();
         setViewport((prev) => {
+          const nextViewport = measureViewport(prev);
           const changed =
+            prev.sceneHeight !== nextViewport.sceneHeight ||
             Math.abs(prev.width - nextViewport.width) > 1 ||
             Math.abs(prev.height - nextViewport.height) > 1 ||
             Math.abs(prev.top - nextViewport.top) > 1 ||
@@ -52,30 +64,16 @@ export function useViewport() {
         window.visualViewport.removeEventListener("scroll", handleResize);
       }
     };
-  }, [getViewport]);
+  }, []);
 
+  const mobile = viewport.width < BREAKPOINTS.desktop;
   const keyboardModeCandidate =
-    window.innerWidth < BREAKPOINTS.desktop &&
-    ((Math.abs(viewport.width - initialWidth.current) <= 2 &&
-      viewport.height < initialHeight.current * 0.85) ||
-      viewport.top > 20);
-
+    mobile && (viewport.height < viewport.sceneHeight * 0.85 || viewport.top > 20);
   const [isKeyboardMode, setIsKeyboardMode] = useState(false);
-  const effectiveKeyboardMode = keyboardModeCandidate || isKeyboardMode;
+  const effectiveKeyboardMode = mobile && (keyboardModeCandidate || isKeyboardMode);
 
   useEffect(() => {
-    const keyboardLike =
-      viewport.top > 20 ||
-      (Math.abs(viewport.width - initialWidth.current) <= 2 &&
-        viewport.height < initialHeight.current * 0.85);
-    if (!keyboardLike) {
-      initialWidth.current = viewport.width;
-      initialHeight.current = viewport.height;
-    }
-  }, [viewport.width, viewport.height, viewport.top]);
-
-  useEffect(() => {
-    if (window.innerWidth >= BREAKPOINTS.desktop) {
+    if (!mobile) {
       setIsKeyboardMode(false);
       return undefined;
     }
@@ -87,7 +85,7 @@ export function useViewport() {
 
     const closeTimer = setTimeout(() => setIsKeyboardMode(false), KEYBOARD_CLOSE_DELAY_MS);
     return () => clearTimeout(closeTimer);
-  }, [keyboardModeCandidate]);
+  }, [keyboardModeCandidate, mobile]);
 
   return {
     viewport,

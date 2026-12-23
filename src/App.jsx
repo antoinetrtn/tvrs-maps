@@ -27,7 +27,6 @@ import { useGameDataPanelState } from "./hooks/useGameDataPanelState";
 import { useGameSession } from "./hooks/useGameSession";
 import { useGameSessionProps } from "./hooks/useGameSessionProps";
 import { useGeoData } from "./hooks/useGeoData";
-import { useHomeGlobeShowcase } from "./hooks/useHomeGlobeShowcase";
 import { useHudAnswerHandler } from "./hooks/useHudAnswerHandler";
 import useMountedOnce from "./hooks/useMountedOnce";
 import { usePerfProfile } from "./hooks/usePerfProfile";
@@ -149,15 +148,6 @@ function App() {
     isHomeScreenActive ? getHomeGeoRequest(homeMode) : { mode, learnSubMode },
     isHomeScreenActive ? getHomeGeoMode(globeHomeMode) : undefined
   );
-
-  useHomeGlobeShowcase({
-    currentScreen,
-    homeMode,
-    globeHomeMode,
-    activeDataMap,
-    selectedCountry,
-    setSelectedCountry,
-  });
 
   const { trainingPool, setTrainingPool, clearTraining, sessionKeys, sessionTotal } =
     useTrainingRun({ allCountryKeys, totalPossible });
