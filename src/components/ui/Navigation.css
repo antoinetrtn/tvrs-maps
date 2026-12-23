@@ -35,15 +35,6 @@
   width: auto;
   height: clamp(36px, 6dvh, 68px);
 }
-.maps-bar.maps-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(1rem, 6vw, 4rem);
-}
-.maps-bar.maps-center::after {
-  display: none;
-}
 .maps-bar :is(button.ui-btn, button.ui-icon-btn, button.deck-dot) {
   min-height: var(--tvrs-target);
   min-width: var(--tvrs-target);
@@ -51,9 +42,9 @@
   height: auto;
   padding: 0;
   border: none;
-  background: none;
+  background: var(--action-fill, none);
   box-shadow: none;
-  color: var(--tvrs-blue);
+  color: var(--action-ink, var(--tvrs-blue));
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -62,7 +53,7 @@
   touch-action: manipulation;
 }
 .maps-bar :is(button, a):focus-visible {
-  outline: 2px dashed var(--tvrs-blue);
+  outline: 2px dashed currentColor;
   outline-offset: -2px;
 }
 .maps-bar :is(button.ui-btn, button.ui-icon-btn):active:not(:disabled) {
@@ -72,11 +63,37 @@
 }
 @media (hover: hover) {
   .maps-bar :is(button.ui-btn, button.ui-icon-btn, button.deck-dot):hover:not(:disabled) {
-    background: none;
-    color: var(--tvrs-ink);
+    background: var(--action-hover, none);
+    color: var(--action-hover-ink, var(--tvrs-ink));
     box-shadow: none;
     transform: none;
   }
+}
+/* Illustrated menus keep the whole labelled control tappable. */
+.maps-illustrated :is(button.ui-btn, button.ui-icon-btn) {
+  --action-ink: var(--tvrs-ink);
+  --action-hover-ink: var(--tvrs-blue);
+  --action-hover: var(--tvrs-wash);
+  gap: clamp(5px, 0.6vw, 12px);
+  text-decoration: none;
+  border-radius: 0;
+}
+.maps-navigation-icon {
+  width: 1.24em;
+  height: 1.24em;
+  color: var(--tvrs-blue);
+  flex-shrink: 0;
+}
+.maps-illustrated button.tvrs-inverse {
+  --action-fill: var(--tvrs-blue);
+  --action-hover: var(--tvrs-hover);
+  --action-ink: var(--tvrs-reverse);
+  --action-hover-ink: var(--tvrs-reverse);
+}
+.tvrs-inverse .maps-navigation-icon {
+  color: inherit;
+  width: 0.82em;
+  height: 0.82em;
 }
 .maps-bar a,
 .maps-bar .hud-logo-clickable {
@@ -100,11 +117,15 @@
     calc(clamp(-30px, var(--drag-x, 0px), 30px) - 12px * var(--wallet-scroll, 0))
   );
 }
+.mode-toggle > svg:first-child {
+  width: 1.55em;
+  height: 1.25em;
+}
 .mode-toggle svg {
   color: var(--tvrs-blue);
   flex-shrink: 0;
 }
-.mode-toggle[aria-expanded="true"] svg {
+.mode-toggle[aria-expanded="true"] .mode-chevron {
   transform: rotate(180deg);
 }
 .maps-bar .deck-dot svg {

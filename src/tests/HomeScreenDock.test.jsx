@@ -50,13 +50,13 @@ describe("HomeScreen Action Dock", () => {
     expect(labels).toEqual(["Classement", "Profil", "Réglages"]);
   });
 
-  it("uses the same text-only controls for the three footer actions", () => {
+  it("pairs each footer label with a decorative drawing", () => {
     render(<HomeScreen {...defaultProps} />);
     const menu = screen.getByRole("navigation", { name: "Accueil" });
     expect(menu.classList.contains("tvrs-bar")).toBe(true);
     expect(menu.querySelectorAll("button")).toHaveLength(3);
     for (const action of menu.querySelectorAll("button")) {
-      expect(action.querySelector("svg")).toBeNull();
+      expect(action.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
       expect(action.textContent).toBe(action.getAttribute("aria-label"));
     }
   });
