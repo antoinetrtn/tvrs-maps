@@ -79,7 +79,7 @@ const HomeScreen = ({
       <ModeShutter screen="home" />
       <div
         className={`home-screen-overlay ${exiting ? "is-exiting" : ""}`}
-        inert={exiting ? "" : undefined}
+        inert={exiting}
         aria-hidden={exiting ? "true" : undefined}
       >
         <Navbar className="home-hero">

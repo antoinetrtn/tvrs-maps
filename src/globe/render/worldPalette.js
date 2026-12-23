@@ -1,9 +1,7 @@
 /**
  * World land-cover classes & pixel-art palette (see docs/world-palette.md).
  * Class ids match scripts/build-world-landcover.py (grey = classId * 16 + level).
- * Tones = [shadow, base, light, accent], display-space sRGB. Hues were sampled
- * on NASA Blue Marble (15/50/85th luminance percentiles of each class), then
- * lifted for the night-globe look (dark UI, amber city lights).
+ * Geography and brightness come from NASA Blue Marble, inks from the TVRS prints.
  */
 import { WORLD_PALETTE } from "../../config/worldPaletteTokens";
 
@@ -39,9 +37,12 @@ function hash2(x, y) {
   return s - Math.floor(s);
 }
 
-function bayer4(x, y) {
-  const b2 = (a, b) => a * 2 + b * (3 - 4 * a);
-  return (4 * b2(x & 1, y & 1) + b2((x >> 1) & 1, (y >> 1) & 1)) / 16;
+// Offset diagonal lines, broken up like the printed strokes of the orchids.
+// Bound to the geography, so the ink rotates with the globe.
+function screen(x, y) {
+  const row = (x - y) & 3;
+  const dot = (x + (y >> 2)) & 3;
+  return (row * 4 + dot) / 16;
 }
 
 function getBaseTone(v) {
@@ -96,12 +97,12 @@ function getSpecialClassTone(name, level, v, grain, base) {
 
 /**
  * Palette slot (0..3) of one texel. `level` (0..15) is the real Blue Marble
- * brightness of that texel inside its class; the Bayer threshold turns it into
+ * brightness of that texel inside its class; the print screen turns it into
  * hard 1-texel pixels, and each class adds its own sparse pixel-art motif.
  */
 export function pickTone(name, level, x, y) {
   const grain = hash2(x + 17.3, y + 41.9);
-  const v = level / 15 + (bayer4(x, y) - 0.47) * 0.38;
+  const v = level / 15 + (screen(x, y) - 0.47) * 0.55 + (grain - 0.5) * 0.14;
   const base = getBaseTone(v);
   if (FORESTS.has(name)) {
     return getForestTone(x, y, base);

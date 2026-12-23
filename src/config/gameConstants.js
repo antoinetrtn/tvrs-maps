@@ -24,10 +24,7 @@ export const HOME_AUTOROTATE_INTERVAL_MS = 5500;
  *  Kept short so a discrete click/dot/key starts MODE_TRANSITION almost with the card;
  *  long enough to coalesce rapid hops. Load of the target dataset starts immediately
  *  via getHomeGeoRequest(homeMode), not this timer. */
-export const HOME_GLOBE_SETTLE_MS = 80;
-/** Delay before the home globe commits the layer/mesh swap. Mid-zoom of the
- *  550ms home card camera fly, so the hitch is masked. Reduced-motion uses 0. */
-export const HOME_LAYER_COMMIT_MS = 300;
+export const HOME_GLOBE_SETTLE_MS = 120;
 
 // Mobile soft-keyboard open/close debounce.
 export const KEYBOARD_CLOSE_DELAY_MS = 180;

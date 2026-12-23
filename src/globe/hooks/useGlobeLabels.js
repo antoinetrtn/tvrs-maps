@@ -14,9 +14,11 @@ function getLabelVisibilityThreshold({
   isRivMount,
   size,
 }) {
+  // Reserve the flag and quiz callout for close-ups. The home overview
+  // should stay readable even when its showcase target is near the limb.
+  if (isHomeScreen) return isDepartmentMode ? 0.35 : 1.8;
   if (isDepartmentMode) return 1.05;
   if (isSelected) return 10;
-  if (isHomeScreen) return 1.8;
   if (isRivMount) return 2.5;
   if (isLearnMode) return Math.min(2.1, 0.55 + size * 1.4);
   return Math.min(3.0, 0.8 + size * 2.0);
@@ -328,7 +330,6 @@ export function useGlobeLabels({
 }) {
   const labelsCacheRef = useRef({});
   const labelSourceKeysRef = useRef({ map: null, keys: [] });
-  const lastLabelsRef = useRef([]);
 
   const getLabelSourceKeys = () => {
     if (labelSourceKeysRef.current.map === gameDataMap) {
@@ -340,7 +341,7 @@ export function useGlobeLabels({
   };
 
   const labelsData = useMemo(() => {
-    if (isHomeCardFlyActive()) return lastLabelsRef.current;
+    if (isHomeScreen && isHomeCardFlyActive()) return [];
     if (perfProfile?.maxLabels === 0 || !globeEl.current) return [];
 
     const labelsToProcess = collectLabelsToProcess({
@@ -379,9 +380,7 @@ export function useGlobeLabels({
       .filter((d) => d !== null)
       .sort(sortLabels);
 
-    const next = sliceLabelsToLimit(filtered, mode, isDepartmentMode, perfProfile);
-    lastLabelsRef.current = next;
-    return next;
+    return sliceLabelsToLimit(filtered, mode, isDepartmentMode, perfProfile);
   }, [
     foundList,
     countrySizes,

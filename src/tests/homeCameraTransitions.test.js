@@ -197,7 +197,7 @@ describe("getHomeCardPointOfView", () => {
       viewport: mobile,
       isPanelOpen: false,
     });
-    expect(worldMobile).toEqual({ lat: 18, lng: 20, altitude: 2.2 });
+    expect(worldMobile).toEqual({ lat: 18, lng: 20, altitude: 4 });
   });
 });
 
@@ -217,6 +217,55 @@ describe("home card camera fly duration and interruption", () => {
     });
     return { current: { pointOfView }, _setCurrent: (p) => (currentPov = { ...p }) };
   };
+
+  it("keeps a single flight when the delayed layer and its showcase target arrive", () => {
+    const globeEl = createMockGlobe();
+    const props = {
+      globeEl,
+      viewport,
+      isHomeScreen: true,
+      mode: "countries",
+      cameraMode: "countries",
+      learnSubMode: "countries",
+      gameDataMap: {},
+    };
+    const { rerender } = renderHook(() => useGlobeCamera(props));
+    globeEl.current.pointOfView.mockClear();
+    props.cameraMode = "capitals";
+    rerender();
+    expect(globeEl.current.pointOfView.mock.calls.filter(([p]) => p)).toHaveLength(0);
+    props.cameraMode = "departments";
+    rerender();
+    props.mode = props.learnSubMode = "departments";
+    props.selectedCountry = "75";
+    props.gameDataMap = { 75: { lat: 48.86, lng: 2.35 } };
+    rerender();
+    const flights = globeEl.current.pointOfView.mock.calls.filter(([, ms]) => ms > 0);
+    expect(flights).toHaveLength(1);
+    expect(flights[0][0].lat).toBeCloseTo(46.2, 1);
+  });
+
+  it("allows a game to take over an unfinished home flight even for the same selection", () => {
+    const globeEl = createMockGlobe();
+    const props = {
+      globeEl,
+      viewport,
+      mode: "departments",
+      isHomeScreen: true,
+      gameDataMap: { Japan: { lat: 36.2, lng: 138.25 } },
+      selectedCountry: "Japan",
+    };
+    const { rerender } = renderHook(() => useGlobeCamera(props));
+    props.mode = "countries";
+    rerender();
+    props.isHomeScreen = false;
+    rerender();
+    const moves = globeEl.current.pointOfView.mock.calls.filter(([target]) => target);
+    expect(moves.at(-1)).toEqual([
+      expect.objectContaining({ lat: 36.2, lng: 138.25, altitude: 0.68 }),
+      CAMERA_MS.select,
+    ]);
+  });
 
   it("flies to France with a non-zero home duration when switching from world", () => {
     const globeEl = createMockGlobe({ lat: 16, lng: 28, altitude: 1.6 });

@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/fixtures.js";
+import { advanceHomeFlight, pauseHomeClock } from "./helpers/homeFlight.js";
 
 const IPHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
@@ -10,17 +11,8 @@ const DOT = {
 
 async function clickModeDot(page, mode) {
   await page.locator(".mode-toggle").click();
-  const buttons = page.locator(".deck-dots-row button");
-  const n = await buttons.count();
-  const re = DOT[mode];
-  for (let i = 0; i < n; i++) {
-    const title = ((await buttons.nth(i).getAttribute("title")) || "").replace(/\n/g, " ");
-    if (re.test(title)) {
-      await buttons.nth(i).click({ force: true });
-      return;
-    }
-  }
-  throw new Error("no dot for " + mode);
+  const button = page.locator(".deck-dots-row button").filter({ hasText: DOT[mode] }).first();
+  await button.click();
 }
 
 async function waitForGlobe(page) {
@@ -39,16 +31,25 @@ async function waitForMode(page, mode, timeout = 8_000) {
 }
 
 async function startProgressLog(page, ms = 1500) {
+  // Start at the actual selection. Opening the menu can take longer than
+  // the entire measurement window on a software-rendered browser.
   await page.evaluate((duration) => {
-    window.__TVRS_PROGRESS_LOG__ = [];
-    const t0 = performance.now();
-    const id = setInterval(() => {
-      const s = window.__TVRS_LAYER_TEST__;
-      if (s && typeof s.transitionProgress === "number") {
-        window.__TVRS_PROGRESS_LOG__.push(s.transitionProgress);
-      }
-      if (performance.now() - t0 > duration) clearInterval(id);
-    }, 16);
+    const row = document.querySelector(".deck-dots-row");
+    row.addEventListener(
+      "click",
+      () => {
+        window.__TVRS_PROGRESS_LOG__ = [];
+        const t0 = performance.now();
+        const id = setInterval(() => {
+          const s = window.__TVRS_LAYER_TEST__;
+          if (s && typeof s.transitionProgress === "number") {
+            window.__TVRS_PROGRESS_LOG__.push(s.transitionProgress);
+          }
+          if (performance.now() - t0 >= duration) clearInterval(id);
+        }, 16);
+      },
+      { once: true, capture: true }
+    );
   }, ms);
 }
 
@@ -57,23 +58,30 @@ async function readProgressLog(page) {
 }
 
 test.use(IPHONE);
+test.beforeEach(async ({ page }) => {
+  await page.clock.install();
+});
 
 test.describe("Homepage layer switch (iPhone viewport, touch)", () => {
   test("active regional layer is visible and the mode crossfade runs 0→1", async ({
     freshGuestPage: page,
   }) => {
     await waitForGlobe(page);
-    await clickModeDot(page, "countries");
-    await page.waitForTimeout(2000); // prefetch + prewarm
+    await expect(page.locator(".ui-card--mode-deck.is-top-card")).toHaveAttribute(
+      "data-mode",
+      "countries"
+    );
+    await page.waitForTimeout(2000);
+    await pauseHomeClock(page); // prefetch + prewarm
 
     // world → départements: click and sample transition progress immediately
     await startProgressLog(page, 1500);
     await clickModeDot(page, "departments");
-    await page.waitForTimeout(1500);
+    await advanceHomeFlight(page, 1500);
     const deptProgress = await readProgressLog(page);
 
     await waitForMode(page, "departments");
-    await page.waitForTimeout(200);
+    await page.clock.fastForward(200);
     const afterDept = await layerState(page);
     expect(afterDept, "test hook should be published").toBeTruthy();
     expect(afterDept.effectiveMode).toBe("departments");
@@ -91,10 +99,10 @@ test.describe("Homepage layer switch (iPhone viewport, touch)", () => {
 
     await startProgressLog(page, 1500);
     await clickModeDot(page, "us_states");
-    await page.waitForTimeout(1500);
+    await advanceHomeFlight(page, 1500);
     const usProgress = await readProgressLog(page);
     await waitForMode(page, "us_states");
-    await page.waitForTimeout(200);
+    await page.clock.fastForward(200);
     await page.waitForFunction(() => (globalThis.__TVRS_LAYER_TEST__?.visible?.us || 0) > 3, null, {
       timeout: 8_000,
     });
@@ -105,8 +113,9 @@ test.describe("Homepage layer switch (iPhone viewport, touch)", () => {
     expect(usProgress.some((p) => p > 0 && p < 1)).toBe(true);
 
     await clickModeDot(page, "countries");
+    await advanceHomeFlight(page, 1500);
     await waitForMode(page, "world");
-    await page.waitForTimeout(200);
+    await page.clock.fastForward(200);
     await page.waitForFunction(
       () => (globalThis.__TVRS_LAYER_TEST__?.visible?.world || 0) > 5,
       null,

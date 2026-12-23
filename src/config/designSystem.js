@@ -305,21 +305,6 @@ export const getThemeDepartmentColor = () => {
   return uiColors.mapSurfaceSelected || uiColors.mapBase;
 };
 
-// SpaceBackground canvas: strictly monochrome (bone / slate / muted teal). The legacy
-// keys (cyan, magenta, glitch*) are kept as aliases so any older lookup stays valid.
-export const SPACE_RGB_COMPONENTS = {
-  normal: [237, 230, 214],
-  cyan: [124, 186, 178],
-  magenta: [246, 240, 226],
-  glitchRed: [214, 204, 186],
-  glitchCyan: [104, 142, 140],
-  dust: [110, 120, 124],
-  ivory: [246, 240, 226],
-  accent: [124, 186, 178],
-  reticle: [70, 84, 86],
-  dither: [52, 82, 82],
-  vignette: [6, 8, 11],
-};
 // Canvas FX (fireworks, XP orbs) and Learn selection read the live CSS tokens so they
 // follow the theme; the hex values are first-paint / test fallbacks only.
 const resolveTokenColor = (name, fallback) => {

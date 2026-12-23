@@ -15,7 +15,7 @@ describe("getHomeDesktopPov", () => {
     expect(pov.lng).toBe(HOME_DESKTOP_LNG);
   });
 
-  it("respects altitude bounds strictly between 1.45 and 1.9", () => {
+  it("respects the altitude bounds for the home stage", () => {
     const square = getHomeDesktopPov({ width: 700, height: 700 });
     const standard = getHomeDesktopPov({ width: 1440, height: 900 });
     const ultrawide = getHomeDesktopPov({ width: 3440, height: 1440 });

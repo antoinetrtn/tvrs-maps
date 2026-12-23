@@ -13,7 +13,7 @@ import { isValidLearnSubMode } from "./config/gameConfig";
 import {
   DEFAULT_GAME_DURATION_SEC,
   DEFAULT_MODE,
-  HOME_LAYER_COMMIT_MS,
+  HOME_GLOBE_SETTLE_MS,
   STORAGE_KEYS,
 } from "./config/gameConstants";
 import { useTranslation } from "./config/i18n";
@@ -72,7 +72,7 @@ function App() {
   const [homeMode, setHomeMode] = useState(DEFAULT_MODE);
   // Globe layer for the home screen: follows the carousel only once it settles.
   const isHomeScreenActive = currentScreen === "home";
-  const layerCommitMs = prefersReducedMotion() ? 0 : HOME_LAYER_COMMIT_MS;
+  const layerCommitMs = prefersReducedMotion() ? 0 : HOME_GLOBE_SETTLE_MS;
   const globeHomeMode = useSettledValue(homeMode, layerCommitMs, isHomeScreenActive);
   const prevHomeModeRef = useRef(homeMode);
   useEffect(() => {
@@ -148,7 +148,10 @@ function App() {
     allCountryKeys,
     totalPossible,
     geoStatus,
-  } = useGeoData(currentScreen === "home" ? getHomeGeoRequest(homeMode) : { mode, learnSubMode });
+  } = useGeoData(
+    isHomeScreenActive ? getHomeGeoRequest(homeMode) : { mode, learnSubMode },
+    isHomeScreenActive ? getHomeGeoMode(globeHomeMode) : undefined
+  );
 
   const { isBootReady, onGlobeReady } = useBootGate({ geoStatus });
 
