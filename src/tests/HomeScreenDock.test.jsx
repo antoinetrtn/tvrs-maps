@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -47,14 +47,33 @@ describe("HomeScreen Action Dock", () => {
     const { container } = render(<HomeScreen {...defaultProps} />);
 
     const labels = [...container.querySelectorAll(".home-dock-label")].map((el) => el.textContent);
-    expect(labels).toEqual(["Classement", "Profil", "Réglages"]);
+    expect(labels).toEqual(["Apprendre", "Classement", "Profil", "Réglages"]);
+  });
+
+  it.each([
+    ["departments", "departments"],
+    ["capitals", "capitals"],
+    ["conquest", "countries"],
+  ])("opens the learning map for %s from the dock", (homeMode, expected) => {
+    const onStartGame = vi.fn();
+    render(
+      <HomeScreen
+        {...defaultProps}
+        homeMode={homeMode}
+        onOpenConquest={vi.fn()}
+        onStartGame={onStartGame}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Apprendre" }));
+    expect(onStartGame).toHaveBeenCalledWith("learn", expected);
+    expect(screen.queryByText("Entraîner")).toBeNull();
   });
 
   it("pairs each footer label with a decorative drawing", () => {
     render(<HomeScreen {...defaultProps} />);
     const menu = screen.getByRole("navigation", { name: "Accueil" });
     expect(menu.classList.contains("tvrs-bar")).toBe(true);
-    expect(menu.querySelectorAll("button")).toHaveLength(3);
+    expect(menu.querySelectorAll("button")).toHaveLength(4);
     for (const action of menu.querySelectorAll("button")) {
       expect(action.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
       expect(action.textContent).toBe(action.getAttribute("aria-label"));

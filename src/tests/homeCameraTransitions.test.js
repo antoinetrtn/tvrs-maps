@@ -168,7 +168,7 @@ describe("getHomeCardPointOfView", () => {
       viewport: mobile,
       isPanelOpen: false,
     });
-    expect(frMobile.lat).toBeCloseTo(45.0, 0);
+    expect(frMobile.lat).toBeCloseTo(frDesktop.lat, 1);
     expect(frMobile.lng).toBeCloseTo(2.2, 1);
 
     const us = getHomeCardPointOfView({

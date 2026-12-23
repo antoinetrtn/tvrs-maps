@@ -95,7 +95,6 @@ test.describe("Tier 3: Cross-Feature Combinations (10 Tests)", () => {
   test("T3-COMB-06: Rivers & Mountains Mountain Scale Consistency (AGENTS.md Rule 4)", async ({
     guestPage: page,
   }) => {
-    await page.locator(".mode-toggle").click();
     const dots = page.locator(".deck-dots-row .deck-dot");
     await dots.nth(5).click();
     await page.waitForTimeout(200);

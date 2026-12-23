@@ -333,14 +333,8 @@ function unfoundRestColor(u, lit, sphereDir, selUv, side) {
   const biomeShown = max(showcase, regional);
   const hinted = mix(baseRest, biomeTone.mul(0.3), restBlackout.mul(biomeAllowed).mul(0.34));
   const revealed = mix(hinted, biomeLand, biomeShown.mul(biomeAllowed).mul(0.92));
-  return applyPaintedTerrain(mix(revealed, vec3(...graphiteRgb("land")), restBlackout), {
-    cartUv: selUv,
-    ndv,
-    ghostMask: capMask,
-    isUnfoundDarkCap: float(1.0),
-    isAwakenedCap: float(0.0),
-    uRegionalNode: regional,
-  });
+  const rest = mix(revealed, vec3(...graphiteRgb("land")), restBlackout);
+  return applyPaintedTerrain(rest, selUv, capMask);
 }
 
 /** Smooth crossfade state (no checkerboard). */

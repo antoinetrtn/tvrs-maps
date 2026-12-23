@@ -61,9 +61,8 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    // Launch Learn mode from top card
-    const topCard = page.locator(".ui-card--mode-deck.is-top-card");
-    await topCard.locator(".ui-btn--tile").click();
+    // Launch Learn mode from the dock
+    await page.locator(".ui-icon-btn--dock-learn").click();
 
     // Verify Learn Mode data panel & carousel
     const dataPanel = page.locator(".game-data-panel");
@@ -96,7 +95,6 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await page.setViewportSize({ width: 375, height: 812 });
 
     // Select Departments card via dots
-    await page.locator(".mode-toggle").click();
     const dots = page.locator(".deck-dots-row .deck-dot");
     await dots.nth(3).click();
     await page.waitForTimeout(200);
@@ -133,7 +131,6 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await page.setViewportSize({ width: 667, height: 375 });
 
     // Select US States card via dots
-    await page.locator(".mode-toggle").click();
     const dots = page.locator(".deck-dots-row .deck-dot");
     await dots.nth(4).click();
     await page.waitForTimeout(200);
