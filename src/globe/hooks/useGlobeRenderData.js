@@ -183,7 +183,8 @@ function computeCanonicalPositions(selectableFeatureIndex, gameDataMap) {
 export function useGlobeRenderData({
   isDepartmentMode = false,
   isUsStatesMode = false,
-  isHomeScreen: _isHomeScreen,
+  isHomeScreen,
+  globeLightingEnabled = true,
   isEndScreen: _isEndScreen,
   countriesData,
   departmentsData,
@@ -259,8 +260,10 @@ export function useGlobeRenderData({
     recordLayerSwitch(nextEffective, { from: currentEffective });
   }
   const transitionLive = isModeTransitionLive(modeTransitionRef.current);
-  // Stepped colour updates while live (see useModeTransitionSteps).
-  const transitionStep = useModeTransitionSteps(modeTransitionRef, transitionLive);
+  // The home shader blends the two prints continuously. Use a single set of
+  // meshes, otherwise the parent hides the departments and doubles the fill.
+  const shaderBlend = isHomeScreen && globeLightingEnabled;
+  const transitionStep = useModeTransitionSteps(modeTransitionRef, transitionLive, shaderBlend);
 
   // Track which regional layers have been prewarmed or visited so their meshes stay resident.
   const residentFlagsRef = useRef({ departments: false, usStates: false });
@@ -323,7 +326,7 @@ export function useGlobeRenderData({
   );
   const usSlices = useMemo(() => buildRegionalSlices(validUsStatesData), [validUsStatesData]);
 
-  const transitionKey = transitionLive ? modeTransitionRef.current.startTime : 0;
+  const transitionKey = transitionLive && !shaderBlend ? modeTransitionRef.current.startTime : 0;
   const keepDepartmentsResident = hasDepartments && residentFlagsRef.current.departments;
   const keepUsStatesResident = hasUsStates && residentFlagsRef.current.usStates;
 

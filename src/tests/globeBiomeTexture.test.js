@@ -1,5 +1,6 @@
 import fs from "node:fs";
 
+import { LinearFilter, LinearMipmapLinearFilter } from "three";
 import { describe, expect, it } from "vitest";
 
 import { RIVER_INK } from "../config/worldPaletteTokens";
@@ -8,7 +9,6 @@ import {
   bakeLandcover,
   hexToRgb,
   LANDCOVER_CLASSES,
-  pickTone,
   WORLD_PALETTE,
 } from "../globe/render/worldPalette";
 
@@ -19,25 +19,20 @@ describe("world palette", () => {
     });
   });
 
-  it("bakes only palette colours; sea / no-data stays transparent", () => {
-    const w = 32;
-    const h = 16;
-    const grey = new Uint8Array(w * h);
-    for (let i = 0; i < grey.length; i++) grey[i] = (i % LANDCOVER_CLASSES.length) * 16 + (i % 16);
-    const rgba = bakeLandcover(grey, w, h);
-    const allowed = new Set(
-      Object.values(WORLD_PALETTE)
-        .flat()
-        .map((hex) => hexToRgb(hex).join(","))
-    );
-    for (let i = 0; i < grey.length; i++) {
-      const px = rgba.subarray(i * 4, i * 4 + 4);
-      if (grey[i] >> 4 === 0) expect(px[3]).toBe(0);
-      else {
-        expect(px[3]).toBe(255);
-        expect(allowed.has(`${px[0]},${px[1]},${px[2]}`)).toBe(true);
+  it("keeps all 16 levels of land luminance and leaves the sea transparent", () => {
+    const grey = Uint8Array.from({ length: 256 }, (_, i) => i);
+    const rgba = bakeLandcover(grey, 16, 16);
+    expect(rgba.slice(0, 64)).toEqual(new Uint8Array(64));
+    LANDCOVER_CLASSES.slice(1).forEach((_, i) => {
+      const start = (i + 1) * 64;
+      let previous = 0;
+      for (let j = start; j < start + 64; j += 4) {
+        expect(rgba[j + 3]).toBe(255);
+        const luminance = rgba[j] + rgba[j + 1] + rgba[j + 2];
+        expect(luminance).toBeGreaterThan(previous);
+        previous = luminance;
       }
-    }
+    });
   });
 
   it("keeps forest inks green and inland water blue across the default tonal range", () => {
@@ -52,22 +47,23 @@ describe("world palette", () => {
     }
   });
 
-  it("forests mix several tones (never a flat green)", () => {
-    const tones = new Set();
-    for (let y = 0; y < 16; y++)
-      for (let x = 0; x < 16; x++) tones.add(pickTone("tropical", 7, x, y));
-    expect(tones.size).toBeGreaterThanOrEqual(3);
+  it("does not print a grid or a diagonal pattern on uniform terrain", () => {
+    for (const biome of ["sand", "tropical"]) {
+      const value = LANDCOVER_CLASSES.indexOf(biome) * 16 + 7;
+      const rgba = bakeLandcover(new Uint8Array(256).fill(value), 16, 16);
+      expect(new Set(new Uint32Array(rgba.buffer)).size).toBe(1);
+    }
   });
 
   it("ships the real land-cover raster", () => {
     expect(fs.existsSync("public/textures/world-landcover-1440.png")).toBe(true);
   });
 
-  it("uses a NearestFilter texture without mipmaps", () => {
+  it("filters the magnified terrain and uses mipmaps at a distance", () => {
     const tex = getBiomeTexture();
-    expect(tex.magFilter).toBe(1003);
-    expect(tex.minFilter).toBe(1003);
-    expect(tex.generateMipmaps).toBe(false);
+    expect(tex.magFilter).toBe(LinearFilter);
+    expect(tex.minFilter).toBe(LinearMipmapLinearFilter);
+    expect(tex.generateMipmaps).toBe(true);
     expect(tex.image.width).toBe(1440);
   });
 });
