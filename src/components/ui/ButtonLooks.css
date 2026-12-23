@@ -264,7 +264,7 @@
 }
 
 .card-actions .ui-btn.ui-btn--cta {
-  font: italic clamp(1.65rem, 2.45vw, 2.75rem)/1 var(--tvrs-text);
+  font: italic clamp(1.875rem, min(5dvh, 9.5vw), 3rem)/1 var(--tvrs-text);
 }
 
 .maps-bar .ui-btn--hud-island > span {
@@ -280,11 +280,4 @@
 }
 .maps-bar .ui-btn--hud-island .score-increased-flash {
   color: var(--success);
-}
-
-.maps-bar .ui-btn--tile,
-.maps-bar .ui-btn--tile-train,
-.maps-bar .ui-btn--tile-rules {
-  white-space: nowrap;
-  flex-shrink: 0;
 }

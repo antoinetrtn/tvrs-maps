@@ -6,6 +6,7 @@ import { isDevMarkEnabled } from "../config/deployEnv";
 import { useTranslation } from "../config/i18n";
 import useMountedOnce from "../hooks/useMountedOnce";
 import { getHomeHeroText } from "./homeHeroText";
+import { getHomeGeoMode } from "./homeModes";
 import HomeScreenCategoryCarousel from "./HomeScreenCategoryCarousel";
 import Logo from "./Logo";
 import ModeShutter from "./ModeShutter";
@@ -13,11 +14,9 @@ import IconButton from "./ui/IconButton";
 import { MenuBar, Navbar } from "./ui/Navigation";
 import NavigationIcon from "./ui/NavigationIcon";
 
-const ConquestRulesSheet = React.lazy(() => import("../multiplayer/ConquestRulesSheet.jsx"));
 const LeaderboardScreen = React.lazy(() => import("./LeaderboardScreen"));
 const ProfilePanel = React.lazy(() => import("./ProfilePanel"));
 const SettingsPanel = React.lazy(() => import("./SettingsPanel"));
-const TrainingSheet = React.lazy(() => import("./TrainingSheet"));
 
 const HomeScreen = ({
   onStartGame,
@@ -43,14 +42,10 @@ const HomeScreen = ({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
-  const [conquestRulesOpen, setConquestRulesOpen] = useState(false);
-  const [trainingMode, setTrainingMode] = useState(null);
   // Lazy panels: fetched on first open, then kept mounted (exit animations).
   const settingsMounted = useMountedOnce(settingsOpen);
   const profileMounted = useMountedOnce(profileOpen);
   const leaderboardMounted = useMountedOnce(leaderboardOpen);
-  const conquestRulesMounted = useMountedOnce(conquestRulesOpen);
-  const trainingMounted = useMountedOnce(Boolean(trainingMode));
   const t = useTranslation(lang);
   const hero = getHomeHeroText(lang);
 
@@ -59,14 +54,10 @@ const HomeScreen = ({
       setSettingsOpen(false);
       setProfileOpen(false);
       setLeaderboardOpen(false);
-      setConquestRulesOpen(false);
-      setTrainingMode(null);
     }
   }, [exiting]);
 
   const handleCloseProfile = useCallback(() => setProfileOpen(false), []);
-  const handleOpenConquestRules = useCallback(() => setConquestRulesOpen(true), []);
-  const handleCloseConquestRules = useCallback(() => setConquestRulesOpen(false), []);
 
   const handleOpenAuth = useCallback(() => {
     setProfileOpen(false);
@@ -111,8 +102,6 @@ const HomeScreen = ({
           <HomeScreenCategoryCarousel
             onStartGame={onStartGame}
             onOpenConquest={onOpenConquest}
-            onOpenConquestRules={handleOpenConquestRules}
-            onOpenTraining={setTrainingMode}
             lang={lang}
             homeMode={homeMode}
             setHomeMode={setHomeMode}
@@ -122,6 +111,7 @@ const HomeScreen = ({
 
         <MenuBar illustrated className="home-bottom-right" aria-label={t("home")}>
           {[
+            ["learn", "mode_learn", () => onStartGame("learn", getHomeGeoMode(homeMode))],
             ["podium", "leaderboard", setLeaderboardOpen],
             ["profile", "profile", setProfileOpen],
             ["settings", "settings", setSettingsOpen],
@@ -201,28 +191,6 @@ const HomeScreen = ({
             lang={lang}
 
             isOpen={leaderboardOpen}
-          />
-        </React.Suspense>
-      )}
-
-      {conquestRulesMounted && (
-        <React.Suspense fallback={null}>
-          <ConquestRulesSheet
-            open={conquestRulesOpen}
-            onClose={handleCloseConquestRules}
-            lang={lang}
-          />
-        </React.Suspense>
-      )}
-      {trainingMounted && (
-        <React.Suspense fallback={null}>
-          <TrainingSheet
-            open={Boolean(trainingMode)}
-            mode={trainingMode || "countries"}
-            lang={lang}
-            profileId={userProfile?.id}
-            onClose={() => setTrainingMode(null)}
-            onStart={(pool) => onStartGame(trainingMode, undefined, pool)}
           />
         </React.Suspense>
       )}

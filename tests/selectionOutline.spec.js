@@ -43,8 +43,8 @@ test("Brazil selection renders at three camera altitudes", async ({ page, isMobi
   await page.goto(`/?renderer=${renderer}`);
   await expect.poll(() => activeRenderer(page), { timeout: 45_000 }).toBe(renderer);
 
-  const card = await showMode(page, "countries");
-  await card.locator(".ui-btn--tile:not(.ui-btn--tile-train)").click();
+  await showMode(page, "countries");
+  await page.locator(".ui-icon-btn--dock-learn").click();
   await openLearnPanel(page);
   const row = page.locator('.data-panel-row[data-country-key="Brazil"]');
   await page.locator(".data-panel-search-input").fill("Brésil");

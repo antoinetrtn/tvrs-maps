@@ -1,7 +1,7 @@
 /**
  * TSL twin of the GLSL biome block in COUNTRY_SURFACE_GRAIN_FRAGMENT_BODY
  * (globeShaders.js): same filtered texture, same weights, line by line; then the
- * painted France (PAINTED_GLSL_BODY twin, paintedNodes.js).
+ * atlas detail (PAINTED_GLSL_BODY twin, paintedNodes.js).
  */
 import { dot, float, max, mix, texture, vec3 } from "three/tsl";
 
@@ -23,15 +23,7 @@ export function applyBiomePalette(p) {
     uRegionalNode,
     isAwakenedCap = float(0.0),
   } = p;
-  const painted = (land) =>
-    applyPaintedTerrain(land, {
-      cartUv,
-      ndv,
-      ghostMask,
-      isUnfoundDarkCap,
-      isAwakenedCap,
-      uRegionalNode,
-    });
+  const painted = (land) => applyPaintedTerrain(land, cartUv, mix(1, 0.6, isAwakenedCap));
   const biomeSample = texture(getBiomeTexture(), cartUv);
   const biomeTone = biomeSample.rgb.div(max(biomeSample.a, 0.001));
   const biomeLand = biomeTone.mul(float(1.0).sub(ndv).mul(0.18).add(0.88));

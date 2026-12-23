@@ -19,7 +19,7 @@ test("compact display persists, hides map flags and keeps game controls availabl
   await expect(app).toHaveAttribute("data-display-density", "compact");
   await expect(countryCard).toBeVisible();
 
-  await countryCard.locator(".ui-btn--tile:not(.ui-btn--tile-train)").click();
+  await page.locator(".ui-icon-btn--dock-learn").click();
   await openLearnPanel(page);
   await page.locator(".data-panel-search-input").fill("Brésil");
   await page.locator('.data-panel-row[data-country-key="Brazil"]').click();

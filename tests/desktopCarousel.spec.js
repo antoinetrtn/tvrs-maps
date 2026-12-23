@@ -4,14 +4,14 @@ test("the mode bar supports direct selection, swipes, wheel and keyboard", async
   guestPage: page,
   isMobile,
 }) => {
-  const title = page.locator(".mode-toggle");
+  const title = page.locator(".deck-stage");
   const index = page.locator(".deck-dots-row");
   const previous = page.locator(".deck-click-zone.left button");
   const next = page.locator(".deck-click-zone.right button");
   const mode = page.locator(".ui-card--mode-deck");
   await expect(mode).toHaveCount(1);
   await expect(mode).toHaveAttribute("data-mode", "countries");
-  await expect(index).toBeHidden();
+  await expect(index).toBeVisible();
   await expect(next).toHaveAccessibleDescription("Capitales du Monde");
   if (!isMobile) await page.setViewportSize({ width: 769, height: 700 });
   for (const control of [previous, title, next]) {
@@ -26,7 +26,7 @@ test("the mode bar supports direct selection, swipes, wheel and keyboard", async
     await page.mouse.down();
     await page.mouse.move(x + width * 0.2, y + height / 2, { steps: 5 });
     await page.mouse.up();
-    await expect(index).toBeHidden();
+    await expect(index).toBeVisible();
     await expect(mode).toHaveAttribute("data-mode", "capitals");
     await previous.click();
   } else {
@@ -60,10 +60,8 @@ test("the mode bar supports direct selection, swipes, wheel and keyboard", async
   await expect(mode).toHaveAttribute("data-mode", "countries");
   await next.click();
   await expect(mode).toHaveAttribute("data-mode", "capitals");
-  await title.click();
-  await expect(index).toBeVisible();
   await index.getByRole("button", { name: "Montagnes & Fleuves" }).click();
-  await expect(index).toBeHidden();
+  await expect(index).toBeVisible();
   await expect(mode).toHaveAttribute("data-mode", "rivers_mountains");
   await page.keyboard.press("ArrowLeft");
   await expect(mode).toHaveAttribute("data-mode", "capitals");
