@@ -12,6 +12,7 @@ import { useGameSession } from "../hooks/useGameSession";
 const read = (rel) => fs.readFileSync(path.resolve(__dirname, rel), "utf8");
 const looksCss = read("../components/ui/ButtonLooks.css");
 const buttonCss = read("../components/ui/Button.css");
+const navigationCss = read("../components/ui/Navigation.css");
 const hudCss = read("../components/GameHUD.css");
 
 /** Top-level (not inside an @media block) rule selectors of a stylesheet. */
@@ -64,13 +65,15 @@ function useHarness() {
 
 describe("buttons: coherent hover / press / reduced motion", () => {
   it("no look applies :hover outside @media (hover: hover) (no sticky hover on touch)", () => {
-    const bare = topLevelSelectors(looksCss).filter((s) => s.includes(":hover"));
+    const bare = topLevelSelectors(looksCss + navigationCss).filter((s) => s.includes(":hover"));
     expect(bare).toEqual([]);
   });
 
-  it("hud island no longer scales (kit identity: stepped press, no scale)", () => {
+  it("navigation press uses opacity without a flash or scale", () => {
     expect(looksCss).not.toMatch(/scale\(/);
-    expect(looksCss).toMatch(/\.ui-btn--hud-island:active[\s\S]*?px-press-flash/);
+    expect(navigationCss).toMatch(
+      /\.maps-bar [^{]+:active[^{]*\{\s*animation: none;\s*transform: none;\s*opacity: 0\.7;/
+    );
   });
 
   it("reduced motion freezes press offset and flash on the kit and its looks", () => {
