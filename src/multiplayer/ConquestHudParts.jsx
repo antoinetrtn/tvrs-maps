@@ -1,6 +1,7 @@
 import React from "react";
 
 import Button from "../components/ui/Button.jsx";
+import { Navbar } from "../components/ui/Navigation";
 import { formatClock, getPaletteEntry } from "./conquestLogic";
 
 const CountryIcon = () => (
@@ -74,7 +75,7 @@ export const HudTopBar = ({ standings, userId, phase, clockMs, t }) => {
   const isUrgent = clockMs <= 120000;
 
   return (
-    <div className="conquest-hud-top conquest-surface">
+    <Navbar className="conquest-hud-top">
       <div className="conquest-hud-col conquest-hud-col-me">
         {me ? (
           <HudPlayerChip player={me} isMe={me.user_id === userId} isLeader={isLeader(me)} t={t} />
@@ -103,7 +104,7 @@ export const HudTopBar = ({ standings, userId, phase, clockMs, t }) => {
           />
         ))}
       </div>
-    </div>
+    </Navbar>
   );
 };
 

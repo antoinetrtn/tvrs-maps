@@ -124,12 +124,13 @@ test.describe("Tier 1: Feature Coverage (20 Tests)", () => {
     await expect(topCard).toHaveAttribute("data-mode", "countries");
   });
 
-  // 8. Carousel Indicator Dots Direct Selection
-  test("T1-MODE-08: Carousel Indicator Dots Direct Selection", async ({ guestPage: page }) => {
+  // 8. Direct mode selection from the index
+  test("T1-MODE-08: Direct mode selection from the index", async ({ guestPage: page }) => {
+    await page.locator(".mode-toggle").click();
     const dots = page.locator(".deck-dots-row .deck-dot");
-    const count = await dots.count();
-    await dots.nth(count - 1).click();
-    await expect(dots.nth(count - 1)).toHaveClass(/active/);
+    const rivers = dots.filter({ hasText: "Montagnes" });
+    await rivers.click();
+    await expect(rivers).toHaveClass(/active/);
     await expect(page.locator(".ui-card--mode-deck.is-top-card")).toHaveAttribute(
       "data-mode",
       "rivers_mountains"
