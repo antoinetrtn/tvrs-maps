@@ -142,9 +142,11 @@ const SpaceBackground = React.memo(() => {
   }, [animate]);
   return (
     <div className="globe-backdrop" aria-hidden="true">
-      {SKY.cycle && <canvas ref={dusk} />}
-      {(!SKY.cycle || animate) && <canvas ref={day} className={animate ? "sky-day" : undefined} />}
-      {animate && <canvas ref={night} className="sky-night" />}
+      {SKY.cycle && <canvas aria-hidden="true" ref={dusk} />}
+      {(!SKY.cycle || animate) && (
+        <canvas aria-hidden="true" ref={day} className={animate ? "sky-day" : undefined} />
+      )}
+      {animate && <canvas aria-hidden="true" ref={night} className="sky-night" />}
     </div>
   );
 });
