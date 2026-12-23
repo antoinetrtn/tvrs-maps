@@ -2,6 +2,7 @@ import { graphiteGlsl } from "../../config/graphiteNight";
 import { RIVER_INK } from "../../config/worldPaletteTokens";
 import { DISCOVERY_DEFS, discoveryLandFn } from "./discoveryShaderChunks";
 import * as FEAT from "./featureModeShaderChunks";
+import { HOME_TERRAIN_GLSL } from "./homeLight";
 import { SELECTION_STYLE_DEFS } from "./selectionStyle";
 
 export { DISCOVERY_DEFS };
@@ -221,6 +222,7 @@ export const GLITCH_FRAGMENT_BODY = `
   vec3 unfoundRestColor = mix(litRestingColor, restGrey, restBlackout * 0.88)
     * mix(1.0, mix(0.36, 0.74, uIsRegionalMode), 1.0 - uShowcaseLights);
   vec4 biomeS = texture2D(uBiomeMap, selUv);
+  biomeS.rgb /= max(biomeS.a, 0.001);
   float ndv = clamp(dot(sphereDir, normalize(cameraPosition - vWorldPosition)), 0.0, 1.0);
   float biomeAllowed = biomeS.a * (1.0 - isWall);
   float biomeShown = max(uShowcaseLights, uIsRegionalMode);
@@ -359,21 +361,18 @@ ${SELECT_CITY_DEFS}
       float terrainPower = clamp(max(isAwakenedCap * landMask, showcaseNow * isUnfoundDarkCap), 0.0, 1.0)
         * (1.0 - uIsGhost);
 
-      // Blackout: unfound land in world modes is a desaturated, power-less grey derived
-      // from the base terrain colour (no hard-coded terrain hue), cities/rivers switched off.
+      // World play uses the graphite ink for undiscovered land.
       float blackoutAmt = (1.0 - showcaseLand) * isUnfoundDarkCap * (1.0 - uIsRegionalMode);
       float unfoundDimTarget = mix(0.36, 0.74, uIsRegionalMode);
       float blackoutDim = mix(mix(1.0, unfoundDimTarget, (1.0 - showcaseLand) * isUnfoundDarkCap), 0.42, uIsGhost);
-      // Warm umber in game only: Home/End keep the original cool grey (wake-up untouched).
       vec3 blackoutGrey = vec3(surfaceLuma) * mix(BLACKOUT_TINT, BLACKOUT_TINT_HOME, uShowcaseLights);
       vec3 unfoundLand = mix(gl_FragColor.rgb, blackoutGrey, blackoutAmt * 0.88) * blackoutDim;
       vec3 soloAwakenedLand = vec3(0.48, 0.34, 0.15) + vec3(0.15, 0.10, 0.04) * (1.0 - ndv);
       vec3 conquestAwakenedLand = gl_FragColor.rgb * 0.84 + gl_FragColor.rgb * 0.22 * (1.0 - ndv);
       vec3 landSurface = mix(mix(unfoundLand, conquestAwakenedLand, isConquestOwned), soloAwakenedLand, isSoloFound);
-      // Pixel-art biome palette (baked, NearestFilter): revealed on found caps and
-      // the illuminated home, only hinted on blacked-out caps, off on ghosts.
+      // Restore filtered colours at the coast using the land coverage.
       vec4 biomeSample = texture2D(uBiomeMap, cartUv);
-      vec3 biomeTone = biomeSample.rgb;
+      vec3 biomeTone = biomeSample.rgb / max(biomeSample.a, 0.001);
       vec3 biomeLand = biomeTone * (0.88 + 0.18 * (1.0 - ndv));
       float biomeAllowed = biomeSample.a * (1.0 - uIsGhost);
       float biomeShown = max(showcaseLand, uIsRegionalMode) * isUnfoundDarkCap; // regional: terrain
@@ -407,7 +406,7 @@ ${SELECT_CITY_DEFS}
       float regCenterDot = step(0.28, regSub.x) * step(regSub.x, 0.72) * step(0.28, regSub.y) * step(regSub.y, 0.72);
       float regMicroSpark = regCenterDot + (1.0 - regCenterDot) * step(0.84, regSubHash) * 0.65;
 
-      float reliefMask = (1.0 - uIsGhost) * mix(1.0, 0.36 * cityPower, uIsRegionalMode);
+      float reliefMask = (1.0 - 0.64 * homeActive()) * (1.0 - uIsGhost) * mix(1.0, 0.36 * cityPower, uIsRegionalMode);
       float spurMask = reliefMask * (1.0 - uIsRegionalMode);
       float rawCrest = step(0.76, mountainRelief);
       float rawSpur = (1.0 - rawCrest) * step(0.38, mountainRelief);
@@ -427,7 +426,7 @@ ${SELECT_CITY_DEFS}
       awakeReliefLit = mix(awakeReliefLit, awakenedCrestTone, ridgeCrest * 0.86);
       vec3 reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
 
-      float riverMask = (1.0 - uIsGhost) * mix(1.0, 0.52 * cityPower, uIsRegionalMode);
+      float riverMask = (1.0 - 0.44 * homeActive()) * (1.0 - uIsGhost) * mix(1.0, 0.52 * cityPower, uIsRegionalMode);
       float riverCore = step(0.65, riverVal) * riverMask;
       float riverBank = (1.0 - step(0.65, riverVal)) * step(0.25, riverVal) * riverMask * (1.0 - uIsRegionalMode);
       float riverShimmer = 0.78 + 0.22 * sin(uTime * 2.2 + (cartUv.x * 140.0 + cartUv.y * 90.0));
@@ -441,6 +440,7 @@ ${SELECT_CITY_DEFS}
       vec3 terrainLit = mix(darkRiverLit, awakeRiverLit, terrainPower);
 
 ${FEAT.FEATURE_SURFACE_CHUNK}
+${HOME_TERRAIN_GLSL}
       float isRegionalPin = step(0.975, cityAura);
       float worldAura = (isRegionalPin > 0.5 && cityDensity < 0.25) ? 0.0 : cityAura;
       float effectiveAura = mix(worldAura, isRegionalPin * 0.28, uIsRegionalMode) * (1.0 - uFeatureMode);

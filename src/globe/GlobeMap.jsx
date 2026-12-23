@@ -112,6 +112,7 @@ const GlobeMap = (props) => {
     effectiveUsStatesMode = isUsStatesMode,
     residentLayers,
   } = useGlobeRenderPipeline({
+    globeLightingEnabled,
     isDepartmentMode,
     isUsStatesMode,
     isHomeScreen,
@@ -140,7 +141,6 @@ const GlobeMap = (props) => {
     getPolygonCurvatureResolution,
     getStablePolygonCurvatureResolution,
     getPolygonCapColorWrapped,
-    getPolygonSideColorWrapped,
     getPolygonStrokeColorWrapped,
     polygonMaterialCacheRef,
     sharedMaterialsRef,
@@ -167,7 +167,7 @@ const GlobeMap = (props) => {
     isSuccess,
     selectionTransition,
     gameDataMap: effectiveGameDataMap,
-    modeTransitionRef,
+    modeTransitionRef: isHomeScreen && globeLightingEnabled ? null : modeTransitionRef,
     transitionStep,
   });
 
@@ -444,7 +444,7 @@ const GlobeMap = (props) => {
         onPointerLeave={handlePointerLeave}
         onPointerUp={handlePointerUp}
       >
-        <SpaceBackground />
+        <SpaceBackground isHomeScreen={isHomeScreen} />
         <div
           ref={globeContentWrapperRef}
           className="globe-content-wrapper"
@@ -477,9 +477,9 @@ const GlobeMap = (props) => {
               getStablePolygonCurvatureResolution ?? getPolygonCurvatureResolution
             }
             polygonAltitude={getPolygonAltitude}
-            polygonCapColor={getPolygonCapColorWrapped}
+            polygonCapColor={globeLightingEnabled ? null : getPolygonCapColorWrapped}
             polygonCapMaterial={globeLightingEnabled ? getPolygonCapMaterial : undefined}
-            polygonSideColor={getPolygonSideColorWrapped}
+            polygonSideColor={null}
             polygonSideMaterial={getPolygonSideMaterial}
             polygonStrokeColor={getPolygonStrokeColorWrapped}
             polygonStrokeWidth={getPolygonStrokeWidth}

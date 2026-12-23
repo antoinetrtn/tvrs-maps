@@ -1,3 +1,4 @@
+import { PerspectiveCamera } from "three";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -55,6 +56,28 @@ describe("horizon culling", () => {
     const f = featureCap(square(60, 0));
     expect(isCapVisible(f, camAbove(0, 0, 400), 100)).toBe(true);
     expect(isCapVisible(f, camAbove(0, 0, 110), 100)).toBe(false);
+  });
+
+  it("removes off-screen pieces but retains edges and restores them on zoom out", () => {
+    const camera = new PerspectiveCamera(40, 0.5, 1, 1000);
+    camera.position.z = 160;
+    camera.updateMatrixWorld();
+    const [center, edge, outside] = [0, 7, 30].map((lng) => ({
+      __globeObjType: "polygon",
+      __data: square(lng, 0),
+      visible: true,
+      children: [],
+    }));
+    const scene = { children: [center, edge, outside] };
+    expect(isCapVisible(featureCap(outside.__data), camera.position, 100)).toBe(true);
+    expect(cullPolygonsBeyondHorizon(scene, camera)).toBe(1);
+    expect(center.visible).toBe(true);
+    expect(edge.visible).toBe(true);
+    expect(outside.visible).toBe(false);
+    camera.position.z = 500;
+    camera.updateMatrixWorld();
+    expect(cullPolygonsBeyondHorizon(scene, camera)).toBe(0);
+    expect(outside.visible).toBe(true);
   });
 
   it("toggles polygon objects only", () => {

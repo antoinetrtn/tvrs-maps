@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { GLITCH_EFFECT_SETTINGS } from "../../config/designSystem";
 import { countryDataMap } from "../../data/gameData";
 import { noteMaterialNeedsUpdate } from "../../dev/switchTrace";
+import { prefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { registerCountryFeature } from "./countryLandRadius";
 import { getFoundCapEmissiveIntensity } from "./foundGreenPalette";
 import {
@@ -131,6 +132,7 @@ function buildNewPolygonMaterial(opts) {
     safeColor,
     isShaderCap,
     kind,
+    homeWorld,
     isGhostCountry,
     igniteHolder,
     admin,
@@ -191,12 +193,13 @@ function buildNewPolygonMaterial(opts) {
       isIsolated,
     });
   } else if (material.isNodeMaterial) {
+    material.userData.homeWorld = Number(homeWorld);
     defineIgniteReferences(material, igniteHolder);
     material.outputNode = countryGrainOutputNode(isGhostCountry);
   } else {
     material.customProgramCacheKey = () => "country-grain-land";
     material.onBeforeCompile = (shader) =>
-      applyCountrySurfaceGrainShader(shader, { isGhostCountry, igniteHolder });
+      applyCountrySurfaceGrainShader(shader, { isGhostCountry, homeWorld, igniteHolder });
   }
 
   return material;
@@ -249,10 +252,7 @@ function updatePolygonGlitchEnvironment({
 }) {
   polygonGlitchUniforms.uShowcaseLights.value = isHomeScreen || isEndScreen ? 1.0 : 0.0;
   homeWakeState.polygonsReady = true;
-  polygonGlitchUniforms.uReducedMotion.value =
-    typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ? 1
-      : 0;
+  polygonGlitchUniforms.uReducedMotion.value = prefersReducedMotion() ? 1 : 0;
   // Preload at first material use (idle home included). During a home card fly
   // the camera hook already set the blend target; do not snap it back to the
   // still-settled world mode.
@@ -359,8 +359,11 @@ export function getPolygonMaterialForFeature({
 
   const isFoundCapMaterial = showFoundOnGlobe && kind === "cap" && !isShaderCap;
   const look = `${color}-${emissiveHex}-${emissiveIntensity}-${specularHex}-${shininess}-${isMobileStr}`;
-  const isGhostCountry = Boolean(d?.isGhostCountry);
-  const ghostSuffix = isGhostCountry ? "-ghost" : "";
+  // Keep the surrounding countries on the same print throughout a home fly.
+  // Only gameplay needs the opaque ghost layer.
+  const homeWorld = isHomeScreen && mode !== "learn" && !d?.isDepartmentFeature;
+  const isGhostCountry = Boolean(d?.isGhostCountry && !homeWorld);
+  const ghostSuffix = homeWorld ? "-home-world" : isGhostCountry ? "-ghost" : "";
 
   registerCountryFeature(admin, d);
   if (isShaderCap && isIsolated && kind === "cap") setSelectionOutline(admin, d?.geometry);
@@ -391,6 +394,7 @@ export function getPolygonMaterialForFeature({
       safeColor,
       isShaderCap,
       kind,
+      homeWorld,
       isGhostCountry,
       igniteHolder,
       admin,
