@@ -1,7 +1,6 @@
 import "./GameHUD.css";
 import "./GameHUDLives.css";
 
-import { ChevronLeft, ChevronRight, Home, InfoBox, Play, Square } from "pixelarticons/react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { BREAKPOINTS, HARDCORE_LIVES } from "../config/gameConstants";
@@ -15,8 +14,8 @@ import {
 import AnswerSuggestionList from "./AnswerSuggestionList";
 import Logo from "./Logo";
 import { PixelHeart } from "./PixelHeart";
-import Button from "./ui/Button";
 import IconButton from "./ui/IconButton";
+import { BarAction, MenuBar, Navbar } from "./ui/Navigation";
 import TextField from "./ui/TextField";
 
 function formatTime(secs) {
@@ -41,175 +40,83 @@ function resolvePlaceholderText({ mode, learnSubMode, requireSelection, t }) {
 function HudHearts({ isHardcoreRun, livesLeft, livesShake, t }) {
   if (!isHardcoreRun || livesLeft === null) return null;
   return (
-    <div
+    <span
       className={`hud-hearts ${livesShake ? "hearts-shake" : ""}`}
       title={t("hardcore_lives")}
+      role="img"
       aria-label={`${t("hardcore_lives")}: ${livesLeft}/${HARDCORE_LIVES}`}
     >
-      {Array.from({ length: HARDCORE_LIVES }, (_, i) => (
-        <PixelHeart
-          key={i}
-          width={14}
-          height={14}
-          className={i < livesLeft ? "heart-full" : "heart-lost"}
-        />
-      ))}
-    </div>
+      <PixelHeart width={14} height={14} />
+      {livesLeft}
+    </span>
   );
 }
 
-function HudPlayStopButton({ isRunning, isMobile, t, onStop, onNavigateFocus }) {
-  const iconProps = { width: isMobile ? 16 : 18, height: isMobile ? 16 : 18 };
-  const style = isMobile
-    ? { color: isRunning ? "var(--error)" : "var(--success)", width: "40px", height: "40px" }
-    : { color: isRunning ? "var(--error)" : "var(--success)" };
-
-  return (
-    <IconButton
-      label={t(isRunning ? "stop" : "play")}
-      look="hud"
-      style={style}
-      onClick={isRunning ? onStop : () => onNavigateFocus("next")}
-      onMouseDown={(e) => e.preventDefault()}
-    >
-      {isRunning ? <Square {...iconProps} /> : <Play {...iconProps} />}
-    </IconButton>
-  );
-}
-
-function HudHomeButton({ isMobile, onGoHome, t }) {
-  if (isMobile) {
-    return (
-      <IconButton
-        label={t("home")}
-        look="hud"
-        onClick={onGoHome}
-        onMouseDown={(e) => e.preventDefault()}
-      >
-        <Home width={18} height={18} />
-      </IconButton>
-    );
-  }
-  return (
-    <Button
-      variant="ghost"
-      className="hud-logo-clickable"
-      onClick={onGoHome}
-      onMouseDown={(e) => e.preventDefault()}
-      aria-label={t("return_home")}
-      title={t("return_home")}
-    >
-      <Logo size="small" />
-    </Button>
-  );
-}
-
-function DesktopIsland(p) {
-  return (
-    <Button
-      variant="ghost"
-      look="hud-island"
-      onClick={p.onInfo}
-      onMouseDown={(e) => e.preventDefault()}
-      title={p.t("progress_title")}
-    >
-      <span className={`island-font ${p.isTimerLow ? "timer-low" : ""}`}>
-        {formatTime(p.timeLeft)}
-      </span>
-      <span className="island-divider" />
-      <span className="island-progress-wrap">
-        <span className="progress-linear-container">
-          <span className="progress-linear-fill" style={{ width: `${p.progressPercent}%` }} />
-        </span>
-      </span>
-      <span className="island-divider" />
-      <span className={`island-font ${p.scoreGlow ? "score-increased-flash" : ""}`}>
-        <span className="island-font">
-          {p.score}/{p.totalPossible}
-        </span>
-      </span>
-    </Button>
-  );
-}
-
-function MobileRightControls({ isLearn, learn, playStop, isTimerLow, timeLeft, onInfo, t }) {
-  if (isLearn) {
-    return (
-      <IconButton
-        label={t("data_table")}
-        look="hud"
-        className={learn.show ? "active" : ""}
-        onClick={learn.toggle}
-        onMouseDown={(e) => e.preventDefault()}
-      >
-        <InfoBox width={18} height={18} />
-      </IconButton>
-    );
-  }
-  return (
-    <div className="hud-play-controls">
-      {playStop}
-      <Button
-        variant="secondary"
-        size="sm"
-        className={`hud-mini-pill timer-pill ${isTimerLow ? "timer-low" : ""}`}
-        onClick={onInfo}
-        onMouseDown={(e) => e.preventDefault()}
-        title={t("progress_title")}
-      >
-        <span className="mini-pill-val">{formatTime(timeLeft)}</span>
-      </Button>
-    </div>
-  );
-}
+const keepAnswerFocus = (event) => event.preventDefault();
 
 function TopHudBar(p) {
   const isLearn = p.mode === "learn";
   return (
-    <div
-      className={`top-hud-bar ${p.isMobile ? "mobile-layout" : "desktop-layout"} ${isLearn ? "learn-mode" : ""}`}
-      style={p.topBarStyle}
-    >
+    <Navbar className={`top-hud-bar ${isLearn ? "learn-mode" : ""}`} style={p.topBarStyle}>
       <div className="hud-top-left">
-        <HudHomeButton isMobile={p.isMobile} onGoHome={p.onGoHome} t={p.t} />
-        {p.isMobile && !isLearn && (
-          <Button
-            variant="secondary"
-            size="sm"
-            className={`hud-mini-pill score-pill ${p.scoreGlow ? "score-increased-flash" : ""}`}
+        <BarAction
+          className="hud-logo-clickable"
+          aria-label={p.t("return_home")}
+          title={p.t("return_home")}
+          onClick={p.onGoHome}
+          onMouseDown={keepAnswerFocus}
+        >
+          <Logo size="small" />
+        </BarAction>
+      </div>
+      <div className="hud-top-center">
+        {isLearn ? (
+          <span className="tvrs-title">{p.t("mode_learn")}</span>
+        ) : (
+          <BarAction
+            look="hud-island"
+            className="hud-progress"
             onClick={p.onInfo}
-            onMouseDown={(e) => e.preventDefault()}
+            onMouseDown={keepAnswerFocus}
             title={p.t("progress_title")}
           >
-            <span className="mini-pill-val">{p.score}</span>
-            <span className="mini-pill-sub">/{p.totalPossible}</span>
-          </Button>
-        )}
-      </div>
-
-      <div className="hud-top-center">
-        {p.isMobile ? p.hearts : !isLearn && <DesktopIsland {...p} />}
-      </div>
-
-      <div className="hud-top-right">
-        {p.isMobile ? (
-          <MobileRightControls
-            isLearn={isLearn}
-            learn={p.learn}
-            playStop={p.playStopMobile}
-            isTimerLow={p.isTimerLow}
-            timeLeft={p.timeLeft}
-            onInfo={p.onInfo}
-            t={p.t}
-          />
-        ) : (
-          <>
+            <span className="sr-only">{p.t("progress_title")}</span>
+            <span className={`score-pill ${p.scoreGlow ? "score-increased-flash" : ""}`}>
+              {p.score}/{p.totalPossible}
+            </span>
+            <span className={p.isTimerLow ? "timer-low" : ""}>{formatTime(p.timeLeft)}</span>
             {p.hearts}
-            {!isLearn && p.playStop}
-          </>
+          </BarAction>
         )}
       </div>
-    </div>
+      <div className="hud-top-right">
+        {isLearn && p.isMobile && (
+          <BarAction
+            onClick={p.learn.toggle}
+            onMouseDown={keepAnswerFocus}
+            aria-expanded={p.learn.show}
+            aria-label={p.t("data_table")}
+          >
+            {p.t("table_short")}
+          </BarAction>
+        )}
+        {!isLearn && (p.isMobile || !p.hideHudPlayStop) && (
+          <BarAction
+            onClick={p.isRunning ? p.onStop : () => p.onNavigateFocus("next")}
+            onMouseDown={keepAnswerFocus}
+          >
+            {p.t(p.isRunning ? "stop" : "play")}
+          </BarAction>
+        )}
+      </div>
+      {!isLearn && (
+        <span
+          className="hud-progress-line"
+          aria-hidden="true"
+          style={{ "--progress": `${p.progressPercent}%` }}
+        />
+      )}
+    </Navbar>
   );
 }
 
@@ -224,7 +131,7 @@ function HudNavButton({ direction, isFocusedCountry, mode, t, onNavigateFocus })
       onClick={() => onNavigateFocus(direction)}
       onMouseDown={(e) => e.preventDefault()}
     >
-      {isNext ? <ChevronRight width={18} height={18} /> : <ChevronLeft width={18} height={18} />}
+      {isNext ? "→" : "←"}
     </IconButton>
   );
 }
@@ -247,7 +154,7 @@ function BottomHudBar(p) {
         position: "absolute",
         top: 0,
         left: "50%",
-        transform: `translate3d(-50%, calc(${p.viewport.top + p.viewport.height - 24}px - env(safe-area-inset-bottom, 0px)), 0) translateY(-100%)`,
+        transform: `translate3d(-50%, ${p.viewport.top + p.viewport.height}px, 0) translateY(-100%)`,
         bottom: "auto",
       }
     : {};
@@ -267,7 +174,7 @@ function BottomHudBar(p) {
         />
       )}
 
-      <div className="bottom-hud-islands">
+      <MenuBar className="bottom-hud-islands" aria-label={p.t("quiz_answer")}>
         <HudNavButton
           direction="prev"
           isFocusedCountry={p.nav.isFocusedCountry}
@@ -301,7 +208,7 @@ function BottomHudBar(p) {
           t={p.t}
           onNavigateFocus={p.nav.onNavigateFocus}
         />
-      </div>
+      </MenuBar>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {p.combobox.statusText}
@@ -418,25 +325,7 @@ const GameHUD = ({
     <HudHearts isHardcoreRun={isHardcoreRun} livesLeft={livesLeft} livesShake={livesShake} t={t} />
   );
 
-  const topBarStyle = isMobile
-    ? {
-        top: 0,
-        left: "50%",
-        transform: `translate3d(-50%, calc(${viewport.top + 24}px + env(safe-area-inset-top, 0px)), 0)`,
-      }
-    : {};
-
-  const isRunning = isPlaying && !isGameOver;
-  const playStopButton = (
-    <HudPlayStopButton
-      isRunning={isRunning}
-      isMobile={isMobile}
-      t={t}
-      onStop={onStop}
-      onNavigateFocus={onNavigateFocus}
-    />
-  );
-
+  const topBarStyle = isMobile ? { top: viewport.top } : undefined;
   const isTimerLow = timeLeft > 0 && timeLeft <= 30;
   const islandClass = getInputIslandClass(inputError, inputWarning, inputSuccess, isRejected);
 
@@ -452,23 +341,16 @@ const GameHUD = ({
         totalPossible={totalPossible}
         hearts={hearts}
         learn={{ show: showLearnPanel, toggle: onToggleLearnPanel }}
-        playStop={hideHudPlayStop ? null : playStopButton}
-        playStopMobile={playStopButton}
+        hideHudPlayStop={hideHudPlayStop}
+        isRunning={isPlaying && !isGameOver}
+        onStop={onStop}
+        onNavigateFocus={onNavigateFocus}
         isTimerLow={isTimerLow}
         timeLeft={timeLeft}
         progressPercent={progressPercent}
         topBarStyle={topBarStyle}
         t={t}
       />
-
-      {/* Desktop Only Info Button in Bottom Right */}
-      {!isMobile && mode !== "learn" && (
-        <div className="hud-bottom-right">
-          <IconButton label={t("information")} look="hud" onClick={onInfo}>
-            <InfoBox width={18} height={18} />
-          </IconButton>
-        </div>
-      )}
 
       <BottomHudBar
         hide={hideLearnInput && mode === "learn"}

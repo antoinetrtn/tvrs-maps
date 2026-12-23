@@ -3,63 +3,6 @@
  * <Button look="…">. Screens must not restyle .ui-btn themselves (lint: adhoc-atom-class).
  * Rules were moved verbatim from the screen stylesheets (same selectors order and media).
  */
-/* — moved from src/components/HomeScreenCategoryCarousel.css — */
-
-.home-stage-container
-  .card-actions
-  :is(.ui-btn--cta, .ui-btn--tile, .ui-btn--tile-train, .ui-btn--tile-rules) {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-  height: var(--tvrs-target);
-  gap: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--tvrs-blue);
-  font: 1.15rem/1 var(--tvrs-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.home-stage-container .card-actions .ui-btn + .ui-btn {
-  border-left: var(--tvrs-rule);
-}
-.home-stage-container .card-actions .ui-btn--cta {
-  color: var(--tvrs-reverse);
-  background: var(--tvrs-blue);
-  font-style: italic;
-}
-.home-stage-container .card-actions .ui-btn span {
-  position: static;
-  width: auto;
-  height: auto;
-  clip-path: none;
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  text-decoration: inherit;
-}
-.home-stage-container .card-actions svg {
-  display: none;
-}
-@media (hover: hover) {
-  .home-stage-container .card-actions .ui-btn:hover:not(:disabled) {
-    background: var(--tvrs-ink);
-    color: var(--tvrs-paper);
-    transform: none;
-  }
-}
-.home-stage-container .card-actions .ui-btn:focus-visible {
-  outline: 2px dashed currentColor;
-  outline-offset: -4px;
-}
-@media (max-width: 768px) {
-  .home-stage-container .card-actions .ui-btn {
-    font-size: 1rem;
-  }
-}
-
 /* — moved from src/components/AuthModal.css — */
 
 .ui-btn--row {
@@ -162,66 +105,6 @@
   background: var(--success);
   color: var(--bg-color);
   border-color: var(--success);
-}
-
-/* — moved from src/components/GameHUD.css — */
-
-.ui-btn--hud-island {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 0;
-  padding: 0 var(--spacing-ms);
-  height: var(--control-lg);
-  border-radius: var(--radius-sm);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  width: 100%;
-  max-width: var(--island-width);
-  min-width: 300px;
-  transition:
-    background var(--transition-spring),
-    transform var(--transition-spring),
-    border-color var(--transition-spring);
-}
-
-.ui-btn--hud-island:hover {
-  transform: scale(1.015) translateY(-1.5px);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-soft);
-  color: var(--accent);
-  background: var(--glass-bg);
-}
-
-.ui-btn--hud-island:active,
-.ui-btn.ui-btn--hud-island:active {
-  transform: scale(0.985) translateY(0.5px);
-  background: var(--accent);
-  box-shadow: none;
-  text-shadow: none;
-  transition: transform var(--transition-instant);
-}
-
-.ui-btn--hud-island:hover .island-font {
-  color: inherit;
-  text-shadow: inherit;
-}
-
-.ui-btn--hud-island:active .island-font {
-  color: var(--accent-contrast);
-  text-shadow: none;
-}
-
-@media (max-width: 1024px) {
-  .ui-btn--hud-island {
-    min-width: 0;
-    width: 100%;
-    max-width: var(--island-width);
-    padding: 0 var(--spacing-sm);
-    height: var(--control-lg);
-    justify-content: space-between; /* Ensure elements inside stretch */
-  }
 }
 
 /* — moved from src/multiplayer/ConquestScreen.css — */
@@ -347,4 +230,31 @@
 
 .ui-btn--ready-cta.is-quiet .conquest-ready-cta-sub {
   display: none;
+}
+
+.card-actions .ui-btn.ui-btn--cta {
+  font-style: italic;
+  font-size: 1.12em;
+}
+
+.maps-bar .ui-btn--hud-island > span {
+  font-family: inherit;
+}
+.maps-bar .ui-btn--hud-island .sr-only {
+  position: absolute;
+}
+.maps-bar .ui-btn--hud-island .score-pill {
+  color: var(--tvrs-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.maps-bar .ui-btn--hud-island .score-increased-flash {
+  color: var(--success);
+}
+
+.maps-bar .ui-btn--tile,
+.maps-bar .ui-btn--tile-train,
+.maps-bar .ui-btn--tile-rules {
+  white-space: nowrap;
+  flex-shrink: 0;
 }

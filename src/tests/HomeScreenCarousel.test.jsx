@@ -1,31 +1,8 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import React, { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import ModeCard from "../components/HomeModeCard";
 import HomeScreenCategoryCarousel from "../components/HomeScreenCategoryCarousel";
-
-const mockModeItem = {
-  key: "countries",
-  titleFr: "Pays\ndu Monde",
-  titleEn: "Countries\nof the World",
-  descFr: "Localisez les 236 pays et territoires de la planète.",
-  descEn: "Locate all 236 countries and territories across the globe.",
-  badgeFr: "236",
-  badgeEn: "236",
-  icon: <span data-testid="mock-icon">GlobeIcon</span>,
-};
-
-const mockConquestItem = {
-  key: "conquest",
-  titleFr: "Conquête\n1v1",
-  titleEn: "Conquest\n1v1",
-  descFr: "Affrontez un adversaire en direct sur le globe.",
-  descEn: "Compete live against an opponent on the globe.",
-  badgeFr: "1V1",
-  badgeEn: "1V1",
-  icon: <span data-testid="mock-conquest-icon">ChessIcon</span>,
-};
 
 describe("HomeScreenCategoryCarousel & ModeCard", () => {
   it("DeckArrow is a real button with accessible label and calls handler", () => {
@@ -76,138 +53,106 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(blurSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("DeckDots exposes aria-labels and counter text '01 / 06'", () => {
+  it("opens a named index, jumps to a mode and returns focus on selection or Escape", () => {
+    const setHomeMode = vi.fn();
     render(
       <HomeScreenCategoryCarousel
+        lang="fr"
+        homeMode="countries"
+        onStartGame={vi.fn()}
+        setHomeMode={setHomeMode}
+        onOpenConquest={vi.fn()}
+      />
+    );
+    const trigger = screen.getByRole("button", { name: "Pays du Monde" });
+    const index = document.getElementById(trigger.getAttribute("aria-controls"));
+    expect(index.hidden).toBe(true);
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(index.querySelectorAll("button")).toHaveLength(6);
+    expect(index.querySelector("[aria-current=true]").title).toBe("Pays du Monde");
+    fireEvent.click(screen.getByRole("button", { name: "Conquête 1v1" }));
+    expect(setHomeMode).toHaveBeenCalledWith("conquest");
+    expect(index.hidden).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+    fireEvent.click(trigger);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(index.hidden).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+    fireEvent.click(trigger);
+    fireEvent.pointerDown(document.body);
+    expect(index.hidden).toBe(true);
+  });
+
+  it("keeps all three solo actions and the mode description available", () => {
+    const onStartGame = vi.fn();
+    const onOpenTraining = vi.fn();
+    render(
+      <HomeScreenCategoryCarousel
+        lang="fr"
         homeMode="countries"
         setHomeMode={vi.fn()}
-        lang="fr"
-        onStartGame={vi.fn()}
+        onStartGame={onStartGame}
+        onOpenTraining={onOpenTraining}
       />
     );
-
-    const dots = screen.getAllByRole("button", {
-      name: /Pays|Capitales|Départements|États|Reliefs/i,
-    });
-    expect(dots.length).toBeGreaterThanOrEqual(5);
-
-    const counter = document.querySelector(".deck-counter");
-    expect(counter).toBeTruthy();
-    expect(counter.textContent).toMatch(/\d{2}\s*\/\s*\d{2}/);
+    const actions = screen.getByRole("navigation", { name: "Pays du Monde" });
+    expect(document.getElementById(actions.getAttribute("aria-describedby")).textContent).toContain(
+      "pays"
+    );
+    fireEvent.click(screen.getByText("Jouer"));
+    expect(onStartGame).toHaveBeenCalledWith("countries");
+    fireEvent.click(screen.getByText("Entraîner"));
+    expect(onOpenTraining).toHaveBeenCalledWith("countries");
+    fireEvent.click(screen.getByText("Apprendre"));
+    expect(onStartGame).toHaveBeenCalledWith("learn", "countries");
   });
 
-  it("ModeCard renders card-desc with desktop-reveal class and visible secondary button labels", () => {
-    const t = (k) => {
-      const map = {
-        play: "Jouer",
-        training_card_label: "Entraînement ciblé",
-        card_train_short: "Entraîner",
-        mode_learn: "Apprendre",
-        card_learn_short: "Apprendre",
-      };
-      return map[k] || k;
-    };
-
+  it("exposes only the duel and its rules for Conquest", () => {
+    const onOpenConquest = vi.fn();
+    const onOpenConquestRules = vi.fn();
     render(
-      <ModeCard
-        modeItem={mockModeItem}
-        idx={0}
-        activeIndex={0}
-        totalModes={5}
-        animatingDirection={null}
-        wasDraggingRef={{ current: false }}
+      <HomeScreenCategoryCarousel
+        homeMode="conquest"
         lang="fr"
-        t={t}
-        onStartGame={vi.fn()}
-        onOpenConquest={vi.fn()}
-        onOpenConquestRules={vi.fn()}
-        onOpenTraining={vi.fn()}
-        onSelectSideCard={vi.fn()}
+        setHomeMode={vi.fn()}
+        onOpenConquest={onOpenConquest}
+        onOpenConquestRules={onOpenConquestRules}
       />
     );
-
-    const desc = document.getElementById("card-desc-countries");
-    expect(desc).toBeTruthy();
-    expect(desc.className).toContain("card-desc");
-    expect(desc.className).toContain("desktop-reveal");
-    expect(desc.className).not.toContain("sr-only");
-
-    const trainLabel = screen.getByText("Entraîner");
-    expect(trainLabel.className).toContain("card-btn-label");
-    expect(trainLabel.className).toContain("desktop-reveal");
-
-    const learnLabel = screen.getByText("Apprendre");
-    expect(learnLabel.className).toContain("card-btn-label");
-    expect(learnLabel.className).toContain("desktop-reveal");
-
-    expect(document.querySelector(".card-pixel-ornaments")).toBeNull();
-    expect(document.querySelector(".card-plate-number").textContent).toBe("Planche 01");
-    expect(document.querySelector(".card-plate-count").textContent).toContain("236");
+    fireEvent.click(screen.getByText("Jouer"));
+    expect(onOpenConquest).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByText("Règles"));
+    expect(onOpenConquestRules).toHaveBeenCalledOnce();
+    expect(screen.queryByText("Entraîner")).toBeNull();
+    expect(screen.queryByText("Apprendre")).toBeNull();
   });
 
-  it("ModeCard in conquest mode renders rules button with desktop-reveal label", () => {
-    const t = (k) => {
-      const map = {
-        play: "Jouer",
-        mode_rules: "Règles",
-        card_rules_short: "Règles",
-      };
-      return map[k] || k;
-    };
-
-    render(
-      <ModeCard
-        modeItem={mockConquestItem}
-        idx={0}
-        activeIndex={0}
-        totalModes={5}
-        animatingDirection={null}
-        wasDraggingRef={{ current: false }}
-        lang="fr"
-        t={t}
-        onStartGame={vi.fn()}
-        onOpenConquest={vi.fn()}
-        onOpenConquestRules={vi.fn()}
-        onOpenTraining={vi.fn()}
-        onSelectSideCard={vi.fn()}
-      />
-    );
-
-    const rulesLabel = screen.getByText("Règles");
-    expect(rulesLabel.className).toContain("card-btn-label");
-    expect(rulesLabel.className).toContain("desktop-reveal");
-  });
-
-  it("navigates forward with ArrowRight / next button and backward with ArrowLeft / prev button", () => {
-    const CarouselContainer = () => {
+  it("responds immediately to repeated arrows, wraps and keeps only one mode mounted", () => {
+    function Home() {
       const [mode, setMode] = useState("countries");
       return (
         <HomeScreenCategoryCarousel
           homeMode={mode}
-          setHomeMode={setMode}
           lang="fr"
+          setHomeMode={setMode}
           onStartGame={vi.fn()}
         />
       );
-    };
-
-    vi.useFakeTimers();
-    render(<CarouselContainer />);
-
-    // ArrowRight advances to next mode (capitals)
+    }
+    render(<Home />);
+    const next = screen.getByRole("button", { name: "Suivant" });
+    const active = () => document.querySelector(".is-top-card").dataset.mode;
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    const topCardNext = document.querySelector(".ui-card--mode-deck.is-top-card");
-    expect(topCardNext.getAttribute("data-mode")).toBe("capitals");
-
-    // The carousel ignores input while its 200 ms change animation runs
-    act(() => {
-      vi.advanceTimersByTime(250);
-    });
-
-    // ArrowLeft goes back to previous mode (countries)
+    expect(active()).toBe("capitals");
     fireEvent.keyDown(window, { key: "ArrowLeft" });
-    const topCardPrev = document.querySelector(".ui-card--mode-deck.is-top-card");
-    expect(topCardPrev.getAttribute("data-mode")).toBe("countries");
-    vi.useRealTimers();
+    expect(active()).toBe("countries");
+    fireEvent.click(screen.getByRole("button", { name: "Précédent" }));
+    expect(active()).toBe("rivers_mountains");
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(active()).toBe("capitals");
+    expect(document.querySelectorAll(".ui-card--mode-deck")).toHaveLength(1);
+    expect(screen.getAllByText("Jouer")).toHaveLength(1);
   });
 });

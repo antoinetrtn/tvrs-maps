@@ -1,9 +1,6 @@
 import "./HomeScreenCategoryCarousel.css";
-import "./HomeScreenCarouselMotion.css";
-import "./HomeScreenDesktop.css";
 
-import { ChevronLeft, ChevronRight } from "pixelarticons/react";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { useTranslation } from "../config/i18n";
 import { departmentsDataMap } from "../data/departmentsData";
@@ -14,34 +11,24 @@ import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { triggerSelectionHaptic } from "../utils/haptics";
 import { getGameModesMetadata } from "./homeHeroText";
 import ModeCard from "./HomeModeCard";
-import { HOME_CONQUEST_KEY } from "./homeModes";
 import { ModeIllustration } from "./ModeIllustration";
 import IconButton from "./ui/IconButton";
+import { BarAction, MenuBar } from "./ui/Navigation";
 import Pressable from "./ui/Pressable";
 import useCarouselDrag from "./useCarouselDrag";
 
-const MODE_ICONS = {
-  [HOME_CONQUEST_KEY]: <ModeIllustration modeKey={HOME_CONQUEST_KEY} />,
-  countries: <ModeIllustration modeKey="countries" />,
-  capitals: <ModeIllustration modeKey="capitals" />,
-  departments: <ModeIllustration modeKey="departments" />,
-  us_states: <ModeIllustration modeKey="us_states" />,
-  rivers_mountains: <ModeIllustration modeKey="rivers_mountains" />,
-};
+const DESKTOP_MEDIA = "(min-width: 769px)";
+const MODE_SCROLL_DISTANCE = 72;
 
-const buildCarouselItems = (metadata) =>
-  metadata.map((item) => ({
-    ...item,
-    icon: MODE_ICONS[item.key] || null,
-  }));
-
-const DeckArrow = ({ side, onClick, label, icon }) => (
+const DeckArrow = ({ side, onClick, label, icon, disabled, detail }) => (
   <div className={`deck-click-zone ${side}`}>
     <IconButton
       size="sm"
       variant="ghost"
       label={label}
+      aria-description={detail}
       look="deck-arrow"
+      disabled={disabled}
       onClick={(e) => {
         if (e.detail > 0) {
           e.currentTarget.blur();
@@ -54,37 +41,87 @@ const DeckArrow = ({ side, onClick, label, icon }) => (
   </div>
 );
 
-const DeckDots = ({ items, activeIndex, lang, onDotClick }) => {
-  const currentNum = String(activeIndex + 1).padStart(2, "0");
-  const totalNum = String(items.length).padStart(2, "0");
+const titleOf = (item, lang) => (lang === "fr" ? item.titleFr : item.titleEn).replaceAll("\n", " ");
+
+function ModeIndex({
+  items,
+  activeIndex,
+  lang,
+  onSelect,
+  wasDraggingRef,
+  viewportRef,
+  onPointerDown,
+}) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+  const id = useId();
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (e) => {
+      if (!viewportRef.current?.contains(e.target)) setOpen(false);
+    };
+    const escape = (e) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", dismiss, true);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss, true);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open, viewportRef]);
 
   return (
-    <div className="deck-dots-row">
-      {items.map((item, idx) => {
-        const itemTitle = lang === "fr" ? item.titleFr : item.titleEn;
-        return (
-          <Pressable
-            type="button"
-            key={item.key}
-            className={`deck-dot ${idx === activeIndex ? "active" : ""}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDotClick(idx);
-            }}
-            title={itemTitle}
-            aria-label={itemTitle}
-            aria-current={idx === activeIndex ? "true" : undefined}
-          >
-            {String(idx + 1).padStart(2, "0")}
-          </Pressable>
-        );
-      })}
-      <span className="deck-counter" aria-hidden="true">
-        {currentNum} / {totalNum}
-      </span>
+    <div className="deck-stage" ref={viewportRef}>
+      <h2 className="card-title tvrs-title">
+        <BarAction
+          ref={trigger}
+          className="mode-toggle"
+          onPointerDown={onPointerDown}
+          aria-controls={id}
+          aria-expanded={open}
+          onClick={() => {
+            if (!wasDraggingRef.current) setOpen(!open);
+          }}
+        >
+          <span aria-live="polite">{titleOf(items[activeIndex], lang)}</span>
+          <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true">
+            <path d="M1 8 7 2l6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </BarAction>
+      </h2>
+      <div className="deck-dots-row" id={id} hidden={!open}>
+        {items.map((item, index) => {
+          const title = titleOf(item, lang);
+          return (
+            <Pressable
+              key={item.key}
+              className={`deck-dot ${index === activeIndex ? "active" : ""}`}
+              aria-current={index === activeIndex ? "true" : undefined}
+              aria-label={title}
+              title={title}
+              onClick={() => {
+                onSelect(index);
+                close();
+              }}
+            >
+              <span className="tvrs-meta">{String(index + 1).padStart(2, "0")}</span>
+              {title}
+              <ModeIllustration modeKey={item.key} />
+            </Pressable>
+          );
+        })}
+      </div>
     </div>
   );
-};
+}
 
 function useGameModesList(onOpenConquest, homeMode) {
   const gameModesCarousel = useMemo(() => {
@@ -96,7 +133,7 @@ function useGameModesList(onOpenConquest, homeMode) {
       riversMountainsCount: Object.keys(riversMountainsDataMap).length,
       includeConquest: Boolean(onOpenConquest),
     });
-    return buildCarouselItems(metadata);
+    return metadata;
   }, [onOpenConquest]);
 
   const activeIndex = useMemo(() => {
@@ -107,7 +144,7 @@ function useGameModesList(onOpenConquest, homeMode) {
   return { gameModesCarousel, activeIndex, totalModes: gameModesCarousel.length };
 }
 
-// Haptic tick each time the active card changes after mount (not on first render).
+// Haptic tick each time the active mode changes after mount (not on first render).
 function useCardChangeHaptic(activeIndex) {
   const prevRef = useRef(activeIndex);
   useEffect(() => {
@@ -120,7 +157,13 @@ function useCardChangeHaptic(activeIndex) {
 function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (exiting || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (
+        exiting ||
+        document.querySelector(".sheet-panel.open") ||
+        e.target.tagName === "INPUT" ||
+        e.target.tagName === "TEXTAREA"
+      )
+        return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         goToNext();
@@ -134,73 +177,88 @@ function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
   }, [goToNext, goToPrev, exiting]);
 }
 
-function useCarouselNavigation({
-  activeIndex,
-  totalModes,
-  gameModesCarousel,
-  setHomeMode,
-  exiting,
-}) {
-  const [animatingDirection, setAnimatingDirection] = useState(null);
-  const isAnimatingRef = useRef(false);
-  const animTimerRef = useRef(null);
+function useModeWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion) {
+  const navigation = useRef({ goToNext, goToPrev });
+  useEffect(() => {
+    navigation.current = { goToNext, goToPrev };
+  }, [goToNext, goToPrev]);
 
-  useEffect(() => () => clearTimeout(animTimerRef.current), []);
+  useEffect(() => {
+    const deck = deckRef.current;
+    if (!deck || exiting) return undefined;
+    const desktop = window.matchMedia?.(DESKTOP_MEDIA);
+    let lastWheel = -Infinity;
+    let lastStep = -Infinity;
+    let lastDelta = 0;
+    let distance = 0;
+    let stepped = false;
+    let settleTimer;
+    let frame;
+    let progress = 0;
 
-  const triggerAnimatedChange = useCallback(
-    (direction, targetIdxOverride = null) => {
-      if (isAnimatingRef.current || exiting) return;
-      isAnimatingRef.current = true;
-      setAnimatingDirection(direction);
+    const paintProgress = () => {
+      frame = undefined;
+      deck.style.setProperty("--wallet-scroll", String(progress));
+    };
 
-      let nextIdx = (activeIndex - 1 + totalModes) % totalModes;
-      if (targetIdxOverride !== null) {
-        nextIdx = targetIdxOverride;
-      } else if (direction === "leftSwipe") {
-        nextIdx = (activeIndex + 1) % totalModes;
+    const showProgress = (value) => {
+      if (reducedMotion) return;
+      progress = value;
+      frame ??= window.requestAnimationFrame(paintProgress);
+    };
+
+    const settle = () => {
+      distance = 0;
+      showProgress(0);
+    };
+
+    const onWheel = (event) => {
+      if (
+        event.target.closest(".deck-dots-row") ||
+        !desktop?.matches ||
+        event.ctrlKey ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+      ) {
+        return;
       }
-      setHomeMode(gameModesCarousel[nextIdx].key);
+      event.preventDefault();
+      const unit = [1, 16, deck.clientHeight][event.deltaMode] ?? 1;
+      const delta = event.deltaY * unit;
+      const magnitude = Math.abs(delta);
+      const time = event.timeStamp;
+      const reversed = Math.sign(delta) !== Math.sign(lastDelta);
+      const freshImpulse =
+        time - lastStep >= 95 && magnitude >= 24 && magnitude >= Math.abs(lastDelta) * 2.5;
+      if (reversed || time - lastWheel > 90 || freshImpulse) {
+        distance = 0;
+        stepped = false;
+      }
+      lastWheel = time;
+      lastDelta = delta;
+      if (stepped) return;
 
-      animTimerRef.current = setTimeout(() => {
-        setAnimatingDirection(null);
-        isAnimatingRef.current = false;
-      }, 200);
-    },
-    [totalModes, activeIndex, gameModesCarousel, setHomeMode, exiting]
-  );
+      window.clearTimeout(settleTimer);
+      distance += magnitude;
+      if (event.deltaMode === 0 && distance < MODE_SCROLL_DISTANCE) {
+        showProgress((distance / MODE_SCROLL_DISTANCE) * Math.sign(delta));
+        settleTimer = window.setTimeout(settle, 120);
+        return;
+      }
+      showProgress(0);
+      stepped = true;
+      lastStep = time;
+      if (delta > 0) navigation.current.goToNext();
+      else navigation.current.goToPrev();
+    };
 
-  const goToNext = useCallback(() => {
-    triggerAnimatedChange("leftSwipe");
-  }, [triggerAnimatedChange]);
-
-  const goToPrev = useCallback(() => {
-    triggerAnimatedChange("rightSwipe");
-  }, [triggerAnimatedChange]);
-
-  const onSelectIndex = useCallback(
-    (nextIdx) => {
-      setHomeMode(gameModesCarousel[nextIdx].key);
-    },
-    [gameModesCarousel, setHomeMode]
-  );
-
-  const handleSelectSideCard = useCallback(
-    (stackPos) => {
-      const targetIdx = (activeIndex + stackPos) % totalModes;
-      const direction = stackPos <= totalModes / 2 ? "leftSwipe" : "rightSwipe";
-      triggerAnimatedChange(direction, targetIdx);
-    },
-    [activeIndex, totalModes, triggerAnimatedChange]
-  );
-
-  return {
-    animatingDirection,
-    triggerAnimatedChange,
-    goToNext,
-    goToPrev,
-    onSelectIndex,
-    handleSelectSideCard,
-  };
+    deck.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      deck.removeEventListener("wheel", onWheel);
+      window.clearTimeout(settleTimer);
+      window.cancelAnimationFrame(frame);
+      deck.style.removeProperty("--wallet-scroll");
+    };
+  }, [deckRef, exiting, reducedMotion]);
 }
 
 const HomeScreenCategoryCarousel = ({
@@ -218,81 +276,65 @@ const HomeScreenCategoryCarousel = ({
 
   const { gameModesCarousel, activeIndex, totalModes } = useGameModesList(onOpenConquest, homeMode);
 
-  const {
-    animatingDirection,
-    triggerAnimatedChange,
-    goToNext,
-    goToPrev,
-    onSelectIndex,
-    handleSelectSideCard,
-  } = useCarouselNavigation({
+  const select = useCallback(
+    (index) => {
+      if (!exiting) setHomeMode(gameModesCarousel[(index + totalModes) % totalModes].key);
+    },
+    [exiting, setHomeMode, gameModesCarousel, totalModes]
+  );
+  const goToNext = useCallback(() => select(activeIndex + 1), [select, activeIndex]);
+  const goToPrev = useCallback(() => select(activeIndex - 1), [select, activeIndex]);
+  const { stageRef, wasDraggingRef, handlePointerDown } = useCarouselDrag({
     activeIndex,
     totalModes,
-    gameModesCarousel,
-    setHomeMode,
-    exiting,
-  });
-
-  const { stageRef, isDragging, wasDraggingRef, handlePointerDown } = useCarouselDrag({
-    activeIndex,
-    totalModes,
-    onSelectIndex,
+    onSelectIndex: select,
     reducedMotion,
     exiting,
   });
-
+  const deckRef = useRef(null);
+  useModeWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion);
   useCarouselKeyboardNav(goToNext, goToPrev, exiting);
   useCardChangeHaptic(activeIndex);
+  const nextMode = gameModesCarousel[(activeIndex + 1) % totalModes];
 
   return (
-    <div
-      className={`cards-deck-wrapper ${isDragging ? "is-user-dragging" : ""} ${reducedMotion ? "is-reduced-motion" : ""}`}
-    >
-      <DeckArrow
-        side="left"
-        onClick={goToPrev}
-        label={t("previous")}
-        icon={<ChevronLeft width={20} height={20} />}
-      />
-
-      <div className="deck-stage" ref={stageRef} onPointerDown={handlePointerDown}>
-        {gameModesCarousel.map((modeItem, idx) => (
-          <ModeCard
-            key={modeItem.key}
-            modeItem={modeItem}
-            idx={idx}
-            activeIndex={activeIndex}
-            totalModes={totalModes}
-            animatingDirection={animatingDirection}
-            wasDraggingRef={wasDraggingRef}
-            lang={lang}
-            t={t}
-            onStartGame={onStartGame}
-            onOpenConquest={onOpenConquest}
-            onOpenConquestRules={onOpenConquestRules}
-            onOpenTraining={onOpenTraining}
-            onSelectSideCard={handleSelectSideCard}
-            reducedMotion={reducedMotion}
-          />
-        ))}
-      </div>
-
-      <DeckArrow
-        side="right"
-        onClick={goToNext}
-        label={t("next")}
-        icon={<ChevronRight width={20} height={20} />}
-      />
-
-      <DeckDots
-        items={gameModesCarousel}
-        activeIndex={activeIndex}
+    <div className="cards-deck-wrapper" ref={deckRef}>
+      <ModeCard
+        modeItem={gameModesCarousel[activeIndex]}
         lang={lang}
-        onDotClick={(idx) => {
-          const direction = idx > activeIndex ? "leftSwipe" : "rightSwipe";
-          triggerAnimatedChange(direction, idx);
-        }}
-      />
+        t={t}
+        onStartGame={onStartGame}
+        onOpenConquest={onOpenConquest}
+        onOpenConquestRules={onOpenConquestRules}
+        onOpenTraining={onOpenTraining}
+      >
+        <MenuBar className="mode-picker" aria-label={t("game_modes")}>
+          <DeckArrow
+            side="left"
+            label={t("previous")}
+            onClick={goToPrev}
+            disabled={exiting}
+            icon="←"
+          />
+          <ModeIndex
+            items={gameModesCarousel}
+            activeIndex={activeIndex}
+            lang={lang}
+            onSelect={select}
+            wasDraggingRef={wasDraggingRef}
+            viewportRef={stageRef}
+            onPointerDown={handlePointerDown}
+          />
+          <DeckArrow
+            side="right"
+            label={t("next")}
+            onClick={goToNext}
+            disabled={exiting}
+            detail={titleOf(nextMode, lang)}
+            icon="→"
+          />
+        </MenuBar>
+      </ModeCard>
     </div>
   );
 };

@@ -85,7 +85,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await expect(inputField).toHaveValue("France");
 
     // Return Home via logo
-    const homeLogo = page.locator(".hud-logo-clickable, .hud-top-left .ui-icon-btn--hud").first();
+    const homeLogo = page.locator(".hud-logo-clickable").first();
     await homeLogo.click();
 
     await expect(page.locator(".ui-card--mode-deck.is-top-card")).toBeVisible();
@@ -96,6 +96,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await page.setViewportSize({ width: 375, height: 812 });
 
     // Select Departments card via dots
+    await page.locator(".mode-toggle").click();
     const dots = page.locator(".deck-dots-row .deck-dot");
     await dots.nth(3).click();
     await page.waitForTimeout(200);
@@ -119,7 +120,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await expect(inputField).toHaveValue("");
 
     // Return Home via mobile Home button
-    const homeBtn = page.locator(".hud-top-left .ui-icon-btn--hud").first();
+    const homeBtn = page.locator(".hud-top-left .hud-logo-clickable").first();
     await homeBtn.click();
 
     await expect(page.locator(".ui-card--mode-deck.is-top-card")).toBeVisible();
@@ -132,6 +133,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await page.setViewportSize({ width: 667, height: 375 });
 
     // Select US States card via dots
+    await page.locator(".mode-toggle").click();
     const dots = page.locator(".deck-dots-row .deck-dot");
     await dots.nth(4).click();
     await page.waitForTimeout(200);

@@ -6,17 +6,3 @@
   width: 72px;
   height: auto;
 }
-.hud-logo-clickable {
-  transition: transform var(--dur-slow) var(--steps-snap);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hud-logo-clickable:hover {
-  transform: scale(1.15);
-}
-
-.hud-logo-clickable:active {
-  transform: scale(0.95);
-}
