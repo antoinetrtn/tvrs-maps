@@ -34,3 +34,22 @@
   color: var(--accent);
   box-shadow: none;
 }
+
+.maps-bar .ui-icon-btn--deck-arrow.ui-icon-btn,
+.maps-bar.bottom-hud-islands > button.ui-icon-btn {
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  text-decoration: none;
+}
+.deck-click-zone.left > button,
+.maps-bar .prev-btn {
+  justify-content: start;
+}
+.deck-click-zone.right > button,
+.maps-bar .next-btn {
+  justify-content: end;
+}
+
+.maps-bar .ui-icon-btn--dock-segment {
+  white-space: nowrap;
+  align-self: stretch;
+}

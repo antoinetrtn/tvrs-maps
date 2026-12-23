@@ -128,7 +128,7 @@ const HomeScreen = ({
             <IconButton
               key={key}
               variant="ghost"
-              look={`dock-${look}`}
+              look={["dock-segment", `dock-${look}`]}
               label={t(key)}
               title={null}
               data-tooltip={t(key)}

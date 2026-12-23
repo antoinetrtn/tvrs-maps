@@ -262,3 +262,30 @@
     animation: none;
   }
 }
+
+.card-actions .ui-btn.ui-btn--cta {
+  font-style: italic;
+  font-size: 1.12em;
+}
+
+.maps-bar .ui-btn--hud-island > span {
+  font-family: inherit;
+}
+.maps-bar .ui-btn--hud-island .sr-only {
+  position: absolute;
+}
+.maps-bar .ui-btn--hud-island .score-pill {
+  color: var(--tvrs-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.maps-bar .ui-btn--hud-island .score-increased-flash {
+  color: var(--success);
+}
+
+.maps-bar .ui-btn--tile,
+.maps-bar .ui-btn--tile-train,
+.maps-bar .ui-btn--tile-rules {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

@@ -1,7 +1,3 @@
-.cards-deck-wrapper {
-  background: var(--tvrs-paper);
-  user-select: none;
-}
 .maps-bar.mode-picker {
   grid-template-columns: var(--tvrs-target) minmax(0, 1fr) var(--tvrs-target);
   padding-top: clamp(4px, 1dvh, 14px);
