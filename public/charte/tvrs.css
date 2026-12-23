@@ -1,5 +1,6 @@
 /* Source commune dans tvrs.fr. Diffusion et usages dans AGENTS.md. */
 :root {
+  color-scheme: light;
   --tvrs-print-ink: #101010;
   --tvrs-ink: var(--tvrs-print-ink);
   --tvrs-brand: #0803de;
@@ -90,17 +91,20 @@
   }
 }
 
-/* Le mode concerne les commandes et le papier. Les illustrations gardent leurs encres. */
-:root:not([data-tvrs-theme="light"]) {
-  color-scheme: dark;
-  --tvrs-paper: var(--tvrs-print-ink);
-  --tvrs-ink: var(--tvrs-stock);
-  --tvrs-blue: #a3acff;
-  --tvrs-reverse: var(--tvrs-print-ink);
-  --tvrs-shade: rgb(0 0 0 / 65%);
-}
 .tvrs-signature { display: block; object-fit: contain }
-:root:not([data-tvrs-theme="light"]) .tvrs-signature { content: url("./tvrs-orchidee.svg#nuit") }
-/* F14 est un dessin noir sur fond transparent. */
-.tvrs-cercle { display:block; object-fit:contain; width:auto }
-:root:not([data-tvrs-theme="light"]) .tvrs-cercle { filter:invert(1) }
+.tvrs-cercle { display: block; object-fit: contain; width: auto }
+
+/* Seuls le papier, les commandes et les signatures suivent le système. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --tvrs-paper: var(--tvrs-print-ink);
+    --tvrs-ink: var(--tvrs-stock);
+    --tvrs-blue: #a3acff;
+    --tvrs-reverse: var(--tvrs-print-ink);
+    --tvrs-shade: rgb(0 0 0 / 65%);
+  }
+  .tvrs-signature { content: url("./tvrs-orchidee.svg#nuit") }
+  /* F14 est un dessin noir sur fond transparent. */
+  .tvrs-cercle { filter: invert(1) }
+}
