@@ -100,7 +100,10 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(document.getElementById(actions.getAttribute("aria-describedby")).textContent).toContain(
       "pays"
     );
-    fireEvent.click(screen.getByText("Jouer"));
+    const play = screen.getByRole("button", { name: "Jouer" });
+    expect(play.classList.contains("tvrs-inverse")).toBe(true);
+    expect(play.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    fireEvent.click(play);
     expect(onStartGame).toHaveBeenCalledWith("countries");
     fireEvent.click(screen.getByText("Entraîner"));
     expect(onOpenTraining).toHaveBeenCalledWith("countries");
@@ -120,7 +123,10 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
         onOpenConquestRules={onOpenConquestRules}
       />
     );
-    fireEvent.click(screen.getByText("Jouer"));
+    const play = screen.getByRole("button", { name: "Jouer" });
+    expect(play.classList.contains("tvrs-inverse")).toBe(true);
+    expect(play.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    fireEvent.click(play);
     expect(onOpenConquest).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByText("Règles"));
     expect(onOpenConquestRules).toHaveBeenCalledOnce();

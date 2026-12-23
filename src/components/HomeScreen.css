@@ -44,6 +44,11 @@
     font-size: 1rem;
   }
 }
+@media (max-width: 360px) {
+  .home-bottom-right {
+    font-size: 0.875rem;
+  }
+}
 .sheet-panel:not(.profile-panel) .panel-body {
   gap: var(--spacing-xl);
 }

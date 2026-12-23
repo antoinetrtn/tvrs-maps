@@ -20,7 +20,7 @@ import useCarouselDrag from "./useCarouselDrag";
 const DESKTOP_MEDIA = "(min-width: 769px)";
 const MODE_SCROLL_DISTANCE = 72;
 
-const DeckArrow = ({ side, onClick, label, icon, disabled, detail }) => (
+const DeckArrow = ({ side, onClick, label, disabled, detail }) => (
   <div className={`deck-click-zone ${side}`}>
     <IconButton
       size="sm"
@@ -36,7 +36,14 @@ const DeckArrow = ({ side, onClick, label, icon, disabled, detail }) => (
         onClick();
       }}
     >
-      {icon}
+      <svg width="32" height="18" viewBox="0 0 32 18" aria-hidden="true">
+        <path
+          d={side === "left" ? "M31 9H1m8-8L1 9l8 8" : "M1 9h30m-8-8 8 8-8 8"}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+      </svg>
     </IconButton>
   </div>
 );
@@ -91,8 +98,9 @@ function ModeIndex({
             if (!wasDraggingRef.current) setOpen(!open);
           }}
         >
+          <ModeIllustration modeKey={items[activeIndex].key} />
           <span aria-live="polite">{titleOf(items[activeIndex], lang)}</span>
-          <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true">
+          <svg className="mode-chevron" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true">
             <path d="M1 8 7 2l6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
         </BarAction>
@@ -309,13 +317,7 @@ const HomeScreenCategoryCarousel = ({
         onOpenTraining={onOpenTraining}
       >
         <MenuBar className="mode-picker" aria-label={t("game_modes")}>
-          <DeckArrow
-            side="left"
-            label={t("previous")}
-            onClick={goToPrev}
-            disabled={exiting}
-            icon="←"
-          />
+          <DeckArrow side="left" label={t("previous")} onClick={goToPrev} disabled={exiting} />
           <ModeIndex
             items={gameModesCarousel}
             activeIndex={activeIndex}
@@ -331,7 +333,6 @@ const HomeScreenCategoryCarousel = ({
             onClick={goToNext}
             disabled={exiting}
             detail={titleOf(nextMode, lang)}
-            icon="→"
           />
         </MenuBar>
       </ModeCard>

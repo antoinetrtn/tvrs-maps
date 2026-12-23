@@ -10,6 +10,7 @@ import Logo from "./Logo";
 import ModeShutter from "./ModeShutter";
 import IconButton from "./ui/IconButton";
 import { MenuBar, Navbar } from "./ui/Navigation";
+import NavigationIcon from "./ui/NavigationIcon";
 
 const ConquestRulesSheet = React.lazy(() => import("../multiplayer/ConquestRulesSheet.jsx"));
 const LeaderboardScreen = React.lazy(() => import("./LeaderboardScreen"));
@@ -109,7 +110,7 @@ const HomeScreen = ({
           />
         </div>
 
-        <MenuBar className="home-bottom-right" aria-label={t("home")}>
+        <MenuBar illustrated className="home-bottom-right" aria-label={t("home")}>
           {[
             ["podium", "leaderboard", setLeaderboardOpen],
             ["profile", "profile", setProfileOpen],
@@ -124,6 +125,7 @@ const HomeScreen = ({
               data-tooltip={t(key)}
               onClick={() => open(true)}
             >
+              <NavigationIcon name={look} />
               <span className="home-dock-label">{t(key)}</span>
             </IconButton>
           ))}
