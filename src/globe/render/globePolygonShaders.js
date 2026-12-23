@@ -15,7 +15,7 @@ import {
 } from "./paintedTerrain";
 import { polygonGlitchUniforms } from "./polygonGlitchShader";
 
-// Painted France goes in right before the found-land reveal mask (globeShaders.js).
+// Terrain detail goes in right before the found-land reveal mask (globeShaders.js).
 const PAINTED_ANCHOR = "      // Found land (solo tone or Conquête";
 
 /** WebGPU: per-material ignition values read through materialReference (holder or globals). */

@@ -10,7 +10,6 @@ const DOT = {
 };
 
 async function clickModeDot(page, mode) {
-  await page.locator(".mode-toggle").click();
   const button = page.locator(".deck-dots-row button").filter({ hasText: DOT[mode] }).first();
   await button.click();
 }
@@ -31,8 +30,7 @@ async function waitForMode(page, mode, timeout = 8_000) {
 }
 
 async function startProgressLog(page, ms = 1500) {
-  // Start at the actual selection. Opening the menu can take longer than
-  // the entire measurement window on a software-rendered browser.
+  // Start at the actual selection.
   await page.evaluate((duration) => {
     const row = document.querySelector(".deck-dots-row");
     row.addEventListener(

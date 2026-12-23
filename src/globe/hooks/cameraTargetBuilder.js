@@ -58,7 +58,12 @@ export const getHomeCardPointOfView = ({ mode, learnSubMode, viewport, isPanelOp
     // The deck obscures the bottom of the canvas. Fit the region inside the
     // remaining stage, accounting for the narrower lens at close range.
     const bounds = getActiveModeConfig(mode, learnSubMode).bounds;
-    const base = frameBoundsAltitude(bounds, viewport.width / viewport.height, 0.68);
+    const compact = viewport.width <= BREAKPOINTS.mobile || viewport.height <= 500;
+    const base = frameBoundsAltitude(
+      bounds,
+      viewport.width / viewport.height,
+      compact ? 0.51 : 0.68
+    );
     let altitude = base;
     for (let i = 0; i < 5; i++) {
       const fov = computeEffectiveCameraFov(altitude);
@@ -66,12 +71,17 @@ export const getHomeCardPointOfView = ({ mode, learnSubMode, viewport, isPanelOp
         (base * Math.tan((CAMERA_FOV_DEG * Math.PI) / 360)) / Math.tan((fov * Math.PI) / 360);
       altitude = (altitude + fit) / 2;
     }
-    return { ...customPOV, altitude: clampGlobeAltitude(altitude) };
+    // The title and footer now frame a centred stage, even in landscape.
+    return {
+      ...customPOV,
+      lat: (bounds.latMin + bounds.latMax) / 2,
+      altitude: clampGlobeAltitude(altitude),
+    };
   }
   if (viewport.width >= BREAKPOINTS.mobile) return getHomeDesktopPov(viewport);
   const aspect = viewport.width / viewport.height;
   const altitude = clampGlobeAltitude(Math.hypot(1, 2.35 / aspect) - 1);
-  return { lat: 18, lng: 20, altitude: Math.max(2.6, altitude) };
+  return { lat: 18, lng: 20, altitude: Math.max(3.35, altitude) };
 };
 
 /** Interruptible fly: stop on the current pose (no snap), then tween to target. */

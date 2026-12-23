@@ -23,9 +23,9 @@ describe("Button looks", () => {
   });
 
   it("adds known looks and ignores unknown ones", () => {
-    const { getByRole } = render(<Button look={["tile", "nope"]}>x</Button>);
+    const { getByRole } = render(<Button look={["cta", "nope"]}>x</Button>);
     const cls = getByRole("button").className;
-    expect(cls).toContain("ui-btn--tile");
+    expect(cls).toContain("ui-btn--cta");
     expect(cls).not.toContain("nope");
   });
 });

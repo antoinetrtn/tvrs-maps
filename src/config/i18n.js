@@ -27,9 +27,6 @@ export const translations = {
     game_modes: "Modes de jeu",
     mode_learn: "Apprendre",
     mode_rules: "Règles",
-    card_train_short: "Entraîner",
-    card_rules_short: "Règles",
-    card_learn_short: "Apprendre",
     // Home Screen Controls
     minus_one_minute: "-1 minute",
     plus_one_minute: "+1 minute",
@@ -249,9 +246,6 @@ export const translations = {
     game_modes: "Game modes",
     mode_learn: "Learn",
     mode_rules: "Rules",
-    card_train_short: "Train",
-    card_rules_short: "Rules",
-    card_learn_short: "Learn",
     // Home Screen Controls
     minus_one_minute: "-1 minute",
     plus_one_minute: "+1 minute",

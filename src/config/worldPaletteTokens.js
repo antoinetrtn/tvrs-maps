@@ -35,14 +35,12 @@ const day = {
   dust: "#0803de",
   veil: "#4b44cf",
   star: "#0803de",
-  flare: "#0803de",
 };
 const night = {
   ground: "#0c091b",
   dust: "#6761ff",
   veil: "#d14886",
   star: "#f8f7ef",
-  flare: "#ffcb68",
 };
 export const SKY = {
   day,

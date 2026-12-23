@@ -22,7 +22,7 @@ const SIZES = new Set(["sm", "md", "lg"]);
  *
  * All states (hover, pressed, focus-visible, disabled, loading) live in Button.css and are
  * shared by every variant; screens only add layout deltas through `className`.
- * - `look`: one or several named skins from LOOKS (ButtonLooks.css), e.g. look={["tile", "tile-train"]}.
+ * - `look`: one or several named skins from LOOKS (ButtonLooks.css), e.g. look="cta".
  */
 const Button = React.forwardRef(function Button(
   {
