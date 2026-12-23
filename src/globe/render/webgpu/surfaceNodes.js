@@ -397,7 +397,9 @@ let oceanTimeNode = null;
 /** blackoutOceanOutputNode: minimalist monochrome 5x5 pixel-art wavelet / ASCII ocean */
 export function blackoutOceanOutputNode(
   rimColor = new THREE.Color(0.85, 0.88, 0.92),
-  rimStrength = 0.07
+  rimStrength = 0.07,
+  oceanTint = new THREE.Vector3(),
+  horizonTint = new THREE.Vector3()
 ) {
   const uTimeNode = (oceanTimeNode ||= mirrorUniform(polygonGlitchUniforms.uTime));
   return Fn(() => {
@@ -475,6 +477,7 @@ export function blackoutOceanOutputNode(
     const limb = pow(clamp(float(1.0).sub(viewIncidence), 0.0, 1.0), 2.2);
     const limbBit = step(bayer.add(0.12), limb.mul(0.52)).mul(0.09);
 
+    const seaTint = mix(vec3(oceanTint), vec3(horizonTint), limb);
     const rimColorVec = vec3(rimColor.r, rimColor.g, rimColor.b);
     const pixelAlpha = wavePixel.mul(float(rimStrength).mul(0.34).add(0.145)).add(limbBit);
     const waveRgb = mix(vec3(0.78, 0.82, 0.86), rimColorVec, 0.45).mul(pixelAlpha);
@@ -494,6 +497,6 @@ export function blackoutOceanOutputNode(
       specialDither.mul(float(rimStrength).mul(0.28).add(0.07))
     );
 
-    return displayOutput(litDisplayColor().add(waveRgb).add(graticuleRgb));
+    return displayOutput(litDisplayColor().add(waveRgb).add(graticuleRgb).add(seaTint));
   })();
 }
