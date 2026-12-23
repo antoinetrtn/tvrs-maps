@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { getThemeColors } from "../config/designSystem";
-import { DAYLIGHT } from "../config/globePalette";
+import { DAYLIGHT, NIGHT } from "../config/globePalette";
 import { useGlobeEnvironment } from "../globe/hooks/useGlobeEnvironment";
 import { useGlobeMaterial } from "../globe/hooks/useGlobeMaterial";
 
@@ -22,38 +22,32 @@ it("switches the sea and atmosphere with the system without recoloring countries
     preference.matches = dark;
     act(() => preference.dispatchEvent(new Event("change")));
   };
-  const shaderTints = () => {
+  const checkEnvironment = (palette) => {
     const shader = {
       uniforms: {},
       vertexShader: "",
       fragmentShader: "#include <dithering_fragment>",
     };
     result.current.material.onBeforeCompile(shader);
-    if (result.current.colors === base) {
-      expect(result.current.material.defines.TVRS_DAYLIGHT).toBeUndefined();
-      expect(shader.uniforms.uOceanRelief).toBeUndefined();
-    } else {
-      expect(result.current.material.defines.TVRS_DAYLIGHT).toBe(1);
-      expect(shader.uniforms.uReliefMix.value).toBe(0.65);
-      expect(shader.uniforms.uOceanRelief.value.isDataTexture).toBe(true);
-    }
-    return [
-      shader.uniforms.uOceanTint.value.toArray(),
-      shader.uniforms.uHorizonTint.value.toArray(),
-    ];
+    expect(result.current.colors.mapBorder).toBe(base.mapBorder);
+    expect(result.current.colors.glowColorHex).toBe(palette.glowColorHex);
+    expect(result.current.material.defines.TVRS_OCEAN_RELIEF).toBe(1);
+    expect(shader.uniforms.uReliefMix.value).toBeGreaterThan(0);
+    expect(shader.uniforms.uReliefMix.value).toBe(palette.oceanRelief);
+    expect(shader.uniforms.uOceanTint.value.toArray()).toEqual(palette.oceanTint);
+    expect(shader.uniforms.uHorizonTint.value.toArray()).toEqual(palette.horizonTint);
+    return shader.uniforms.uOceanRelief.value;
   };
 
   expect(matchMedia).toHaveBeenCalledWith("(prefers-color-scheme: dark)");
-  expect(result.current.colors.mapBorder).toBe(base.mapBorder);
-  expect(result.current.colors.glowColorHex).toBe(DAYLIGHT.glowColorHex);
-  expect(shaderTints()).toEqual([DAYLIGHT.oceanTint, DAYLIGHT.horizonTint]);
+  const relief = checkEnvironment(DAYLIGHT);
+  expect(relief.isDataTexture).toBe(true);
   switchTheme(true);
-  expect(result.current.colors).toBe(base);
-  expect(shaderTints()).toEqual([
-    [0, 0, 0],
-    [0, 0, 0],
-  ]);
+  expect(checkEnvironment(NIGHT)).toBe(relief);
+  const [red, green, blue] = NIGHT.oceanTint;
+  expect(blue).toBeGreaterThan(Math.max(red, green));
+  expect(blue).toBeLessThan(DAYLIGHT.oceanTint[2]);
   switchTheme(false);
-  expect(shaderTints()).toEqual([DAYLIGHT.oceanTint, DAYLIGHT.horizonTint]);
+  expect(checkEnvironment(DAYLIGHT)).toBe(relief);
   unmount();
 });
