@@ -61,8 +61,9 @@ describe("deselect fade settles to the unfound blackout look", () => {
     expect(glitchNodeSrc).toMatch(/const biomeShown = max\(showcase, regional\);/);
     expect(glitchNodeSrc).toMatch(/const selLand = mix\(restColor, selNight, restBlackout\);/);
     expect(glitchNodeSrc).toContain(
-      'applyPaintedTerrain(mix(revealed, vec3(...graphiteRgb("land")), restBlackout)'
+      'const rest = mix(revealed, vec3(...graphiteRgb("land")), restBlackout)'
     );
+    expect(glitchNodeSrc).toContain("applyPaintedTerrain(rest, selUv, capMask)");
     // Parity: no abrupt cut of outline on transition start, halo included in pixelOn
     expect(glitchNodeSrc).not.toMatch(/edgeOn = .*sub\(transitionActive\)/);
     expect(glitchNodeSrc).toMatch(
