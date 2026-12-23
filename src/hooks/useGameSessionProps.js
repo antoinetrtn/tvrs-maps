@@ -148,7 +148,7 @@ export function useGameSessionProps({
       departmentsData,
       usStatesData,
       foundList,
-      selectedCountry,
+      selectedCountry: currentScreen === "home" ? null : selectedCountry,
       shouldAutoRotate: false,
       onCountrySelect: handleCountrySelect,
       viewport,

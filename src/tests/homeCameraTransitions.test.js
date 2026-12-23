@@ -317,3 +317,33 @@ describe("home card camera fly duration and interruption", () => {
     expect(globeEl.current.pointOfView()).toEqual(mid);
   });
 });
+
+describe("mobile keyboard during a regional game", () => {
+  it("keeps the first department's altitude on open and close, even during the approach", () => {
+    const globeEl = createMockGlobe();
+    const props = {
+      globeEl,
+      mode: "departments",
+      selectedCountry: "75",
+      gameDataMap: { 75: { lat: 48.86, lng: 2.35 } },
+      isHomeScreen: false,
+      perfProfile: { isMobile: true },
+    };
+    const { result, rerender } = renderHook(
+      (open) =>
+        useGlobeCamera({
+          ...props,
+          viewport: { width: 390, height: open ? 480 : 844, sceneHeight: 844 },
+          isKeyboardMode: open,
+        }),
+      { initialProps: false }
+    );
+    const first = globeEl.current.pointOfView();
+    rerender(true);
+    expect(globeEl.current.pointOfView().altitude).toBeCloseTo(first.altitude);
+    expect(result.current.globePanelShift).toMatchObject({ y: -182, zoom: 1.1 });
+    rerender(false);
+    expect(globeEl.current.pointOfView()).toEqual(first);
+    expect(result.current.globePanelShift).toMatchObject({ y: 0, zoom: 1 });
+  });
+});
