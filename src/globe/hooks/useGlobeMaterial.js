@@ -163,21 +163,22 @@ export function useGlobeMaterial({ UI_COLORS = getThemeColors() } = {}) {
         relief,
         reliefMix,
       });
-    } else {
-      if (relief) mat.defines.TVRS_DAYLIGHT = 1;
-      mat.onBeforeCompile = (shader) => {
-        shader.uniforms.uRimColor = { value: rimColor };
-        shader.uniforms.uRimStrength = { value: rimStrength };
-        shader.uniforms.uOceanTint = { value: oceanTint };
-        shader.uniforms.uHorizonTint = { value: horizonTint };
-        if (relief) {
-          shader.uniforms.uOceanRelief = { value: relief };
-          shader.uniforms.uReliefMix = { value: reliefMix };
-        }
-        mat.userData.shader = shader;
-        applyBlackoutOceanShader(shader);
-      };
+      return mat;
     }
+
+    if (relief) mat.defines.TVRS_DAYLIGHT = 1;
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uRimColor = { value: rimColor };
+      shader.uniforms.uRimStrength = { value: rimStrength };
+      shader.uniforms.uOceanTint = { value: oceanTint };
+      shader.uniforms.uHorizonTint = { value: horizonTint };
+      if (relief) {
+        shader.uniforms.uOceanRelief = { value: relief };
+        shader.uniforms.uReliefMix = { value: reliefMix };
+      }
+      mat.userData.shader = shader;
+      applyBlackoutOceanShader(shader);
+    };
     return mat;
   }, [UI_COLORS]);
 
