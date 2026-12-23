@@ -113,3 +113,13 @@ export const DAYLIGHT = Object.freeze({
   glowPower: 1.35,
   glowCoef: 0.34,
 });
+
+// Keep the same depth map at night. Give its bright shelf colours less
+// weight so the deeper blue also reads on the sunlit side of the globe.
+export const NIGHT = Object.freeze({
+  ...DAYLIGHT,
+  oceanTint: [5 / 255, 4 / 255, 104 / 255],
+  horizonTint: [105 / 255, 122 / 255, 245 / 255],
+  oceanRelief: 0.44,
+  glowCoef: 0.24,
+});
