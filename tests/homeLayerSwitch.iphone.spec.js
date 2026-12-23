@@ -9,6 +9,7 @@ const DOT = {
 };
 
 async function clickModeDot(page, mode) {
+  await page.locator(".mode-toggle").click();
   const buttons = page.locator(".deck-dots-row button");
   const n = await buttons.count();
   const re = DOT[mode];

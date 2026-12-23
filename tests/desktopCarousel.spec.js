@@ -1,95 +1,71 @@
 import { expect, test } from "./helpers/fixtures.js";
 
-test("desktop wallet slides by wheel and Next; mobile pagination stays below", async ({
+test("the mode bar supports direct selection, swipes, wheel and keyboard", async ({
   guestPage: page,
   isMobile,
 }) => {
-  const stage = page.locator(".deck-stage");
-  const dots = page.locator(".deck-dots-row");
+  const title = page.locator(".mode-toggle");
+  const index = page.locator(".deck-dots-row");
   const previous = page.locator(".deck-click-zone.left button");
   const next = page.locator(".deck-click-zone.right button");
-  const card = page.locator(".ui-card--mode-deck.is-top-card");
-
-  await expect(stage).toBeVisible();
-  await expect(card).toHaveAttribute("data-mode", "countries");
-  await expect(previous).toBeHidden();
-
+  const mode = page.locator(".ui-card--mode-deck");
+  await expect(mode).toHaveCount(1);
+  await expect(mode).toHaveAttribute("data-mode", "countries");
+  await expect(index).toBeHidden();
+  await expect(next).toHaveAccessibleDescription("Capitales du Monde");
+  if (!isMobile) await page.setViewportSize({ width: 769, height: 700 });
+  for (const control of [previous, title, next]) {
+    const box = await control.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.y + box.height).toBeLessThan(page.viewportSize().height);
+  }
   if (isMobile) {
-    await expect(next).toBeHidden();
-    expect((await dots.boundingBox()).y).toBeGreaterThanOrEqual(
-      (await stage.boundingBox()).y + (await stage.boundingBox()).height
-    );
+    const { x, y, width, height } = await title.boundingBox();
+    await page.mouse.move(x + width * 0.8, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width * 0.2, y + height / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect(index).toBeHidden();
+    await expect(mode).toHaveAttribute("data-mode", "capitals");
+    await previous.click();
   } else {
-    await page.setViewportSize({ width: 769, height: 700 });
-    await expect(next.getByText("Capitales du Monde")).toBeVisible();
-    await expect(next).toHaveAccessibleDescription("Capitales du Monde");
-    const [stageBox, nextBox] = await Promise.all([stage.boundingBox(), next.boundingBox()]);
-    expect(nextBox.y).toBeGreaterThanOrEqual(stageBox.y + stageBox.height + 16);
-    expect(nextBox.y + nextBox.height).toBeLessThan(700);
-
-    const tabs = stage.locator(".wallet-card-label:visible");
-    await expect(tabs).toHaveCount(2);
-    const rects = await tabs.evaluateAll((elements) =>
-      elements.map((element) => element.getBoundingClientRect().top)
-    );
-    expect(new Set(rects).size).toBe(2);
-
-    await stage.hover();
+    await title.hover();
     const deck = page.locator(".cards-deck-wrapper");
-    const partialOffset = await stage.evaluate(async (element) => {
+    const progress = await title.evaluate(async (element) => {
       element.dispatchEvent(
         new WheelEvent("wheel", { deltaY: 28, bubbles: true, cancelable: true })
       );
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const front = element.querySelector(".is-top-card");
-      const transition = front
-        .getAnimations()
-        .find((item) => item.transitionProperty === "transform");
-      const target = transition?.effect.getKeyframes().at(-1)?.transform;
-      return {
-        progress: getComputedStyle(element).getPropertyValue("--wallet-scroll"),
-        offset: new DOMMatrixReadOnly(target ?? getComputedStyle(front).transform).m42,
-      };
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      return Number(getComputedStyle(element).getPropertyValue("--wallet-scroll"));
     });
-    expect(Number(partialOffset.progress)).toBeCloseTo(28 / 72);
-    expect(partialOffset.offset).toBeGreaterThan(0);
-    await expect(card).toHaveAttribute("data-mode", "countries");
+    expect(progress).toBeCloseTo(28 / 72);
+    await expect(mode).toHaveAttribute("data-mode", "countries");
     await expect(deck).toHaveCSS("--wallet-scroll", "0");
     await page.mouse.wheel(0, 100);
-    await expect(card).toHaveAttribute("data-mode", "capitals");
+    await expect(mode).toHaveAttribute("data-mode", "capitals");
     await page.mouse.wheel(0, -100);
-    await expect(card).toHaveAttribute("data-mode", "countries");
-    await next.hover();
+    await expect(mode).toHaveAttribute("data-mode", "countries");
     await next.dispatchEvent("wheel", { deltaY: 1, deltaMode: 1, bubbles: true });
-    await expect(card).toHaveAttribute("data-mode", "capitals");
-    await expect(card).toHaveCSS("animation-name", "wallet-card-enter");
+    await expect(mode).toHaveAttribute("data-mode", "capitals");
     await next.evaluate((button) => {
-      for (const deltaY of [-14, -18, -20, -23, -8, -4]) {
+      for (const deltaY of [-14, -18, -20, -23, -8, -4])
         button.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true }));
-      }
-    });
-    await expect(card).toHaveAttribute("data-mode", "countries");
-    await page.keyboard.press("ArrowRight");
-    await expect(card).toHaveAttribute("data-mode", "capitals");
-    await page.keyboard.press("ArrowLeft");
-    await expect(card).toHaveAttribute("data-mode", "countries");
-    await next.click();
-    await expect(card).toHaveAttribute("data-mode", "capitals");
-    await stage.getByRole("button", { name: "Montagnes & Fleuves" }).click();
-    await expect(card).toHaveAttribute("data-mode", "rivers_mountains");
-    await page.keyboard.press("ArrowLeft");
-    await expect(card).toHaveAttribute("data-mode", "capitals");
-
-    await page.setViewportSize({ width: 1024, height: 768 });
-    await page.mouse.move(0, 0);
-    await page.locator(".cards-deck-wrapper").screenshot({
-      path: test.info().outputPath("carousel-capitals.png"),
-      animations: "disabled",
     });
   }
-
-  await page.screenshot({
-    path: test.info().outputPath("carousel.png"),
-    animations: "disabled",
-  });
+  await expect(mode).toHaveAttribute("data-mode", "countries");
+  await page.keyboard.press("ArrowRight");
+  await expect(mode).toHaveAttribute("data-mode", "capitals");
+  await page.keyboard.press("ArrowLeft");
+  await expect(mode).toHaveAttribute("data-mode", "countries");
+  await next.click();
+  await expect(mode).toHaveAttribute("data-mode", "capitals");
+  await title.click();
+  await expect(index).toBeVisible();
+  await index.getByRole("button", { name: "Montagnes & Fleuves" }).click();
+  await expect(index).toBeHidden();
+  await expect(mode).toHaveAttribute("data-mode", "rivers_mountains");
+  await page.keyboard.press("ArrowLeft");
+  await expect(mode).toHaveAttribute("data-mode", "capitals");
+  await page.screenshot({ path: test.info().outputPath("navigation.png"), animations: "disabled" });
 });

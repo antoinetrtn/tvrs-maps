@@ -74,7 +74,7 @@ export default function useCarouselDrag({
 
   const handlePointerDown = useCallback(
     (e) => {
-      if (exiting || e.target.closest("button")) return;
+      if (exiting || e.target.closest("button:not(.mode-toggle)")) return;
       const startX = getEventClientX(e);
       if (!startX) return;
 

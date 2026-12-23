@@ -101,17 +101,6 @@
   opacity: 0.68;
 }
 
-@media (min-width: 769px) {
-  .globe-map-shell.home-layout .globe-content-wrapper {
-    /* Shift globe into the right pane between the home card and screen edge */
-    --globe-layout-x: clamp(140px, 17vw, 380px);
-  }
-
-  .globe-map-shell.game-layout .globe-content-wrapper {
-    --globe-layout-x: 0px;
-  }
-}
-
 /* Monochrome CRT screen: static scanlines + curved-glass vignette. One
    composited layer above the canvas (no canvas filter, no animation, so it
    is cheap and already reduced-motion safe). The accent halo itself lives in
@@ -147,17 +136,12 @@
   );
 }
 
-/* Home on mobile: the action bar owns the bottom edge, so the credit sits
-   top-right under the status bar / notch instead. */
-@media (max-width: 768px) {
-  .globe-map-shell.home-layout .globe-imagery-credit {
-    top: calc(var(--spacing-xs) + env(safe-area-inset-top, 0px));
-    right: var(--spacing-sm);
-    bottom: auto;
-    left: auto;
-  }
+.globe-map-shell.home-layout .globe-imagery-credit {
+  top: calc(clamp(52px, 8dvh, 80px) + var(--safe-top) + var(--spacing-xs));
+  right: var(--tvrs-margin);
+  bottom: auto;
+  left: auto;
 }
-
 .globe-imagery-credit:hover,
 .globe-imagery-credit:focus-visible {
   opacity: 1;
