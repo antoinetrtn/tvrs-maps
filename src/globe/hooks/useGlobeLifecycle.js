@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 
+import { syncDial } from "../render/globeDial";
 import { cullPolygonsBeyondHorizon, getPolygonCullRevision } from "../render/horizonCulling";
 import { swapLineMaterialsForWebGPU } from "../render/webgpu/lineMaterialSwap";
 
@@ -39,7 +40,7 @@ const CULL_REFRESH_MS = 250;
  * render/horizonCulling.js). Hooked on scene.onBeforeRender so it runs for
  * every frame the globe actually draws, whatever triggered it.
  */
-function useGlobeHorizonCulling(globeEl) {
+function useGlobeHorizonCulling(globeEl, dialRef) {
   useEffect(() => {
     let scene = null;
     let previous = null;
@@ -59,6 +60,7 @@ function useGlobeHorizonCulling(globeEl) {
         // WebGPU flag: polygon stroke LineBasicMaterial → LineBasicNodeMaterial,
         // every frame so a new stroke never reaches the GPU with the GLSL material.
         if (renderer?.isWebGPURenderer) swapLineMaterialsForWebGPU(sc);
+        syncDial(dialRef?.current, camera, radius);
         const p = camera.position;
         const now = performance.now();
         const rev = getPolygonCullRevision();
@@ -89,12 +91,12 @@ function useGlobeHorizonCulling(globeEl) {
       if (waitId != null) clearTimeout(waitId);
       if (scene) scene.onBeforeRender = previous || (() => {});
     };
-  }, [globeEl]);
+  }, [globeEl, dialRef]);
 }
 
 /** Pause globe.gl's render loop while the tab is hidden (and horizon-cull). */
-export function useGlobeVisibilityPause(globeEl) {
-  useGlobeHorizonCulling(globeEl);
+export function useGlobeVisibilityPause(globeEl, dialRef) {
+  useGlobeHorizonCulling(globeEl, dialRef);
   useEffect(() => {
     const handleVisibility = () => {
       const globe = globeEl.current;

@@ -247,12 +247,14 @@ describe("WebGPU effect ports", () => {
     );
     expect(selectedUnfoundEl.innerHTML).not.toContain("minimized-found-pill");
     expect(selectedUnfoundEl.innerHTML).toContain("globe-label-flag prominent");
+    expect(selectedUnfoundEl.querySelector(".globe-cross")).not.toBeNull();
 
     const foundEl = createGlobeLabelElement(
       { country: "France", capital: "Paris", iso2: "fr", isSelected: true, isFound: true },
       baseCtx
     );
     expect(foundEl.innerHTML).toContain("minimized-found-pill");
+    expect(foundEl.querySelector(".globe-cross")).toBeNull();
     expect(foundEl.innerHTML).toContain("globe-label-flag compact minimized-found");
     expect(foundEl.textContent.trim().length).toBe("France".length);
   });
