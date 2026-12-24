@@ -32,6 +32,7 @@ import {
   handleSelectedCountryCamera,
 } from "./cameraTargetBuilder";
 import { CAMERA_MS, cameraDuration } from "./cameraTiming";
+import { useHomeDialFrame } from "./useHomeDialFrame";
 
 export { getKeyboardShift };
 
@@ -353,16 +354,28 @@ export function useGlobeCamera(props) {
     isPanelOpen && !isHomeScreen && viewport.width >= BREAKPOINTS.desktop
       ? getDataPanelLayoutWidth(viewport.width)
       : 0;
+  const worldHome = isHomeScreen && !isRegionalMap;
+  const homeFrame = useHomeDialFrame(
+    worldHome,
+    globeWidth,
+    globeHeight,
+    worldHome
+      ? getHomeCardPointOfView({ mode: modeForCamera, learnSubMode, viewport, isPanelOpen })
+          .altitude
+      : 0
+  );
   const globePanelShift = {
     // A small optical zoom keeps the target legible without changing the
     // orbit distance chosen by the player or accumulating zoom on each focus.
-    zoom: isKeyboardMode && !isHomeScreen && selectedCountry && mobile ? 1.1 : 1,
+    zoom:
+      homeFrame?.zoom ?? (isKeyboardMode && !isHomeScreen && selectedCountry && mobile ? 1.1 : 1),
     x: panelLayoutWidth > 0 ? -panelLayoutWidth / 2 : 0,
     y: isHomeScreen
-      ? -Math.round(
+      ? (homeFrame?.y ??
+        -Math.round(
           viewport.height *
             (viewport.width <= BREAKPOINTS.mobile && viewport.height > 500 ? 0.126 : 0.06)
-        )
+        ))
       : getKeyboardShift({
           viewport,
           isKeyboardMode,

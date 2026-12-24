@@ -121,8 +121,10 @@ function renderGlitchLabel(
 
   el.innerHTML = `
     <div class="globe-label-element" style="position: relative; width: 0; height: 0; pointer-events: none;">
-      <!-- Dot -->
-      <div style="
+      ${
+        d.isSelected && !isErrorLabel
+          ? '<span aria-hidden="true" class="globe-cross"></span>'
+          : `<div style="
         position: absolute;
         width: 6px;
         height: 6px;
@@ -132,7 +134,8 @@ function renderGlitchLabel(
         top: -3px;
         box-shadow: 0 0 0 1px color-mix(in srgb, ${labelShadow} 75%, transparent);
         opacity: 1;
-      "></div>
+      "></div>`
+      }
       <!-- Stalk Line (Shortened to 15px) -->
       <div style="
         position: absolute;
@@ -273,8 +276,10 @@ function renderRevealingLabel(el, ctx) {
 
   el.innerHTML = `
     <div class="globe-label-element" style="position: relative; width: 0; height: 0; pointer-events: none;">
-      <!-- Dot -->
-      <div style="
+      ${
+        ctx.d.isSelected && !isFoundMinimized && !ctx.d.isError
+          ? '<span aria-hidden="true" class="globe-cross"></span>'
+          : `<div style="
         position: absolute;
         width: ${dotSize};
         height: ${dotSize};
@@ -284,7 +289,8 @@ function renderRevealingLabel(el, ctx) {
         top: ${dotOffset};
         box-shadow: 0 0 0 1px color-mix(in srgb, ${labelShadow} 75%, transparent);
         opacity: ${isFoundMinimized ? "0.85" : "1"};
-      "></div>
+      "></div>`
+      }
       <!-- Stalk Line -->
       <div style="
         position: absolute;

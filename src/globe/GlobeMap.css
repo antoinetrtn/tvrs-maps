@@ -104,3 +104,87 @@
 .globe-imagery-credit:focus-visible {
   opacity: 1;
 }
+
+/* À vol d’oiseau — fixed to the projection, inside the moving globe frame. */
+.globe-sight {
+  --dial-night: color-mix(in srgb, var(--tvrs-stock) 78%, var(--tvrs-brand));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-raised);
+}
+.globe-dial {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  height: 0;
+  width: auto;
+  aspect-ratio: 1;
+  stroke-width: 1.2;
+}
+.dial-day,
+.dial-night {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial-day {
+    animation: sky-paper var(--dur-sky) ease-in-out infinite alternate;
+  }
+  .dial-night {
+    animation: sky-ink var(--dur-sky) ease-in-out infinite alternate;
+  }
+}
+
+/* One sight on the cover, then only at the active label's lat/lng in play. */
+.globe-cross {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  translate: -50% -50%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.globe-sight .globe-cross {
+  width: clamp(26px, 4.7vmin, 42px);
+  height: clamp(26px, 4.7vmin, 42px);
+  top: 50%;
+  left: 50%;
+}
+.globe-cross::before,
+.globe-cross::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --a: calc(50% - 2.5px);
+  --b: calc(100% - var(--a));
+  background: var(--tvrs-stock);
+  clip-path: polygon(
+    0 var(--a),
+    var(--a) var(--a),
+    var(--a) 0,
+    var(--b) 0,
+    var(--b) var(--a),
+    100% var(--a),
+    100% var(--b),
+    var(--b) var(--b),
+    var(--b) 100%,
+    var(--a) 100%,
+    var(--a) var(--b),
+    0 var(--b)
+  );
+}
+.globe-cross::after {
+  inset: 1px;
+  --a: calc(50% - 1.5px);
+  background: var(--tvrs-orange);
+}
+@media (prefers-color-scheme: dark) {
+  .globe-sight {
+    --dial-night: color-mix(in srgb, var(--tvrs-blue) 70%, var(--tvrs-stock));
+  }
+  .globe-cross::after {
+    background: color-mix(in srgb, var(--tvrs-orange) 88%, var(--tvrs-stock));
+  }
+}
