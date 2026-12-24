@@ -13,6 +13,7 @@ import { DEFAULT_LEARN_SUB_MODE, GLITCH_SELECTION_TRANSITION_MS } from "../confi
 import { useTranslation } from "../config/i18n";
 import { noteGlobeMapRender } from "../dev/switchTrace";
 import { resolveEffectiveMode } from "./effectiveMode";
+import GlobeDial from "./GlobeDial";
 import { useFoundProgramWarmup } from "./hooks/useFoundProgramWarmup";
 import { useGlobeBoats } from "./hooks/useGlobeBoats";
 import { useGlobeCamera } from "./hooks/useGlobeCamera";
@@ -76,6 +77,7 @@ const GlobeMap = (props) => {
 
   const globeEl = useRef();
   const globeContainerRef = useRef(null);
+  const dialRef = useRef(null);
   const globeContentWrapperRef = useRef(null);
   const lastCameraPOVRef = useRef({ lat: 0, lng: 0 });
   const lastZoomRef = useRef(2.5);
@@ -252,7 +254,7 @@ const GlobeMap = (props) => {
   });
 
   useGlobeNativeTouch(globeContainerRef, { handleTouchStart, handleTouchMove, handleTouchEnd });
-  useGlobeVisibilityPause(globeEl);
+  useGlobeVisibilityPause(globeEl, dialRef);
   // Pixel beacons on every micro-territory (lazy layer, world modes only).
   useMicroBeacons(globeEl, {
     foundList,
@@ -520,6 +522,7 @@ const GlobeMap = (props) => {
             ringAltitude={getSelectionEffectAltitude}
             onBackgroundClick={handleBackgroundClick}
           />
+          <GlobeDial dialRef={dialRef} home={isHomeScreen} />
         </div>
       </div>
     </div>
