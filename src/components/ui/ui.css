@@ -382,7 +382,7 @@
 
 /* Let the player read the lives and open the scoreboard during a reward. */
 .achievement-stack[data-in-round="true"] {
-  top: calc(var(--round-offset) + var(--safe-top) + var(--maps-header) + var(--spacing-sm));
+  top: calc(var(--round-offset) + var(--safe-top) + var(--tvrs-height) + var(--spacing-sm));
 }
 @media (min-width: 769px) {
   .achievement-stack[data-in-round="true"] {
@@ -392,7 +392,7 @@
     width: min(360px, 40vw);
   }
   body:has(.top-hud-bar) .ui-toast-viewport {
-    bottom: calc(var(--maps-header) + var(--safe-bottom) + var(--spacing-sm));
+    bottom: calc(var(--tvrs-height) + var(--safe-bottom) + var(--spacing-sm));
   }
 }
 
