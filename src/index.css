@@ -1,6 +1,8 @@
 :root {
   /* TVRS controls the UI. The geographic palettes stay in designSystem.js. */
   --bg-color: var(--tvrs-paper);
+  --flight-paper: #ffdfeb;
+  --flight-mire: #fa3700;
   --black: #0e1116;
   --text-main: var(--tvrs-ink);
   --text-muted: var(--tvrs-muted);

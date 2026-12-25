@@ -9,6 +9,7 @@
   color: var(--tvrs-ink);
   font-family: var(--tvrs-text);
   isolation: isolate;
+  background: var(--flight-paper);
 }
 .flight-heading,
 .flight-footer,
@@ -33,7 +34,7 @@
   justify-self: start;
 }
 .flight-points,
-.flight-options {
+.flight-footer > :last-child {
   justify-self: end;
 }
 .flight-heading .tvrs-title,
@@ -44,6 +45,21 @@
 }
 .flight-heading .tvrs-meta {
   font-size: clamp(12px, 1.1vw, 18px);
+}
+.flight-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.flight-stage canvas {
+  position: absolute;
+  width: min(99cqw, 98cqh);
+  aspect-ratio: 1;
+  color: var(--tvrs-brand);
+  pointer-events: none;
 }
 .flight-drag {
   position: absolute;
@@ -65,19 +81,12 @@
   left: 50%;
   translate: -50% -50%;
   pointer-events: none;
-  color: var(--tvrs-orange);
-  width: clamp(90px, 14vmin, 136px);
+  color: var(--flight-mire);
+  width: clamp(66px, 15cqmin, 130px);
 }
 .flight-sight svg {
   display: block;
   width: 100%;
-}
-.flight-range {
-  stroke: var(--tvrs-stock);
-  transform: scale(var(--proximity, 1));
-}
-.flight-guide {
-  transform: rotate(var(--bearing));
 }
 .flight-hit {
   opacity: 0;
@@ -99,9 +108,6 @@
   padding-bottom: calc(var(--safe-bottom) + var(--spacing-sm));
   border-top: var(--tvrs-rule);
 }
-.flight-options {
-  display: flex;
-}
 .flight-clock {
   position: absolute;
   top: 0;
@@ -117,14 +123,8 @@
   text-decoration: underline;
 }
 .flight-readout {
-  display: grid;
-  gap: 3px;
-}
-.flight-readout .tvrs-meta {
-  font-size: clamp(16px, 2.1vw, 32px);
-}
-.flight-readout small {
-  font-size: clamp(14px, 1.25vw, 22px);
+  font: clamp(13px, 1.4vw, 21px) / 1.25 var(--tvrs-mono);
+  text-wrap: balance;
 }
 .flight-start {
   display: flex;
@@ -139,6 +139,8 @@
   line-height: 1.26;
 }
 .flight-result {
+  position: absolute;
+  max-height: 95cqh;
   margin: auto;
   max-width: min(94%, 600px);
   text-align: center;
@@ -184,22 +186,13 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 4px;
   }
-  .flight-options {
-    flex-direction: column;
-  }
-  .flight-readout small {
-    font-size: 13px;
-    text-wrap: balance;
-  }
 }
 @media (max-height: 500px) {
-  .flight-start,
-  .flight-options {
+  .flight-start {
     flex-direction: row;
   }
 
-  .flight-start h2,
-  .flight-readout small {
+  .flight-start h2 {
     display: none;
   }
   .flight-start p {

@@ -51,7 +51,6 @@ const ConfirmationModal = React.lazy(() => import("./components/ConfirmationModa
 
 function App() {
   const [flight, setFlight] = useState(() => readFlightLink());
-  const [flightGlobe, setFlightGlobe] = useState(null);
   const [currentScreen, setCurrentScreen] = useState(flight ? "flight" : "home");
   const { showHome, homeExiting } = useScreenExit(currentScreen, EXIT_MS);
 
@@ -408,6 +407,14 @@ function App() {
     setHomeMode("flight");
     setCurrentScreen("home");
   }, []);
+  if (currentScreen === "flight") {
+    return (
+      <React.Suspense fallback={null}>
+        <FlightScreen initial={flight} lang={lang} onExit={closeFlight} />
+      </React.Suspense>
+    );
+  }
+
   const panicActive = isPlaying && !isGameOver && timeLeft > 0 && timeLeft <= 30;
 
   return (
@@ -444,25 +451,9 @@ function App() {
       ) : null}
       <GameSessionView
         {...cq.sessionView}
-        globeProps={
-          currentScreen === "flight"
-            ? { ...sessionView.globeProps, cameraMode: "flight", onFlightGlobe: setFlightGlobe }
-            : cq.sessionView.globeProps
-        }
         isMobileViewport={isMobileViewport}
         closePanel={closePanel}
       />
-      {currentScreen === "flight" && (
-        <React.Suspense fallback={null}>
-          <FlightScreen
-            initial={flight}
-            lang={lang}
-            globe={flightGlobe}
-            onExit={closeFlight}
-            ready={geoStatus.status === "ready"}
-          />
-        </React.Suspense>
-      )}
       {cq.screen}
       {confirmState && (
         <React.Suspense fallback={null}>
