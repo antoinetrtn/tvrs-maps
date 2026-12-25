@@ -94,8 +94,12 @@ const HomeScreen = ({
           </div>
           <h1 className="home-hero-title tvrs-title">Maps</h1>
           <p className="home-hero-sub">
-            {hero.title}
-            <span className="sr-only">{hero.sub}</span>
+            {homeMode === "flight"
+              ? lang === "fr"
+                ? "Une minute pour viser les villes."
+                : "One minute to hit the cities."
+              : hero.title}
+            <span className="sr-only">{homeMode === "flight" ? "" : hero.sub}</span>
           </p>
         </Navbar>
         <div className="home-stage-container">

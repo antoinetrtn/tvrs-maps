@@ -73,7 +73,7 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(prev.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(stage.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(prev);
-    expect(setHomeMode).toHaveBeenCalledWith("us_states");
+    expect(setHomeMode).toHaveBeenCalledWith("flight");
   });
 
   it("disables navigation buttons while exiting", () => {
@@ -103,7 +103,8 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
       />
     );
     const buttons = document.querySelectorAll(".deck-dot");
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(7);
+    expect(screen.getByRole("button", { name: "À vol d’oiseau · 60 s" })).toBeTruthy();
     expect(document.querySelector("[aria-current=true]").title).toBe("Pays du Monde");
     fireEvent.click(screen.getByRole("button", { name: "Conquête 1v1" }));
     expect(setHomeMode).toHaveBeenCalledWith("conquest");
@@ -171,7 +172,7 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(active()).toBe("countries");
     fireEvent.click(screen.getByRole("button", { name: "Précédent" }));
-    expect(active()).toBe("us_states");
+    expect(active()).toBe("flight");
     fireEvent.click(next);
     fireEvent.click(next);
     expect(active()).toBe("capitals");

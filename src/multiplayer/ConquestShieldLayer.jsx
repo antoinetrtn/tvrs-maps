@@ -13,8 +13,6 @@ const DEG = Math.PI / 180;
 const MAX_BADGES = 12;
 const DOM_UPDATE_INTERVAL_MS = 250; // DOM update rate ~4 Hz
 
-const getGlobe = () => (typeof window === "undefined" ? null : window.__TVRS_GLOBE_EL__);
-
 const _v = new THREE.Vector3();
 const _cam = [0, 0, 0];
 const _dir = [0, 0, 0];
@@ -78,89 +76,131 @@ function projectCentroid(data, camera, box, rect) {
   return { sx: Math.round(sx), sy: Math.round(sy) };
 }
 
-function buildFallbackBadges(activeShields, players) {
-  return activeShields.map((shield) => {
-    const player = (players || []).find((p) => p.user_id === shield.ownerId);
-    return { ...computeShieldBadge(shield, player), sx: 0, sy: 0 };
-  });
-}
-
-function buildScreenBadges(activeShields, players, camera, box, rect) {
-  const nextBadges = [];
-  for (const shield of activeShields) {
-    const data = countryDataMap[shield.id];
-    if (!data || !Number.isFinite(data.lat) || !Number.isFinite(data.lng)) continue;
-    const screenPos = projectCentroid(data, camera, box, rect);
-    if (!screenPos) continue;
-    const player = (players || []).find((p) => p.user_id === shield.ownerId);
-    nextBadges.push({
-      ...computeShieldBadge(shield, player),
-      sx: screenPos.sx,
-      sy: screenPos.sy,
-    });
+// Use the very same projection and viewport as the opponent cursor. Never
+// read layout here or ask React to reconcile the HUD during a camera pan.
+function projectMarkers(layer, camera, box, rect) {
+  if (!layer) return;
+  camera.position.toArray(_cam);
+  for (const node of layer.children) {
+    const data = countryDataMap[node.dataset.country];
+    const pos = data && projectCentroid(data, camera, box, rect);
+    if (!pos) {
+      if (!node.hidden) node.hidden = true;
+      continue;
+    }
+    if (node.hidden) node.hidden = false;
+    const transform = `translate3d(${pos.sx}px, ${pos.sy}px, 0) translate(-50%, -50%)`;
+    if (node.style.transform !== transform) node.style.transform = transform;
   }
-  return nextBadges;
 }
 
-/**
- * Renders small square pixel badges for active shields projected on the globe.
- * DOM updates are throttled at ~4 Hz and capped at 12 badges.
- */
-const ConquestShieldLayer = ({ conquest }) => {
+function sameBadges(a, b) {
+  return (
+    a.length === b.length &&
+    a.every((prev, i) => {
+      const next = b[i];
+      return (
+        prev.id === next.id &&
+        prev.text === next.text &&
+        prev.color === next.color &&
+        prev.mine === next.mine &&
+        prev.level === next.level &&
+        prev.step === next.step &&
+        prev.isBlinking === next.isBlinking
+      );
+    })
+  );
+}
+
+// Score changes get one short burst in the player's ink, including steals.
+// Ignore the initial event history and cap simultaneous bursts.
+function useCaptures(live, events, players) {
+  const previous = useRef(null);
+  const [bursts, setBursts] = useState([]);
+  useEffect(() => {
+    if (!live) {
+      previous.current = null;
+      setBursts([]);
+      return;
+    }
+    if (!events) return;
+    const seen = previous.current;
+    previous.current = new Set(events.map((e) => e.id));
+    if (!seen) return;
+    const added = events
+      .filter((e) => !seen.has(e.id) && (e.kind === "capture" || e.kind === "steal"))
+      .map((e) => ({
+        id: e.id,
+        country: e.country_id,
+        steal: e.kind === "steal",
+        color: getPaletteEntry(players?.find((p) => p.user_id === e.actor_id)?.color).hex,
+      }));
+    if (added.length) setBursts((prev) => [...prev, ...added].slice(-3));
+  }, [live, events, players]);
+  useEffect(() => {
+    if (!bursts.length) return;
+    const timeout = setTimeout(() => setBursts([]), 1100);
+    return () => clearTimeout(timeout);
+  }, [bursts]);
+  return bursts;
+}
+
+const ConquestShieldLayer = ({ conquest, shieldFrameRef }) => {
   const live = conquest?.match?.status === "live";
   const [badges, setBadges] = useState([]);
-  const stateRef = useRef({ conquest });
-  stateRef.current = { conquest };
-
+  const layer = useRef(null);
+  const bursts = useCaptures(live, conquest?.events, conquest?.players);
+  const { claims, players, userId, clockOffset } = conquest ?? {};
+  useEffect(() => {
+    if (!live || !shieldFrameRef) return;
+    shieldFrameRef.current = (camera, box, rect) =>
+      projectMarkers(layer.current, camera, box, rect);
+    return () => {
+      shieldFrameRef.current = null;
+    };
+  }, [live, shieldFrameRef]);
   useEffect(() => {
     if (!live) {
       setBadges([]);
-      return undefined;
+      return;
     }
-
     const update = () => {
-      const cur = stateRef.current.conquest;
-      if (!cur) return;
-      const now = Date.now();
-      const activeShields = shieldCountdowns(
-        cur.claims,
-        cur.userId,
-        now,
-        cur.clockOffset || 0
-      ).slice(0, MAX_BADGES);
-
-      if (activeShields.length === 0) {
-        setBadges((prev) => (prev.length === 0 ? prev : []));
-        return;
-      }
-
-      const globe = getGlobe();
-      const camera = globe?.camera?.();
-      const canvas = globe?.renderer?.()?.domElement;
-      if (!camera || !canvas) {
-        setBadges(buildFallbackBadges(activeShields, cur.players));
-        return;
-      }
-
-      camera.updateMatrixWorld();
-      _cam[0] = camera.position.x;
-      _cam[1] = camera.position.y;
-      _cam[2] = camera.position.z;
-
-      const box = canvas.getBoundingClientRect();
-      const rect = { width: window.innerWidth, height: window.innerHeight };
-      setBadges(buildScreenBadges(activeShields, cur.players, camera, box, rect));
+      const next = shieldCountdowns(claims, userId, Date.now(), clockOffset || 0)
+        .slice(0, MAX_BADGES)
+        .map((shield) =>
+          computeShieldBadge(
+            shield,
+            players?.find((p) => p.user_id === shield.ownerId)
+          )
+        );
+      setBadges((prev) => (sameBadges(prev, next) ? prev : next));
     };
-
     update();
-    const intervalId = setInterval(update, DOM_UPDATE_INTERVAL_MS);
-    return () => clearInterval(intervalId);
-  }, [live]);
+    const timer = setInterval(update, DOM_UPDATE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [live, claims, players, userId, clockOffset]);
 
-  if (!live || badges.length === 0) return null;
+  if (!live || (!badges.length && !bursts.length)) return null;
 
   return (
-    <div className="cq-shields" aria-hidden="true">
+    <div className="cq-shields" ref={layer} aria-hidden="true">
+      {bursts.map((hit) => (
+        <div
+          className="cq-impact"
+          key={`impact-${hit.id}`}
+          data-country={hit.country}
+          style={{ color: hit.color }}
+        >
+          <svg width="96" height="96" viewBox="-48 -48 96 96" fill="none" stroke="currentColor">
+            <circle r="30" strokeWidth="2" />
+            {hit.steal && <circle r="24" strokeDasharray="3 3" strokeWidth="2" />}
+            <path
+              d="M-46 0h12m68 0h12M0 -46v12m0 68v12M-32 -32l7 7m50 50 7 7M-32 32l7-7m50-50 7-7"
+              strokeWidth="4"
+            />
+          </svg>
+        </div>
+      ))}
       {badges.map((badge) => (
         <div
           key={badge.id}
@@ -168,7 +208,6 @@ const ConquestShieldLayer = ({ conquest }) => {
           style={{
             "--shield-color": badge.color,
             "--shield-step": badge.step,
-            transform: `translate(${badge.sx}px, ${badge.sy}px) translate(-50%, -50%)`,
           }}
           data-step={badge.step}
           data-country={badge.id}
