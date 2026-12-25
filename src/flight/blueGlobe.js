@@ -91,6 +91,7 @@ export function createBlueGlobe(canvas) {
   let dots;
   let step;
   let width = 0;
+  let rim;
   function resize() {
     width = canvas.clientWidth;
     if (!width) return;
@@ -98,7 +99,9 @@ export function createBlueGlobe(canvas) {
     canvas.width = canvas.height = size;
     const scale = size / width;
     ctx.setTransform(scale, 0, 0, scale, size / 2, size / 2);
-    ctx.fillStyle = ctx.strokeStyle = getComputedStyle(canvas).color;
+    const style = getComputedStyle(canvas);
+    ctx.fillStyle = ctx.strokeStyle = style.color;
+    rim = style.getPropertyValue("--maps-clock");
     const next = width < 430 ? 3 : 2;
     if (next !== step) dots = continents(next);
     step = next;
@@ -126,7 +129,9 @@ export function createBlueGlobe(canvas) {
       ctx.arc(u, v, radius, 0, tau);
     }
     ctx.fill();
+    ctx.strokeStyle = rim;
     drawDial(ctx, r);
+    ctx.strokeStyle = ctx.fillStyle;
   }
   return { resize, draw };
 }

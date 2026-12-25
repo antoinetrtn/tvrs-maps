@@ -80,14 +80,14 @@ describe("HomeScreen Action Dock", () => {
     }
   });
 
-  it("aligns brand, title and tagline on the shared header", () => {
+  it("aligns brand, title and match settings on the shared header", () => {
     render(<HomeScreen {...defaultProps} />);
     const header = screen.getByRole("banner");
     expect(header.classList.contains("maps-navbar")).toBe(true);
-    const [brand, title, tagline] = header.children;
+    const [brand, title, rules] = header.children;
     expect(brand.querySelector("a").href).toBe("https://tvrs.fr/");
     expect(brand.querySelector("img").getAttribute("src")).toBe("/charte/tvrs-cercle.png");
     expect(title.textContent).toBe("Maps");
-    expect(tagline.textContent).toContain("15 minutes");
+    expect(rules.textContent).toContain("15:00");
   });
 });

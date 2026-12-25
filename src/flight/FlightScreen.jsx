@@ -10,7 +10,10 @@ import React, {
 } from "react";
 
 import Button from "../components/ui/Button";
+import { MapsBack, MatchClock, Navbar } from "../components/ui/Navigation";
+import NavigationIcon from "../components/ui/NavigationIcon";
 import TextField from "../components/ui/TextField";
+import { printSky } from "../globe/render/printSky";
 import { triggerSelectionHaptic } from "../utils/haptics";
 import { createBlueGlobe } from "./blueGlobe";
 import { createRun, HOLD_MS, RADIUS_KM, START } from "./course";
@@ -117,18 +120,29 @@ function FlightFooter({ view, lang, onSkip, pause }) {
   return (
     <footer className="flight-footer">
       <div className="flight-clock" style={{ "--time": view.timeLeft / 60 }} />
-      <div role="timer" className="tvrs-title" data-urgent={view.timeLeft <= 10}>
+      <MatchClock role="timer" urgent={view.timeLeft <= 10}>
         {view.timeLeft} s
-      </div>
+      </MatchClock>
       <div className="flight-readout" role="status">
         {view.missed ? (fr ? "Hors cible" : "Off target") : last ? `✓ ${last[lang]}` : instruction}
       </div>
       <Button look="flight" variant="ghost" onClick={onSkip}>
-        {fr ? "Passer" : "Skip"} →
+        {fr ? "Passer" : "Skip"} <NavigationIcon name="next" />
       </Button>
     </footer>
   );
 }
+
+// One static print per viewport, independent of the globe's animation loop.
+const NightSky = React.memo(function NightSky({ width, height }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    printSky(ref.current);
+  }, [width, height]);
+  return (
+    <canvas className="flight-sky" ref={ref} width={width} height={height} aria-hidden="true" />
+  );
+});
 
 function useFlightGlobe(run, active, sync) {
   const canvas = useRef(null);
@@ -233,7 +247,7 @@ function useSteering({ run, active, canvas, onExit, move }) {
   };
 }
 
-export default function FlightScreen({ initial, lang, onExit }) {
+export default function FlightScreen({ initial, lang, onExit, viewport }) {
   const fr = lang === "fr";
   const [challenge, setChallenge] = useState(initial);
   const [view, setView] = useState(null);
@@ -241,7 +255,7 @@ export default function FlightScreen({ initial, lang, onExit }) {
   const active = Boolean(view && !view.done);
   const title = fr ? "À vol d’oiseau" : "As the crow flies";
   const count = view?.hits.length ?? 0;
-  const pause = `${(HOLD_MS / 1000).toLocaleString(fr ? "fr-FR" : "en-US")} s`;
+  const pause = `${(HOLD_MS / 1000).toLocaleString(fr ? "fr-FR" : "en-US")}\u00a0s`;
   const sync = useCallback((now) => {
     if (!run.current) return;
     const snapshot = run.current.snapshot(now);
@@ -277,14 +291,12 @@ export default function FlightScreen({ initial, lang, onExit }) {
   };
   return (
     <section className="flight-screen" aria-label={title}>
-      <header className="flight-heading">
-        <Button look="flight" variant="ghost" onClick={onExit}>
-          ← Maps
-        </Button>
-        <h1 className="tvrs-title" aria-live="polite">
+      <Navbar className="flight-heading">
+        <MapsBack label={fr ? "Retour à Maps" : "Back to Maps"} onClick={onExit} />
+        <h1 className="match-target" aria-live="polite">
           {active ? view.target[lang] : title}
         </h1>
-        <div className="flight-points tvrs-meta">
+        <div className="flight-points">
           {active ? (
             <>
               <b>{count}</b>{" "}
@@ -294,9 +306,10 @@ export default function FlightScreen({ initial, lang, onExit }) {
             "60 s"
           )}
         </div>
-      </header>
+      </Navbar>
       <div className="flight-stage">
-        <canvas ref={canvas} aria-hidden="true" />
+        <canvas className="flight-world" ref={canvas} aria-hidden="true" />
+        {viewport && <NightSky width={viewport.width} height={viewport.height} />}
         {active && (
           <div
             className="flight-drag"
@@ -329,8 +342,8 @@ export default function FlightScreen({ initial, lang, onExit }) {
             </h2>
             <p>
               {fr
-                ? `Vise la ville à ${RADIUS_KM} km près. Immobilise le globe ${pause} pour valider.`
-                : `Aim within ${RADIUS_KM} km of the city. Hold the globe still for ${pause} to submit.`}
+                ? `Vise à ${RADIUS_KM}\u00a0km près et reste immobile ${pause}.`
+                : `Aim within ${RADIUS_KM}\u00a0km and hold steady for ${pause}.`}
             </p>
             {challenge.rival != null && (
               <b>
@@ -338,8 +351,13 @@ export default function FlightScreen({ initial, lang, onExit }) {
               </b>
             )}
           </div>
-          <Button look="flight" variant="primary" onClick={() => begin(challenge)}>
-            {fr ? "Démarrer" : "Start"} →
+          <Button
+            look="flight"
+            icon={<NavigationIcon name="play" />}
+            variant="primary"
+            onClick={() => begin(challenge)}
+          >
+            {fr ? "Démarrer" : "Start"}
           </Button>
         </footer>
       )}

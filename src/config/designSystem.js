@@ -14,8 +14,8 @@ import { GLOBE_PALETTE } from "./globePalette.js";
 
 const STYLE_TOKENS = {
   radius: {
-    sm: "0px",
-    md: "0px",
+    sm: "4px",
+    md: "8px",
     lg: "calc(var(--radius-md) + var(--spacing-xs) * 1.5)",
   },
   spacing: {

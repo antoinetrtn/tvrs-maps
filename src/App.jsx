@@ -167,6 +167,7 @@ function App() {
     foundList,
     score,
     isPlaying,
+    setIsPlaying,
     isGameOver,
     showEndScreen,
     setShowEndScreen,
@@ -352,6 +353,7 @@ function App() {
     timeLeft,
     handleHudEnter,
     isPlaying,
+    setIsPlaying,
     isGameOver,
     handleCustomConfirm,
     stopGame,
@@ -419,7 +421,7 @@ function App() {
   if (currentScreen === "flight") {
     return (
       <React.Suspense fallback={null}>
-        <FlightScreen initial={flight} lang={lang} onExit={closeFlight} />
+        <FlightScreen viewport={viewport} initial={flight} lang={lang} onExit={closeFlight} />
       </React.Suspense>
     );
   }
@@ -479,7 +481,11 @@ function App() {
       )}
 
       <ToastViewport />
-      <AchievementStack achievements={achievements} onDismiss={dismissAchievement} />
+      <AchievementStack
+        achievements={achievements}
+        onDismiss={dismissAchievement}
+        roundViewport={cq.sessionView.showHud ? viewport : null}
+      />
       <GeoDataStatus status={geoStatus.status} onRetry={geoStatus.retry} lang={lang} />
       <PerfSwitchOverlay />
       {authMounted && (
