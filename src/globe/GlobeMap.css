@@ -136,7 +136,7 @@
   }
 }
 
-/* One sight on the cover, then only at the active label's lat/lng in play. */
+/* Only mark the active label in play. */
 .globe-cross {
   position: absolute;
   width: 21px;
@@ -145,12 +145,6 @@
   top: 0;
   left: 0;
   pointer-events: none;
-}
-.globe-sight .globe-cross {
-  width: clamp(26px, 4.7vmin, 42px);
-  height: clamp(26px, 4.7vmin, 42px);
-  top: 50%;
-  left: 50%;
 }
 .globe-cross::before,
 .globe-cross::after {

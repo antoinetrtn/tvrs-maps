@@ -56,19 +56,47 @@ function HudHearts({ isHardcoreRun, livesLeft, livesShake, t }) {
 
 const keepAnswerFocus = (event) => event.preventDefault();
 
+function RoundClock({ t, isTimerLow, timeLeft, hideHudPlayStop, isRunning, onBegin, onStop }) {
+  const action = t(isRunning ? "stop" : "start_clock");
+  return (
+    <div className="hud-time">
+      <MatchClock role="timer" aria-label={t("time")} urgent={isTimerLow}>
+        {formatTime(timeLeft)}
+      </MatchClock>
+      {!hideHudPlayStop && (
+        <BarAction
+          className="hud-round-action"
+          data-running={isRunning}
+          aria-label={action}
+          title={action}
+          onClick={isRunning ? onStop : onBegin}
+          onMouseDown={keepAnswerFocus}
+          icon={<NavigationIcon name={isRunning ? "stop" : "play"} />}
+        >
+          <span>{action}</span>
+        </BarAction>
+      )}
+    </div>
+  );
+}
+
 function TopHudBar(p) {
   const isLearn = p.mode === "learn";
   return (
     <Navbar className={`top-hud-bar ${isLearn ? "learn-mode" : ""}`} style={p.topBarStyle}>
       <div className="hud-top-left">
         <MapsBack label={p.t("return_home")} onClick={p.onGoHome} onMouseDown={keepAnswerFocus} />
+        {!isLearn && (
+          <h1 className={p.isMobile ? "sr-only" : "match-target tvrs-title"}>
+            {p.t(`mode_${p.mode}_short`)}
+          </h1>
+        )}
       </div>
-      <div className="hud-top-center">
-        <h1 className="match-target tvrs-title">
-          {isLearn ? p.t("mode_learn") : p.t(`mode_${p.mode}_short`)}
-        </h1>
-        {p.hearts}
-      </div>
+      {isLearn ? (
+        <h1 className="match-target tvrs-title">{p.t("mode_learn")}</h1>
+      ) : (
+        <RoundClock {...p.clock} t={p.t} />
+      )}
       <div className="hud-score">
         {isLearn && p.isMobile && (
           <BarAction
@@ -88,12 +116,15 @@ function TopHudBar(p) {
             onMouseDown={keepAnswerFocus}
             title={p.t("progress_title")}
           >
-            <span className="sr-only">{p.t("progress_title")} </span>
-            <span className={`score-pill ${p.scoreGlow ? "score-increased-flash" : ""}`}>
-              {p.score}
+            <span className="hud-count">
+              <span className="sr-only">{p.t("progress_title")} </span>
+              <span className={`score-pill ${p.scoreGlow ? "score-increased-flash" : ""}`}>
+                {p.score}
+              </span>
+              <span className="hud-total">/{p.totalPossible}</span>
+              <NavigationIcon name="list" />
             </span>
-            <span className="hud-total">/{p.totalPossible}</span>
-            <NavigationIcon name="list" />
+            {p.hearts}
           </BarAction>
         )}
       </div>
@@ -163,11 +194,6 @@ function BottomHudBar(p) {
       )}
 
       <MenuBar footer className="bottom-hud-islands" aria-label={p.t("quiz_answer")}>
-        {p.mode !== "learn" && (
-          <MatchClock role="timer" aria-label={p.t("time")} urgent={p.isTimerLow}>
-            {formatTime(p.timeLeft)}
-          </MatchClock>
-        )}
         <div className="hud-answer">
           <HudNavButton
             direction="prev"
@@ -203,19 +229,6 @@ function BottomHudBar(p) {
             onNavigateFocus={p.nav.onNavigateFocus}
           />
         </div>
-        {p.mode !== "learn" && !p.hideHudPlayStop && (
-          <BarAction
-            className="hud-round-action"
-            data-running={p.isRunning}
-            aria-label={p.t(p.isRunning ? "stop" : "start_clock")}
-            title={p.t(p.isRunning ? "stop" : "start_clock")}
-            onClick={p.isRunning ? p.onStop : p.onBegin}
-            onMouseDown={keepAnswerFocus}
-            icon={<NavigationIcon name={p.isRunning ? "stop" : "play"} />}
-          >
-            <span>{p.t(p.isRunning ? "stop" : "start_clock")}</span>
-          </BarAction>
-        )}
       </MenuBar>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -352,6 +365,14 @@ const GameHUD = ({
         score={score}
         totalPossible={totalPossible}
         hearts={hearts}
+        clock={{
+          timeLeft,
+          isTimerLow,
+          hideHudPlayStop: isGameOver || (!isMobile && hideHudPlayStop),
+          isRunning: isPlaying,
+          onBegin,
+          onStop,
+        }}
         learn={{ show: showLearnPanel, toggle: onToggleLearnPanel }}
         progressPercent={progressPercent}
         topBarStyle={topBarStyle}
@@ -360,12 +381,6 @@ const GameHUD = ({
 
       <BottomHudBar
         hide={hideLearnInput && mode === "learn"}
-        hideHudPlayStop={isGameOver || (!isMobile && hideHudPlayStop)}
-        isRunning={isPlaying}
-        onBegin={onBegin}
-        onStop={onStop}
-        isTimerLow={isTimerLow}
-        timeLeft={timeLeft}
         mode={mode}
         isKeyboardMode={isKeyboardMode}
         viewport={viewport}
