@@ -168,10 +168,6 @@
   width: 22px;
   height: 22px;
 }
-.bottom-hud-islands .hud-answer button.ui-icon-btn {
-  min-width: clamp(52px, 14vw, 64px);
-  min-height: 50px;
-}
 .hud-answer .input-island {
   max-width: none;
   min-height: 50px;
