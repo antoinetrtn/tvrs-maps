@@ -12,7 +12,8 @@ async function inspectPixels(page, screenshot) {
     ctx.drawImage(image, 0, 0);
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const targets = {
-      ocean: [16, 17, 20],
+      // Offshore Atlantic near Brazil after the night tint blends with bathymetry.
+      ocean: [11, 15, 139],
       land: [59, 62, 67],
       border: [146, 150, 155],
       selected: [73, 60, 43],
@@ -61,7 +62,12 @@ test("Graphite renders the selected country", async ({ page, isMobile }, testInf
   if (await panelClose.isVisible()) await panelClose.click();
 
   await page.waitForTimeout(2000);
+  // Only sample the play area. A dark toolbar used to pass the ocean check by itself.
+  const header = await page.locator(".top-hud-bar").boundingBox();
+  const controls = await page.locator(".bottom-hud-islands").boundingBox();
+  const y = Math.ceil(header.y + header.height);
   const screenshot = await page.screenshot({
+    clip: { x: 0, y, width: page.viewportSize().width, height: Math.floor(controls.y) - y },
     path: test.info().outputPath(`graphite-${renderer}.png`),
   });
   await expect.poll(() => activeRenderer(page)).toBe(renderer);
