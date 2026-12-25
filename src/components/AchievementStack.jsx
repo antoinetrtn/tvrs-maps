@@ -32,7 +32,10 @@ const AchievementItem = ({ achievement, index, onDismiss }) => {
  * Ordered stack of achievement toasts. Its height is published as --achievement-stack-h on
  * <html> so the end screen can reserve the space on mobile (no overlap with title or buttons).
  */
-const AchievementStack = ({ achievements, onDismiss }) => {
+const AchievementStack = ({ achievements, onDismiss, roundViewport = null }) => {
+  // Leave the active target clear. Only mounted cards start their dismissal timer.
+  const visible = roundViewport ? achievements.slice(0, 1) : achievements;
+  const offset = roundViewport ? (roundViewport.top ?? 0) : null;
   const ref = useRef(null);
 
   useLayoutEffect(() => {
@@ -51,7 +54,7 @@ const AchievementStack = ({ achievements, onDismiss }) => {
       ro.disconnect();
       root.style.removeProperty("--achievement-stack-h");
     };
-  }, []);
+  }, [offset]);
 
   return (
     <ol
@@ -59,9 +62,11 @@ const AchievementStack = ({ achievements, onDismiss }) => {
       className="achievement-stack"
       role="status"
       aria-live="polite"
-      data-count={achievements.length}
+      data-count={visible.length}
+      data-in-round={Boolean(roundViewport)}
+      style={roundViewport ? { "--round-offset": `${offset}px` } : undefined}
     >
-      {achievements.map((a, i) => (
+      {visible.map((a, i) => (
         <AchievementItem key={a.id} achievement={a} index={i} onDismiss={onDismiss} />
       ))}
     </ol>

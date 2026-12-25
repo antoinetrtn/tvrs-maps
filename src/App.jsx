@@ -481,7 +481,11 @@ function App() {
       )}
 
       <ToastViewport />
-      <AchievementStack achievements={achievements} onDismiss={dismissAchievement} />
+      <AchievementStack
+        achievements={achievements}
+        onDismiss={dismissAchievement}
+        roundViewport={cq.sessionView.showHud ? viewport : null}
+      />
       <GeoDataStatus status={geoStatus.status} onRetry={geoStatus.retry} lang={lang} />
       <PerfSwitchOverlay />
       {authMounted && (
