@@ -7,6 +7,10 @@ Le cadre et les interactions sont communs. Chaque expérience garde son sujet,
 sa signature et ses outils. Étendre un composant dans `antoinetrtn/tvrs.fr`
 avant de créer une variante locale. Ne pas redéfinir les variables `--tvrs-*`.
 
+L’accueil de tvrs.fr est une exception demandée. Garder le pied de page commun
+et le dé en haut à droite, sans bandeau supérieur, index ni encart d’aide.
+Cette exception ne s’applique ni à l’Atelier ni aux autres expériences.
+
 ## Démarrer une expérience
 
 Depuis `tvrs.fr` avec Node 24, lancer `node outils/experience.mjs photo "Photo"`
@@ -106,7 +110,9 @@ sur main ou dev. Vérifier leurs écarts avant de reprendre une modification.
 3. Avec Node 24, lancer `node --test outils/accueil.test.mjs outils/atelier.test.mjs && node outils/publier.mjs`
    dans `tvrs.fr`. Son dossier dist est régénéré. Ne jamais lancer cette
    génération dans Maison.
-4. Vérifier l’accueil, l’index et Logos, puis les pages / et /immersion.html
+4. Vérifier l’accueil, le dé et Logos, puis les pages / et /immersion.html
    de Maison sur écran large et étroit. Tester les plans A/B, la galerie,
    la coupe, le soleil et la visite. Garder les guides hors des dossiers publics.
    Contrôler Maps avec `npm run check` et vérifier son accueil et le jeu avant livraison.
+   Après construction des trois sites, lancer `node outils/cadre.mjs` depuis
+   `tvrs.fr` pour comparer le rendu des composants à celui d’Atelier.

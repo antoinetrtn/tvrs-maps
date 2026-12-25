@@ -362,6 +362,10 @@
   box-sizing: border-box;
 }
 
+.profile-panel .ui-btn--profile-unlock {
+  min-height: var(--tvrs-target);
+}
+
 .profile-blur-text {
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -447,6 +451,22 @@
 .profile-panel .panel-header {
   position: relative;
   z-index: var(--z-panel-menu);
+}
+
+@media (max-width: 480px) {
+  .profile-panel .tab-bar-tab {
+    flex: 1 1 auto;
+    padding-inline: var(--spacing-xs);
+  }
+
+  .profile-panel .tab-bar-tab:first-of-type {
+    flex-shrink: 0;
+  }
+
+  .profile-panel .tab-bar-label {
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 
 form.profile-form {

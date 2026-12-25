@@ -136,6 +136,11 @@
     transition: none;
     animation: none;
   }
+  /* Ne pas laisser les descendants hériter d'une visibilité transitoire
+     quand le panneau rouvert reçoit le focus. */
+  .sheet-panel.tvrs-dialog:not(.open) {
+    display: none;
+  }
 }
 
 /* ──── SCROLLBAR STYLED ──── */
