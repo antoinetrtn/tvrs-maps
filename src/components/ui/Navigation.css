@@ -10,8 +10,7 @@
 .maps-navbar {
   z-index: var(--z-hud-top);
 }
-.maps-bar:where(:not(.tvrs-tools))
-  :is(button.ui-btn, button.ui-icon-btn, button.deck-dot):where(:not([data-tvrs-sticker])) {
+.maps-bar:where(:not(.tvrs-tools)) :is(button.ui-btn, button.ui-icon-btn, button.deck-dot) {
   min-height: var(--tvrs-target);
   min-width: var(--tvrs-target);
   width: auto;
@@ -34,9 +33,7 @@
 }
 @media (hover: hover) {
   .maps-bar:where(:not(.tvrs-tools))
-    :is(button.ui-btn, button.ui-icon-btn, button.deck-dot):where(
-      :not([data-tvrs-sticker])
-    ):hover:not(:disabled) {
+    :is(button.ui-btn, button.ui-icon-btn, button.deck-dot):hover:not(:disabled) {
     background: var(--action-hover, none);
     color: var(--action-hover-ink, var(--tvrs-ink));
     box-shadow: none;
@@ -48,6 +45,14 @@
   height: 1.24em;
   color: var(--tvrs-blue);
   flex-shrink: 0;
+}
+.maps-illustrated button.tvrs-inverse {
+  justify-self: stretch;
+  text-decoration: none;
+  --action-fill: var(--tvrs-blue);
+  --action-hover: var(--tvrs-hover);
+  --action-ink: var(--tvrs-reverse);
+  --action-hover-ink: var(--tvrs-reverse);
 }
 .tvrs-inverse .maps-navigation-icon {
   color: inherit;

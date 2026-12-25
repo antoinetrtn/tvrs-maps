@@ -23,24 +23,37 @@
   font: clamp(14px, 1.35vw, 22px)/1 var(--tvrs-mono);
 }
 .home-rules {
-  gap: var(--spacing-ms);
+  --stat-gap: clamp(6px, 2vw, 16px);
+  gap: var(--stat-gap);
 }
 .home-rules .match-clock {
   font: inherit;
   gap: var(--spacing-xs);
 }
-@media (max-width: 480px) {
+@media (max-width: 360px) {
   .home-rules {
-    gap: var(--spacing-xs);
+    --stat-gap: 6px;
   }
   .home-rules .match-clock svg {
     display: none;
   }
 }
+.home-lives {
+  padding-inline-end: var(--stat-gap);
+  border-inline-end: 1px solid var(--tvrs-line);
+}
 .home-lives svg {
   color: var(--maps-heart);
 }
+.home-bottom-right.tvrs-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .home-stage-container {
+  container: home-stage / inline-size;
+  background: var(--tvrs-paper);
+  padding-inline: var(--tvrs-edge);
+  border-top: var(--tvrs-rule);
   position: relative;
   z-index: var(--z-home-content);
   min-width: 0;
