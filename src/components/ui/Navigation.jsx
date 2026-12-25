@@ -38,7 +38,8 @@ export const BarAction = React.forwardRef(function BarAction(props, ref) {
 export function MapsBack({ label, onClick, onMouseDown }) {
   return (
     <BarAction
-      className="hud-logo-clickable"
+      className="hud-logo-clickable tvrs-arrow"
+      data-turn="-1"
       aria-label={label}
       title={label}
       onClick={onClick}

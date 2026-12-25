@@ -24,6 +24,7 @@
   --tvrs-margin: clamp(14px, 3vw, 60px);
   --tvrs-edge: max(var(--tvrs-margin), env(safe-area-inset-left), env(safe-area-inset-right));
   --tvrs-target: 44px;
+  --tvrs-tick: 90ms;
   --tvrs-height: clamp(55px, 9dvh, 110px);
   --tvrs-gap: clamp(13px, 2vw, 45px);
   --tvrs-inset: clamp(14px, 2.4vw, 28px);
@@ -266,6 +267,63 @@
     min-height: var(--tvrs-target);
     padding-inline: 5px;
   }
+}
+
+/* Retours de l’Atelier. Le cadre et les zones tactiles restent fixes. */
+:is(.tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-tools, .tvrs-panel) :is(a[href], button),
+:is(.tvrs-inverse, .tvrs-arrow) {
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.tvrs-header, .tvrs-footer, .tvrs-panel-head, .tvrs-options) :is(a[href], button):focus-visible {
+  text-decoration-thickness: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.tvrs-header, .tvrs-footer, .tvrs-panel-head, .tvrs-options) :is(a[href], button):not(:disabled):hover {
+    text-decoration-thickness: 2px;
+  }
+}
+:is(.tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-tools, .tvrs-panel)
+  :is(a[href], button):not(:disabled, [aria-disabled=true]):active,
+.tvrs-inverse:not(:disabled, [aria-disabled=true]):active {
+  opacity: 1;
+  outline: 1px solid currentColor;
+  outline-offset: -3px;
+}
+/* Les liens de texte sans marge ont besoin d'un filet extérieur. */
+:is(.tvrs-header, .tvrs-footer, .tvrs-panel-head, .tvrs-options, .tvrs-panel)
+  :is(a[href], button):not(.tvrs-inverse, .tvrs-arrow, .tvrs-tools > button):is(:active, :focus-visible) {
+  outline-offset: 1px;
+}
+.tvrs-arrow { --tvrs-step: 3px }
+.tvrs-arrow[data-turn="-1"] { --tvrs-step: -3px }
+.tvrs-arrow:active > svg { stroke-width: 2.5 }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.tvrs-arrow, .tvrs-inverse, .tvrs-tools > button) > :is(svg, [aria-hidden=true]),
+  :is(.tvrs-toggle, .tvrs-close)::after {
+    transition: translate var(--tvrs-tick) steps(2, end);
+  }
+  :is(.tvrs-arrow, .tvrs-inverse, .tvrs-tools > button):not(:disabled):focus-visible > :is(svg, [aria-hidden=true]) {
+    translate: var(--tvrs-step, 0) var(--tvrs-rise, -2px);
+  }
+  .tvrs-arrow { --tvrs-rise: 0px }
+  a.tvrs-inverse > svg { --tvrs-step: 2px }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.tvrs-arrow, .tvrs-inverse, .tvrs-tools > button):not(:disabled):hover > :is(svg, [aria-hidden=true]) {
+      translate: var(--tvrs-step, 0) var(--tvrs-rise, -2px);
+    }
+    :is(.tvrs-close, .tvrs-toggle):not(:disabled):hover::after { translate: 1px -1px }
+  }
+  :is(.tvrs-arrow, .tvrs-inverse, .tvrs-tools > button):not(:disabled):active > :is(svg, [aria-hidden=true]),
+  :is(.tvrs-close, .tvrs-toggle):not(:disabled):active::after {
+    transition: none;
+    translate: 0 1px;
+  }
+  /* Même ouverture par étapes que les panneaux de Maps, sans retarder la fermeture. */
+  dialog.tvrs-dialog:modal { animation: tvrs-open 120ms steps(3, end) }
+}
+@keyframes tvrs-open {
+  from { clip-path: inset(0 0 66% 0) }
+  to { clip-path: inset(0) }
 }
 
 /* Page de départ pour les nouvelles expériences. */
