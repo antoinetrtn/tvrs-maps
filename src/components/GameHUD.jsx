@@ -12,10 +12,10 @@ import {
   shieldAutofillText,
 } from "../utils/answerField";
 import AnswerSuggestionList from "./AnswerSuggestionList";
-import Logo from "./Logo";
 import { PixelHeart } from "./PixelHeart";
 import IconButton from "./ui/IconButton";
-import { BarAction, MenuBar, Navbar } from "./ui/Navigation";
+import { BarAction, MapsBack, MatchClock, MenuBar, Navbar } from "./ui/Navigation";
+import NavigationIcon from "./ui/NavigationIcon";
 import TextField from "./ui/TextField";
 
 function formatTime(secs) {
@@ -24,7 +24,7 @@ function formatTime(secs) {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-function resolvePlaceholderText({ mode, learnSubMode, requireSelection, t }) {
+function resolvePlaceholderText({ mode, learnSubMode, requireSelection, compact, t }) {
   if (mode === "learn") {
     return t(
       learnSubMode === "rivers_mountains"
@@ -33,6 +33,7 @@ function resolvePlaceholderText({ mode, learnSubMode, requireSelection, t }) {
     );
   }
   if (requireSelection) return t("answer_placeholder_select");
+  if (compact) return t("answer_short");
   if (mode === "rivers_mountains") return t("search_placeholder_rivers_mountains");
   return t("answer_placeholder");
 }
@@ -46,8 +47,9 @@ function HudHearts({ isHardcoreRun, livesLeft, livesShake, t }) {
       role="img"
       aria-label={`${t("hardcore_lives")}: ${livesLeft}/${HARDCORE_LIVES}`}
     >
-      <PixelHeart width={14} height={14} />
-      {livesLeft}
+      {Array.from({ length: HARDCORE_LIVES }, (_, i) => (
+        <PixelHeart key={i} width={16} height={16} data-lost={i >= livesLeft} />
+      ))}
     </span>
   );
 }
@@ -59,37 +61,15 @@ function TopHudBar(p) {
   return (
     <Navbar className={`top-hud-bar ${isLearn ? "learn-mode" : ""}`} style={p.topBarStyle}>
       <div className="hud-top-left">
-        <BarAction
-          className="hud-logo-clickable"
-          aria-label={p.t("return_home")}
-          title={p.t("return_home")}
-          onClick={p.onGoHome}
-          onMouseDown={keepAnswerFocus}
-        >
-          <Logo size="small" />
-        </BarAction>
+        <MapsBack label={p.t("return_home")} onClick={p.onGoHome} onMouseDown={keepAnswerFocus} />
       </div>
       <div className="hud-top-center">
-        {isLearn ? (
-          <span className="tvrs-title">{p.t("mode_learn")}</span>
-        ) : (
-          <BarAction
-            look="hud-island"
-            className="hud-progress"
-            onClick={p.onInfo}
-            onMouseDown={keepAnswerFocus}
-            title={p.t("progress_title")}
-          >
-            <span className="sr-only">{p.t("progress_title")}</span>
-            <span className={`score-pill ${p.scoreGlow ? "score-increased-flash" : ""}`}>
-              {p.score}/{p.totalPossible}
-            </span>
-            <span className={p.isTimerLow ? "timer-low" : ""}>{formatTime(p.timeLeft)}</span>
-            {p.hearts}
-          </BarAction>
-        )}
+        <h1 className="match-target">
+          {isLearn ? p.t("mode_learn") : p.t(`mode_${p.mode}_short`)}
+        </h1>
+        {p.hearts}
       </div>
-      <div className="hud-top-right">
+      <div className="hud-score">
         {isLearn && p.isMobile && (
           <BarAction
             onClick={p.learn.toggle}
@@ -100,12 +80,20 @@ function TopHudBar(p) {
             {p.t("table_short")}
           </BarAction>
         )}
-        {!isLearn && (p.isMobile || !p.hideHudPlayStop) && (
+        {!isLearn && (
           <BarAction
-            onClick={p.isRunning ? p.onStop : () => p.onNavigateFocus("next")}
+            look="hud-island"
+            className="hud-progress"
+            onClick={p.onInfo}
             onMouseDown={keepAnswerFocus}
+            title={p.t("progress_title")}
           >
-            {p.t(p.isRunning ? "stop" : "play")}
+            <span className="sr-only">{p.t("progress_title")} </span>
+            <span className={`score-pill ${p.scoreGlow ? "score-increased-flash" : ""}`}>
+              {p.score}
+            </span>
+            <span className="hud-total">/{p.totalPossible}</span>
+            <NavigationIcon name="list" />
           </BarAction>
         )}
       </div>
@@ -131,7 +119,7 @@ function HudNavButton({ direction, isFocusedCountry, mode, t, onNavigateFocus })
       onClick={() => onNavigateFocus(direction)}
       onMouseDown={(e) => e.preventDefault()}
     >
-      {isNext ? "→" : "←"}
+      <NavigationIcon name={isNext ? "next" : "back"} />
     </IconButton>
   );
 }
@@ -175,39 +163,59 @@ function BottomHudBar(p) {
       )}
 
       <MenuBar className="bottom-hud-islands" aria-label={p.t("quiz_answer")}>
-        <HudNavButton
-          direction="prev"
-          isFocusedCountry={p.nav.isFocusedCountry}
-          mode={p.mode}
-          t={p.t}
-          onNavigateFocus={p.nav.onNavigateFocus}
-        />
-
-        <form
-          autoComplete="off"
-          data-form-type="other"
-          onSubmit={(e) => e.preventDefault()}
-          className={p.input.islandClass}
-        >
-          <TextField
-            variant="bare"
-            ref={p.input.ref}
-            {...ANSWER_INPUT_PROPS}
-            {...p.combobox.inputProps}
-            id="q-resp-field"
-            placeholder={shieldAutofillText(p.placeholderText)}
-            className="input-field"
-            aria-label={shieldAutofillText(p.t("quiz_answer"))}
+        {p.mode !== "learn" && (
+          <MatchClock role="timer" aria-label={p.t("time")} urgent={p.isTimerLow}>
+            {formatTime(p.timeLeft)}
+          </MatchClock>
+        )}
+        <div className="hud-answer">
+          <HudNavButton
+            direction="prev"
+            isFocusedCountry={p.nav.isFocusedCountry}
+            mode={p.mode}
+            t={p.t}
+            onNavigateFocus={p.nav.onNavigateFocus}
           />
-        </form>
 
-        <HudNavButton
-          direction="next"
-          isFocusedCountry={p.nav.isFocusedCountry}
-          mode={p.mode}
-          t={p.t}
-          onNavigateFocus={p.nav.onNavigateFocus}
-        />
+          <form
+            autoComplete="off"
+            data-form-type="other"
+            onSubmit={(e) => e.preventDefault()}
+            className={p.input.islandClass}
+          >
+            <TextField
+              variant="bare"
+              ref={p.input.ref}
+              {...ANSWER_INPUT_PROPS}
+              {...p.combobox.inputProps}
+              id="q-resp-field"
+              placeholder={shieldAutofillText(p.placeholderText)}
+              className="input-field"
+              aria-label={shieldAutofillText(p.t("quiz_answer"))}
+            />
+          </form>
+
+          <HudNavButton
+            direction="next"
+            isFocusedCountry={p.nav.isFocusedCountry}
+            mode={p.mode}
+            t={p.t}
+            onNavigateFocus={p.nav.onNavigateFocus}
+          />
+        </div>
+        {p.mode !== "learn" && !p.hideHudPlayStop && (
+          <BarAction
+            className="hud-round-action"
+            data-running={p.isRunning}
+            aria-label={p.t(p.isRunning ? "stop" : "start_clock")}
+            title={p.t(p.isRunning ? "stop" : "start_clock")}
+            onClick={p.isRunning ? p.onStop : p.onBegin}
+            onMouseDown={keepAnswerFocus}
+            icon={<NavigationIcon name={p.isRunning ? "stop" : "play"} />}
+          >
+            <span>{p.t(p.isRunning ? "stop" : "start_clock")}</span>
+          </BarAction>
+        )}
       </MenuBar>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -227,6 +235,7 @@ const GameHUD = ({
   onEnter,
   isPlaying,
   isGameOver,
+  onBegin,
   onStop,
   onInfo,
   isFocusedCountry,
@@ -255,7 +264,9 @@ const GameHUD = ({
   const prevScoreRef = useRef(score);
 
   useEffect(() => {
-    if (score > prevScoreRef.current) {
+    const increased = score > prevScoreRef.current;
+    prevScoreRef.current = score;
+    if (increased) {
       setScoreGlow(true);
       const timer = setTimeout(() => setScoreGlow(false), 500);
       return () => clearTimeout(timer);
@@ -314,9 +325,10 @@ const GameHUD = ({
 
   const progressPercent = totalPossible ? Math.min((score / totalPossible) * 100, 100) : 0;
 
+  const compact = viewport.width < 600;
   const placeholderText = useMemo(
-    () => resolvePlaceholderText({ mode, learnSubMode, requireSelection, t }),
-    [mode, learnSubMode, requireSelection, t]
+    () => resolvePlaceholderText({ mode, learnSubMode, requireSelection, compact, t }),
+    [mode, learnSubMode, requireSelection, compact, t]
   );
 
   const isMobile = viewport.width < BREAKPOINTS.desktop;
@@ -341,12 +353,6 @@ const GameHUD = ({
         totalPossible={totalPossible}
         hearts={hearts}
         learn={{ show: showLearnPanel, toggle: onToggleLearnPanel }}
-        hideHudPlayStop={hideHudPlayStop}
-        isRunning={isPlaying && !isGameOver}
-        onStop={onStop}
-        onNavigateFocus={onNavigateFocus}
-        isTimerLow={isTimerLow}
-        timeLeft={timeLeft}
         progressPercent={progressPercent}
         topBarStyle={topBarStyle}
         t={t}
@@ -354,6 +360,12 @@ const GameHUD = ({
 
       <BottomHudBar
         hide={hideLearnInput && mode === "learn"}
+        hideHudPlayStop={isGameOver || (!isMobile && hideHudPlayStop)}
+        isRunning={isPlaying}
+        onBegin={onBegin}
+        onStop={onStop}
+        isTimerLow={isTimerLow}
+        timeLeft={timeLeft}
         mode={mode}
         isKeyboardMode={isKeyboardMode}
         viewport={viewport}

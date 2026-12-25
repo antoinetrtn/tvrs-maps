@@ -34,21 +34,22 @@
   display: grid;
   place-items: center;
   min-height: clamp(44px, 6.5dvh, 72px);
-  color: var(--tvrs-ink);
+  color: var(--tvrs-muted);
   --action-hover: var(--tvrs-wash);
   --action-hover-ink: var(--tvrs-blue);
 }
-.mode-picker button.deck-dot.active {
+.maps-bar.mode-picker button.deck-dot.active {
   color: var(--tvrs-blue);
-  outline: 1px solid currentColor;
-  outline-offset: -1px;
+  --action-fill: var(--tvrs-wash);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 -3px 0 var(--tvrs-blue);
 }
 .mode-picker button.deck-dot:focus-visible {
   outline: 2px dashed currentColor;
   outline-offset: -4px;
 }
 .deck-dot svg {
-  width: min(80%, 3.5rem);
+  width: min(79%, 3.5rem);
   height: clamp(30px, 4.65dvh, 48px);
 }
 .maps-bar.card-actions {
@@ -81,7 +82,7 @@
     padding-right: var(--edge);
   }
   .mode-picker .card-title {
-    font-size: clamp(1.25rem, 2.15vw, 2.5rem);
+    font-size: clamp(1.05rem, 1.8vw, 2.15rem);
   }
   .maps-bar.card-actions {
     padding-bottom: 0;

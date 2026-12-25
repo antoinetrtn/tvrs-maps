@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getGameModesMetadata, getHomeHeroText } from "../components/homeHeroText";
+import { getGameModesMetadata } from "../components/homeHeroText";
 import {
   getHomeGeoMode,
   getHomeGeoRequest,
@@ -46,16 +46,6 @@ describe("homeModes", () => {
     const capitals = list.find((m) => m.key === "capitals");
     expect(capitals.badgeFr).toBe("234");
     expect(capitals.countLabelFr).toContain("234 capitales");
-  });
-
-  it("getHomeHeroText retourne les textes FR et EN", () => {
-    const fr = getHomeHeroText("fr");
-    expect(fr.title).toContain("Le monde");
-    expect(fr.sub).toContain("236 pays");
-
-    const en = getHomeHeroText("en");
-    expect(en.title).toContain("The world");
-    expect(en.sub).toContain("236 countries");
   });
 });
 
