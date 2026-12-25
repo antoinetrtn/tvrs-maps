@@ -131,7 +131,7 @@
 .tab-bar-l1 .tab-bar-tab.active {
   background: var(--accent);
   color: var(--accent-contrast);
-  font-style: italic;
+  font-weight: 700;
 }
 
 @media (hover: hover) {

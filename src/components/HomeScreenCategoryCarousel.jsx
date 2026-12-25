@@ -14,6 +14,7 @@ import ModeCard from "./HomeModeCard";
 import { ModeIllustration } from "./ModeIllustration";
 import IconButton from "./ui/IconButton";
 import { MenuBar } from "./ui/Navigation";
+import NavigationIcon from "./ui/NavigationIcon";
 import Pressable from "./ui/Pressable";
 import useCarouselDrag from "./useCarouselDrag";
 
@@ -36,14 +37,7 @@ const DeckArrow = ({ side, onClick, label, disabled, detail }) => (
         onClick();
       }}
     >
-      <svg width="32" height="18" viewBox="0 0 32 18" aria-hidden="true">
-        <path
-          d={side === "left" ? "M31 9H1m8-8L1 9l8 8" : "M1 9h30m-8-8 8 8-8 8"}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
-      </svg>
+      <NavigationIcon name={side === "left" ? "back" : "next"} />
     </IconButton>
   </div>
 );

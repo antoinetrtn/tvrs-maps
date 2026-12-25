@@ -61,6 +61,7 @@ export const translations = {
     // Game HUD Placeholders
     search_placeholder: "Rechercher...",
     answer_placeholder: "Votre réponse...",
+    answer_short: "Réponse…",
     to_guess: "À deviner !",
     preview_capital: "Capitale :",
     preview_region: "Région :",
@@ -69,6 +70,7 @@ export const translations = {
     return_home: "Retour à l'accueil",
     information: "Informations",
     stop: "Arrêter",
+    start_clock: "Lancer le chrono",
     play: "Jouer",
     progress: "Progression",
     previous: "Précédent",
@@ -280,6 +282,7 @@ export const translations = {
     // Game HUD Placeholders
     search_placeholder: "Search...",
     answer_placeholder: "Your answer...",
+    answer_short: "Answer…",
     to_guess: "To guess!",
     preview_capital: "Capital:",
     preview_region: "Region:",
@@ -289,6 +292,7 @@ export const translations = {
     return_home: "Return home",
     information: "Information",
     stop: "Stop",
+    start_clock: "Start timer",
     play: "Play",
     progress: "Progress",
     previous: "Previous",
