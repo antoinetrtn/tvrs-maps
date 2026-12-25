@@ -261,6 +261,8 @@ function updateFrame(state, ctx, dt) {
   _cam[1] = camera.position.y;
   _cam[2] = camera.position.z;
 
+  ctx.shieldFrameRef?.current?.(camera, box, rect);
+
   const targets = conquestCursorStore
     .visible(now)
     .map((t) => ({ ...t, player: players.find((p) => p.user_id === t.userId) }))
@@ -366,7 +368,14 @@ function disposeEntry(entry) {
 }
 
 /** Renders opponents' cursors in the globe scene (re-attaches after a renderer switch). */
-function useCursorRenderer({ live, players, countriesData, selectedCountryId, hintsRef }) {
+function useCursorRenderer({
+  live,
+  players,
+  countriesData,
+  selectedCountryId,
+  hintsRef,
+  shieldFrameRef,
+}) {
   const liveRef = useRef({ players, countriesData, selectedCountryId });
   liveRef.current = { players, countriesData, selectedCountryId };
   useEffect(() => {
@@ -415,6 +424,7 @@ function useCursorRenderer({ live, players, countriesData, selectedCountryId, hi
         {
           camera,
           canvas,
+          shieldFrameRef,
           players: cur.players || [],
           selfCountryId: cur.selectedCountryId || null,
           features: state.features,
@@ -429,7 +439,7 @@ function useCursorRenderer({ live, players, countriesData, selectedCountryId, hi
       detach();
       state.hints.dispose();
     };
-  }, [live, hintsRef]);
+  }, [live, hintsRef, shieldFrameRef]);
 }
 
 /**
@@ -438,7 +448,7 @@ function useCursorRenderer({ live, players, countriesData, selectedCountryId, hi
  * selected outlined and tinted in their colour, linked to the cursor. When the
  * cursor is out of sight a square hint points at it from the screen edge.
  */
-const ConquestCursorLayer = ({ conquest, countriesData, selectedCountryId }) => {
+const ConquestCursorLayer = ({ conquest, countriesData, selectedCountryId, shieldFrameRef }) => {
   const live = conquest?.match?.status === "live";
   const hintsRef = useRef(null);
   useCursorSender({
@@ -448,6 +458,7 @@ const ConquestCursorLayer = ({ conquest, countriesData, selectedCountryId }) => 
     selectedCountryId,
   });
   useCursorRenderer({
+    shieldFrameRef,
     live,
     players: conquest?.players,
     countriesData,

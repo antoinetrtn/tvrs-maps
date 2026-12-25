@@ -37,6 +37,7 @@ describe("homeModes", () => {
       "rivers_mountains",
       "departments",
       "us_states",
+      "flight",
       HOME_CONQUEST_KEY,
     ]);
     const conquest = list.at(-1);

@@ -40,6 +40,7 @@ export function useConquestLayer({
   const [previewConquest, setPreviewConquest] = useState(null);
   // The HUD registers what a globe click does (steal / focus the input).
   const countryClickRef = useRef(null);
+  const shieldFrameRef = useRef(null);
   const handleCountryClick = useCallback((admin) => {
     if (admin) countryClickRef.current?.(admin);
     else setFocus(null);
@@ -164,11 +165,12 @@ export function useConquestLayer({
         <ModeShutter screen="conquest" />
         <React.Suspense fallback={null}>
           <ConquestCursorLayer
+            shieldFrameRef={shieldFrameRef}
             conquest={activeConquest}
             countriesData={sessionView.globeProps.countriesData}
             selectedCountryId={focus?.id || null}
           />
-          <ConquestShieldLayer conquest={activeConquest} />
+          <ConquestShieldLayer conquest={activeConquest} shieldFrameRef={shieldFrameRef} />
           <ConquestScreen
             lang={lang}
             conquest={activeConquest}

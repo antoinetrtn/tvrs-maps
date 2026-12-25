@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import React from "react";
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
 import { getPaletteEntry } from "../multiplayer/conquestLogic";
@@ -113,5 +114,35 @@ describe("ConquestShieldLayer component", () => {
     expect(germanyBadge).toBeTruthy();
     expect(germanyBadge.classList.contains("is-enemy")).toBe(true);
     expect(germanyBadge.classList.contains("is-blinking")).toBe(true);
+  });
+
+  it("follows camera frames between countdown ticks and responds to new captures only", () => {
+    const ref = { current: null };
+    const history = [{ kind: "capture", id: 8, country_id: "Spain", actor_id: "me" }];
+    const renderLayer = (events) => (
+      <ConquestShieldLayer conquest={{ ...conquest, events }} shieldFrameRef={ref} />
+    );
+    const { container, rerender, unmount } = render(renderLayer(history));
+    expect(container.querySelector(".cq-impact")).toBeNull();
+    const camera = new THREE.PerspectiveCamera(50, 1, 1, 1000);
+    const box = { width: 500, height: 500, left: 0, top: 0 };
+    const project = (x) => {
+      camera.position.set(x, 200, 200);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld();
+      ref.current(camera, box, box);
+    };
+    project(0);
+    const badge = container.querySelector('[data-country="France"]');
+    const before = badge.style.transform;
+    expect(before).toContain("translate3d");
+    project(20);
+    expect(badge.style.transform).not.toBe(before);
+    rerender(
+      renderLayer([...history, { kind: "steal", id: 9, country_id: "Italy", actor_id: "opp" }])
+    );
+    expect(container.querySelectorAll(".cq-impact")).toHaveLength(1);
+    unmount();
+    expect(ref.current).toBeNull();
   });
 });

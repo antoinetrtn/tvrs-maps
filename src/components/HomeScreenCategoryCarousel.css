@@ -26,7 +26,7 @@
   grid-column: 1 / -1;
   display: grid;
   width: 100%;
-  grid-auto-columns: minmax(var(--tvrs-target), 1fr);
+  grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   justify-self: center;
 }
@@ -69,7 +69,7 @@
     border-top: var(--tvrs-rule);
   }
   .maps-bar.mode-picker {
-    --rail-width: max(48%, 6 * var(--tvrs-target) + var(--edge));
+    --rail-width: max(48%, 7 * var(--tvrs-target) + var(--edge));
     grid-template-columns: var(--rail-width) var(--tvrs-target) minmax(0, 1fr) var(--tvrs-target);
     padding-block: 0;
   }
