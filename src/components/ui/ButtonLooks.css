@@ -5,47 +5,18 @@
  */
 /* — moved from src/components/AuthModal.css — */
 
-.ui-btn--row {
-  font-weight: 600;
-  font-size: var(--font-size-sm);
+.ui-btn.ui-btn--row {
+  min-height: var(--tvrs-target);
+  font: inherit;
+  color: var(--tvrs-blue);
+  background: none;
+  border: var(--tvrs-rule);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.ui-btn--row.ui-btn--row-tvrs {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-}
-
 @media (hover: hover) {
-  .ui-btn--row.ui-btn--row-tvrs:hover {
-    background: var(--glass-hover);
-    border-color: var(--text-main);
-    transform: translateY(-1px);
-  }
-}
-.ui-btn--row.ui-btn--row-google {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-}
-
-@media (hover: hover) {
-  .ui-btn--row.ui-btn--row-google:hover {
-    background: var(--glass-hover);
-    border-color: var(--text-main);
-    transform: translateY(-1px);
-  }
-}
-.ui-btn--row.ui-btn--row-guest {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-}
-
-@media (hover: hover) {
-  .ui-btn--row.ui-btn--row-guest:hover {
-    background: var(--glass-hover);
-    border-color: var(--text-main);
-    transform: translateY(-1px);
+  .ui-btn.ui-btn--row:hover:not(:disabled) {
+    background: var(--tvrs-wash);
   }
 }
 
@@ -263,29 +234,21 @@
   }
 }
 
-/* Primary game actions, shared by the carousel and the one-minute round. */
 .card-actions .ui-btn.ui-btn--cta,
 .ui-btn--flight.ui-btn--primary {
-  background: var(--maps-signal);
-  color: var(--maps-on-signal);
-  font: 700 clamp(1.25rem, 3dvh, 1.65rem)/1.1 var(--font-main);
-  letter-spacing: normal;
-  border-radius: var(--radius-md);
+  background: var(--tvrs-blue);
+  color: var(--tvrs-reverse);
+  font: italic 1.25em/1.1 var(--tvrs-text);
   border: none;
-  box-shadow: inset 0 -4px 0 var(--maps-press);
-  padding: 0 var(--spacing-lg) 3px;
-  min-height: 50px;
-}
-.card-actions .ui-btn.ui-btn--cta:active:not(:disabled),
-.ui-btn--flight.ui-btn--primary:active:not(:disabled) {
-  box-shadow: none;
-  transform: translateY(2px);
+  text-decoration: none;
+  padding-inline: var(--spacing-lg);
+  min-height: var(--tvrs-target);
 }
 @media (hover: hover) {
   .card-actions .ui-btn.ui-btn--cta:hover:not(:disabled),
   .ui-btn--flight.ui-btn--primary:hover:not(:disabled) {
-    background: var(--maps-clock);
-    color: var(--maps-on-signal);
+    background: var(--tvrs-hover);
+    color: var(--tvrs-reverse);
   }
 }
 .maps-bar .ui-btn--hud-island .sr-only {

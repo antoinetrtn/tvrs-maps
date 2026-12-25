@@ -1,25 +1,7 @@
-/* Leaderboard specific styles */
-
-/* Desktop-only dimensions — below 1025px the shared .sheet-panel fullscreen
-   rules (panelSystem.css) take over. */
-@media (min-width: 1025px) {
-  .leaderboard-panel.sheet-panel {
-    width: 460px;
-    height: 800px;
-    max-height: calc(100vh - 140px);
-    max-height: calc(100dvh - 140px);
-    overflow: hidden;
-  }
+.sheet-panel.leaderboard-panel {
+  height: min(800px, var(--tvrs-limit));
+  overflow: hidden;
 }
-
-.leaderboard-panel.sheet-panel .panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-xs);
-  padding-bottom: var(--spacing-xs);
-}
-
 .leaderboard-panel .leaderboard-full-layout {
   flex: 1;
   display: flex;
@@ -33,7 +15,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   height: 100%;
   /* Remove side padding so the mode selector, stats and table align exactly
      with the left/right of the top tabs header (the padding is provided by .sheet-panel). */
@@ -50,6 +33,12 @@
   margin-bottom: var(--spacing-sm);
   padding-bottom: var(--spacing-xs);
   flex-shrink: 0;
+}
+
+.leaderboard-controls .tab-bar-track {
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 0;
 }
 
 /* Table styles */
@@ -258,8 +247,41 @@
   }
 }
 
+@media (max-width: 480px) {
+  .leaderboard-controls .tab-bar-track {
+    max-width: 20rem;
+    margin-inline: auto;
+  }
+}
+
 @media (max-width: 360px) {
   .personal-stats-grid {
     gap: var(--spacing-xxs);
+  }
+
+  .leaderboard-tabs .tab-bar-tab {
+    padding-inline: var(--spacing-xs);
+  }
+}
+
+/* En paysage, les filtres et les résultats défilent d'un seul tenant. */
+@media (max-height: 580px) {
+  .leaderboard-panel .leaderboard-column {
+    padding-block: 0;
+  }
+
+  .leaderboard-panel .leaderboard-controls {
+    margin-block: 0;
+    padding-block: 0;
+  }
+
+  .leaderboard-panel .lb-notice {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .leaderboard-column :is(.lb-list, .personal-history-layout) {
+    flex: none;
+    overflow: visible;
   }
 }

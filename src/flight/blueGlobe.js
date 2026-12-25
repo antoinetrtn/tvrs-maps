@@ -101,7 +101,8 @@ export function createBlueGlobe(canvas) {
     ctx.setTransform(scale, 0, 0, scale, size / 2, size / 2);
     const style = getComputedStyle(canvas);
     ctx.fillStyle = ctx.strokeStyle = style.color;
-    rim = style.getPropertyValue("--maps-clock");
+    // The dial sits on the permanent night sky, even with light UI controls.
+    rim = style.getPropertyValue("--tvrs-stock").trim();
     const next = width < 430 ? 3 : 2;
     if (next !== step) dots = continents(next);
     step = next;

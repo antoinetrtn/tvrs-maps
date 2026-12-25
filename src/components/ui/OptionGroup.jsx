@@ -27,7 +27,7 @@ const OptionGroup = ({ options = [], value, onChange, label, className = "" }) =
   };
 
   return (
-    <div className={`ui-options ${className}`} role="radiogroup" aria-label={label}>
+    <div className={`ui-options tvrs-options ${className}`} role="radiogroup" aria-label={label}>
       {options.map((opt, i) => {
         const active = opt.value === value;
         return (
@@ -45,7 +45,6 @@ const OptionGroup = ({ options = [], value, onChange, label, className = "" }) =
             onClick={() => onChange?.(opt.value)}
             onKeyDown={(e) => onKeyDown(e, opt)}
           >
-            <span className="ui-option-mark" aria-hidden="true" />
             {opt.icon}
             <span className="ui-option-label">{opt.label}</span>
           </button>

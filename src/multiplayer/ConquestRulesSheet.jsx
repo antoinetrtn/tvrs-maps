@@ -4,7 +4,7 @@ import { useCallback } from "react";
 
 import Card from "../components/ui/Card";
 import Dialog, { DialogTitle } from "../components/ui/Dialog";
-import IconButton from "../components/ui/IconButton";
+import PanelCloseButton from "../components/ui/PanelCloseButton";
 import { getConquestRulesText } from "./conquestRulesText";
 import RulesIllustration from "./RulesIllustration";
 import { markRulesSeen } from "./useConquestRulesAutoOpen";
@@ -40,9 +40,6 @@ const makeIcon = (d, size = 24) => (
     <path d={d} />
   </svg>
 );
-
-const CLOSE_PATH =
-  "M2 2h2v2H2V2zm10 0h2v2h-2V2zm-8 2h2v2H4V4zm6 0h2v2h-2V4zm-4 2h4v4H6V6zm-2 4h2v2H4v-2zm6 0h2v2h-2v-2zm-8 2h2v2H2v-2zm10 0h2v2h-2v-2z";
 
 const ICON_PATHS = {
   match:
@@ -80,20 +77,12 @@ export default function ConquestRulesSheet({ open, onClose, lang }) {
       className="conquest-rules-dialog"
       backdropTestId="conquest-rules-backdrop"
     >
-      <header className="conquest-rules-header">
+      <header className="conquest-rules-header tvrs-panel-head">
         <div className="conquest-rules-header-text">
           <DialogTitle className="conquest-rules-title">{t.title}</DialogTitle>
           <p className="conquest-rules-subtitle">{t.subtitle}</p>
         </div>
-        <IconButton
-          variant="outline"
-          size="sm"
-          label={t.close}
-          className="conquest-rules-close-btn"
-          onClick={handleClose}
-        >
-          {makeIcon(CLOSE_PATH, 16)}
-        </IconButton>
+        <PanelCloseButton text label={t.close} onClick={handleClose} />
       </header>
 
       <div className="conquest-rules-body">

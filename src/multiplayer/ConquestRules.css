@@ -6,30 +6,11 @@
   --ui-sheet-max-h: 720px;
 }
 
-.conquest-rules-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-sm);
-  border-bottom: 1px solid var(--glass-border);
-  flex-shrink: 0;
-}
-
 .conquest-rules-header-text {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xxs);
   min-width: 0;
-}
-
-.conquest-rules-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  font-weight: 500;
-  color: var(--text-main);
-  letter-spacing: 0.02em;
 }
 
 .conquest-rules-subtitle {
@@ -42,7 +23,7 @@
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: var(--spacing-md) var(--spacing-lg);
+  padding-block: var(--spacing-md);
   padding-bottom: calc(var(--spacing-lg) + var(--safe-bottom));
 }
 

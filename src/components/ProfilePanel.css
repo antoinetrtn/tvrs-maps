@@ -1,16 +1,7 @@
-/* Profile panel: single scroll + sticky header/footer.
-   Desktop-only dimensions — below 1025px the shared .sheet-panel fullscreen
-   rules (panelSystem.css) take over. */
-@media (min-width: 1025px) {
-  .profile-panel.sheet-panel {
-    width: clamp(320px, 42vw, 460px);
-    height: min(82dvh, 780px);
-    max-height: calc(100vh - 140px);
-    max-height: calc(100dvh - 140px);
-    overflow: hidden;
-  }
+.sheet-panel.profile-panel {
+  height: min(780px, var(--tvrs-limit));
+  overflow: hidden;
 }
-
 .profile-panel.sheet-panel .panel-body {
   flex: 1;
   display: flex;
@@ -371,6 +362,10 @@
   box-sizing: border-box;
 }
 
+.profile-panel .ui-btn--profile-unlock {
+  min-height: var(--tvrs-target);
+}
+
 .profile-blur-text {
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -406,24 +401,7 @@
   opacity: 1;
 }
 
-/* Mobile profile layout — fullscreen positioning comes from the shared
-   .sheet-panel rules in panelSystem.css; only profile-specific tweaks here. */
 @media (max-width: 1024px) {
-  .profile-panel.sheet-panel {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .profile-panel.sheet-panel .panel-body {
-    padding-bottom: 0;
-    flex: 1;
-    height: 0;
-    min-height: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
   .profile-panel .profile-tab-content,
   .profile-panel .profile-customization-container,
   .profile-panel form.profile-form,
@@ -473,6 +451,22 @@
 .profile-panel .panel-header {
   position: relative;
   z-index: var(--z-panel-menu);
+}
+
+@media (max-width: 480px) {
+  .profile-panel .tab-bar-tab {
+    flex: 1 1 auto;
+    padding-inline: var(--spacing-xs);
+  }
+
+  .profile-panel .tab-bar-tab:first-of-type {
+    flex-shrink: 0;
+  }
+
+  .profile-panel .tab-bar-label {
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 
 form.profile-form {

@@ -29,7 +29,7 @@ const GameSessionView = ({
       <>
         {(isMobileViewport || panelProps?.variant === "overlay") && (
           <div
-            className="panel-overlay open game-panel-overlay"
+            className="tvrs-scrim panel-overlay open game-panel-overlay"
             onClick={closePanel}
             aria-hidden="true"
           />
