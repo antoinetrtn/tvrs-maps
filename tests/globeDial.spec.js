@@ -1,6 +1,9 @@
 import { expect, test } from "./helpers/fixtures.js";
 
-test("la rosace cadre le globe et le viseur rejoint le pays en jeu", async ({ page, isMobile }) => {
+test("la rosace cadre le globe et le viseur apparaît seulement en jeu", async ({
+  page,
+  isMobile,
+}) => {
   test.setTimeout(180_000);
   await page.emulateMedia({ colorScheme: isMobile ? "dark" : "light", reducedMotion: "reduce" });
   await page.addInitScript(() => localStorage.setItem("tvrs-guest-mode", "true"));
@@ -11,7 +14,7 @@ test("la rosace cadre le globe et le viseur rejoint le pays en jeu", async ({ pa
   await expect(card).toBeVisible({ timeout: 45_000 });
   await expect(dial).toBeVisible({ timeout: 45_000 });
   await expect(dial).toHaveCSS("pointer-events", "none");
-  await expect(sight).toHaveCSS("pointer-events", "none");
+  await expect(sight).toHaveCount(0);
   await expect
     .poll(
       () =>
@@ -31,11 +34,8 @@ test("la rosace cadre le globe et le viseur rejoint le pays en jeu", async ({ pa
     )
     .toBe(true);
   const ring = await dial.boundingBox();
-  const cross = await sight.boundingBox();
-  const x = cross.x + cross.width / 2;
-  const y = cross.y + cross.height / 2;
-  expect(x).toBeCloseTo(ring.x + ring.width / 2, 0);
-  expect(y).toBeCloseTo(ring.y + ring.height / 2, 0);
+  const x = ring.x + ring.width / 2;
+  const y = ring.y + ring.height / 2;
   expect(await dial.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
   const longitude = () => page.evaluate(() => window.__TVRS_GLOBE_EL__.pointOfView().lng);
   const initial = await longitude();

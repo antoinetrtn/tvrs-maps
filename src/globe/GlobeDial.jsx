@@ -30,7 +30,6 @@ export default React.memo(function GlobeDial({ dialRef, home }) {
           <use href={`#${id}-scale`} stroke={home ? "var(--tvrs-brand)" : "var(--dial-night)"} />
         )}
       </svg>
-      {home && <span className="globe-cross" />}
     </div>
   );
 });

@@ -47,7 +47,9 @@
   justify-content: center;
 }
 
-.bottom-hud-islands .hud-answer .ui-icon-btn {
+.bottom-hud-islands .hud-answer button.ui-icon-btn {
+  min-width: clamp(52px, 14vw, 64px);
+  min-height: 50px;
   justify-content: center;
   background: var(--maps-surface);
   color: var(--tvrs-ink);
