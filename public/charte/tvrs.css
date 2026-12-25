@@ -98,6 +98,19 @@
   font-variant-numeric: tabular-nums;
 }
 .tvrs-signature, .tvrs-cercle, .tvrs-arcades { display: block; object-fit: contain; width: auto }
+tvrs-trace { display: inline-block; position: relative; line-height: 0 }
+tvrs-trace > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
+@media (prefers-color-scheme: dark) {
+  tvrs-trace > .tvrs-cercle + canvas { filter: invert(1) }
+}
 
 /* Cadre d'Atelier. Le dessin occupe toute la page, le filet s'arrête aux marges. */
 .tvrs-bar {

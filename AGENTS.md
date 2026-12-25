@@ -70,6 +70,7 @@ dimensions, aux points de rupture et aux comportements propres à la page.
 | `tvrs-tools` | Barre de commandes illustrées avec libellés, empilés sur mobile. |
 | `tvrs-toggle` | Bouton d’ouverture avec signe + ou − piloté par aria-expanded. |
 | `tvrs-title` | Titre éditorial en italique. |
+| `<tvrs-trace motif="F23">` | Entourer l’image d’Arcades pour rejouer son tracé avec `charte/traces.js`. C00, F13 et F14 suivent le même principe. Garder le lien et le texte alternatif de l’image. |
 | `tvrs-meta` | Références, mesures et légendes en chasse fixe. |
 | `tvrs-actions` | Groupe de boutons ou liens. Utiliser aria-pressed ou aria-current avec la valeur true pour la sélection en bleu inversé. |
 | `tvrs-inverse` | Action sur fond bleu avec texte clair. |
@@ -116,8 +117,8 @@ sur main ou dev. Vérifier leurs écarts avant de reprendre une modification.
 2. Depuis `tvrs.fr`, lancer `node outils/maison.mjs --sync` puis
    `node outils/maison.mjs --check`. Les chemins facultatifs sont ceux de Maison,
    Maps et de la galerie complémentaire, dans cet ordre. Maison et Maps reçoivent
-   la feuille commune, leur signature et ce guide. La galerie reçoit uniquement
-   la feuille et `atelier.js` dans `dist/charte` et garde son guide. Maps et la
+   la feuille commune, les tracés, leur signature et ce guide. La galerie reçoit
+   la feuille, les tracés et `atelier.js` dans `dist/charte` et garde son guide. Maps et la
    galerie sont facultatifs.
    Examiner les différences dans chaque dépôt.
 3. Avec Node 24, lancer `node --test outils/accueil.test.mjs outils/atelier.test.mjs && node outils/publier.mjs`
