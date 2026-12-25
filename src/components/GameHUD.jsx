@@ -47,15 +47,16 @@ function HudHearts({ isHardcoreRun, livesLeft, livesShake, t }) {
       role="img"
       aria-label={`${t("hardcore_lives")}: ${livesLeft}/${HARDCORE_LIVES}`}
     >
-      {livesLeft}
       <PixelHeart width={18} height={18} />
+      {livesLeft}
     </span>
   );
 }
 
 const keepAnswerFocus = (event) => event.preventDefault();
 
-function RoundClock({
+function RoundStats({
+  children,
   t,
   hearts,
   isTimerLow,
@@ -67,14 +68,18 @@ function RoundClock({
 }) {
   const action = t(isRunning ? "stop" : "start_clock");
   return (
-    <div className="hud-time">
-      {hearts}
-      <MatchClock role="timer" aria-label={t("time")} urgent={isTimerLow}>
-        {formatTime(timeLeft)}
-      </MatchClock>
+    <>
+      <div className="hud-time">
+        {children}
+        {hearts}
+        <MatchClock role="timer" aria-label={t("time")} urgent={isTimerLow}>
+          {formatTime(timeLeft)}
+        </MatchClock>
+      </div>
       {!hideHudPlayStop && (
         <BarAction
           className="hud-round-action"
+          data-tvrs-sticker={isRunning ? undefined : ""}
           data-running={isRunning}
           aria-label={action}
           title={action}
@@ -82,10 +87,10 @@ function RoundClock({
           onMouseDown={keepAnswerFocus}
           icon={<NavigationIcon name={isRunning ? "stop" : "play"} />}
         >
-          <span>{action}</span>
+          <span>{t(isRunning ? "stop" : "start_short")}</span>
         </BarAction>
       )}
-    </div>
+    </>
   );
 }
 
@@ -116,7 +121,7 @@ function TopHudBar(p) {
           )}
         </>
       ) : (
-        <>
+        <RoundStats {...p.clock} hearts={p.hearts} t={p.t}>
           <BarAction
             look="hud-island"
             className="hud-progress"
@@ -125,16 +130,15 @@ function TopHudBar(p) {
             title={p.t("progress_title")}
           >
             <span className="hud-count">
+              <NavigationIcon name="list" />
               <span className="sr-only">{p.t("progress_title")} </span>
               <span className={`score-pill ${p.scoreGlow ? "score-increased-flash" : ""}`}>
                 {p.score}
               </span>
               <span className="hud-total">/{p.totalPossible}</span>
-              <NavigationIcon name="list" />
             </span>
           </BarAction>
-          <RoundClock {...p.clock} hearts={p.hearts} t={p.t} />
-        </>
+        </RoundStats>
       )}
       {!isLearn && (
         <span
