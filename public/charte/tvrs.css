@@ -25,6 +25,16 @@
   --tvrs-edge: max(var(--tvrs-margin), env(safe-area-inset-left), env(safe-area-inset-right));
   --tvrs-target: 44px;
   --tvrs-tick: 90ms;
+  --tvrs-ease: cubic-bezier(.2, .75, .24, 1);
+  --tvrs-reveal: 260ms var(--tvrs-ease);
+  --tvrs-fade: clamp(10px, 2.2dvh, 24px);
+  --tvrs-stroke: linear-gradient(currentColor 0 0);
+  --tvrs-register:
+    var(--tvrs-stroke) left top / 1px 7px,
+    var(--tvrs-stroke) 25% top / 1px 4px,
+    var(--tvrs-stroke) 50% top / 1px 7px,
+    var(--tvrs-stroke) 75% top / 1px 4px,
+    var(--tvrs-stroke) right top / 1px 7px;
   --tvrs-height: clamp(55px, 9dvh, 110px);
   --tvrs-gap: clamp(13px, 2vw, 45px);
   --tvrs-inset: clamp(14px, 2.4vw, 28px);
@@ -85,8 +95,23 @@
 .tvrs-meta {
   font: clamp(.8125rem, 1vw, 1.0625rem)/1.2 var(--tvrs-mono);
   letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
-.tvrs-signature, .tvrs-cercle { display: block; object-fit: contain; width: auto }
+.tvrs-signature, .tvrs-cercle, .tvrs-arcades { display: block; object-fit: contain; width: auto }
+tvrs-trace { isolation: isolate; display: inline-block; position: relative; line-height: 0 }
+tvrs-trace > canvas {
+  mix-blend-mode: plus-lighter;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
+@media (prefers-color-scheme: dark) {
+  tvrs-trace > .tvrs-cercle + canvas { filter: invert(1) }
+}
 
 /* Cadre d'Atelier. Le dessin occupe toute la page, le filet s'arrête aux marges. */
 .tvrs-bar {
@@ -109,7 +134,7 @@
   min-width: var(--tvrs-target);
   text-underline-offset: 3px;
 }
-:where(.tvrs-header, .tvrs-footer) { position: relative }
+:where(.tvrs-header, .tvrs-footer, .tvrs-register) { position: relative }
 .tvrs-header, .tvrs-footer {
   flex: none;
   width: 100%;
@@ -123,18 +148,63 @@
   padding-bottom: env(safe-area-inset-bottom);
   min-height: calc(var(--tvrs-height) + env(safe-area-inset-bottom));
 }
-.tvrs-header::after, .tvrs-footer::after {
+/* Repères de coupe aux quarts de la grille. Les affiches gardent leur encre. */
+.tvrs-header::after, .tvrs-footer::after, .tvrs-register::after {
   content: "";
   position: absolute;
   inset-inline: var(--tvrs-edge);
-  border-top: var(--tvrs-rule);
+  height: 7px;
+  border-top: 1px solid;
+  background: var(--tvrs-register);
+  background-repeat: no-repeat;
   pointer-events: none;
 }
-.tvrs-header::after { bottom: 0 }
+.tvrs-register::after { inset-inline: 0 }
+.tvrs-header::after, .tvrs-register::after { bottom: 0; transform: scaleY(-1) }
 .tvrs-footer::after { top: 0 }
-.tvrs-header :is(.tvrs-signature, .tvrs-cercle) {
+
+/* La mise au point se fait sur une bande étroite, hors des commandes.
+   Le papier est opaque et les repères restent nets même sans filtre. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :is(.tvrs-header, .tvrs-footer, .tvrs-fade):not([data-tvrs-flush])::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: 100%;
+      height: var(--tvrs-fade);
+      pointer-events: none;
+      background: color-mix(in srgb, var(--tvrs-paper) 24%, transparent);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      mask-image: linear-gradient(to top, #000, #0006 43%, transparent);
+    }
+    .tvrs-header:not([data-tvrs-flush])::before {
+      bottom: auto;
+      top: 100%;
+      mask-image: linear-gradient(to bottom, #000, #0006 43%, transparent);
+    }
+    .tvrs-panel::backdrop, .tvrs-scrim.open {
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+  }
+}
+.tvrs-header :is(.tvrs-signature, .tvrs-cercle, .tvrs-arcades) {
   width: auto;
   height: min(48px, calc(var(--tvrs-height) - 12px));
+}
+/* Quatre traits de coupe pour le champ d'une épreuve. */
+.tvrs-proof {
+  color: var(--tvrs-line);
+  background:
+    var(--tvrs-stroke) left top, var(--tvrs-stroke) left top,
+    var(--tvrs-stroke) right top, var(--tvrs-stroke) right top,
+    var(--tvrs-stroke) left bottom, var(--tvrs-stroke) left bottom,
+    var(--tvrs-stroke) right bottom, var(--tvrs-stroke) right bottom;
+  background-size: 1px 12px, 12px 1px;
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 .tvrs-toggle::after {
   content: "+" / "";
@@ -154,6 +224,22 @@
   color: var(--tvrs-ink);
   text-decoration: none;
 }
+/* Le même coin marqué pour les tirages de l'Atelier et les modes de Maps. */
+.tvrs-strip > button[aria-current=true] {
+  position: relative;
+  background-color: var(--tvrs-wash);
+  border-color: var(--tvrs-blue);
+}
+.tvrs-strip > button[aria-current=true]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 9px;
+  height: 9px;
+  background: var(--tvrs-blue);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  pointer-events: none;
+}
 .tvrs-inverse,
 .tvrs-actions :where(a, button):is([aria-current=true], [aria-pressed=true], [aria-selected=true], [aria-checked=true]) {
   --tvrs-outline-offset: -3px;
@@ -166,7 +252,176 @@
   :is(.tvrs-actions, .tvrs-options) :where(a, button):where(:not(:disabled, .tvrs-inverse, [aria-current=true], [aria-pressed=true], [aria-checked=true], [aria-selected=true])):hover {
     background-color: var(--tvrs-wash);
   }
-  .tvrs-inverse:hover:not(:disabled) { background: var(--tvrs-hover) }
+  .tvrs-inverse:where(:not([data-tvrs-sticker])):hover:not(:disabled) { background: var(--tvrs-hover) }
+}
+
+/* Une seule dorure par vue. La découpe et son reflet bougent, jamais le
+   bouton. Les libellés, icônes et contours de focus restent de l'encre. */
+:is(a, button)[data-tvrs-sticker]:not(:disabled) {
+  position: relative;
+  isolation: isolate;
+  color: var(--tvrs-print-ink);
+  background: transparent;
+  text-decoration: none;
+  font-style: italic;
+  white-space: nowrap;
+}
+[data-tvrs-sticker] {
+  --foil-angle: -5deg;
+  --foil-rim: 3px;
+  --foil-light: 42%;
+  padding-inline: 1.2em;
+  min-height: var(--tvrs-target);
+}
+[data-tvrs-sticker]:not(:disabled)::before,
+[data-tvrs-sticker]:not(:disabled)::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: var(--foil-inset, 0) var(--foil-side, 0);
+  rotate: var(--foil-angle);
+  border-radius: 50%;
+}
+[data-tvrs-sticker]:not(:disabled)::before {
+  border: 1px solid var(--tvrs-print-ink);
+  box-shadow: inset 0 0 0 1px #fffd, 0 1px var(--tvrs-print-ink);
+  background:
+    linear-gradient(114deg, transparent 28%, #fffc 33%, transparent 36% 54%, #fffd 59%, transparent 62%) var(--foil-light) / 230% 100%,
+    repeating-radial-gradient(ellipse at 34% -130%, #15025226 0 .45px, transparent .9px 2px),
+    radial-gradient(ellipse closest-side, #fffff396, transparent),
+    conic-gradient(from 155deg at 72% 45%, #00ffff80, #fff2, #ff28be8c, #fff3, #edff0080, #00ffff80) var(--foil-light) / 130% 100%,
+    linear-gradient(125deg, #fd79de 7%, #9a94ff 14%, #29f0ff 23%, #93ff6e 30%, #fff946 39%, #ff95cc 46%, #ba8aff 52%, #70edff 57%, #45ffbe 67%, #e9ff59 73%, #ff7eb7 80%, #aa8cff 87%, #61f3ff 94%) var(--foil-light) / 155% 100%;
+}
+[data-tvrs-sticker]:not(:disabled)::after {
+  inset: calc(var(--foil-inset, 0px) + var(--foil-rim)) calc(var(--foil-side, 0px) + var(--foil-rim));
+  border: 1px solid #121128bd;
+}
+[data-tvrs-sticker="seal"]::after {
+  --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath fill='%23101010' d='M6 0Q6 8 12 8Q6 8 6 16Q6 8 0 8Q6 8 6 0'/%3E%3C/svg%3E");
+  background: var(--glint) 7% 50% / 5% auto no-repeat, var(--glint) 93% 50% / 5% auto no-repeat;
+}
+:is(a,button)[data-tvrs-sticker]:focus-visible {
+  outline: 2px dashed var(--tvrs-blue);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) {
+    [data-tvrs-sticker]:hover { --foil-angle: -1deg; --foil-light: 86% }
+  }
+  [data-tvrs-sticker]:focus-visible { --foil-angle: -1deg; --foil-light: 86% }
+  [data-tvrs-sticker]:active { --foil-angle: 1deg; --foil-light: 25% }
+  [data-tvrs-sticker]::before, [data-tvrs-sticker]::after {
+    transition: rotate var(--tvrs-reveal), background-position 540ms var(--tvrs-ease);
+  }
+  [data-tvrs-sticker]:active::before, [data-tvrs-sticker]:active::after {
+    transition-duration: var(--tvrs-tick);
+  }
+}
+@media (forced-colors: active) {
+  [data-tvrs-sticker]::after { display: none }
+}
+
+/* Galerie. Le pot et les logos utilisent les mêmes commandes, légendes et
+   vignettes. Seule la surface manipulée change de géométrie. */
+.tvrs-views, .tvrs-rail { margin-inline: var(--tvrs-edge) }
+.tvrs-views { padding-block: 6px }
+.tvrs-views > .tvrs-meta { margin-left: auto; white-space: nowrap }
+.tvrs-views > button { gap: .32em }
+.tvrs-views > button[aria-pressed=true] { font-style: italic }
+.tvrs-views > button::before {
+  content: "";
+  width: .32em;
+  height: .5em;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.tvrs-views > button[aria-pressed=true]::before { background: var(--tvrs-blue) }
+.tvrs-slide .tvrs-arrow {
+  width: clamp(44px, 9vw, 140px);
+  height: 100%;
+  color: inherit;
+}
+.tvrs-slide .tvrs-arrow svg {
+  width: clamp(28px, 5vw, 85px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+}
+.tvrs-slide .tvrs-arrow:active { opacity: 1; color: var(--tvrs-blue) }
+.tvrs-caption {
+  min-height: var(--tvrs-height);
+  padding-bottom: 0;
+  touch-action: pan-y pinch-zoom;
+}
+.tvrs-caption em { font-size: clamp(21px, 2.4vw, 48px); letter-spacing: -.04em }
+.tvrs-rail {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  flex: none;
+  padding-block: 10px max(7px, env(safe-area-inset-bottom));
+  justify-content: safe center;
+  gap: 5px;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--tvrs-line);
+}
+.tvrs-rail button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: none;
+  width: clamp(74px, 8vw, 140px);
+  height: clamp(61px, 6.6vw, 112px);
+  padding: 4px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tvrs-rail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.tvrs-rail button:active {
+  opacity: 1;
+  border-color: var(--tvrs-blue);
+  outline: 1px solid var(--tvrs-blue);
+  outline-offset: -3px;
+}
+.tvrs-rail button:focus-visible { outline: 2px dashed var(--tvrs-blue); outline-offset: -3px }
+@media (hover: hover) and (pointer: fine) {
+  .tvrs-rail button:hover { background: var(--tvrs-wash) }
+  .tvrs-slide .tvrs-arrow:hover { color: var(--tvrs-blue) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tvrs-rail img { transition: translate var(--tvrs-reveal) }
+  .tvrs-rail button:focus-visible img { translate: 0 -2px }
+  @media (hover: hover) and (pointer: fine) {
+    .tvrs-rail button:hover img { translate: 0 -2px }
+  }
+  .tvrs-rail button:active img { transition: none; translate: 0 1px }
+}
+@media (max-width: 650px) {
+  .tvrs-slide .tvrs-arrow { width: 44px; height: 54px }
+  .tvrs-caption { grid-template-columns: 1fr auto; min-height: 0; padding-bottom: 5px }
+  .tvrs-caption em {
+    grid-column: 1/-1;
+    grid-row: 1;
+    padding-block: 8px 4px;
+    font-size: clamp(22px, 6.6vw, 36px);
+  }
+  .tvrs-caption > .tvrs-meta { grid-row: 2; line-height: var(--tvrs-target) }
+  .tvrs-rail { scrollbar-width: none; padding-top: 7px }
+}
+@media (max-height: 500px) {
+  .tvrs-views { padding-block: 0 }
+  .tvrs-rail { padding-block: 3px max(3px, env(safe-area-inset-bottom)) }
+  .tvrs-rail button { height: 48px }
+  :is(.tvrs-header, .tvrs-caption) [data-tvrs-sticker] { --foil-inset: 5px }
 }
 
 /* Panneaux, fenêtres natives et dialogues gérés par React. */
@@ -223,7 +478,7 @@
   justify-content: center;
 }
 .tvrs-tools > button {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   width: auto;
   height: auto;
   justify-self: stretch;
@@ -247,6 +502,10 @@
   .tvrs-tools > button:not(.tvrs-inverse, [aria-pressed=true]):hover { background: var(--tvrs-wash) }
 }
 .tvrs-tools > button + button { border-left: var(--tvrs-rule) }
+.tvrs-tools > [data-tvrs-sticker] {
+  --foil-inset: 3px;
+  --foil-side: clamp(3px, .7vw, 8px);
+}
 .tvrs-tools > button > svg {
   flex: none;
   width: 1.1em;
@@ -319,13 +578,19 @@
     transition: none;
     translate: 0 1px;
   }
-  /* Même ouverture par étapes que les panneaux de Maps, sans retarder la fermeture. */
-  dialog.tvrs-dialog:modal { animation: tvrs-open 120ms steps(3, end) }
+  dialog.tvrs-dialog:modal, .tvrs-panel:popover-open { animation: tvrs-open var(--tvrs-reveal) }
+  dialog.tvrs-dialog:modal::backdrop { animation: tvrs-dim var(--tvrs-reveal) }
+  .tvrs-options > button:is([aria-pressed=true], [aria-checked=true]),
+  .tvrs-strip > button[aria-current=true]::before {
+    animation: tvrs-ink var(--tvrs-reveal);
+  }
 }
 @keyframes tvrs-open {
-  from { clip-path: inset(0 0 66% 0) }
-  to { clip-path: inset(0) }
+  from { opacity: .4; translate: 0 9px; clip-path: inset(0 0 15% 0) }
+  to { opacity: 1; translate: 0; clip-path: inset(0) }
 }
+@keyframes tvrs-dim { from { opacity: 0 } }
+@keyframes tvrs-ink { from { opacity: .45 } }
 
 /* Page de départ pour les nouvelles expériences. */
 .tvrs-page {

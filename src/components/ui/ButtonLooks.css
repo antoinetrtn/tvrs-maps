@@ -209,22 +209,23 @@
   display: none;
 }
 
-.card-actions .ui-btn.ui-btn--cta,
-.ui-btn--flight.ui-btn--primary {
-  background: var(--tvrs-blue);
-  color: var(--tvrs-reverse);
-  font: italic 1.25em/1.1 var(--tvrs-text);
-  border: none;
-  text-decoration: none;
-  padding-inline: var(--spacing-lg);
-  min-height: var(--tvrs-target);
+.maps-illustrated .ui-btn--cta {
+  justify-self: center;
+  width: min(100%, 12rem);
 }
-@media (hover: hover) {
-  .card-actions .ui-btn.ui-btn--cta:hover:not(:disabled),
-  .ui-btn--flight.ui-btn--primary:hover:not(:disabled) {
-    background: var(--tvrs-hover);
-    color: var(--tvrs-reverse);
-  }
+/* L'encre, la découpe et le reflet sont fournis par la charte commune. */
+.ui-btn[data-tvrs-sticker] {
+  border: none;
+  min-height: var(--tvrs-target);
+  font: italic 1.25em/1.1 var(--tvrs-text);
+  padding-inline: var(--spacing-lg);
+  text-decoration: none;
+}
+.ui-btn[data-tvrs-sticker]:active:not(:disabled) {
+  animation: none;
+  transform: none;
+  box-shadow: none;
+  text-shadow: none;
 }
 .maps-bar .ui-btn--hud-island .sr-only {
   position: absolute;
@@ -246,7 +247,7 @@
 }
 @media (max-width: 640px) {
   .flight-start .ui-btn--flight {
-    width: 100%;
+    width: min(100%, 12rem);
   }
   .ui-btn--flight.ui-btn--ghost {
     padding-inline: var(--spacing-sm);
