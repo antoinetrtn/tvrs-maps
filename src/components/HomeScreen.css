@@ -21,7 +21,7 @@
 .home-hero-title {
   font-size: clamp(1.7rem, 3.8dvh, 2.4rem);
   justify-self: start;
-  letter-spacing: -0.07em;
+  letter-spacing: normal;
 }
 .home-rules,
 .home-lives {

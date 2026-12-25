@@ -125,7 +125,7 @@
 .match-target {
   font: 700 clamp(1.25rem, 3.2dvh, 2rem)/1.08 var(--font-main);
   text-align: center;
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
   text-wrap: balance;
 }
 .maps-bar button.hud-logo-clickable {
@@ -145,7 +145,7 @@
   gap: var(--spacing-sm);
   color: var(--maps-clock);
   font: var(--maps-stats);
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

@@ -126,7 +126,7 @@
 .conquest-timer {
   font: var(--maps-stats);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
   color: var(--maps-clock);
   line-height: 1;
   text-align: center;
