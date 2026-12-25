@@ -33,7 +33,7 @@ function Round({ lang = "fr", ...overrides }) {
 }
 
 describe("Maps match controls", () => {
-  it("keeps the active mode, remaining lives and score together and the timer next to the answer", () => {
+  it("groups round controls above the globe and reserves the footer for answers", () => {
     const setShowInfoModal = vi.fn();
     const goHome = vi.fn();
     render(<Round setShowInfoModal={setShowInfoModal} goHome={goHome} />);
@@ -48,7 +48,12 @@ describe("Maps match controls", () => {
     expect(setShowInfoModal).toHaveBeenCalledWith(true);
     fireEvent.click(head.getByRole("button", { name: /Retour/ }));
     expect(goHome).toHaveBeenCalledOnce();
-    expect(within(screen.getByRole("navigation")).getByRole("timer").textContent).toBe("1:31");
+    expect(head.getByRole("timer").textContent).toBe("1:31");
+    expect(head.getByRole("button", { name: "Lancer le chrono" })).toBeTruthy();
+    const answers = within(screen.getByRole("navigation"));
+    expect(answers.queryByRole("timer")).toBeNull();
+    expect(answers.getByRole("combobox")).toBeTruthy();
+    expect(answers.getAllByRole("button")).toHaveLength(2);
   });
   it("starts on the current target, and keeps next, previous and stop distinct", () => {
     const navigateFocus = vi.fn(),
