@@ -155,7 +155,7 @@
 
 /* 2. Live feed */
 .conquest-feed {
-  top: calc(var(--safe-top) + var(--maps-header) + var(--spacing-sm));
+  top: calc(var(--safe-top) + var(--tvrs-height) + var(--spacing-sm));
   right: var(--spacing-md);
   display: flex;
   flex-direction: column;

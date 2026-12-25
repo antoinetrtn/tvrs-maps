@@ -2,7 +2,7 @@
   width: 44px;
   height: auto;
 }
-.logo-container.medium {
+:where(.logo-container.medium) {
   width: 72px;
   height: auto;
 }

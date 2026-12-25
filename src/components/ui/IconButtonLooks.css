@@ -50,11 +50,6 @@
   justify-content: end;
 }
 
-.maps-bar .ui-icon-btn--dock-segment {
-  white-space: nowrap;
-  align-self: stretch;
-}
-
 .bottom-hud-islands .hud-answer .ui-icon-btn {
   justify-content: center;
   background: var(--maps-surface);

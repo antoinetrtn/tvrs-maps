@@ -14,29 +14,28 @@
   align-items: center;
   gap: var(--spacing-xs);
 }
-.maps-bar.home-hero {
-  grid-template-columns: auto 1fr auto;
-  column-gap: var(--spacing-sm);
-}
-.home-hero-title {
-  font-size: clamp(1.7rem, 3.8dvh, 2.4rem);
-  justify-self: start;
-  letter-spacing: normal;
-}
 .home-rules,
 .home-lives {
   display: inline-flex;
   align-items: center;
   font-variant-numeric: tabular-nums;
   gap: var(--spacing-xs);
-  font-weight: 700;
+  font: clamp(14px, 1.35vw, 22px)/1 var(--tvrs-mono);
 }
 .home-rules {
-  gap: var(--spacing-md);
-  font-size: clamp(1rem, 2.55dvh, 1.4rem);
+  gap: var(--spacing-ms);
 }
 .home-rules .match-clock {
-  font-size: inherit;
+  font: inherit;
+  gap: var(--spacing-xs);
+}
+@media (max-width: 480px) {
+  .home-rules {
+    gap: var(--spacing-xs);
+  }
+  .home-rules .match-clock svg {
+    display: none;
+  }
 }
 .home-lives svg {
   color: var(--maps-heart);
@@ -47,24 +46,6 @@
   min-width: 0;
   align-self: end;
   pointer-events: auto;
-}
-.maps-bar.home-bottom-right {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  min-height: calc(clamp(64px, 9dvh, 88px) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
-  font-size: clamp(0.875rem, 1.3vw, 1.125rem);
-}
-@media (max-width: 768px) {
-  .maps-bar.home-bottom-right {
-    grid-template-columns: 1.08fr 1.2fr 0.8fr 0.92fr;
-    font-size: clamp(0.7rem, 3.32vw, 1rem);
-  }
-}
-@media (min-width: 481px) and (max-height: 500px) {
-  .maps-bar.home-bottom-right {
-    min-height: calc(48px + var(--safe-bottom));
-    font-size: 0.875rem;
-  }
 }
 .section-label {
   font-size: var(--font-size-sm);
@@ -82,15 +63,4 @@
 .home-screen-overlay.is-exiting .home-bottom-right {
   animation: home-block-exit var(--dur-screen-exit) var(--steps-band) forwards;
   pointer-events: none;
-}
-
-/* Settings panel (CRT/glass) — desktop-only dimensions; below 1025px the
-   shared .sheet-panel fullscreen rules (panelSystem.css) take over. */
-@media (min-width: 1025px) {
-  .settings-panel.sheet-panel {
-    width: 380px;
-    max-height: calc(100vh - 140px);
-    max-height: calc(100dvh - 140px);
-    overflow: hidden;
-  }
 }

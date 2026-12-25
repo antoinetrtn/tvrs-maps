@@ -241,9 +241,9 @@ const ProfilePanel = ({
       open
       onClose={onClose}
       label={t("tab_profile")}
-      className="profile-panel glass-panel"
+      className="profile-panel"
     >
-      <div className="panel-header">
+      <div className="panel-header tvrs-panel-head">
         <TabBar
           level={1}
           label={t("tab_profile")}
@@ -262,7 +262,7 @@ const ProfilePanel = ({
           value={activeTab}
           onChange={setActiveTab}
         />
-        <PanelCloseButton label={t("close")} onClick={onClose} stopPropagation />
+        <PanelCloseButton text label={t("close")} onClick={onClose} stopPropagation />
       </div>
 
       <div className="panel-body scrollbar-styled">

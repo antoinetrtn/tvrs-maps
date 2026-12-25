@@ -14,7 +14,7 @@ const DialogContext = createContext(null);
 export function DialogTitle({ as: Tag = "h2", className = "", children, ...rest }) {
   const ctx = useContext(DialogContext);
   return (
-    <Tag id={ctx?.titleId} className={className || undefined} {...rest}>
+    <Tag id={ctx?.titleId} className={`tvrs-title ${className}`.trim()} {...rest}>
       {children}
     </Tag>
   );
@@ -26,7 +26,7 @@ const stop = (event) => event.stopPropagation();
  * Dialog — the single modal surface of the kit.
  *
  * - `variant="modal"`: centered card (auth, confirmations).
- * - `variant="sheet"`: bottom sheet on mobile, centered card from 768 px (training, rules).
+ * - `variant="sheet"`: scrollable content below a fixed heading (training, rules).
  * - `variant="panel"`: the app's `.sheet-panel` (settings, profile, leaderboard); the caller owns
  *   the page overlay. It may stay mounted while closed (it is then `inert` and hidden to AT).
  *
@@ -80,7 +80,9 @@ export default function Dialog({
           {...ariaName}
           inert={!open}
           aria-hidden={open ? undefined : true}
-          className={["sheet-panel", className, open && "open"].filter(Boolean).join(" ")}
+          className={["sheet-panel tvrs-panel tvrs-dialog", className, open && "open"]
+            .filter(Boolean)
+            .join(" ")}
           onClick={stop}
           onPointerDown={stop}
           {...rest}
@@ -95,13 +97,17 @@ export default function Dialog({
 
   const isSheet = variant === "sheet";
   const backdropClasses = [
-    "ui-dialog-backdrop",
+    "ui-dialog-backdrop tvrs-scrim",
     isSheet ? "ui-dialog-backdrop--sheet" : "dialog-panel",
     backdropClassName,
   ]
     .filter(Boolean)
     .join(" ");
-  const surfaceClasses = ["ui-dialog", isSheet ? "ui-dialog--sheet" : "dialog-card", className]
+  const surfaceClasses = [
+    "ui-dialog tvrs-panel tvrs-dialog",
+    isSheet ? "ui-dialog--sheet" : "dialog-card",
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 

@@ -181,10 +181,3 @@
 .leaderboard-panel .leaderboard-controls .tab-bar {
   margin-bottom: 0;
 }
-
-@media (max-width: 1024px) {
-  /* Opaque full-height sheet: no floating card over a dimmed void */
-  .sheet-panel.leaderboard-panel {
-    background: var(--bg-color);
-  }
-}

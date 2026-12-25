@@ -109,7 +109,7 @@ const HomeScreen = ({
               <Logo size="medium" className="home-hero-logo" />
             </a>
           </div>
-          <h1 className="home-hero-title tvrs-title">Maps</h1>
+          <h1 className="home-hero-title tvrs-title">TVRS / Maps</h1>
           <HomeRules mode={homeMode} duration={gameDuration} peaceful={peacefulMode} t={t} />
         </Navbar>
         <div className="home-stage-container">
@@ -123,7 +123,7 @@ const HomeScreen = ({
           />
         </div>
 
-        <MenuBar illustrated className="home-bottom-right" aria-label={t("home")}>
+        <MenuBar footer className="home-bottom-right tvrs-tools" aria-label={t("home")}>
           {[
             ["learn", "mode_learn", () => onStartGame("learn", getHomeGeoMode(homeMode))],
             ["podium", "leaderboard", setLeaderboardOpen],
@@ -133,7 +133,7 @@ const HomeScreen = ({
             <IconButton
               key={key}
               variant="ghost"
-              look={["dock-segment", `dock-${look}`]}
+              look={`dock-${look}`}
               label={t(key)}
               title={null}
               data-tooltip={t(key)}
@@ -147,7 +147,7 @@ const HomeScreen = ({
       </div>
 
       <div
-        className={`panel-overlay ${settingsOpen || profileOpen || leaderboardOpen ? "open" : ""}`}
+        className={`tvrs-scrim panel-overlay ${settingsOpen || profileOpen || leaderboardOpen ? "open" : ""}`}
         onClick={(e) => {
           e.stopPropagation();
           setSettingsOpen(false);
