@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 
 import { useTranslation } from "../config/i18n";
 import { CHALLENGES } from "../data/challenges";
+import { bestScore, milestones } from "../flight/records";
 import {
   isSupabaseConfigured,
   isUsernameTaken,
@@ -202,7 +203,13 @@ const ProfilePanel = ({
   };
 
   const { level, xpInLevel, xpNeededForNext, percent } = getLevelAndProgress(userProfile.xp || 0);
-  const unlockedBadges = userProfile.unlockedBadges || [];
+  const best = bestScore();
+  const unlockedBadges = [
+    ...new Set([
+      ...(userProfile.unlockedBadges || []),
+      ...milestones.filter((ch) => ch.count <= best).map((ch) => ch.id),
+    ]),
+  ];
   const totalGamesPlayed = Object.values(localRecords || {}).reduce(
     (acc, rec) => acc + (rec.gamesPlayed || 0),
     0

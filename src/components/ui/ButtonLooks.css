@@ -250,3 +250,43 @@
 .maps-bar .ui-btn--hud-island .score-increased-flash {
   color: var(--success);
 }
+
+/* Minute game controls */
+.ui-btn--flight {
+  min-height: var(--tvrs-target);
+  font: inherit;
+  font-size: clamp(16px, 1.55vw, 24px);
+}
+.ui-btn--flight.ui-btn--ghost {
+  padding: 0 var(--spacing-sm);
+  color: var(--tvrs-blue);
+  text-decoration: underline;
+}
+.ui-btn--flight.ui-btn--ghost[aria-pressed="true"] {
+  background: var(--tvrs-blue);
+  color: var(--tvrs-reverse);
+}
+.ui-btn--flight.ui-btn--primary {
+  background: var(--tvrs-blue);
+  color: var(--tvrs-reverse);
+  padding-inline: var(--tvrs-margin);
+  font: italic clamp(22px, 2.2vw, 40px) var(--tvrs-text);
+}
+
+@media (max-width: 640px) {
+  .ui-btn--flight.ui-btn--ghost {
+    padding-inline: 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .flight-start .ui-btn--flight {
+    width: 100%;
+  }
+}
+
+@media (max-height: 500px) {
+  .flight-start .ui-btn--flight {
+    width: auto;
+  }
+}

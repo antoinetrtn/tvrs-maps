@@ -3,7 +3,7 @@ export const HOME_CONQUEST_KEY = "conquest";
 
 /** Mode de données du globe d'accueil : la carte Conquête affiche le globe monde par défaut. */
 export const getHomeGeoMode = (homeMode) =>
-  homeMode === HOME_CONQUEST_KEY ? "countries" : homeMode;
+  homeMode === HOME_CONQUEST_KEY || homeMode === "flight" ? "countries" : homeMode;
 
 /** Sous-mode « données » du globe d'accueil (les capitales s'appuient sur les pays). */
 export const getHomeLearnSubMode = (homeMode) => {

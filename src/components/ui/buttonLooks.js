@@ -1,5 +1,6 @@
 /** Named looks defined once in ButtonLooks.css (screen-specific skins of the kit button). */
 export const LOOKS = [
+  "flight",
   "hud-island",
   "feed-line",
   "ready-cta",

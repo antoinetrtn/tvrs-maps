@@ -63,7 +63,7 @@ const createOrbitControlHandlers = (ctx) => {
         maxAltitude: GLOBE_MAX_ALTITUDE,
       });
     }
-    if (isInteractingRef.current) return;
+    if (ctx.flight || isInteractingRef.current) return;
     if (isHomeCardFlyActive()) return;
     const pov = readClampedGlobePov(globeEl.current);
     if (!pov) return;
@@ -100,6 +100,7 @@ export function useGlobeCamera(props) {
   const { globeEl, selectedCountry, shouldAutoRotate, viewport, isHomeScreen } = props;
   const { isKeyboardMode, isEndScreen, learnSubMode, gameDataMap, perfProfile } = props;
   const { isPanelOpen = false, mode = "countries", cameraMode } = props;
+  const flight = cameraMode === "flight";
   const modeForCamera = cameraMode ?? mode;
   const [zoomLevel, setZoomLevel] = useState(2.5);
   const [cameraPOV, setCameraPOV] = useState({ lat: 0, lng: 0 });
@@ -191,6 +192,7 @@ export function useGlobeCamera(props) {
             globeEl,
             controls,
             isInteractingRef,
+            flight,
             isMobileRef,
             isRegionalMapRef,
             isHomeScreen,
@@ -238,6 +240,7 @@ export function useGlobeCamera(props) {
     };
   }, [
     shouldAutoRotate,
+    flight,
     perfProfile?.pixelRatio,
     perfProfile?.isMobile,
     isHomeScreen,
@@ -316,7 +319,8 @@ export function useGlobeCamera(props) {
     } else if (
       (selectionChanged || modeChanged || isHomeScreen !== wasHomeScreenRef.current) &&
       globeEl.current &&
-      !isHomeScreen
+      !isHomeScreen &&
+      !flight
     ) {
       applyIdleCameraPointOfView({
         globeEl,
@@ -345,6 +349,7 @@ export function useGlobeCamera(props) {
     gameDataMap,
     mode,
     cameraMode,
+    flight,
     learnSubMode,
     isPanelOpen,
     globeEl,
@@ -364,11 +369,19 @@ export function useGlobeCamera(props) {
           .altitude
       : 0
   );
+  // At altitude 2.2 the graduated limb spans 77% of the render height.
+  const flightZoom = Math.min(
+    1,
+    (globeWidth - 22) / (0.77 * globeHeight),
+    Math.max(0.45, (globeHeight - 182) / (0.77 * globeHeight))
+  );
   const globePanelShift = {
     // A small optical zoom keeps the target legible without changing the
     // orbit distance chosen by the player or accumulating zoom on each focus.
-    zoom:
-      homeFrame?.zoom ?? (isKeyboardMode && !isHomeScreen && selectedCountry && mobile ? 1.1 : 1),
+    zoom: flight
+      ? flightZoom
+      : (homeFrame?.zoom ??
+        (isKeyboardMode && !isHomeScreen && selectedCountry && mobile ? 1.1 : 1)),
     x: panelLayoutWidth > 0 ? -panelLayoutWidth / 2 : 0,
     y: isHomeScreen
       ? (homeFrame?.y ??

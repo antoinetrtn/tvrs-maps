@@ -1,3 +1,5 @@
+import { milestones } from "../flight/records";
+
 export const CHALLENGES = [
   // GENERAL
   {
@@ -503,6 +505,7 @@ export const CHALLENGES = [
     descEn: "Find at least 5 geographic islands in a single game.",
     color: "cyan",
   },
+  ...milestones,
 ];
 
 // Helper of geographic islands

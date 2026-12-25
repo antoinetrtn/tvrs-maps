@@ -80,3 +80,25 @@
 .cq-shield-badge__pip.is-filled {
   background: var(--shield-color);
 }
+
+.cq-impact {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.cq-shield-badge[hidden],
+.cq-impact[hidden] {
+  display: none;
+}
+.cq-impact:not([style*="transform"]),
+.cq-shield-badge:not([style*="transform"]) {
+  visibility: hidden;
+}
+.cq-impact svg {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cq-impact svg {
+    animation: cq-impact var(--dur-count) ease-out both;
+  }
+}
