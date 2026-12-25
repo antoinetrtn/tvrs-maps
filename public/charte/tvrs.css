@@ -156,6 +156,7 @@
 }
 .tvrs-inverse,
 .tvrs-actions :where(a, button):is([aria-current=true], [aria-pressed=true], [aria-selected=true], [aria-checked=true]) {
+  --tvrs-outline-offset: -3px;
   color: var(--tvrs-reverse);
   background: var(--tvrs-blue);
   text-decoration: none;
@@ -289,10 +290,10 @@
   outline: 1px solid currentColor;
   outline-offset: -3px;
 }
-/* Les liens de texte sans marge ont besoin d'un filet extérieur. */
+/* Filet extérieur sur le texte nu, intérieur sur les aplats de couleur. */
 :is(.tvrs-header, .tvrs-footer, .tvrs-panel-head, .tvrs-options, .tvrs-panel)
-  :is(a[href], button):not(.tvrs-inverse, .tvrs-arrow, .tvrs-tools > button):is(:active, :focus-visible) {
-  outline-offset: 1px;
+  :is(a[href], button):not(.tvrs-arrow, .tvrs-tools > button):is(:active, :focus-visible) {
+  outline-offset: var(--tvrs-outline-offset, 1px);
 }
 .tvrs-arrow { --tvrs-step: 3px }
 .tvrs-arrow[data-turn="-1"] { --tvrs-step: -3px }
