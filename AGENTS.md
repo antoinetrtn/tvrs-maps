@@ -31,8 +31,10 @@ Les pages intégrées au site principal chargent directement la charte commune.
 
 - Donner la place centrale à une seule chose. Sur l’accueil, c’est la composition.
   Dans Logos, c’est le dessin. Dans Maison, c’est la maquette manipulable.
-  Placer les commandes en bordure, alignées sur des filets fins. Éviter les
-  pastilles, ombres portées et fonds floutés dans l’interface commune.
+  Placer les commandes en bordure, alignées sur des filets gradués aux quarts.
+  Réserver le sticker holographique à l’action prioritaire de la vue. Laisser
+  les autres commandes sur le papier. Limiter le flou progressif au bord du
+  cadre et au voile des dialogues. Garder les textes et les repères nets.
 - Garder le contraste entre Times pour les mots et Courier pour les mesures,
   références et compteurs. Titres italiques à approche serrée, liens soulignés,
   commandes nommées en français. Préserver les accents et les unités.
@@ -41,7 +43,7 @@ Les pages intégrées au site principal chargent directement la charte commune.
   disponibles pour les affiches. Les couleurs de repérage des plans, les textures
   et la lumière de la 3D ont un sens propre.
 - Reprendre le lettrage C00 et les orchidées de `home/art/` sans les redessiner,
-  les étirer ou modifier le R. Dans Maison, la signature fleurie ouvre tvrs.fr.
+  les étirer ou modifier le R. Dans Maison, la signature Arcades ouvre tvrs.fr.
   Le bouton « Vue d’ensemble » réinitialise la caméra.
 - Garder les liens activables dès le premier toucher, le focus visible et
   les cibles principales de 44 px au minimum. Un état actif doit rester
@@ -59,20 +61,27 @@ dimensions, aux points de rupture et aux comportements propres à la page.
 | `tvrs-ui` | Sur le body pour le papier, le texte, les liens, boutons et focus. |
 | `tvrs-bar` | En-tête ou navigation à trois colonnes avec centre indépendant des côtés. |
 | `tvrs-header`, `tvrs-footer` | Avec `tvrs-bar` pour les hauteurs, marges, encoches et filets. |
+| `tvrs-register` | Filet gradué seul sur une manchette intérieure. |
+| `tvrs-fade`, `data-tvrs-flush` | La classe ajoute une transition floue au-dessus d'un bloc positionné. L’attribut la retire d’une barre accolée à une autre. |
 | `tvrs-page`, `tvrs-stage` | Page et espace central du modèle de départ. |
+| `tvrs-views`, `tvrs-slide`, `tvrs-caption` | Modes et compteur, visuel avec flèches, puis légende de galerie. |
+| `tvrs-rail tvrs-strip` | Bande de vignettes avec une seule sélection `aria-current="true"` accessible par Tab. |
 | `tvrs-options` | Choix textuels comme Tramé et Couleur. Indiquer l’état par aria-pressed, aria-checked, aria-selected ou aria-current. |
 | `tvrs-tools` | Barre de commandes illustrées avec libellés, empilés sur mobile. |
 | `tvrs-toggle` | Bouton d’ouverture avec signe + ou − piloté par aria-expanded. |
 | `tvrs-title` | Titre éditorial en italique. |
 | `tvrs-meta` | Références, mesures et légendes en chasse fixe. |
 | `tvrs-actions` | Groupe de boutons ou liens. Utiliser aria-pressed ou aria-current avec la valeur true pour la sélection en bleu inversé. |
-| `tvrs-inverse` | Action principale sur fond bleu avec texte clair. |
+| `tvrs-inverse` | Action sur fond bleu avec texte clair. |
+| `data-tvrs-sticker` | Sur un lien ou bouton `tvrs-inverse` pour une dorure irisée. Réserver `data-tvrs-sticker="seal"` aux grandes largeurs avec deux éclats. Laisser la cible fixe. |
 | `tvrs-panel` | Dialogue, panneau ou menu sur papier avec filet et voile pour les dialogues. |
 | `tvrs-dialog` | Avec `tvrs-panel` sur un dialogue natif ou accessible en React. Utiliser `tvrs-scrim` pour un voile non natif. |
 | `tvrs-panel-head` | Titre `tvrs-title` et bouton `tvrs-close` libellé « Fermer ». |
 
 Dans les pages HTML, `charte/atelier.js` fournit `selectOption(boutons, actif)`
-et `openDialog(dialogue, cibleDeFocus)`. En React, utiliser les composants de
+et `openDialog(dialogue, cibleDeFocus)`. Pour les vignettes, appeler
+`watchRail(bande)` une fois puis `revealSelection(bande)` au changement de choix.
+En React, utiliser les composants de
 `src/components/ui` et piloter les attributs ARIA par l’état. Tester Tab, Échap,
 le retour du focus, les deux thèmes système et les petits écrans.
 
@@ -83,9 +92,11 @@ Dans `charte/tvrs.css`, la palette claire sert de base. La règle
 `@media (prefers-color-scheme: dark)` adapte le papier, l’encre, les commandes
 et les signatures dès que le système passe au sombre.
 Les affiches et les illustrations de la galerie gardent les couleurs du tirage.
-Chaque application a sa signature. Pour Maison, reprendre C10 du bestiaire avec
-la classe `tvrs-signature`. Le module `outils/signature.mjs` ajoute le fragment
-`#nuit` pour le lettrage clair. Pour Maps, utiliser la signature « Cercle »
+Chaque application a sa signature. Pour Maison, utiliser « Arcades » (C2 compact,
+`identite/signatures/F23.svg`) avec la classe `tvrs-arcades`. Le module
+`outils/signature.mjs` adapte sa couleur au thème dans l’en-tête et le favicon.
+La classe `tvrs-signature` reste dédiée à l’orchidée C10 et au fragment `#nuit`.
+Pour Maps, utiliser la signature « Cercle »
 hors bestiaire (`identite/signatures/F14.png`) avec la classe `tvrs-cercle`.
 Respecter les proportions du dessin et garder le même signe en jeu et à l’accueil.
 Pour les applications suivantes, privilégier les signatures hors bestiaire
@@ -95,18 +106,20 @@ Dans Maps, lire aussi `.agents/AGENTS.md`. Travailler sur une branche dédiée
 et passer par une pull request pour chaque branche cible, jamais de push direct
 sur main ou dev. Vérifier leurs écarts avant de reprendre une modification.
 
-## Faire évoluer les trois sites
+## Faire évoluer les expériences
 
-1. Placer les trois dépôts côte à côte. Modifier les sources communes dans
+1. Placer les dépôts côte à côte. Modifier les sources communes dans
    `tvrs.fr`. Pour une demande propre à Maison, intervenir dans `tvrs-home/dist`,
    qui contient les fichiers servis. Conserver les identifiants et attributs
    utilisés par les deux scripts 3D. Comparer les sources du site publié et de
    GitHub avant de modifier Maison pour préserver la version la plus récente.
 2. Depuis `tvrs.fr`, lancer `node outils/maison.mjs --sync` puis
-   `node outils/maison.mjs --check`. On peut préciser les chemins de Maison puis de Maps.
-   La commande synchronise la feuille et la signature propre à chaque application dans
-   `tvrs-home/dist/charte` et `tvrs-maps/public/charte`. Chaque dépôt reçoit une copie
-   du guide à la racine. En l’absence de Maps, la commande le signale. Examiner les différences dans les trois dépôts.
+   `node outils/maison.mjs --check`. Les chemins facultatifs sont ceux de Maison,
+   Maps et de la galerie complémentaire, dans cet ordre. Maison et Maps reçoivent
+   la feuille commune, leur signature et ce guide. La galerie reçoit uniquement
+   la feuille et `atelier.js` dans `dist/charte` et garde son guide. Maps et la
+   galerie sont facultatifs.
+   Examiner les différences dans chaque dépôt.
 3. Avec Node 24, lancer `node --test outils/accueil.test.mjs outils/atelier.test.mjs && node outils/publier.mjs`
    dans `tvrs.fr`. Son dossier dist est régénéré. Ne jamais lancer cette
    génération dans Maison.
@@ -114,5 +127,6 @@ sur main ou dev. Vérifier leurs écarts avant de reprendre une modification.
    de Maison sur écran large et étroit. Tester les plans A/B, la galerie,
    la coupe, le soleil et la visite. Garder les guides hors des dossiers publics.
    Contrôler Maps avec `npm run check` et vérifier son accueil et le jeu avant livraison.
-   Après construction des trois sites, lancer `node outils/cadre.mjs` depuis
-   `tvrs.fr` pour comparer le rendu des composants à celui d’Atelier.
+   Dans la galerie complémentaire, lancer `node studio/verification.mjs` et `python3 studio/verification.py`.
+   Après construction, lancer `TVRS_3D=1 node outils/cadre.mjs` depuis `tvrs.fr`
+   pour comparer le rendu des composants à celui d’Atelier et tester la visite.
