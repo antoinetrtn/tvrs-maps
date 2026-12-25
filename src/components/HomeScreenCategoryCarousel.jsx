@@ -29,6 +29,8 @@ const DeckArrow = ({ side, onClick, label, disabled, detail }) => (
       label={label}
       aria-description={detail}
       look="deck-arrow"
+      className="tvrs-arrow"
+      data-turn={side === "left" ? -1 : 1}
       disabled={disabled}
       onClick={(e) => {
         if (e.detail > 0) {
