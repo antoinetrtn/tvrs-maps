@@ -65,7 +65,10 @@ describe("Maps match controls", () => {
       expect(counter.textContent).toBe(String(n));
       expect(counter.querySelectorAll("svg")).toHaveLength(1);
       expect(counter.nextElementSibling).toBe(head.getByRole("timer"));
-      const action = head.getByRole("timer").nextElementSibling;
+      const stats = counter.parentElement;
+      expect(stats.firstElementChild).toBe(head.getByRole("button", { name: /Progression/ }));
+      const action = stats.nextElementSibling;
+      expect(action.hasAttribute("data-tvrs-sticker")).toBe(n === HARDCORE_LIVES);
       expect(head.getAllByRole("button").at(-1)).toBe(action);
     }
   });
