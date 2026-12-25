@@ -1,6 +1,6 @@
 .home-stage-container .ui-card--mode-deck {
   --slots: 6;
-  --control: clamp(44px, 7dvh, 72px);
+  --control: clamp(52px, 7.25dvh, 72px);
   --gutter: clamp(6px, 1.4dvh, 16px);
   padding: var(--gutter) 0;
   display: grid;
@@ -25,12 +25,13 @@
 }
 .mode-picker .deck-click-zone > button {
   justify-self: stretch;
+  min-height: 50px;
 }
 .deck-stage {
   min-width: 0;
   display: grid;
   align-items: center;
-  min-height: var(--tvrs-target);
+  min-height: 50px;
   text-align: center;
   touch-action: pan-y;
   overflow: hidden;
@@ -72,13 +73,13 @@
   outline-offset: -4px;
 }
 .deck-dot svg {
-  width: min(79%, 3.5rem);
+  width: min(84%, 3.5rem);
   height: clamp(30px, 4.65dvh, 48px);
 }
 .maps-bar.card-actions {
   grid-template-columns: 1fr;
   align-items: stretch;
-  grid-template-rows: minmax(max(48px, var(--control)), auto);
+  grid-template-rows: minmax(var(--control), auto);
 }
 @media (max-height: 650px) {
   .maps-bar.mode-picker {
@@ -97,7 +98,7 @@
   .maps-bar.mode-picker {
     grid-area: 1 / 1 / -1 / -1;
     grid-template-rows: subgrid;
-    --arrow: var(--tvrs-target);
+    --arrow: 52px;
   }
   .mode-picker .deck-dots-row {
     grid-row: 2;

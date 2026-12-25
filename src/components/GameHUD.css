@@ -3,31 +3,80 @@
   inset-inline: 0;
   top: 0;
 }
+.top-hud-bar:not(.learn-mode) {
+  min-height: calc(clamp(58px, 8dvh, 80px) + var(--safe-top));
+}
+/* The progress strip takes the place of the registration marks. Leave a
+   clear strip of paper between every input and the on-screen keyboard. */
+.top-hud-bar:not(.learn-mode)::after,
+.bottom-hud-islands.tvrs-footer::after {
+  content: none;
+}
+.hud-top-left,
+.hud-time,
+.hud-count {
+  display: flex;
+  align-items: center;
+}
+.hud-top-left {
+  gap: var(--tvrs-gap);
+}
+.hud-top-left .match-target {
+  white-space: nowrap;
+}
+.hud-time {
+  gap: var(--spacing-ms);
+}
+.hud-time .match-clock {
+  font-size: clamp(18px, 2vw, 26px);
+  min-width: 5ch;
+  justify-content: center;
+}
+.hud-time .match-clock svg {
+  display: none;
+}
+.top-hud-bar.maps-bar button.hud-round-action {
+  min-height: 48px;
+  min-width: 48px;
+  padding-inline: var(--spacing-md);
+  text-decoration: none;
+  --action-fill: var(--maps-signal);
+  --action-ink: var(--maps-on-signal);
+  --action-hover: var(--tvrs-hover);
+  --action-hover-ink: var(--maps-on-signal);
+}
+.top-hud-bar button.hud-round-action[data-running="true"] {
+  --action-fill: var(--maps-surface);
+  --action-ink: var(--tvrs-ink);
+  --action-hover: var(--tvrs-wash);
+  --action-hover-ink: var(--tvrs-ink);
+}
+.hud-round-action .maps-navigation-icon {
+  color: inherit;
+}
+.hud-round-action[data-running="true"] .maps-navigation-icon {
+  color: var(--maps-heart);
+}
 .hud-score {
   justify-self: end;
-}
-.hud-top-center {
-  display: grid;
-  justify-items: center;
-  gap: var(--spacing-xxs);
 }
 .maps-bar.top-hud-bar button.hud-progress {
   display: flex;
   align-items: center;
+  min-height: 48px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  gap: var(--spacing-xxs);
+  gap: var(--spacing-ms);
   text-decoration: none;
   --action-ink: var(--tvrs-muted);
   --action-hover: var(--maps-surface);
 }
+.hud-count {
+  gap: var(--spacing-xxs);
+}
 .hud-progress .maps-navigation-icon {
   width: 1.1em;
-  margin-left: var(--spacing-sm);
-}
-.hud-progress .hud-total {
-  align-self: center;
-  font-weight: 500;
+  margin-left: var(--spacing-xs);
 }
 .hud-progress .score-pill {
   font: var(--maps-stats);
@@ -37,10 +86,9 @@
   position: absolute;
   bottom: 0;
   inset-inline: var(--tvrs-edge);
-  height: 3px;
+  height: 2px;
   pointer-events: none;
-  background: var(--tvrs-line);
-  z-index: var(--z-raised);
+  background: var(--tvrs-wash);
 }
 .hud-progress-line::before {
   content: "";
@@ -49,19 +97,28 @@
   height: 100%;
   background: var(--maps-signal);
 }
-@media (max-width: 480px) {
-  .top-hud-bar.maps-bar {
-    grid-template-columns: 1fr minmax(0, auto) 1fr;
-    column-gap: var(--spacing-xs);
+@media (max-width: 1024px) {
+  .top-hud-bar.maps-bar button.hud-round-action {
+    padding: 0;
   }
-  .hud-progress .maps-navigation-icon {
-    margin-left: var(--spacing-xxs);
+  .hud-round-action > span:not(.ui-btn__icon) {
+    display: none;
+  }
+  .maps-bar.top-hud-bar button.hud-progress {
+    flex-direction: column;
+    gap: var(--spacing-xxs);
   }
   .hud-progress .hud-total {
     font-size: var(--font-size-sm);
   }
   .hud-progress .score-pill {
     font-size: var(--font-size-xl);
+  }
+  .hud-progress .maps-navigation-icon {
+    margin-left: var(--spacing-xxs);
+  }
+  .hud-progress .hud-hearts svg {
+    width: 13px;
   }
 }
 @media (max-width: 360px) {
@@ -94,70 +151,43 @@
 }
 
 .maps-bar.bottom-hud-islands {
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.8fr) minmax(max-content, 1fr);
-  column-gap: var(--spacing-sm);
+  grid-template-columns: minmax(0, 660px);
+  justify-content: center;
+  padding-block: 7px calc(7px + var(--safe-bottom));
+  min-height: 0;
 }
 .hud-answer {
   display: flex;
-  align-items: center;
-  grid-column: 2;
+  align-items: stretch;
   min-width: 0;
-  gap: var(--spacing-ms);
   justify-self: stretch;
+  gap: var(--spacing-sm);
 }
 .hud-answer .maps-navigation-icon {
   color: inherit;
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
 }
-.maps-bar.bottom-hud-islands button.hud-round-action {
-  text-decoration: none;
-  --action-fill: var(--maps-signal);
-  --action-ink: var(--maps-on-signal);
-  --action-hover: var(--tvrs-hover);
-  --action-hover-ink: var(--maps-on-signal);
-  justify-self: end;
-  padding-inline: var(--spacing-md);
-  gap: var(--spacing-sm);
+.bottom-hud-islands .hud-answer button.ui-icon-btn {
+  min-width: clamp(52px, 14vw, 64px);
+  min-height: 50px;
 }
-.bottom-hud-islands button.hud-round-action[data-running="true"] {
-  --action-fill: var(--maps-surface);
-  --action-ink: var(--tvrs-ink);
-  --action-hover: var(--tvrs-wash);
-  --action-hover-ink: var(--tvrs-ink);
+.hud-answer .input-island {
+  max-width: none;
+  min-height: 50px;
 }
-.hud-round-action .maps-navigation-icon {
-  color: inherit;
-}
-.hud-round-action[data-running="true"] .maps-navigation-icon {
-  color: var(--maps-heart);
-}
-@media (max-width: 768px) {
-  .maps-bar.bottom-hud-islands {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .maps-bar.bottom-hud-islands button.hud-round-action {
-    padding: 0;
-  }
-  .hud-round-action > span:not(.ui-btn__icon),
-  .bottom-hud-islands .match-clock svg {
-    display: none;
-  }
-  .hud-answer {
-    gap: var(--spacing-xs);
-  }
+.hud-answer .input-field {
+  min-height: 48px;
 }
 @media (max-width: 480px) {
-  .maps-bar.bottom-hud-islands {
-    column-gap: var(--spacing-xs);
-  }
   .hud-answer .input-island {
     padding-inline: var(--spacing-xs);
   }
   .hud-answer .input-field {
-    font-size: 1rem;
+    font-size: 1.125rem;
   }
 }
+
 .input-island {
   min-height: var(--tvrs-target);
   max-width: var(--island-width);
@@ -279,7 +309,7 @@
 }
 
 /* Timer Low Warning alarm styling */
-.bottom-hud-islands .match-clock[data-urgent="true"] {
+.hud-time .match-clock[data-urgent="true"] {
   animation: timer-alarm 1s infinite ease-in-out alternate;
 }
 
@@ -290,7 +320,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-hud-islands .match-clock[data-urgent="true"],
+  .hud-time .match-clock[data-urgent="true"],
   .score-increased-flash,
   .input-island.is-rejected {
     animation: none;
