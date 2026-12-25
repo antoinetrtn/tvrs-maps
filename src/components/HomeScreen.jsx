@@ -3,20 +3,48 @@ import "./HomeScreen.css";
 import React, { useCallback, useEffect, useState } from "react";
 
 import { isDevMarkEnabled } from "../config/deployEnv";
+import { DEFAULT_GAME_DURATION_SEC, HARDCORE_LIVES } from "../config/gameConstants";
 import { useTranslation } from "../config/i18n";
 import useMountedOnce from "../hooks/useMountedOnce";
-import { getHomeHeroText } from "./homeHeroText";
-import { getHomeGeoMode } from "./homeModes";
+import { getHomeGeoMode, HOME_CONQUEST_KEY } from "./homeModes";
 import HomeScreenCategoryCarousel from "./HomeScreenCategoryCarousel";
 import Logo from "./Logo";
 import ModeShutter from "./ModeShutter";
+import { PixelHeart } from "./PixelHeart";
 import IconButton from "./ui/IconButton";
-import { MenuBar, Navbar } from "./ui/Navigation";
+import { MatchClock, MenuBar, Navbar } from "./ui/Navigation";
 import NavigationIcon from "./ui/NavigationIcon";
 
 const LeaderboardScreen = React.lazy(() => import("./LeaderboardScreen"));
 const ProfilePanel = React.lazy(() => import("./ProfilePanel"));
 const SettingsPanel = React.lazy(() => import("./SettingsPanel"));
+
+function HomeRules({ mode, duration = DEFAULT_GAME_DURATION_SEC, peaceful, t }) {
+  if (mode === HOME_CONQUEST_KEY) {
+    return (
+      <span className="home-rules">
+        <NavigationIcon name="duel" />
+        1v1
+      </span>
+    );
+  }
+  const flight = mode === "flight";
+  const seconds = flight ? 60 : duration;
+  return (
+    <div className="home-rules">
+      {!flight && (
+        <span className="home-lives">
+          <PixelHeart width={18} height={18} />
+          <span className="sr-only">{t("hardcore_lives")} </span>
+          {peaceful ? "∞" : HARDCORE_LIVES}
+        </span>
+      )}
+      <MatchClock>
+        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+      </MatchClock>
+    </div>
+  );
+}
 
 const HomeScreen = ({
   onStartGame,
@@ -47,7 +75,6 @@ const HomeScreen = ({
   const profileMounted = useMountedOnce(profileOpen);
   const leaderboardMounted = useMountedOnce(leaderboardOpen);
   const t = useTranslation(lang);
-  const hero = getHomeHeroText(lang);
 
   useEffect(() => {
     if (exiting) {
@@ -93,14 +120,7 @@ const HomeScreen = ({
             )}
           </div>
           <h1 className="home-hero-title tvrs-title">TVRS / Maps</h1>
-          <p className="home-hero-sub">
-            {homeMode === "flight"
-              ? lang === "fr"
-                ? "Une minute pour viser les villes."
-                : "One minute to hit the cities."
-              : hero.title}
-            <span className="sr-only">{homeMode === "flight" ? "" : hero.sub}</span>
-          </p>
+          <HomeRules mode={homeMode} duration={gameDuration} peaceful={peacefulMode} t={t} />
         </Navbar>
         <div className="home-stage-container">
           <HomeScreenCategoryCarousel

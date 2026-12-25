@@ -1,0 +1,110 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import React, { useRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import GameHUD from "../components/GameHUD";
+import HomeScreen from "../components/HomeScreen";
+import { HARDCORE_LIVES } from "../config/gameConstants";
+import { useTranslation } from "../config/i18n";
+import { useGameSessionProps } from "../hooks/useGameSessionProps";
+
+function Round({ lang = "fr", ...overrides }) {
+  const { hudProps } = useGameSessionProps({
+    currentScreen: "game",
+    mode: "countries",
+    lang,
+    t: useTranslation(lang),
+    selectedCountry: "Portugal",
+    extInputRef: useRef(null),
+    showLearnPanel: false,
+    score: 12,
+    totalPossible: 236,
+    foundList: [],
+    activeDataMap: {},
+    localRecords: {},
+    lastScores: {},
+    timeLeft: 91,
+    viewport: { width: 375, height: 722, top: 0 },
+    isHardcoreRun: true,
+    livesLeft: 3,
+    ...overrides,
+  });
+  return <GameHUD {...hudProps} />;
+}
+
+describe("Maps match controls", () => {
+  it("keeps the active mode, remaining lives and score together and the timer next to the answer", () => {
+    const setShowInfoModal = vi.fn();
+    const goHome = vi.fn();
+    render(<Round setShowInfoModal={setShowInfoModal} goHome={goHome} />);
+    const head = within(screen.getByRole("banner"));
+    expect(head.getByRole("heading").textContent).toBe("Pays");
+    const lives = head.getByRole("img", { name: /Vies restantes/ });
+    expect(lives.querySelectorAll("svg")).toHaveLength(HARDCORE_LIVES);
+    expect(lives.querySelectorAll("svg[data-lost=false]")).toHaveLength(3);
+    const score = head.getByRole("button", { name: /Progression/ });
+    expect(score.textContent).toContain("12/236");
+    fireEvent.click(score);
+    expect(setShowInfoModal).toHaveBeenCalledWith(true);
+    fireEvent.click(head.getByRole("button", { name: /Retour/ }));
+    expect(goHome).toHaveBeenCalledOnce();
+    expect(within(screen.getByRole("navigation")).getByRole("timer").textContent).toBe("1:31");
+  });
+  it("starts on the current target, and keeps next, previous and stop distinct", () => {
+    const navigateFocus = vi.fn(),
+      setIsPlaying = vi.fn(),
+      handleCustomConfirm = vi.fn(),
+      stopGame = vi.fn();
+    const props = {
+      navigateFocus,
+      setIsPlaying,
+      handleCustomConfirm,
+      stopGame,
+      lang: "en",
+      mode: "capitals",
+      isHardcoreRun: false,
+    };
+    const view = render(<Round {...props} />);
+    expect(screen.getByRole("heading").textContent).toBe("Capitals");
+    expect(screen.queryByRole("img", { name: /Lives/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Start timer" }));
+    expect(setIsPlaying).toHaveBeenCalledWith(true);
+    expect(navigateFocus).not.toHaveBeenCalled();
+    view.rerender(<Round {...props} isPlaying timeLeft={23} />);
+    expect(screen.getByRole("timer").dataset.urgent).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    expect(navigateFocus.mock.calls).toEqual([["next"], ["prev"]]);
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(handleCustomConfirm).toHaveBeenCalledWith(expect.any(String), stopGame);
+  });
+  it("keeps learning untimed with a table shortcut", () => {
+    const setShowLearnPanel = vi.fn();
+    render(<Round mode="learn" isHardcoreRun={false} setShowLearnPanel={setShowLearnPanel} />);
+    expect(screen.queryByRole("timer")).toBeNull();
+    expect(screen.queryByText("Lancer le chrono")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Tableau des données", expanded: false }));
+    expect(setShowLearnPanel).toHaveBeenCalledOnce();
+  });
+  it("shows actual rules as players change mode and duration", () => {
+    const home = (mode) => (
+      <HomeScreen
+        lang="fr"
+        homeMode={mode}
+        gameDuration={360}
+        onOpenConquest={vi.fn()}
+        onStartGame={vi.fn()}
+      />
+    );
+    const view = render(home("countries"));
+    const header = screen.getByRole("banner");
+    expect(header.textContent).toContain("6:00");
+    expect(header.textContent).toContain("Vies restantes");
+    view.rerender(home("flight"));
+    expect(header.textContent).toContain("1:00");
+    expect(header.textContent).not.toContain("Vies restantes");
+    view.rerender(home("conquest"));
+    expect(header.textContent).toContain("1v1");
+    expect(header.textContent).not.toContain("1:00");
+  });
+});

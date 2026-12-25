@@ -234,61 +234,52 @@
   }
 }
 
-.card-actions .ui-btn.ui-btn--cta {
+.card-actions .ui-btn.ui-btn--cta,
+.ui-btn--flight.ui-btn--primary {
+  background: var(--tvrs-blue);
+  color: var(--tvrs-reverse);
   font: italic 1.25em/1.1 var(--tvrs-text);
+  border: none;
+  text-decoration: none;
+  padding-inline: var(--spacing-lg);
+  min-height: var(--tvrs-target);
 }
-
-.maps-bar .ui-btn--hud-island > span {
-  font-family: inherit;
+@media (hover: hover) {
+  .card-actions .ui-btn.ui-btn--cta:hover:not(:disabled),
+  .ui-btn--flight.ui-btn--primary:hover:not(:disabled) {
+    background: var(--tvrs-hover);
+    color: var(--tvrs-reverse);
+  }
 }
 .maps-bar .ui-btn--hud-island .sr-only {
   position: absolute;
 }
 .maps-bar .ui-btn--hud-island .score-pill {
-  color: var(--tvrs-blue);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  color: var(--maps-signal);
 }
 .maps-bar .ui-btn--hud-island .score-increased-flash {
-  color: var(--success);
+  color: var(--maps-positive);
 }
-
-/* Minute game controls */
 .ui-btn--flight {
   min-height: var(--tvrs-target);
-  font: inherit;
-  font-size: clamp(16px, 1.55vw, 24px);
+  font-size: clamp(0.9375rem, 1.4vw, 1.125rem);
 }
 .ui-btn--flight.ui-btn--ghost {
-  padding: 0 var(--spacing-sm);
-  color: var(--tvrs-blue);
-  text-decoration: underline;
+  padding: 0 var(--spacing-md);
+  background: var(--maps-surface);
+  color: var(--tvrs-ink);
 }
-.ui-btn--flight.ui-btn--ghost[aria-pressed="true"] {
-  background: var(--tvrs-blue);
-  color: var(--tvrs-reverse);
-}
-.ui-btn--flight.ui-btn--primary {
-  background: var(--tvrs-blue);
-  color: var(--tvrs-reverse);
-  padding-inline: var(--tvrs-margin);
-  font: italic clamp(22px, 2.2vw, 40px) var(--tvrs-text);
-}
-
-@media (max-width: 640px) {
-  .ui-btn--flight.ui-btn--ghost {
-    padding-inline: 4px;
-  }
-}
-
 @media (max-width: 640px) {
   .flight-start .ui-btn--flight {
     width: 100%;
   }
+  .ui-btn--flight.ui-btn--ghost {
+    padding-inline: var(--spacing-sm);
+  }
 }
-
 @media (max-height: 500px) {
   .flight-start .ui-btn--flight {
     width: auto;
+    min-height: var(--tvrs-target);
   }
 }

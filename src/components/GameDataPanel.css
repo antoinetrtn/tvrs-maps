@@ -11,7 +11,7 @@
 
 .game-data-panel.side {
   position: fixed;
-  top: calc(var(--control-lg) + var(--spacing-md) + var(--safe-top));
+  top: calc(var(--tvrs-height) + var(--safe-top) + var(--spacing-xs));
   right: max(var(--spacing-md), env(safe-area-inset-right, 0px));
   bottom: max(var(--spacing-md), var(--safe-bottom));
   width: min(380px, 34vw);

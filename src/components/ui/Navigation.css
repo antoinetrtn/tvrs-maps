@@ -22,8 +22,6 @@
   color: var(--action-ink, var(--tvrs-blue));
   font: inherit;
   text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 0.05em;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -66,4 +64,41 @@
   align-items: center;
   justify-content: flex-start;
   min-width: var(--tvrs-target);
+}
+/* One top line in every solo round. The sides can shrink without pushing
+   the target off the centre of the globe. */
+.match-target {
+  text-wrap: balance;
+}
+.maps-bar button.hud-logo-clickable {
+  gap: var(--spacing-xxs);
+}
+.hud-logo-clickable .maps-navigation-icon {
+  margin-left: -0.24em;
+  color: inherit;
+}
+.match-clock {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--spacing-sm);
+  color: var(--maps-clock);
+  font: var(--maps-stats);
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.match-clock .maps-navigation-icon {
+  width: 0.88em;
+  height: 0.88em;
+}
+.match-clock[data-urgent="true"],
+.match-clock[data-urgent="true"] .maps-navigation-icon {
+  color: var(--maps-heart);
+}
+@media (max-width: 640px) {
+  .match-clock {
+    gap: var(--spacing-xs);
+    font-size: clamp(1rem, 4.7vw, 1.35rem);
+  }
 }

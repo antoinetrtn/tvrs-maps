@@ -39,16 +39,19 @@
   box-shadow: none;
 }
 
-.maps-bar .ui-icon-btn--deck-arrow.ui-icon-btn,
-.maps-bar.bottom-hud-islands > button.ui-icon-btn {
-  font-size: clamp(1.6rem, 3vw, 2.5rem);
+.maps-bar .ui-icon-btn--deck-arrow.ui-icon-btn {
+  font-size: 1.15rem;
   text-decoration: none;
 }
-.deck-click-zone.left > button,
-.maps-bar .prev-btn {
+.deck-click-zone.left > button {
   justify-content: start;
 }
-.deck-click-zone.right > button,
-.maps-bar .next-btn {
+.deck-click-zone.right > button {
   justify-content: end;
+}
+
+.bottom-hud-islands .hud-answer .ui-icon-btn {
+  justify-content: center;
+  background: var(--maps-surface);
+  color: var(--tvrs-ink);
 }

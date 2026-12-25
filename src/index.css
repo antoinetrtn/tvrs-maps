@@ -1,7 +1,15 @@
+/* Les instruments de jeu suivent Atelier. Les couleurs du globe sont indépendantes. */
 :root {
-  /* TVRS controls the UI. The geographic palettes stay in designSystem.js. */
+  --maps-surface: var(--tvrs-wash);
+  --maps-clock: var(--tvrs-ink);
+  --maps-signal: var(--tvrs-blue);
+  --maps-on-signal: var(--tvrs-reverse);
+  --maps-heart: color-mix(in srgb, #f0244c 72%, var(--tvrs-ink));
+  --maps-positive: color-mix(in srgb, #10b464 65%, var(--tvrs-ink));
+  --maps-stats: clamp(1.125rem, 2.7dvh, 1.65rem) / 1 var(--tvrs-mono);
   --bg-color: var(--tvrs-paper);
-  --flight-paper: #ffdfeb;
+  --flight-paper: #ddecff;
+  --flight-edge: #aec8ff;
   --flight-mire: #fa3700;
   --black: #0e1116;
   --text-main: var(--tvrs-ink);

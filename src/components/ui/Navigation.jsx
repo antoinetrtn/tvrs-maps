@@ -3,6 +3,7 @@ import "./Navigation.css";
 import React from "react";
 
 import Button from "./Button";
+import NavigationIcon from "./NavigationIcon";
 
 // The slots share the same centre line, including on screens with a notch.
 export function Navbar({ className = "", children, ...props }) {
@@ -33,3 +34,27 @@ export function MenuBar({
 export const BarAction = React.forwardRef(function BarAction(props, ref) {
   return <Button ref={ref} variant="ghost" {...props} />;
 });
+
+export function MapsBack({ label, onClick, onMouseDown }) {
+  return (
+    <BarAction
+      className="hud-logo-clickable"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      onMouseDown={onMouseDown}
+      icon={<NavigationIcon name="back" />}
+    >
+      <span>Maps</span>
+    </BarAction>
+  );
+}
+
+export function MatchClock({ children, urgent = false, ...props }) {
+  return (
+    <span className="match-clock" data-urgent={urgent} {...props}>
+      <NavigationIcon name="clock" />
+      {children}
+    </span>
+  );
+}
