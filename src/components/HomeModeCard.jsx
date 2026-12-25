@@ -22,6 +22,7 @@ export default function ModeCard({ modeItem, lang, t, onStartGame, onOpenConques
         <BarAction
           look="cta"
           className="tvrs-inverse tvrs-title"
+          data-tvrs-sticker="seal"
           icon={<NavigationIcon name="play" />}
           onClick={() => (isConquest ? onOpenConquest?.() : onStartGame(key))}
         >

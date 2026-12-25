@@ -107,7 +107,9 @@ const HomeScreen = ({
               href="https://tvrs.fr/"
               aria-label={lang === "en" ? "Back to TVRS" : "Retour à TVRS"}
             >
-              <Logo size="medium" className="home-hero-logo" />
+              <tvrs-trace motif="F14">
+                <Logo size="medium" className="home-hero-logo" />
+              </tvrs-trace>
             </a>
             {isDevMarkEnabled() && (
               <span
@@ -122,7 +124,7 @@ const HomeScreen = ({
           <h1 className="home-hero-title tvrs-title">TVRS / Maps</h1>
           <HomeRules mode={homeMode} duration={gameDuration} peaceful={peacefulMode} t={t} />
         </Navbar>
-        <div className="home-stage-container">
+        <div className="home-stage-container tvrs-fade">
           <HomeScreenCategoryCarousel
             onStartGame={onStartGame}
             onOpenConquest={onOpenConquest}
@@ -133,7 +135,12 @@ const HomeScreen = ({
           />
         </div>
 
-        <MenuBar footer className="home-bottom-right tvrs-tools" aria-label={t("home")}>
+        <MenuBar
+          footer
+          data-tvrs-flush=""
+          className="home-bottom-right tvrs-tools"
+          aria-label={t("home")}
+        >
           {[
             ["learn", "mode_learn", () => onStartGame("learn", getHomeGeoMode(homeMode))],
             ["podium", "leaderboard", setLeaderboardOpen],
