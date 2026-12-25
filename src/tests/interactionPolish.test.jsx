@@ -13,6 +13,7 @@ const read = (rel) => fs.readFileSync(path.resolve(__dirname, rel), "utf8");
 const looksCss = read("../components/ui/ButtonLooks.css");
 const buttonCss = read("../components/ui/Button.css");
 const navigationCss = read("../components/ui/Navigation.css");
+const atelierCss = read("../../public/charte/tvrs.css");
 const hudCss = read("../components/GameHUD.css");
 
 /** Top-level (not inside an @media block) rule selectors of a stylesheet. */
@@ -69,10 +70,13 @@ describe("buttons: coherent hover / press / reduced motion", () => {
     expect(bare).toEqual([]);
   });
 
-  it("navigation press uses opacity without a flash or scale", () => {
+  it("navigation and panel presses keep the hit area fixed and use the Atelier ink outline", () => {
     expect(looksCss).not.toMatch(/scale\(/);
     expect(navigationCss).toMatch(
-      /\.maps-bar [^{]+:active[^{]*\{\s*animation: none;\s*transform: none;\s*opacity: 0\.7;/
+      /\.maps-bar [^{]+:active[^{]+\.tvrs-panel [^{]+:active[^{]*\{\s*animation: none;\s*transform: none;\s*\}/
+    );
+    expect(atelierCss).toMatch(
+      /\.tvrs-bar,[^{]+\.tvrs-panel\)[^{]+:active[^{]*\{\s*opacity: 1;\s*outline: 1px solid currentColor;/
     );
   });
 
