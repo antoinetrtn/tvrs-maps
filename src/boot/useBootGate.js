@@ -27,7 +27,7 @@ function clearRootBusy(rootEl) {
  *
  * If geo data errors out, the overlay yields immediately to reveal the blocking ErrorState.
  */
-export function useBootGate({ geoStatus }) {
+export function useBootGate({ geoStatus, standalone = false }) {
   const [globeReady, setGlobeReady] = useState(false);
   const [bootDismissed, setBootDismissed] = useState(false);
 
@@ -37,7 +37,8 @@ export function useBootGate({ geoStatus }) {
 
   const isGeoReady = geoStatus?.status === "ready";
   const hasGeoError = geoStatus?.status === "error";
-  const isReady = isGeoReady && globeReady;
+  // The printed globe in the minute challenge requires neither Three nor GeoJSON.
+  const isReady = standalone || (isGeoReady && globeReady);
 
   useEffect(() => {
     if (typeof document === "undefined") {

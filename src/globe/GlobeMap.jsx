@@ -406,13 +406,6 @@ const GlobeMap = (props) => {
   const getLatWrapped = useCallback((d) => d.lat, []);
   const getLngWrapped = useCallback((d) => d.lng, []);
 
-  const { onFlightGlobe } = props;
-  useEffect(() => {
-    if (!onFlightGlobe) return;
-    onFlightGlobe(globeEl.current);
-    return () => onFlightGlobe(null);
-  }, [onFlightGlobe]);
-
   const attachContextLossHandlers = useGlobeContextLoss(globeEl);
 
   const handleGlobeReady = useCallback(() => {
