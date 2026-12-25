@@ -3,15 +3,7 @@
   inset-inline: 0;
   top: 0;
 }
-.top-hud-bar:not(.learn-mode) {
-  min-height: calc(clamp(58px, 8dvh, 80px) + var(--safe-top));
-}
-/* The progress strip takes the place of the registration marks. Leave a
-   clear strip of paper between every input and the on-screen keyboard. */
-.top-hud-bar:not(.learn-mode)::after,
-.bottom-hud-islands.tvrs-footer::after {
-  content: none;
-}
+/* Le groupe des compteurs reste centré quand le chrono change d'état. */
 .hud-top-left,
 .hud-time,
 .hud-count {
@@ -25,64 +17,68 @@
   white-space: nowrap;
 }
 .hud-time {
-  --stat-gap: clamp(8px, 2.4vw, 16px);
-  justify-self: end;
+  --stat-gap: clamp(8px, 2.4vw, 18px);
+  justify-self: center;
   gap: var(--stat-gap);
-  font: clamp(18px, 2vw, 26px) / 1 var(--tvrs-mono);
+  font: clamp(15px, 1.5vw, 22px) / 1 var(--tvrs-mono);
   font-variant-numeric: tabular-nums;
 }
 .hud-time .match-clock {
   font: inherit;
-  min-width: calc(5ch + 0.88em + var(--spacing-sm));
+  min-width: calc(5ch + 0.88em + var(--spacing-xs));
+  gap: var(--spacing-xs);
   justify-content: center;
 }
 .top-hud-bar.maps-bar button.hud-round-action {
-  min-height: 48px;
-  min-width: 10.5em;
-  padding-inline: var(--spacing-ms);
-  font: var(--tvrs-size) / 1.15 var(--tvrs-text);
+  justify-self: end;
+  width: 5.4em;
+  gap: 0.24em;
+  font: italic clamp(17px, 1.4vw, 21px) / 1 var(--tvrs-text);
   text-decoration: none;
-  --action-fill: var(--maps-signal);
-  --action-ink: var(--maps-on-signal);
-  --action-hover: var(--tvrs-hover);
-  --action-hover-ink: var(--maps-on-signal);
-}
-.top-hud-bar button.hud-round-action[data-running="true"] {
-  --action-fill: var(--maps-surface);
-  --action-ink: var(--tvrs-ink);
-  --action-hover: var(--tvrs-wash);
-  --action-hover-ink: var(--tvrs-ink);
+  --action-ink: var(--tvrs-print-ink);
+  --action-hover-ink: var(--tvrs-print-ink);
 }
 .hud-round-action .maps-navigation-icon {
   color: inherit;
+  width: 0.85em;
+  height: 0.85em;
+}
+.top-hud-bar button.hud-round-action[data-running="true"] {
+  --action-ink: var(--tvrs-ink);
+  --action-hover: var(--tvrs-wash);
+  --action-hover-ink: var(--tvrs-ink);
 }
 .hud-round-action[data-running="true"] .maps-navigation-icon {
   color: var(--maps-heart);
 }
 .maps-bar.top-hud-bar button.hud-progress {
-  justify-self: center;
-  min-height: 48px;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
   text-decoration: none;
   --action-ink: var(--tvrs-muted);
   --action-hover: var(--maps-surface);
 }
 .hud-count {
-  font: var(--maps-stats);
+  font: inherit;
   letter-spacing: normal;
+  padding-inline-end: var(--stat-gap);
+  border-inline-end: 1px solid var(--tvrs-line);
 }
 .hud-progress .maps-navigation-icon {
-  width: 1.1em;
-  margin-left: var(--spacing-xs);
+  width: 0.92em;
+  height: 0.92em;
+  margin-inline-end: 0.35em;
 }
 .hud-progress .score-pill,
 .hud-progress .hud-total {
   font: inherit;
 }
+.hud-progress .score-pill {
+  font-weight: bold;
+}
 .hud-progress-line {
   position: absolute;
   bottom: 0;
+  z-index: var(--z-raised);
   inset-inline: var(--tvrs-edge);
   height: 2px;
   pointer-events: none;
@@ -95,43 +91,29 @@
   height: 100%;
   background: var(--maps-signal);
 }
-@media (max-width: 1024px) {
-  .top-hud-bar:not(.learn-mode) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .top-hud-bar.maps-bar button.hud-round-action {
-    min-width: 48px;
-    padding: 0;
-  }
-  .hud-round-action > span:not(.ui-btn__icon) {
-    display: none;
-  }
-  .hud-time,
-  .hud-count {
-    font-size: clamp(16px, 4.35vw, 19px);
-  }
-  .hud-progress .hud-total {
-    font-size: 0.88em;
-  }
-}
 @media (max-width: 480px) {
-  .hud-time .match-clock {
-    min-width: 5ch;
+  .top-hud-bar.maps-bar button.hud-round-action {
+    width: 50px;
   }
+  .hud-round-action > span:not(.ui-btn__icon),
   .hud-time .match-clock svg {
     display: none;
   }
+  .hud-round-action .maps-navigation-icon {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .hud-time .match-clock {
+    min-width: 5ch;
+  }
 }
 @media (max-width: 360px) {
+  .top-hud-bar .hud-logo-clickable > span:not(.ui-btn__icon) {
+    display: none;
+  }
   .hud-time {
     --stat-gap: 6px;
-  }
-  .hud-count {
-    font-size: 15px;
-  }
-  .hud-progress .maps-navigation-icon {
-    width: 1em;
-    margin-left: var(--spacing-xxs);
+    font-size: 14px;
   }
 }
 .bottom-hud-container {
@@ -146,12 +128,6 @@
   align-items: center;
   gap: var(--spacing-ms);
   width: 100%;
-  transition:
-    top var(--transition-layout),
-    bottom var(--transition-layout),
-    left var(--transition-layout),
-    transform var(--transition-layout);
-  will-change: top, bottom, left, transform;
 }
 
 .bottom-hud-container .suggestions-list {
@@ -161,8 +137,6 @@
 .maps-bar.bottom-hud-islands {
   grid-template-columns: minmax(0, 660px);
   justify-content: center;
-  padding-block: 7px calc(7px + var(--safe-bottom));
-  min-height: 0;
 }
 .hud-answer {
   display: flex;
@@ -178,10 +152,10 @@
 }
 .hud-answer .input-island {
   max-width: none;
-  min-height: 50px;
+  min-height: var(--tvrs-control);
 }
 .hud-answer .input-field {
-  min-height: 48px;
+  min-height: calc(var(--tvrs-control) - 2px);
 }
 @media (max-width: 480px) {
   .hud-answer .input-island {
@@ -291,16 +265,6 @@
 .input-island.is-rejected {
   animation: input-reject var(--dur-base) steps(4, end);
   border-color: var(--warning);
-}
-
-@media (max-width: 1024px) {
-  .bottom-hud-container {
-    transition: opacity var(--transition-normal);
-  }
-}
-/* Prevents transition lag when mobile keyboard opens/resizes visual viewport */
-.bottom-hud-container.keyboard-mode {
-  transition: none;
 }
 
 /* Hide Webkit Search decoration and cancel buttons */

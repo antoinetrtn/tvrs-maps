@@ -35,14 +35,19 @@
     var(--tvrs-stroke) 50% top / 1px 7px,
     var(--tvrs-stroke) 75% top / 1px 4px,
     var(--tvrs-stroke) right top / 1px 7px;
-  --tvrs-height: clamp(55px, 9dvh, 110px);
+  /* Une rangée du cadre, hors encoche. Les outils restent centrés entre les filets. */
+  --tvrs-height: 64px;
+  --tvrs-control: max(var(--tvrs-target), calc(var(--tvrs-height) - 12px));
   --tvrs-gap: clamp(13px, 2vw, 45px);
   --tvrs-inset: clamp(14px, 2.4vw, 28px);
   --tvrs-width: min(94vw, 460px);
   --tvrs-limit: calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
+@media (max-width: 760px) {
+  :root { --tvrs-height: 56px }
+}
 @media (max-height: 500px) {
-  :root { --tvrs-height: var(--tvrs-target) }
+  :root { --tvrs-height: 48px }
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -255,8 +260,7 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   .tvrs-inverse:hover:not(:disabled) { background: var(--tvrs-hover) }
 }
 
-/* Pastille de collection. La feuille argentée et la gravure sont indépendantes
-   du texte et de la cible. Un bouton d'action reste toujours bleu. */
+/* Pastille métallisée. La feuille et la gravure tournent sans déplacer la cible. */
 button[data-tvrs-sticker]:where(:not(.tvrs-inverse)) {
   --foil-angle: -6deg;
   --foil-light: 41%;
@@ -324,7 +328,7 @@ button[data-tvrs-sticker]:focus-visible {
 /* Galerie. Le pot et les logos utilisent les mêmes commandes, légendes et
    vignettes. Seule la surface manipulée change de géométrie. */
 .tvrs-views, .tvrs-rail { margin-inline: var(--tvrs-edge) }
-.tvrs-views { padding-block: 6px }
+.tvrs-views { min-height: var(--tvrs-height) }
 .tvrs-views > .tvrs-meta { margin-left: auto; white-space: nowrap }
 .tvrs-views > button { gap: .32em }
 .tvrs-views > button[aria-pressed=true] { font-style: italic }
@@ -358,10 +362,12 @@ button[data-tvrs-sticker]:focus-visible {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   flex: none;
-  padding-block: 10px max(7px, env(safe-area-inset-bottom));
+  align-items: center;
+  min-height: calc(var(--tvrs-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
   justify-content: safe center;
   gap: 5px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   border-top: 1px solid var(--tvrs-line);
 }
 .tvrs-rail button {
@@ -370,8 +376,8 @@ button[data-tvrs-sticker]:focus-visible {
   justify-content: center;
   position: relative;
   flex: none;
-  width: clamp(74px, 8vw, 140px);
-  height: clamp(61px, 6.6vw, 112px);
+  width: calc(var(--tvrs-control) * 1.65);
+  height: var(--tvrs-control);
   padding: 4px;
   border: 1px solid transparent;
   text-decoration: none;
@@ -406,20 +412,12 @@ button[data-tvrs-sticker]:focus-visible {
 }
 @media (max-width: 650px) {
   .tvrs-slide .tvrs-arrow { width: 44px; height: 54px }
-  .tvrs-caption { grid-template-columns: 1fr auto; min-height: 0; padding-bottom: 5px }
+  .tvrs-caption { grid-template-columns: 4.7em minmax(0, 1fr) 4.7em }
   .tvrs-caption em {
-    grid-column: 1/-1;
-    grid-row: 1;
-    padding-block: 8px 4px;
-    font-size: clamp(22px, 6.6vw, 36px);
+    font-size: clamp(17px, 5vw, 22px);
+    line-height: 1.05;
+    text-wrap: balance;
   }
-  .tvrs-caption > .tvrs-meta { grid-row: 2; line-height: var(--tvrs-target) }
-  .tvrs-rail { scrollbar-width: none; padding-top: 7px }
-}
-@media (max-height: 500px) {
-  .tvrs-views { padding-block: 0 }
-  .tvrs-rail { padding-block: 3px max(3px, env(safe-area-inset-bottom)) }
-  .tvrs-rail button { height: 48px }
 }
 
 /* Panneaux, fenêtres natives et dialogues gérés par React. */
@@ -472,11 +470,12 @@ button[data-tvrs-sticker]:focus-visible {
 /* Barre d'outils illustrée de Maison et Maps. */
 .tvrs-tools {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   justify-content: center;
 }
 .tvrs-tools > button {
   flex: 1 1 0;
+  min-height: var(--tvrs-control);
   width: auto;
   height: auto;
   justify-self: stretch;
@@ -512,13 +511,11 @@ button[data-tvrs-sticker]:focus-visible {
     gap: 2px;
     font-size: clamp(14px, 4vw, 17px);
     padding-inline: 2px;
-    min-height: 50px;
   }
 }
 @media (max-height: 500px) and (min-width: 570px) {
   .tvrs-tools > button {
     flex-direction: row;
-    min-height: var(--tvrs-target);
     padding-inline: 5px;
   }
 }

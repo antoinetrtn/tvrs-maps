@@ -1,10 +1,10 @@
 .home-stage-container .ui-card--mode-deck {
   --slots: 6;
-  --control: clamp(52px, 7.25dvh, 72px);
-  --gutter: clamp(6px, 1.4dvh, 16px);
+  --control: var(--tvrs-control);
+  --gutter: calc((var(--tvrs-height) - var(--control)) / 2);
   padding: var(--gutter) 0;
   display: grid;
-  row-gap: var(--gutter);
+  row-gap: calc(2 * var(--gutter));
 }
 .ui-card--mode-deck:has(.deck-dot:nth-child(7)) {
   --slots: 7;
@@ -17,7 +17,7 @@
 .maps-bar.mode-picker {
   --arrow: calc(100% / var(--slots));
   grid-template-columns: var(--arrow) minmax(0, 1fr) var(--arrow);
-  row-gap: var(--gutter);
+  row-gap: calc(2 * var(--gutter));
 }
 .mode-picker .deck-click-zone {
   display: grid;
@@ -25,13 +25,13 @@
 }
 .mode-picker .deck-click-zone > button {
   justify-self: stretch;
-  min-height: 50px;
+  min-height: var(--control);
 }
 .deck-stage {
   min-width: 0;
   display: grid;
   align-items: center;
-  min-height: 50px;
+  min-height: var(--control);
   text-align: center;
   touch-action: pan-y;
   overflow: hidden;
@@ -74,19 +74,13 @@
 }
 .deck-dot svg {
   width: min(84%, 3.5rem);
-  height: clamp(30px, 4.65dvh, 48px);
+  height: calc(var(--control) - 12px);
 }
 .maps-bar.card-actions {
   grid-template-columns: 1fr;
   align-items: stretch;
   grid-template-rows: minmax(var(--control), auto);
 }
-@media (max-height: 650px) {
-  .maps-bar.mode-picker {
-    row-gap: 0;
-  }
-}
-
 /* En tablette et en paysage, garder le titre sur son axe et partager
    la seconde ligne entre les modes et Jouer. */
 @container home-stage (min-width: 500px) and (width < 790px) {

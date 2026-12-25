@@ -49,9 +49,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.home-bottom-right.tvrs-tools > button {
-  min-height: 52px;
-}
 .home-stage-container {
   container: home-stage / inline-size;
   background: var(--tvrs-paper);
