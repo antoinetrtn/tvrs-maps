@@ -17,6 +17,20 @@ describe("pile des succès", () => {
     expect(result.current.achievements.map((a) => a.title)).toEqual(["S2", "S3", "S4"]);
   });
 
+  it("réserve la barre de jeu et garde les autres succès en attente", () => {
+    const list = [1, 2, 3].map((id) => ({ id, title: `S${id}` }));
+    const props = { achievements: list, onDismiss: vi.fn() };
+    const view = render(<AchievementStack {...props} roundViewport={{ top: 23 }} />);
+    const stack = view.container.querySelector(".achievement-stack");
+    expect(stack.style.getPropertyValue("--round-offset")).toBe("23px");
+    expect(stack.dataset.inRound).toBe("true");
+    expect(stack.children).toHaveLength(1);
+    expect(screen.queryByText("S2")).toBeNull();
+    view.rerender(<AchievementStack {...props} />);
+    expect(stack.dataset.inRound).toBe("false");
+    expect(stack.children).toHaveLength(3);
+  });
+
   it.each([1, 2, 3])("affiche %i succès empilés avec un index de cascade", (n) => {
     vi.useFakeTimers();
     const onDismiss = vi.fn();
