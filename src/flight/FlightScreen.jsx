@@ -12,7 +12,8 @@ import React, {
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import { triggerSelectionHaptic } from "../utils/haptics";
-import { createRun, direction, distanceKm, RADIUS_KM, START } from "./course";
+import { createBlueGlobe } from "./blueGlobe";
+import { createRun, HOLD_MS, RADIUS_KM, START } from "./course";
 import { flightUrl, newSeed } from "./flightLink";
 import { bestScore, milestones, saveBest } from "./records";
 
@@ -54,7 +55,7 @@ function Result({ result, fr, challenge, onReplay, onNew }) {
       )}
       {count > 0 && (
         <p className="flight-route">
-          {result.hits.map((city) => city[fr ? "fr" : "en"][0]).join(" → ")}
+          {result.hits.map((city) => city[fr ? "fr" : "en"]).join(" → ")}
         </p>
       )}
       <div className="flight-actions">
@@ -86,167 +87,118 @@ function Result({ result, fr, challenge, onReplay, onNew }) {
   );
 }
 
-function Sight({ compass, view, assist }) {
+function Sight({ ring, count }) {
   return (
-    <div className="flight-sight" ref={compass} aria-hidden="true">
-      <svg key={view?.count ?? 0} viewBox="-54 -54 108 108" fill="none" stroke="currentColor">
-        <g strokeWidth="2">
-          <circle className="flight-range" r="26" strokeDasharray="2 4" />
-          <path d="M-19 0h14m10 0h14M0 -19v14M0 5v14" strokeWidth="5" stroke="var(--tvrs-stock)" />
-          <path d="M-19 0h14m10 0h14M0 -19v14M0 5v14" />
-        </g>
-        {assist && (
-          <path
-            className="flight-guide"
-            d="M39 -8l12 8-12 8Z"
-            fill="currentColor"
-            stroke="var(--tvrs-stock)"
-            strokeWidth="2"
-          />
-        )}
-        {view?.count > 0 && <circle className="flight-hit" r="22" strokeWidth="3" />}
+    <div className="flight-sight" aria-hidden="true">
+      <svg viewBox="-54 -54 108 108" fill="none" stroke="currentColor">
+        <circle r="27" stroke="var(--flight-paper)" strokeWidth="5" />
+        <circle r="27" strokeWidth="1.5" strokeDasharray="2 4" />
+        <circle
+          ref={ring}
+          r="27"
+          strokeWidth="4"
+          pathLength="1"
+          strokeDasharray="1"
+          strokeDashoffset="1"
+          transform="rotate(-90)"
+        />
+        <path d="M-19 0h14m10 0h14M0 -19v14M0 5v14" strokeWidth="6" stroke="var(--flight-paper)" />
+        <path d="M-19 0h14m10 0h14M0 -19v14M0 5v14" strokeWidth="3" />
+        {count > 0 && <circle key={count} className="flight-hit" r="22" strokeWidth="3" />}
       </svg>
     </div>
   );
 }
 
-function FlightFooter({ view, fr, lang, assist, distance, onHint, onSkip }) {
+function FlightFooter({ view, lang, onSkip, pause }) {
+  const fr = lang === "fr";
+  const last = view.justHit && view.hits.at(-1);
+  const instruction = fr ? `Garde la mire fixe ${pause}` : `Hold steady for ${pause}`;
   return (
     <footer className="flight-footer">
       <div className="flight-clock" style={{ "--time": view.timeLeft / 60 }} />
       <div role="timer" className="tvrs-title" data-urgent={view.timeLeft <= 10}>
         {view.timeLeft} s
       </div>
-      <div className="flight-readout">
-        <span className="tvrs-meta" ref={distance} />
-        <small>
-          {assist
-            ? fr
-              ? "Glisse dans le sens de la flèche"
-              : "Drag in the arrow’s direction"
-            : view.count > 0
-              ? `✓ ${view.hits.at(-1)[lang][0]}`
-              : fr
-                ? "Glisse le globe ou utilise les flèches"
-                : "Drag or use arrow keys"}
-        </small>
+      <div className="flight-readout" role="status">
+        {view.missed ? (fr ? "Hors cible" : "Off target") : last ? `✓ ${last[lang]}` : instruction}
       </div>
-      <div className="flight-options">
-        <Button look="flight" variant="ghost" aria-pressed={assist} onClick={onHint}>
-          {fr ? "Indice" : "Hint"}
-        </Button>
-        <Button look="flight" variant="ghost" onClick={onSkip}>
-          {fr ? "Passer" : "Skip"} →
-        </Button>
-      </div>
+      <Button look="flight" variant="ghost" onClick={onSkip}>
+        {fr ? "Passer" : "Skip"} →
+      </Button>
     </footer>
   );
 }
 
-export default function FlightScreen({ initial, globe, lang, onExit, ready }) {
-  const fr = lang === "fr";
-  const [challenge, setChallenge] = useState(initial);
-  const [view, setView] = useState(null);
-  const [assist, setAssist] = useState(false);
-  const run = useRef(null);
-  const control = useRef(null);
-  const distance = useRef(null);
-  const compass = useRef(null);
-  const pointer = useRef(null);
-  const tick = useRef(0);
-
-  const active = view && !view.done;
-  const title = fr ? "À vol d’oiseau" : "As the crow flies";
-  const [name, country] = view?.target?.[lang] ?? [];
-
-  // Camera and instrument updates are coalesced to one write per frame.
-  // Only a new city, second or final score needs a React render.
-  const paint = useCallback(() => {
-    if (!globe) return;
-    const frame = run.current?.snapshot(performance.now());
-    const pose = frame?.pose ?? START;
-    globe.pointOfView({ lat: pose.lat, lng: pose.lng, altitude: 2.2 }, 0);
-    if (frame?.target && distance.current && compass.current) {
-      const km = distanceKm(pose, frame.target);
-      distance.current.textContent = `${Math.round(km).toLocaleString(fr ? "fr-FR" : "en-US")} km`;
-      compass.current.style.setProperty("--bearing", `${direction(pose, frame.target)}rad`);
-      compass.current.style.setProperty(
-        "--proximity",
-        String(0.62 + Math.min(1, km / 3000) * 0.68)
-      );
-    }
-  }, [globe, fr]);
+function useFlightGlobe(run, active, sync) {
+  const canvas = useRef(null);
+  const ring = useRef(null);
+  const renderer = useRef(null);
   useLayoutEffect(() => {
-    if (!view?.done) paint();
-    return () => cancelAnimationFrame(tick.current);
-  }, [paint, view?.target, view?.done, ready]);
-  useLayoutEffect(() => {
-    if (active) control.current?.focus({ preventScroll: true });
-  }, [active]);
-
-  const sync = useCallback(() => {
-    if (!run.current) return;
-    const snapshot = run.current.snapshot(performance.now());
-    const count = snapshot.hits.length;
-    if (snapshot.done) {
-      run.current = null;
-      pointer.current = null;
-      setView({ ...snapshot, before: bestScore(), best: saveBest(count) });
-      return;
-    }
-    setView({ ...snapshot, count });
-  }, []);
+    const globe = createBlueGlobe(canvas.current);
+    renderer.current = globe;
+    const resize = () => {
+      globe.resize();
+      globe.draw(run.current?.pose ?? START);
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas.current);
+    return () => observer.disconnect();
+  }, [run]);
 
   useEffect(() => {
     if (!active) return;
-    const timer = setInterval(sync, 1000);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", sync);
+    let lastPose, lastProgress, lastSecond, frame;
+    const paint = () => {
+      const current = run.current;
+      if (!current) return;
+      const now = performance.now();
+      if (current.pose !== lastPose) {
+        renderer.current.draw(current.pose);
+        lastPose = current.pose;
+      }
+      const second = current.secondsLeft(now);
+      if (current.settle(now) || second !== lastSecond) {
+        sync(now);
+        lastSecond = second;
+      }
+      const progress = current.progress(now);
+      if (ring.current && lastProgress !== progress) {
+        ring.current.style.strokeDashoffset = String(1 - progress);
+        lastProgress = progress;
+      }
+      if (run.current) frame = requestAnimationFrame(paint);
     };
-  }, [active, sync]);
+    const cancel = () => run.current?.cancel();
+    frame = requestAnimationFrame(paint);
+    document.addEventListener("visibilitychange", cancel);
+    window.addEventListener("blur", cancel);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", cancel);
+      window.removeEventListener("blur", cancel);
+    };
+  }, [run, active, sync]);
+  return { canvas, ring };
+}
 
-  const begin = (next) => {
-    setChallenge(next);
-    setAssist(false);
-    run.current = createRun(next.seed, performance.now());
-    sync();
-  };
-  const move = (dx, dy) => {
-    if (!run.current) return;
-    const time = performance.now();
-    run.current.move(dx, dy, time);
-    const frame = run.current.snapshot(time);
-    if (frame.hits.length !== view.count) {
-      triggerSelectionHaptic();
-      setAssist(false);
-      sync();
-    } else if (frame.done) sync();
-    else {
-      cancelAnimationFrame(tick.current);
-      tick.current = requestAnimationFrame(paint);
-    }
-  };
-  const toggleHint = () => {
-    setAssist(!assist);
-    control.current?.focus({ preventScroll: true });
-  };
-  const skip = () => {
-    control.current?.focus({ preventScroll: true });
-    run.current?.skip(performance.now());
-    setAssist(false);
-    sync();
-  };
+function useSteering({ run, active, canvas, onExit, move }) {
+  const control = useRef(null);
+  const pointer = useRef(null);
+  useLayoutEffect(() => {
+    pointer.current = null;
+    if (active) control.current?.focus({ preventScroll: true });
+  }, [active]);
   const onDown = (e) => {
-    if (!e.isPrimary || e.button !== 0) return;
+    if (!active || !e.isPrimary || e.button !== 0) return;
     e.currentTarget.focus({ preventScroll: true });
     e.currentTarget.setPointerCapture(e.pointerId);
     pointer.current = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
-      scale: 145 / Math.min(innerWidth, innerHeight * 0.76),
+      scale: 145 / Math.max(1, canvas.current.clientWidth),
     };
   };
   const onMove = (e) => {
@@ -269,94 +221,127 @@ export default function FlightScreen({ initial, globe, lang, onExit, ready }) {
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
   }, []);
+  return {
+    ref: control,
+    tabIndex: active ? 0 : -1,
+    onPointerDown: onDown,
+    onPointerMove: onMove,
+    onPointerCancel: () => run.current?.cancel(),
+    onLostPointerCapture: (e) => {
+      if (pointer.current?.id === e.pointerId) pointer.current = null;
+    },
+  };
+}
+
+export default function FlightScreen({ initial, lang, onExit }) {
+  const fr = lang === "fr";
+  const [challenge, setChallenge] = useState(initial);
+  const [view, setView] = useState(null);
+  const run = useRef(null);
+  const active = Boolean(view && !view.done);
+  const title = fr ? "À vol d’oiseau" : "As the crow flies";
+  const count = view?.hits.length ?? 0;
+  const pause = `${(HOLD_MS / 1000).toLocaleString(fr ? "fr-FR" : "en-US")} s`;
+  const sync = useCallback((now) => {
+    if (!run.current) return;
+    const snapshot = run.current.snapshot(now);
+    if (snapshot.done) {
+      run.current = null;
+      setView({ ...snapshot, before: bestScore(), best: saveBest(snapshot.hits.length) });
+      return;
+    }
+    setView(snapshot);
+  }, []);
+  useEffect(() => {
+    if (count > 0) triggerSelectionHaptic();
+  }, [count]);
+
+  const { canvas, ring } = useFlightGlobe(run, active, sync);
+  const begin = (next) => {
+    const now = performance.now();
+    setChallenge(next);
+    run.current = createRun(next.seed, now);
+    sync(now);
+  };
+  const move = (dx, dy) => {
+    const now = performance.now();
+    run.current?.move(dx, dy, now);
+    if (view?.missed || view?.justHit) sync(now);
+  };
+  const steering = useSteering({ run, active, canvas, onExit, move });
+  const skip = () => {
+    const now = performance.now();
+    steering.ref.current?.focus({ preventScroll: true });
+    run.current?.skip(now);
+    sync(now);
+  };
   return (
     <section className="flight-screen" aria-label={title}>
       <header className="flight-heading">
         <Button look="flight" variant="ghost" onClick={onExit}>
           ← Maps
         </Button>
-        <div aria-live="polite">
-          <h1 className="tvrs-title">{active ? name : title}</h1>
-          {active && <div className="tvrs-meta">{country}</div>}
-        </div>
+        <h1 className="tvrs-title" aria-live="polite">
+          {active ? view.target[lang] : title}
+        </h1>
         <div className="flight-points tvrs-meta">
           {active ? (
             <>
-              <b>{view.count}</b>{" "}
-              {fr ? (view.count <= 1 ? "ville" : "villes") : view.count === 1 ? "city" : "cities"}
+              <b>{count}</b>{" "}
+              {fr ? (count <= 1 ? "ville" : "villes") : count === 1 ? "city" : "cities"}
             </>
           ) : (
             "60 s"
           )}
         </div>
       </header>
-      {view?.done ? (
-        <Result
-          result={view}
-          fr={fr}
-          challenge={challenge}
-          onReplay={() => begin(challenge)}
-          onNew={() => begin({ seed: newSeed(), rival: null })}
-        />
-      ) : (
-        <>
-          {active && (
-            <div
-              ref={control}
-              className="flight-drag"
-              role="application"
-              aria-label={
-                fr
-                  ? "Déplace le globe avec les flèches. Maj pour affiner."
-                  : "Move the globe with the arrow keys. Hold Shift to fine-tune."
-              }
-              tabIndex={-1}
-              onPointerDown={onDown}
-              onPointerMove={onMove}
-              onLostPointerCapture={(e) => {
-                if (pointer.current?.id === e.pointerId) pointer.current = null;
-              }}
-            />
-          )}
-          <Sight compass={compass} view={view} assist={assist} />
-          {active ? (
-            <FlightFooter
-              view={view}
-              fr={fr}
-              lang={lang}
-              assist={assist}
-              distance={distance}
-              onHint={toggleHint}
-              onSkip={skip}
-            />
-          ) : (
-            <footer className="flight-start">
-              <div>
-                <h2 className="tvrs-title">
-                  {fr ? "Combien de villes en une minute ?" : "How many cities in one minute?"}
-                </h2>
-                <p>
-                  {fr
-                    ? `Tourne le globe pour centrer chaque ville à ${RADIUS_KM} km près. La suivante arrive aussitôt.`
-                    : `Spin the globe to get within ${RADIUS_KM} km of each city. The next one appears instantly.`}
-                </p>
-                {challenge.rival != null && (
-                  <b>
-                    {fr ? "Score à battre" : "Score to beat"} · {challenge.rival}
-                  </b>
-                )}
-              </div>
-              <Button
-                look="flight"
-                variant="primary"
-                disabled={!globe || !ready}
-                onClick={() => begin(challenge)}
-              >
-                {fr ? "Démarrer" : "Start"} →
-              </Button>
-            </footer>
-          )}
-        </>
+      <div className="flight-stage">
+        <canvas ref={canvas} aria-hidden="true" />
+        {active && (
+          <div
+            className="flight-drag"
+            role="application"
+            aria-label={
+              fr
+                ? "Déplace le globe avec les flèches. Maj pour affiner."
+                : "Move the globe with the arrow keys. Hold Shift to fine-tune."
+            }
+            {...steering}
+          />
+        )}
+        {!view?.done && <Sight ring={ring} count={count} />}
+        {view?.done && (
+          <Result
+            result={view}
+            fr={fr}
+            challenge={challenge}
+            onReplay={() => begin(challenge)}
+            onNew={() => begin({ seed: newSeed(), rival: null })}
+          />
+        )}
+      </div>
+      {active && <FlightFooter view={view} lang={lang} onSkip={skip} pause={pause} />}
+      {!view && (
+        <footer className="flight-start">
+          <div>
+            <h2 className="tvrs-title">
+              {fr ? "Combien de villes en une minute ?" : "How many cities in one minute?"}
+            </h2>
+            <p>
+              {fr
+                ? `Vise la ville à ${RADIUS_KM} km près. Immobilise le globe ${pause} pour valider.`
+                : `Aim within ${RADIUS_KM} km of the city. Hold the globe still for ${pause} to submit.`}
+            </p>
+            {challenge.rival != null && (
+              <b>
+                {fr ? "Score à battre" : "Score to beat"} · {challenge.rival}
+              </b>
+            )}
+          </div>
+          <Button look="flight" variant="primary" onClick={() => begin(challenge)}>
+            {fr ? "Démarrer" : "Start"} →
+          </Button>
+        </footer>
       )}
     </section>
   );
