@@ -62,7 +62,7 @@ function Result({ result, fr, challenge, onReplay, onNew }) {
         </p>
       )}
       <div className="flight-actions">
-        <Button look="flight" variant="primary" data-tvrs-sticker="" onClick={onReplay}>
+        <Button look="flight" variant="primary" onClick={onReplay}>
           {fr ? "Rejouer" : "Replay"}
         </Button>
         <Button look="flight" onClick={onNew}>
@@ -355,7 +355,6 @@ export default function FlightScreen({ initial, lang, onExit, viewport }) {
             look="flight"
             icon={<NavigationIcon name="play" />}
             variant="primary"
-            data-tvrs-sticker=""
             onClick={() => begin(challenge)}
           >
             {fr ? "Démarrer" : "Start"}

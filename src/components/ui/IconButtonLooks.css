@@ -43,11 +43,8 @@
   font-size: 1.15rem;
   text-decoration: none;
 }
-.deck-click-zone.left > button {
-  justify-content: start;
-}
-.deck-click-zone.right > button {
-  justify-content: end;
+.deck-click-zone > button {
+  justify-content: center;
 }
 
 .bottom-hud-islands .hud-answer .ui-icon-btn {

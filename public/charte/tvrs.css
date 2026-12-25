@@ -252,74 +252,73 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   :is(.tvrs-actions, .tvrs-options) :where(a, button):where(:not(:disabled, .tvrs-inverse, [aria-current=true], [aria-pressed=true], [aria-checked=true], [aria-selected=true])):hover {
     background-color: var(--tvrs-wash);
   }
-  .tvrs-inverse:where(:not([data-tvrs-sticker])):hover:not(:disabled) { background: var(--tvrs-hover) }
+  .tvrs-inverse:hover:not(:disabled) { background: var(--tvrs-hover) }
 }
 
-/* Une seule dorure par vue. La découpe et son reflet bougent, jamais le
-   bouton. Les libellés, icônes et contours de focus restent de l'encre. */
-:is(a, button)[data-tvrs-sticker]:not(:disabled) {
+/* Pastille de collection. La feuille argentée et la gravure sont indépendantes
+   du texte et de la cible. Un bouton d'action reste toujours bleu. */
+button[data-tvrs-sticker]:where(:not(.tvrs-inverse)) {
+  --foil-angle: -6deg;
+  --foil-light: 41%;
+  --foil-inset: 2px;
   position: relative;
   isolation: isolate;
+  min-height: var(--tvrs-target);
+  padding-inline: 1.25em;
   color: var(--tvrs-print-ink);
   background: transparent;
-  text-decoration: none;
-  font-style: italic;
   white-space: nowrap;
+  font-style: italic;
+  text-decoration: none;
+  letter-spacing: -.025em;
 }
-[data-tvrs-sticker] {
-  --foil-angle: -5deg;
-  --foil-rim: 3px;
-  --foil-light: 42%;
-  padding-inline: 1.2em;
-  min-height: var(--tvrs-target);
-}
-[data-tvrs-sticker]:not(:disabled)::before,
-[data-tvrs-sticker]:not(:disabled)::after {
+button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::before,
+button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::after {
   content: "";
-  pointer-events: none;
   position: absolute;
+  pointer-events: none;
   z-index: -1;
-  inset: var(--foil-inset, 0) var(--foil-side, 0);
+  inset: var(--foil-inset) 0;
   rotate: var(--foil-angle);
   border-radius: 50%;
 }
-[data-tvrs-sticker]:not(:disabled)::before {
-  border: 1px solid var(--tvrs-print-ink);
-  box-shadow: inset 0 0 0 1px #fffd, 0 1px var(--tvrs-print-ink);
+button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::before {
+  border: 1px solid #16182a;
+  box-shadow: inset 0 0 0 1px #fff9, 0 1px 0 #07091c;
+  background: linear-gradient(155deg, #34394b, #eef5ff 21%, #90949c 31%, #fff 40%, #585976 65%, #e8faff 81%, #727a8f);
+}
+button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::after {
+  inset: calc(var(--foil-inset) + 3px) 3px;
+  border: 1px solid #13204fce;
   background:
-    linear-gradient(114deg, transparent 28%, #fffc 33%, transparent 36% 54%, #fffd 59%, transparent 62%) var(--foil-light) / 230% 100%,
-    repeating-radial-gradient(ellipse at 34% -130%, #15025226 0 .45px, transparent .9px 2px),
-    radial-gradient(ellipse closest-side, #fffff396, transparent),
-    conic-gradient(from 155deg at 72% 45%, #00ffff80, #fff2, #ff28be8c, #fff3, #edff0080, #00ffff80) var(--foil-light) / 130% 100%,
-    linear-gradient(125deg, #fd79de 7%, #9a94ff 14%, #29f0ff 23%, #93ff6e 30%, #fff946 39%, #ff95cc 46%, #ba8aff 52%, #70edff 57%, #45ffbe 67%, #e9ff59 73%, #ff7eb7 80%, #aa8cff 87%, #61f3ff 94%) var(--foil-light) / 155% 100%;
+    linear-gradient(113deg, transparent 32%, #fffd 38%, transparent 42% 56%, #fff8 57%, transparent 63%) var(--foil-light) / 190% 100%,
+    radial-gradient(ellipse at center, #fffde28c 10%, #ffffff3d 39%, transparent 69%),
+    repeating-radial-gradient(ellipse at 38% 160%, #160a552b 0 .45px, transparent .9px 2px),
+    repeating-conic-gradient(from 25deg at 14% 60%, #fff6 0deg, #4a2d731f 8deg, #fff6 8.5deg, transparent 16deg),
+    linear-gradient(115deg, #ecfaff 10%, #997aff 19%, #87defe 26%, #ffe36e 34%, #ff7ac4 44%, #878eff 51%, #6df7ff 60%, #62ffb0 65%, #f3fc79 73%, #ff82c5 81%, #959de4 87%) var(--foil-light) / 160% 100%;
 }
-[data-tvrs-sticker]:not(:disabled)::after {
-  inset: calc(var(--foil-inset, 0px) + var(--foil-rim)) calc(var(--foil-side, 0px) + var(--foil-rim));
-  border: 1px solid #121128bd;
-}
-[data-tvrs-sticker="seal"]::after {
-  --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath fill='%23101010' d='M6 0Q6 8 12 8Q6 8 6 16Q6 8 0 8Q6 8 6 0'/%3E%3C/svg%3E");
-  background: var(--glint) 7% 50% / 5% auto no-repeat, var(--glint) 93% 50% / 5% auto no-repeat;
-}
-:is(a,button)[data-tvrs-sticker]:focus-visible {
+button[data-tvrs-sticker]:focus-visible {
   outline: 2px dashed var(--tvrs-blue);
   outline-offset: 1px;
 }
+@media (max-height: 500px) {
+  button[data-tvrs-sticker]:where(:not(.tvrs-inverse)) { --foil-inset: 5px }
+}
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: hover) and (pointer: fine) {
-    [data-tvrs-sticker]:hover { --foil-angle: -1deg; --foil-light: 86% }
+    button[data-tvrs-sticker]:hover { --foil-angle: -3deg; --foil-light: 83% }
   }
-  [data-tvrs-sticker]:focus-visible { --foil-angle: -1deg; --foil-light: 86% }
-  [data-tvrs-sticker]:active { --foil-angle: 1deg; --foil-light: 25% }
-  [data-tvrs-sticker]::before, [data-tvrs-sticker]::after {
+  button[data-tvrs-sticker]:focus-visible { --foil-angle: -3deg; --foil-light: 83% }
+  button[data-tvrs-sticker]:active { --foil-angle: -2deg; --foil-light: 19% }
+  button[data-tvrs-sticker]::before, button[data-tvrs-sticker]::after {
     transition: rotate var(--tvrs-reveal), background-position 540ms var(--tvrs-ease);
   }
-  [data-tvrs-sticker]:active::before, [data-tvrs-sticker]:active::after {
+  button[data-tvrs-sticker]:active::before, button[data-tvrs-sticker]:active::after {
     transition-duration: var(--tvrs-tick);
   }
 }
 @media (forced-colors: active) {
-  [data-tvrs-sticker]::after { display: none }
+  button[data-tvrs-sticker]::after { display: none }
 }
 
 /* Galerie. Le pot et les logos utilisent les mêmes commandes, légendes et
@@ -421,7 +420,6 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   .tvrs-views { padding-block: 0 }
   .tvrs-rail { padding-block: 3px max(3px, env(safe-area-inset-bottom)) }
   .tvrs-rail button { height: 48px }
-  :is(.tvrs-header, .tvrs-caption) [data-tvrs-sticker] { --foil-inset: 5px }
 }
 
 /* Panneaux, fenêtres natives et dialogues gérés par React. */
@@ -502,10 +500,6 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   .tvrs-tools > button:not(.tvrs-inverse, [aria-pressed=true]):hover { background: var(--tvrs-wash) }
 }
 .tvrs-tools > button + button { border-left: var(--tvrs-rule) }
-.tvrs-tools > [data-tvrs-sticker] {
-  --foil-inset: 3px;
-  --foil-side: clamp(3px, .7vw, 8px);
-}
 .tvrs-tools > button > svg {
   flex: none;
   width: 1.1em;
