@@ -30,7 +30,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await expect(inputIsland).toHaveClass(/error/);
 
     // Stop round via HUD Stop button
-    const stopBtn = page.locator(".hud-top-right .ui-icon-btn--hud, .hud-top-right button").first();
+    const stopBtn = page.locator(".hud-round-action[data-running=true]").first();
     await stopBtn.click();
 
     // Verify EndScreen modal
@@ -148,7 +148,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await expect(inputField).toHaveValue("");
 
     // Stop round via HUD stop button
-    const stopBtn = page.locator(".hud-top-right .ui-icon-btn--hud, .hud-top-right button").first();
+    const stopBtn = page.locator(".hud-round-action[data-running=true]").first();
     await stopBtn.click();
 
     const endScreen = page.locator(".end-screen-overlay");

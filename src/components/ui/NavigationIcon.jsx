@@ -2,6 +2,22 @@ import React from "react";
 
 // Dessins au trait des commandes. Le texte du bouton porte le nom accessible.
 const drawings = {
+  back: <path d="M15 5l-7 7 7 7" strokeWidth="2.6" />,
+  next: <path d="M9 5l7 7-7 7" strokeWidth="2.6" />,
+  stop: <path d="M5 5h14v14H5Z" fill="currentColor" />,
+  clock: (
+    <>
+      <circle cx="12" cy="14" r="8.5" />
+      <path d="M9 1.5h6M12 2v3m6 2 2-2m-8 9V8m0 6 3 2" strokeWidth="2" />
+    </>
+  ),
+  list: <path d="M8 5h14M8 12h14M8 19h14M2 5h3m-3 7h3m-3 7h3" strokeWidth="2.4" />,
+  duel: (
+    <path
+      d="M3 3l5 1 11 12-3 3L4 8ZM15 20l5-5m-2 3 4 4M14 8l3-4 4-1-1 5-4 3M5 15l5 5m-4-2-4 4m5-5 4-4"
+      strokeWidth="2"
+    />
+  ),
   play: <path d="M6 3 21 12 6 21Z" fill="currentColor" />,
   learn: (
     <>

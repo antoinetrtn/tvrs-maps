@@ -86,7 +86,7 @@
 
 .panel-header .panel-title {
   flex: 1;
-  font: italic 1.75rem/1.1 var(--tvrs-text);
+  font: 700 1.75rem/1.1 var(--tvrs-text);
   color: var(--text-main);
   margin: 0;
 }
@@ -111,7 +111,7 @@
 }
 
 .sheet-panel .ui-settings-title {
-  font: italic var(--font-size-2xl)/1.1 var(--tvrs-text);
+  font: 700 var(--font-size-2xl)/1.1 var(--tvrs-text);
   letter-spacing: normal;
   color: var(--text-main);
 }

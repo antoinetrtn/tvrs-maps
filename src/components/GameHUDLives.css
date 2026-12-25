@@ -1,10 +1,15 @@
 .hud-hearts {
   display: inline-flex;
   align-items: center;
-  gap: 0.2em;
+  gap: 2px;
 }
 .hud-hearts svg {
-  color: var(--tvrs-ink);
+  color: var(--maps-heart);
+  width: clamp(12px, 1.65dvh, 18px);
+  height: auto;
+}
+.hud-hearts svg[data-lost="true"] {
+  color: var(--tvrs-line);
 }
 @media (prefers-reduced-motion: no-preference) {
   .hearts-shake {
