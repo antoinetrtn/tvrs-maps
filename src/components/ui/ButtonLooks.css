@@ -5,47 +5,18 @@
  */
 /* — moved from src/components/AuthModal.css — */
 
-.ui-btn--row {
-  font-weight: 600;
-  font-size: var(--font-size-sm);
+.ui-btn.ui-btn--row {
+  min-height: var(--tvrs-target);
+  font: inherit;
+  color: var(--tvrs-blue);
+  background: none;
+  border: var(--tvrs-rule);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.ui-btn--row.ui-btn--row-tvrs {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-}
-
 @media (hover: hover) {
-  .ui-btn--row.ui-btn--row-tvrs:hover {
-    background: var(--glass-hover);
-    border-color: var(--text-main);
-    transform: translateY(-1px);
-  }
-}
-.ui-btn--row.ui-btn--row-google {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-}
-
-@media (hover: hover) {
-  .ui-btn--row.ui-btn--row-google:hover {
-    background: var(--glass-hover);
-    border-color: var(--text-main);
-    transform: translateY(-1px);
-  }
-}
-.ui-btn--row.ui-btn--row-guest {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-}
-
-@media (hover: hover) {
-  .ui-btn--row.ui-btn--row-guest:hover {
-    background: var(--glass-hover);
-    border-color: var(--text-main);
-    transform: translateY(-1px);
+  .ui-btn.ui-btn--row:hover:not(:disabled) {
+    background: var(--tvrs-wash);
   }
 }
 
@@ -264,7 +235,7 @@
 }
 
 .card-actions .ui-btn.ui-btn--cta {
-  font: italic clamp(1.875rem, min(5dvh, 9.5vw), 3rem)/1 var(--tvrs-text);
+  font: italic 1.25em/1.1 var(--tvrs-text);
 }
 
 .maps-bar .ui-btn--hud-island > span {

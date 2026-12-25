@@ -52,8 +52,3 @@
 .maps-bar .next-btn {
   justify-content: end;
 }
-
-.maps-bar .ui-icon-btn--dock-segment {
-  white-space: nowrap;
-  align-self: stretch;
-}

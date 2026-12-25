@@ -174,7 +174,7 @@ function BottomHudBar(p) {
         />
       )}
 
-      <MenuBar className="bottom-hud-islands" aria-label={p.t("quiz_answer")}>
+      <MenuBar footer className="bottom-hud-islands" aria-label={p.t("quiz_answer")}>
         <HudNavButton
           direction="prev"
           isFocusedCountry={p.nav.isFocusedCountry}

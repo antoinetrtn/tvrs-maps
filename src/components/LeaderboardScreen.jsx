@@ -362,11 +362,11 @@ const LeaderboardScreen = ({
       open={isOpen}
       onClose={onBack}
 
-      className="leaderboard-panel glass-panel"
+      className="leaderboard-panel"
     >
-      <div className="panel-header">
+      <div className="panel-header tvrs-panel-head">
         <DialogTitle className="panel-title">{t("global_leaderboard")}</DialogTitle>
-        <PanelCloseButton label={t("close")} onClick={onBack} />
+        <PanelCloseButton text label={t("close")} onClick={onBack} />
       </div>
       <TabBar
         level={1}

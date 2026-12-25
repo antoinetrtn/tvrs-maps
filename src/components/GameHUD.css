@@ -65,8 +65,6 @@
   max-width: min(100%, var(--island-width));
 }
 .maps-bar.bottom-hud-islands {
-  min-height: calc(54px + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
   justify-content: space-between;
   pointer-events: auto;
   display: flex;

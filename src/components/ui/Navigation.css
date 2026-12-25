@@ -1,41 +1,16 @@
-/* One edge and one baseline across the globe, including the visual viewport on iOS. */
+/* La charte fournit la grille, les filets, les zones sûres et la typographie. */
 :where(.maps-bar) {
-  --edge: max(var(--tvrs-margin), env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge: var(--tvrs-edge);
   position: relative;
-  display: grid;
-  box-sizing: border-box;
-  width: 100%;
-  font: clamp(1.05rem, 1.65vw, 1.625rem)/1.1 var(--tvrs-text);
   pointer-events: auto;
 }
-/* Keep the gutters and type above the universal reset in every bundle order. */
-.maps-bar {
+.maps-bar:not(.tvrs-header, .tvrs-footer) {
   padding-inline: var(--edge);
-  font-family: var(--tvrs-text);
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-}
-.maps-bar::after {
-  content: "";
-  position: absolute;
-  inset-inline: var(--edge);
-  top: 0;
-  border-top: var(--tvrs-rule);
-  pointer-events: none;
 }
 .maps-navbar {
-  padding-top: var(--safe-top);
-  min-height: calc(var(--safe-top) + clamp(52px, 8dvh, 80px));
   z-index: var(--z-hud-top);
 }
-.maps-navbar::after {
-  top: auto;
-  bottom: 0;
-}
-.maps-navbar .logo-container.tvrs-cercle {
-  width: auto;
-  height: clamp(36px, 6dvh, 68px);
-}
-.maps-bar :is(button.ui-btn, button.ui-icon-btn, button.deck-dot) {
+.maps-bar:where(:not(.tvrs-tools)) :is(button.ui-btn, button.ui-icon-btn, button.deck-dot) {
   min-height: var(--tvrs-target);
   min-width: var(--tvrs-target);
   width: auto;
@@ -47,14 +22,10 @@
   color: var(--action-ink, var(--tvrs-blue));
   font: inherit;
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-underline-offset: 3px;
   text-decoration-thickness: 0.05em;
   cursor: pointer;
   touch-action: manipulation;
-}
-.maps-bar :is(button, a):focus-visible {
-  outline: 2px dashed currentColor;
-  outline-offset: -2px;
 }
 .maps-bar :is(button.ui-btn, button.ui-icon-btn):active:not(:disabled) {
   animation: none;
@@ -62,22 +33,13 @@
   opacity: 0.7;
 }
 @media (hover: hover) {
-  .maps-bar :is(button.ui-btn, button.ui-icon-btn, button.deck-dot):hover:not(:disabled) {
+  .maps-bar:where(:not(.tvrs-tools))
+    :is(button.ui-btn, button.ui-icon-btn, button.deck-dot):hover:not(:disabled) {
     background: var(--action-hover, none);
     color: var(--action-hover-ink, var(--tvrs-ink));
     box-shadow: none;
     transform: none;
   }
-}
-/* Illustrated menus keep the whole labelled control tappable. */
-.maps-illustrated :is(button.ui-btn, button.ui-icon-btn) {
-  --action-ink: var(--tvrs-ink);
-  --action-hover-ink: var(--tvrs-blue);
-  --action-hover: var(--tvrs-wash);
-  justify-self: stretch;
-  gap: clamp(5px, 0.6vw, 12px);
-  text-decoration: none;
-  border-radius: 0;
 }
 .maps-navigation-icon {
   width: 1.24em;
@@ -86,6 +48,8 @@
   flex-shrink: 0;
 }
 .maps-illustrated button.tvrs-inverse {
+  justify-self: stretch;
+  text-decoration: none;
   --action-fill: var(--tvrs-blue);
   --action-hover: var(--tvrs-hover);
   --action-ink: var(--tvrs-reverse);
@@ -102,22 +66,4 @@
   align-items: center;
   justify-content: flex-start;
   min-width: var(--tvrs-target);
-}
-@media (max-width: 768px) {
-  .maps-illustrated button.ui-icon-btn {
-    flex-direction: column;
-    gap: 5px;
-  }
-  .maps-illustrated .ui-icon-btn .maps-navigation-icon {
-    width: 1.55em;
-    height: 1.55em;
-  }
-  .maps-navbar .logo-container.tvrs-cercle {
-    height: 36px;
-  }
-}
-@media (min-width: 481px) and (max-height: 500px) {
-  .maps-illustrated button.ui-icon-btn {
-    flex-direction: row;
-  }
 }

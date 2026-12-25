@@ -34,7 +34,7 @@ function Result({ result, fr, challenge, onReplay, onNew }) {
   };
   const earned = milestones.filter((ch) => ch.count > result.before && ch.count <= count);
   return (
-    <div className="flight-result">
+    <div className="flight-result tvrs-panel">
       <div className="tvrs-meta">{fr ? "À vol d’oiseau" : "As the crow flies"} · 60 s</div>
       <h2 className="tvrs-title" role="status">
         {count} {fr ? (count <= 1 ? "ville" : "villes") : count === 1 ? "city" : "cities"}
@@ -115,7 +115,7 @@ function FlightFooter({ view, lang, onSkip, pause }) {
   const last = view.justHit && view.hits.at(-1);
   const instruction = fr ? `Garde la mire fixe ${pause}` : `Hold steady for ${pause}`;
   return (
-    <footer className="flight-footer">
+    <footer className="flight-footer tvrs-bar tvrs-footer">
       <div className="flight-clock" style={{ "--time": view.timeLeft / 60 }} />
       <div role="timer" className="tvrs-title" data-urgent={view.timeLeft <= 10}>
         {view.timeLeft} s
@@ -277,7 +277,7 @@ export default function FlightScreen({ initial, lang, onExit }) {
   };
   return (
     <section className="flight-screen" aria-label={title}>
-      <header className="flight-heading">
+      <header className="flight-heading tvrs-bar tvrs-header">
         <Button look="flight" variant="ghost" onClick={onExit}>
           ← Maps
         </Button>
@@ -322,7 +322,7 @@ export default function FlightScreen({ initial, lang, onExit }) {
       </div>
       {active && <FlightFooter view={view} lang={lang} onSkip={skip} pause={pause} />}
       {!view && (
-        <footer className="flight-start">
+        <footer className="flight-start tvrs-bar tvrs-footer">
           <div>
             <h2 className="tvrs-title">
               {fr ? "Combien de villes en une minute ?" : "How many cities in one minute?"}

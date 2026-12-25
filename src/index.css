@@ -53,7 +53,7 @@
   --glass-blur: none;
   --glass-blur-compact: none;
   --overlay-bg: var(--tvrs-shade);
-  --settings-backdrop-bg: rgba(0, 0, 0, 0.45);
+  --settings-backdrop-bg: var(--tvrs-shade);
   --modal-header-bg: var(--tvrs-paper);
 
   /* DESIGN SYSTEM TOKENS */
@@ -250,10 +250,6 @@ body {
 /* Shared button primitives (ui/Button, ui/IconButton)
    live in components/ui/Button.css, loaded right after this file from main.jsx. */
 
-/* Pixel identity: Bitcount carries titles, stamps, plates and HUD.
-   Long proper nouns (country names in lists) use Space Grotesk (--font-main)
-   to stay legible at list sizes, where the pixel face turns into mush. */
-.data-panel-title,
 .data-panel-region-name,
 .history-title {
   font-family: var(--font-display);

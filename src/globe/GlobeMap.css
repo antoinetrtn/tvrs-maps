@@ -95,7 +95,7 @@
 }
 
 .globe-map-shell.home-layout .globe-imagery-credit {
-  top: calc(clamp(52px, 8dvh, 80px) + var(--safe-top) + var(--spacing-xs));
+  top: calc(var(--tvrs-height) + var(--safe-top) + var(--spacing-xs));
   right: var(--tvrs-margin);
   bottom: auto;
   left: auto;

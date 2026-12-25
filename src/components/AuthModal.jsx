@@ -228,24 +228,12 @@ const AuthModal = ({ isOpen, onClose, onGuest, lang = "fr" }) => {
   // (lint ratchet: max depth ≤5). Each step is a self-contained block.
   const renderInitialFlow = () => (
     <div className="auth-modal-initial-flow">
-      <Button
-        variant="secondary"
-        size="lg"
-        block
-        onClick={() => setStep("email")}
-        look={["row", "row-tvrs"]}
-      >
+      <Button variant="secondary" size="lg" block onClick={() => setStep("email")} look="row">
         <User width={16} height={16} className="auth-btn-icon" aria-hidden="true" />
         <span>{t("auth_tvrs_account")}</span>
       </Button>
 
-      <Button
-        variant="secondary"
-        size="lg"
-        block
-        onClick={handleGoogleSignIn}
-        look={["row", "row-google"]}
-      >
+      <Button variant="secondary" size="lg" block onClick={handleGoogleSignIn} look="row">
         <Earth width={16} height={16} className="auth-btn-icon" aria-hidden="true" />
         <span>{t("auth_google")}</span>
       </Button>
@@ -255,7 +243,7 @@ const AuthModal = ({ isOpen, onClose, onGuest, lang = "fr" }) => {
         size="lg"
         block
         onClick={onGuest}
-        look={["row", "row-guest"]}
+        look="row"
         aria-label={t("auth_guest")}
         title={t("auth_guest")}
       >
@@ -328,7 +316,7 @@ const AuthModal = ({ isOpen, onClose, onGuest, lang = "fr" }) => {
   const title = getModalTitle();
 
   const renderHeader = () => (
-    <div className="panel-header">
+    <div className="panel-header tvrs-panel-head">
       {step !== "initial" && (
         <IconButton
           variant="ghost"
@@ -341,7 +329,7 @@ const AuthModal = ({ isOpen, onClose, onGuest, lang = "fr" }) => {
         </IconButton>
       )}
       <DialogTitle className="panel-title">{title}</DialogTitle>
-      <PanelCloseButton label={t("close")} onClick={onClose} iconSize={18} />
+      <PanelCloseButton text label={t("close")} onClick={onClose} />
     </div>
   );
 

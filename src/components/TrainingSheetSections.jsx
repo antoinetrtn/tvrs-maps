@@ -1,28 +1,19 @@
-import { Close } from "pixelarticons/react";
 import React from "react";
 
 import { getTrainingLabel } from "../utils/trainingPool";
 import Button from "./ui/Button";
 import { DialogTitle } from "./ui/Dialog";
-import IconButton from "./ui/IconButton";
+import PanelCloseButton from "./ui/PanelCloseButton";
 
 const TOTAL_BAR_CELLS = 20;
 
 export const TrainingHeader = ({ title, subtitle, closeLabel, onClose }) => (
-  <header className="training-sheet-header">
+  <header className="training-sheet-header tvrs-panel-head">
     <div className="training-section">
       <DialogTitle className="training-sheet-title">{title}</DialogTitle>
       <p className="training-sheet-subtitle">{subtitle}</p>
     </div>
-    <IconButton
-      variant="outline"
-      size="lg"
-      label={closeLabel}
-      className="training-sheet-close-btn"
-      onClick={onClose}
-    >
-      <Close width={20} height={20} aria-hidden="true" />
-    </IconButton>
+    <PanelCloseButton text label={closeLabel} onClick={onClose} />
   </header>
 );
 

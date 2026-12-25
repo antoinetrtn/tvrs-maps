@@ -40,11 +40,11 @@ const SettingsPanel = ({
       open={open}
       onClose={onClose}
       labelledBy="settings-panel-title"
-      className="settings-panel glass-panel"
+      className="settings-panel"
     >
-      <div className="panel-header">
+      <div className="panel-header tvrs-panel-head">
         <DialogTitle className="panel-title">{t("settings")}</DialogTitle>
-        <PanelCloseButton label={t("close")} onClick={onClose} />
+        <PanelCloseButton text label={t("close")} onClick={onClose} />
       </div>
 
       <div className="panel-body scrollbar-styled">

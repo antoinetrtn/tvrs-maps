@@ -87,7 +87,7 @@ describe("HomeScreen Action Dock", () => {
     const [brand, title, tagline] = header.children;
     expect(brand.querySelector("a").href).toBe("https://tvrs.fr/");
     expect(brand.querySelector("img").getAttribute("src")).toBe("/charte/tvrs-cercle.png");
-    expect(title.textContent).toBe("Maps");
+    expect(title.textContent).toBe("TVRS / Maps");
     expect(tagline.textContent).toContain("15 minutes");
   });
 });
