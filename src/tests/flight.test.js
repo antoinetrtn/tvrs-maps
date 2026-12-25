@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getHomeGeoRequest } from "../components/homeModes";
-import { createRun, direction, distanceKm, START } from "../flight/course";
+import { createRun, distanceKm, HOLD_MS, START } from "../flight/course";
 import { readFlightLink } from "../flight/flightLink";
 import { milestones } from "../flight/records";
 
@@ -9,7 +9,7 @@ function route(seed) {
   const run = createRun(seed, 0);
   const names = [];
   for (let i = 0; i < 32; i++) {
-    names.push(run.snapshot(i).target.fr[0]);
+    names.push(run.snapshot(i).target.fr);
     run.skip(i);
   }
   expect(run.snapshot(32).done).toBe(true);
@@ -17,44 +17,89 @@ function route(seed) {
   return names;
 }
 
+function aim(run, time) {
+  const { pose, target } = run.snapshot(time);
+  run.move(pose.lng - target.lng, target.lat - pose.lat, time);
+  return target;
+}
+
 describe("À vol d’oiseau", () => {
-  it("uses the world datasets, has five milestones and replays shared courses", () => {
+  it("keeps shared itineraries, five milestones and only city names", () => {
     expect(getHomeGeoRequest("flight")).toEqual({ mode: "countries", learnSubMode: "countries" });
     expect(milestones).toHaveLength(5);
-    const link = readFlightLink("?vol=60&route=12&score=3");
-    expect(link).toEqual({ seed: 12, rival: 3 });
-    expect(route(link.seed)).toEqual(route(12));
+    const link = readFlightLink("?vol=60&route=2&score=3");
+    expect(link).toEqual({ seed: 2, rival: 3 });
+    expect(route(link.seed)).toEqual(route(2));
+    expect(route(2).slice(0, 3)).toEqual(["Lisbonne", "La Havane", "Lima"]);
+    expect(createRun(2, 0).snapshot(0).target.en).toBe("Lisbon");
     expect(new Set(route(12)).size).toBe(32);
     expect(route(12)).not.toEqual(route(13));
     expect(readFlightLink("?vol=60&conquest=ABCDEF")).toBeNull();
     expect(readFlightLink("?vol=60&route=2&score=9999").rival).toBeNull();
   });
-  it("uses great circle distance and indicates the short drag across the date line", () => {
-    const west = { lat: 0, lng: -179 },
-      east = { lat: 0, lng: 179 };
-    expect(distanceKm(west, east)).toBeCloseTo(222.39, 1);
-    expect(direction(west, east)).toBeCloseTo(0);
+  it("uses great circle distance across the date line", () => {
+    expect(distanceKm({ lat: 0, lng: -179 }, { lat: 0, lng: 179 })).toBeCloseTo(222.39, 1);
     expect(distanceKm(START, START)).toBe(0);
   });
-  it("validates a target crossed between frames and advances once per swipe", () => {
-    const run = createRun(3, 1000);
-    const { target } = run.snapshot(1000);
-    run.move((START.lng - target.lng) * 2, (target.lat - START.lat) * 2, 1500);
-    const hit = run.snapshot(1500);
-    expect(hit.pose.lat).toBe(target.lat);
-    expect(hit.hits).toEqual([target]);
-    expect(hit.target).not.toEqual(target);
-    expect(hit.timeLeft).toBe(60);
-    run.skip(1501);
-    expect(run.snapshot(1501).hits).toHaveLength(1);
-    expect(run.snapshot(1501).target).not.toEqual(hit.target);
+  it("does not score for sweeping through the target in one or several moves", () => {
+    for (const steps of [1, 2, 20]) {
+      const run = createRun(2, 0);
+      const { target } = run.snapshot(0);
+      for (let i = 0; i < steps; i++) {
+        run.move(
+          (2 * (START.lng - target.lng)) / steps,
+          (2 * (target.lat - START.lat)) / steps,
+          i * 10
+        );
+        run.settle(i * 10 + 5);
+      }
+      run.settle(2000);
+      expect(run.snapshot(2000)).toMatchObject({ hits: [], missed: true, target });
+    }
   });
-  it("scores up to the deadline, never after it even if the frame loop stalls", () => {
-    const run = createRun(100, 50);
-    const { target } = run.snapshot(50);
-    expect(run.snapshot(60049).timeLeft).toBe(1);
-    run.move(START.lng - target.lng, target.lat - START.lat, 60050);
-    run.skip(61000);
-    expect(run.snapshot(80000)).toMatchObject({ done: true, hits: [], target, timeLeft: 0 });
+  it("takes the same time to test any aim and awards a stationary hit only once", () => {
+    const run = createRun(2, 0);
+    const miss = createRun(2, 0);
+    const first = aim(run, 100);
+    miss.move(2, 0, 100);
+    for (const game of [run, miss]) {
+      expect(game.progress(100 + HOLD_MS / 2)).toBe(0.5);
+      expect(game.settle(99 + HOLD_MS)).toBe(false);
+      expect(game.settle(100 + HOLD_MS)).toBe(true);
+      expect(game.settle(2000)).toBe(false);
+    }
+    expect(run.snapshot(2000).hits).toEqual([first]);
+    expect(miss.snapshot(2000).hits).toHaveLength(0);
+  });
+  it("restarts the hold on accumulated movement and tolerates a little jitter", () => {
+    const run = createRun(2, 0);
+    aim(run, 100);
+    run.move(0, 0.2, 400);
+    expect(run.progress(500)).toBe(0.5);
+    run.move(0, 0.2, 600);
+    expect(run.progress(600)).toBe(0);
+    run.move(0, 0.01, 900);
+    expect(run.settle(1399)).toBe(false);
+    expect(run.settle(1400)).toBe(true);
+    expect(run.snapshot(1500).hits).toHaveLength(1);
+  });
+  it("cancels a pending aim when interrupted or skipped", () => {
+    const run = createRun(2, 0);
+    aim(run, 10);
+    run.cancel();
+    expect(run.settle(1000)).toBe(false);
+    run.move(0, 0.1, 1200);
+    run.skip(1500);
+    expect(run.settle(2900)).toBe(false);
+    expect(run.snapshot(3000)).toMatchObject({ hits: [], passed: 1 });
+  });
+  it("counts completed holds before the deadline and rejects late holds", () => {
+    for (const delta of [-1, 0, 1]) {
+      const run = createRun(2, 100);
+      aim(run, 60100 - HOLD_MS + delta);
+      run.settle(60200);
+      expect(run.snapshot(60200).hits).toHaveLength(delta < 0 ? 1 : 0);
+      expect(run.snapshot(60200).done).toBe(true);
+    }
   });
 });

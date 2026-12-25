@@ -23,6 +23,16 @@ describe("useBootGate", () => {
     rootEl?.remove();
   });
 
+  it("lets a direct flight link start without waiting for a WebGL scene", () => {
+    const { result } = renderHook(() =>
+      useBootGate({ geoStatus: { status: "loading" }, standalone: true })
+    );
+    expect(result.current.isBootReady).toBe(true);
+    expect(result.current.isGlobeReady).toBe(false);
+    expect(bootEl.classList.contains("tvrs-boot-done")).toBe(true);
+    expect(rootEl.getAttribute("aria-busy")).toBeNull();
+  });
+
   it("starts not ready until both geo data and globe are ready", () => {
     const { result, rerender } = renderHook(({ geoStatus }) => useBootGate({ geoStatus }), {
       initialProps: { geoStatus: { status: "loading" } },
