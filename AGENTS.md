@@ -103,7 +103,7 @@ sur main ou dev. Vérifier leurs écarts avant de reprendre une modification.
    La commande synchronise la feuille et la signature propre à chaque application dans
    `tvrs-home/dist/charte` et `tvrs-maps/public/charte`. Chaque dépôt reçoit une copie
    du guide à la racine. En l’absence de Maps, la commande le signale. Examiner les différences dans les trois dépôts.
-3. Avec Node 24, lancer `node outils/accueil.test.mjs && node outils/publier.mjs`
+3. Avec Node 24, lancer `node --test outils/accueil.test.mjs outils/atelier.test.mjs && node outils/publier.mjs`
    dans `tvrs.fr`. Son dossier dist est régénéré. Ne jamais lancer cette
    génération dans Maison.
 4. Vérifier l’accueil, l’index et Logos, puis les pages / et /immersion.html
