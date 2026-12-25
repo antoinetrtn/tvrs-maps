@@ -107,7 +107,9 @@ const HomeScreen = ({
               href="https://tvrs.fr/"
               aria-label={lang === "en" ? "Back to TVRS" : "Retour à TVRS"}
             >
-              <Logo size="medium" className="home-hero-logo" />
+              <tvrs-trace motif="F14">
+                <Logo size="medium" className="home-hero-logo" />
+              </tvrs-trace>
             </a>
             {isDevMarkEnabled() && (
               <span
