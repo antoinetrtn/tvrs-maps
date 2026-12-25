@@ -2,7 +2,7 @@
 
 **Atelier est le modèle par défaut de toute expérience TVRS, actuelle ou future.**
 Sauf demande explicite d’une autre direction, utiliser les composants communs dès
-la première page. La galerie publique de référence est https://tvrs.fr/atelier/.
+la première page. La galerie publique de référence est https://branding.tvrs.fr/.
 Le cadre et les interactions sont communs. Chaque expérience garde son sujet,
 sa signature et ses outils. Étendre un composant dans `antoinetrtn/tvrs.fr`
 avant de créer une variante locale. Ne pas redéfinir les variables `--tvrs-*`.
