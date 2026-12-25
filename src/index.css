@@ -21,6 +21,7 @@
   --maps-surface: #1b2444;
   --maps-clock: #e6ecff;
   --maps-signal: #ffdf57;
+  --maps-press: rgb(96 47 4 / 26%);
   --maps-on-signal: #161a2c;
   --maps-heart: #ff687d;
   --maps-positive: #79ebad;
@@ -313,7 +314,7 @@ body {
 .tvrs-title {
   font-style: normal;
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 @media (max-height: 500px) {
   :root {

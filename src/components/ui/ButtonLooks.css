@@ -269,10 +269,10 @@
   background: var(--maps-signal);
   color: var(--maps-on-signal);
   font: 700 clamp(1.25rem, 3dvh, 1.65rem)/1.1 var(--font-main);
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
   border-radius: var(--radius-md);
   border: none;
-  box-shadow: inset 0 -4px 0 rgb(96 47 4 / 26%);
+  box-shadow: inset 0 -4px 0 var(--maps-press);
   padding: 0 var(--spacing-lg) 3px;
   min-height: 50px;
 }
