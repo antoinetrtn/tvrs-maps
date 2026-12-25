@@ -98,8 +98,9 @@
   font-variant-numeric: tabular-nums;
 }
 .tvrs-signature, .tvrs-cercle, .tvrs-arcades { display: block; object-fit: contain; width: auto }
-tvrs-trace { display: inline-block; position: relative; line-height: 0 }
+tvrs-trace { isolation: isolate; display: inline-block; position: relative; line-height: 0 }
 tvrs-trace > canvas {
+  mix-blend-mode: plus-lighter;
   position: absolute;
   inset: 0;
   width: 100%;
