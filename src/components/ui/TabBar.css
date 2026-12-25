@@ -113,32 +113,12 @@
   position: relative;
   z-index: var(--z-raised);
   flex: 1 0 auto;
-  min-height: 44px;
-  padding: 0 var(--spacing-sm);
-  background: transparent;
-  border: 0;
-  color: var(--text-muted);
-  font-family: var(--font-main);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  padding-inline: var(--spacing-sm);
+  font-size: 1rem;
 }
 
 .tab-bar-l1 .tab-bar-tab.active:focus-visible {
   outline-color: var(--accent-contrast);
-}
-
-/* Active tab plate (fallback before indicator measurement, e.g. jsdom/SSR) */
-.tab-bar-l1 .tab-bar-tab.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: 700;
-}
-
-@media (hover: hover) {
-  .tab-bar-l1 .tab-bar-tab:hover:not(.active):not(:disabled) {
-    background: var(--glass-hover);
-    color: var(--text-main);
-  }
 }
 
 /* Animated indicator plate */
@@ -174,43 +154,13 @@
   color: var(--accent-contrast);
 }
 
-/* ──── LEVEL 2 (Sub-menu Chips) ──── */
-.tab-bar-l2 {
-  background: transparent;
-}
-
 .tab-bar-l2 .tab-bar-track {
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
+  font-size: 1rem;
 }
 
 .tab-bar-l2 .tab-bar-tab {
   position: relative;
   flex: 0 0 auto;
-  min-height: 36px;
-  padding: 6px var(--spacing-sm);
-  background: transparent;
-  border: 0;
-  color: var(--text-muted);
-  font-family: var(--font-display);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-}
-
-@media (pointer: coarse), (max-width: 768px) {
-  .tab-bar-l2 .tab-bar-tab {
-    min-height: 44px;
-  }
-}
-
-.tab-bar-l2 .tab-bar-tab.active {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-@media (hover: hover) {
-  .tab-bar-l2 .tab-bar-tab:hover:not(.active):not(:disabled) {
-    background: var(--glass-hover);
-    color: var(--text-main);
-  }
+  padding-inline: var(--spacing-xs);
 }

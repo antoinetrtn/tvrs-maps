@@ -17,6 +17,7 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   gap: var(--spacing-xxs);
+  text-decoration: none;
   --action-ink: var(--tvrs-muted);
   --action-hover: var(--maps-surface);
 }
@@ -35,7 +36,7 @@
 .hud-progress-line {
   position: absolute;
   bottom: 0;
-  inset-inline: 0;
+  inset-inline: var(--tvrs-edge);
   height: 3px;
   pointer-events: none;
   background: var(--tvrs-line);
@@ -50,7 +51,6 @@
 }
 @media (max-width: 480px) {
   .top-hud-bar.maps-bar {
-    --edge: max(var(--spacing-ms), env(safe-area-inset-left), env(safe-area-inset-right));
     grid-template-columns: 1fr minmax(0, auto) 1fr;
     column-gap: var(--spacing-xs);
   }
@@ -94,8 +94,6 @@
 }
 
 .maps-bar.bottom-hud-islands {
-  min-height: calc(var(--maps-header) + var(--safe-bottom));
-  padding-block: 6px calc(6px + var(--safe-bottom));
   grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.8fr) minmax(max-content, 1fr);
   column-gap: var(--spacing-sm);
 }
@@ -113,9 +111,10 @@
   height: 21px;
 }
 .maps-bar.bottom-hud-islands button.hud-round-action {
+  text-decoration: none;
   --action-fill: var(--maps-signal);
   --action-ink: var(--maps-on-signal);
-  --action-hover: var(--maps-clock);
+  --action-hover: var(--tvrs-hover);
   --action-hover-ink: var(--maps-on-signal);
   justify-self: end;
   padding-inline: var(--spacing-md);
@@ -136,7 +135,6 @@
 @media (max-width: 768px) {
   .maps-bar.bottom-hud-islands {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    --edge: max(var(--spacing-sm), env(safe-area-inset-left), env(safe-area-inset-right));
   }
   .maps-bar.bottom-hud-islands button.hud-round-action {
     padding: 0;

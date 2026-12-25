@@ -5,7 +5,7 @@ export const SettingsSection = ({ title, children, className = "", hideTitle = f
   const id = useId();
   return (
     <section className={`ui-settings-section ${className}`} aria-labelledby={id}>
-      <h3 className={`ui-settings-title ${hideTitle ? "sr-only" : ""}`} id={id}>
+      <h3 className={`tvrs-title ui-settings-title ${hideTitle ? "sr-only" : ""}`} id={id}>
         {title}
       </h3>
       <div className="ui-settings-rows">{children}</div>

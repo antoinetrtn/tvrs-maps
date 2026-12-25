@@ -113,16 +113,16 @@ const GameDataPanel = ({
 
   return (
     <aside
-      className={`game-data-panel ${variant} ${isLearnMode ? "learn-mode" : ""} ${isGameOver ? "is-game-over" : ""}`}
+      className={`game-data-panel tvrs-panel ${variant} ${isLearnMode ? "learn-mode" : ""} ${isGameOver ? "is-game-over" : ""}`}
       aria-label={panelTitle}
     >
-      <header className="data-panel-header">
+      <header className="data-panel-header tvrs-panel-head">
         <div className="data-panel-title-block">
-          <h2 className="data-panel-title">{panelTitle}</h2>
+          <h2 className="data-panel-title tvrs-title">{panelTitle}</h2>
           {scoreLabel && <span className="data-panel-score">{scoreLabel}</span>}
         </div>
         <div className="data-panel-header-actions">
-          {onClose && <PanelCloseButton label={t("close")} onClick={onClose} />}
+          {onClose && <PanelCloseButton text label={t("close")} onClick={onClose} />}
         </div>
       </header>
 

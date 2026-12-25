@@ -109,7 +109,7 @@ export default function TabBar({
       <div
         role="tablist"
         aria-label={label}
-        className={`tab-bar-track ${trackStateClass}`.trim()}
+        className={`tab-bar-track ${level === 1 ? "tvrs-actions" : "tvrs-options"} ${trackStateClass}`.trim()}
         style={plateStyle}
         ref={trackRef}
       >

@@ -3,10 +3,6 @@
   --selection-green-soft: var(--accent-soft);
   display: flex;
   flex-direction: column;
-  background: var(--bg-color);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow-strong);
-  color: var(--text-main);
   z-index: var(--z-sheet, 5100);
   pointer-events: auto;
   isolation: isolate;
@@ -15,7 +11,7 @@
 
 .game-data-panel.side {
   position: fixed;
-  top: calc(var(--maps-header) + var(--safe-top) + var(--spacing-xs));
+  top: calc(var(--tvrs-height) + var(--safe-top) + var(--spacing-xs));
   right: max(var(--spacing-md), env(safe-area-inset-right, 0px));
   bottom: max(var(--spacing-md), var(--safe-bottom));
   width: min(380px, 34vw);
@@ -49,13 +45,7 @@
 }
 
 .data-panel-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md);
-  border-bottom: 1px solid var(--glass-border);
-  flex-shrink: 0;
-  background: var(--bg-color);
+  padding-inline: var(--tvrs-inset);
 }
 
 .data-panel-title-block {
@@ -67,10 +57,6 @@
 }
 
 .data-panel-title {
-  font-family: var(--font-display);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

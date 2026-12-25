@@ -12,6 +12,7 @@ export default function PanelCloseButton({
   label,
   onClick,
   iconSize = 20,
+  text = false,
   stopPropagation = false,
   ...rest
 }) {
@@ -21,13 +22,14 @@ export default function PanelCloseButton({
       size="sm"
       label={label}
       look="panel-close"
+      className={text ? "tvrs-close" : undefined}
       onClick={(e) => {
         if (stopPropagation) e.stopPropagation();
         onClick?.(e);
       }}
       {...rest}
     >
-      <Close width={iconSize} height={iconSize} />
+      {text ? label : <Close width={iconSize} height={iconSize} />}
     </IconButton>
   );
 }

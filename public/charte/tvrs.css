@@ -1,4 +1,4 @@
-/* Source commune dans tvrs.fr. Diffusion et usages dans AGENTS.md. */
+/* Atelier · source dans tvrs.fr/charte. Aucun prérequis JS ou framework. */
 :root {
   color-scheme: light;
   --tvrs-print-ink: #101010;
@@ -14,87 +14,25 @@
   --tvrs-reverse: white;
   --tvrs-wash: color-mix(in srgb, var(--tvrs-blue) 6%, transparent);
   --tvrs-shade: color-mix(in srgb, var(--tvrs-ink) 50%, transparent);
-  --tvrs-text: "Times New Roman", Times, serif;
-  --tvrs-mono: "Courier New", Courier, monospace;
-  --tvrs-margin: clamp(15px, 2.1vw, 48px);
   --tvrs-muted: color-mix(in srgb, var(--tvrs-ink) 72%, var(--tvrs-paper));
   --tvrs-line: color-mix(in srgb, var(--tvrs-ink) 42%, var(--tvrs-paper));
   --tvrs-hover: color-mix(in srgb, var(--tvrs-blue) 82%, var(--tvrs-ink));
   --tvrs-rule: 1px solid var(--tvrs-ink);
+  --tvrs-text: "Times New Roman", Times, serif;
+  --tvrs-mono: "Courier New", Courier, monospace;
+  --tvrs-size: clamp(17px, 1.65vw, 28px);
+  --tvrs-margin: clamp(14px, 3vw, 60px);
+  --tvrs-edge: max(var(--tvrs-margin), env(safe-area-inset-left), env(safe-area-inset-right));
   --tvrs-target: 44px;
+  --tvrs-height: clamp(55px, 9dvh, 110px);
+  --tvrs-gap: clamp(13px, 2vw, 45px);
+  --tvrs-inset: clamp(14px, 2.4vw, 28px);
+  --tvrs-width: min(94vw, 460px);
+  --tvrs-limit: calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
-
-.tvrs-ui {
-  margin: 0;
-  color: var(--tvrs-ink);
-  background: var(--tvrs-paper);
-  font-family: var(--tvrs-text);
+@media (max-height: 500px) {
+  :root { --tvrs-height: var(--tvrs-target) }
 }
-:where(.tvrs-ui) :is(a, button) {
-  color: var(--link, var(--tvrs-blue));
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: .09em;
-  text-decoration-thickness: .05em;
-}
-:where(.tvrs-ui) button { min-height: var(--tvrs-target) }
-.tvrs-ui :where(a, button, input, select):focus-visible {
-  outline: 3px dashed currentColor;
-  outline-offset: -3px;
-}
-:where(.tvrs-ui) :is(a, button):active { opacity: .68 }
-.tvrs-title {
-  margin: 0;
-  font: italic 1.25em/1.1 var(--tvrs-text);
-  letter-spacing: -.05em;
-}
-.tvrs-meta {
-  font: clamp(.8125rem, 1vw, 1.0625rem)/1.2 var(--tvrs-mono);
-  letter-spacing: 0;
-}
-:where(.tvrs-bar) {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  background: var(--tvrs-paper);
-  color: var(--tvrs-ink);
-  --link: var(--tvrs-blue);
-}
-:where(.tvrs-bar) :is(a, button) {
-  min-height: var(--tvrs-target);
-  text-underline-offset: 3px;
-}
-:where(.tvrs-bar) > :first-child { justify-self: start }
-:where(.tvrs-bar) > :last-child { justify-self: end }
-.tvrs-panel {
-  background: var(--tvrs-paper);
-  color: var(--tvrs-ink);
-  border: var(--tvrs-rule);
-  border-radius: 0;
-  overscroll-behavior: contain;
-}
-.tvrs-panel::backdrop { background: var(--tvrs-shade) }
-.tvrs-inverse,
-.tvrs-actions :where(a, button):is([aria-current=true], [aria-pressed=true]) {
-  color: var(--tvrs-reverse);
-  background: var(--tvrs-blue);
-  text-decoration: none;
-  font-style: italic;
-}
-@media (hover: hover) {
-  .tvrs-actions :where(a, button):where(:not(:disabled, [aria-current=true], [aria-pressed=true])):hover {
-    background-color: var(--tvrs-wash);
-  }
-}
-
-.tvrs-signature { display: block; object-fit: contain }
-.tvrs-cercle { display: block; object-fit: contain; width: auto }
-
-/* Seuls le papier, les commandes et les signatures suivent le système. */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -105,6 +43,248 @@
     --tvrs-shade: rgb(0 0 0 / 65%);
   }
   .tvrs-signature { content: url("./tvrs-orchidee.svg#nuit") }
-  /* F14 est un dessin noir sur fond transparent. */
   .tvrs-cercle { filter: invert(1) }
 }
+
+/* Socle pour les pages HTML. Les composants peuvent aussi être utilisés seuls. */
+.tvrs-ui {
+  margin: 0;
+  color: var(--tvrs-ink);
+  background: var(--tvrs-paper);
+  font-family: var(--tvrs-text);
+}
+:where(.tvrs-ui, .tvrs-bar, .tvrs-panel, .tvrs-options, .tvrs-actions),
+:where(.tvrs-ui, .tvrs-bar, .tvrs-panel, .tvrs-options, .tvrs-actions) * {
+  box-sizing: border-box;
+}
+:where(.tvrs-ui, .tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-panel-head) :is(a, button) {
+  color: var(--link, var(--tvrs-blue));
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .09em;
+  text-decoration-thickness: .05em;
+  touch-action: manipulation;
+}
+:where(.tvrs-ui) button { min-height: var(--tvrs-target) }
+:is(.tvrs-ui, .tvrs-bar, .tvrs-panel, .tvrs-actions, .tvrs-options) :is(a, button, input, select):focus-visible {
+  outline: 3px dashed currentColor;
+  outline-offset: -3px;
+}
+:where(.tvrs-ui, .tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-panel-head) :is(a, button):active { opacity: .68 }
+.tvrs-title {
+  margin: 0;
+  font: italic 1.25em/1.1 var(--tvrs-text);
+  letter-spacing: -.05em;
+}
+.tvrs-meta {
+  font: clamp(.8125rem, 1vw, 1.0625rem)/1.2 var(--tvrs-mono);
+  letter-spacing: 0;
+}
+.tvrs-signature, .tvrs-cercle { display: block; object-fit: contain; width: auto }
+
+/* Cadre d'Atelier. Le dessin occupe toute la page, le filet s'arrête aux marges. */
+.tvrs-bar {
+  --link: var(--tvrs-blue);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  background: var(--tvrs-paper);
+  color: var(--tvrs-ink);
+  text-align: center;
+  font: var(--tvrs-size)/1.15 var(--tvrs-text);
+}
+:where(.tvrs-bar) > :first-child { justify-self: start }
+:where(.tvrs-bar) > :last-child { justify-self: end }
+:where(.tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-panel-head) :is(a, button):not(:where([hidden])) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tvrs-target);
+  min-width: var(--tvrs-target);
+  text-underline-offset: 3px;
+}
+:where(.tvrs-header, .tvrs-footer) { position: relative }
+.tvrs-header, .tvrs-footer {
+  flex: none;
+  width: 100%;
+  padding-inline: var(--tvrs-edge);
+}
+.tvrs-header {
+  padding-top: env(safe-area-inset-top);
+  min-height: calc(var(--tvrs-height) + env(safe-area-inset-top));
+}
+.tvrs-footer {
+  padding-bottom: env(safe-area-inset-bottom);
+  min-height: calc(var(--tvrs-height) + env(safe-area-inset-bottom));
+}
+.tvrs-header::after, .tvrs-footer::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--tvrs-edge);
+  border-top: var(--tvrs-rule);
+  pointer-events: none;
+}
+.tvrs-header::after { bottom: 0 }
+.tvrs-footer::after { top: 0 }
+.tvrs-header :is(.tvrs-signature, .tvrs-cercle) {
+  width: auto;
+  height: min(48px, calc(var(--tvrs-height) - 12px));
+}
+.tvrs-toggle::after {
+  content: "+" / "";
+  font: 1em var(--tvrs-mono);
+  margin-left: .35em;
+}
+.tvrs-toggle[aria-expanded=true]::after { content: "−" / "" }
+
+/* Choix textuels comme Tramé / Couleur et groupes de boutons illustrés. */
+.tvrs-options {
+  display: flex;
+  align-items: center;
+  gap: var(--tvrs-gap);
+  font: var(--tvrs-size)/1.15 var(--tvrs-text);
+}
+.tvrs-options > :is(a, button):is([aria-pressed=true], [aria-checked=true], [aria-current=true], [aria-selected=true]) {
+  color: var(--tvrs-ink);
+  text-decoration: none;
+}
+.tvrs-inverse,
+.tvrs-actions :where(a, button):is([aria-current=true], [aria-pressed=true], [aria-selected=true], [aria-checked=true]) {
+  color: var(--tvrs-reverse);
+  background: var(--tvrs-blue);
+  text-decoration: none;
+  font-style: italic;
+}
+@media (hover: hover) {
+  :is(.tvrs-actions, .tvrs-options) :where(a, button):where(:not(:disabled, .tvrs-inverse, [aria-current=true], [aria-pressed=true], [aria-checked=true], [aria-selected=true])):hover {
+    background-color: var(--tvrs-wash);
+  }
+  .tvrs-inverse:hover:not(:disabled) { background: var(--tvrs-hover) }
+}
+
+/* Panneaux, fenêtres natives et dialogues gérés par React. */
+.tvrs-panel {
+  --link: var(--tvrs-blue);
+  background: var(--tvrs-paper);
+  color: var(--tvrs-ink);
+  border: var(--tvrs-rule);
+  border-radius: 0;
+  box-shadow: none;
+  overscroll-behavior: contain;
+}
+.tvrs-panel::backdrop, .tvrs-scrim { background: var(--tvrs-shade) }
+.tvrs-dialog {
+  width: var(--tvrs-width);
+  max-width: 96vw;
+  max-height: var(--tvrs-limit);
+  overflow: auto;
+  padding: var(--tvrs-inset);
+  font: clamp(17px, 1.4vw, 21px)/1.35 var(--tvrs-text);
+}
+.tvrs-panel-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5em;
+  min-height: 56px;
+  border-bottom: var(--tvrs-rule);
+  font: var(--tvrs-size)/1.15 var(--tvrs-text);
+}
+.tvrs-panel-head .tvrs-title { text-wrap: balance }
+.tvrs-panel-head .tvrs-close {
+  flex: none;
+  white-space: nowrap;
+  width: auto;
+  height: auto;
+  padding: 0;
+  gap: .22em;
+  color: var(--tvrs-blue);
+  font: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-thickness: .05em;
+  text-underline-offset: 3px;
+}
+.tvrs-close::after { content: "×" / "" }
+
+/* Barre d'outils illustrée de Maison et Maps. */
+.tvrs-tools {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.tvrs-tools > button {
+  flex: 1 1 auto;
+  width: auto;
+  height: auto;
+  justify-self: stretch;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--tvrs-text);
+  font-size: inherit;
+  font-weight: normal;
+  gap: .4em;
+  padding-inline: clamp(10px, 1.4vw, 36px);
+  white-space: nowrap;
+}
+.tvrs-tools > button:not(.tvrs-inverse, [aria-pressed=true]) {
+  color: var(--tvrs-blue);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: .05em;
+}
+@media (hover: hover) {
+  .tvrs-tools > button:not(.tvrs-inverse, [aria-pressed=true]):hover { background: var(--tvrs-wash) }
+}
+.tvrs-tools > button + button { border-left: var(--tvrs-rule) }
+.tvrs-tools > button > svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  color: inherit;
+}
+@media (max-width: 760px) {
+  .tvrs-tools > button {
+    flex-direction: column;
+    gap: 2px;
+    font-size: clamp(14px, 4vw, 17px);
+    padding-inline: 2px;
+    min-height: 50px;
+  }
+}
+@media (max-height: 500px) and (min-width: 570px) {
+  .tvrs-tools > button {
+    flex-direction: row;
+    min-height: var(--tvrs-target);
+    padding-inline: 5px;
+  }
+}
+
+/* Page de départ pour les nouvelles expériences. */
+.tvrs-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-size: var(--tvrs-size);
+}
+.tvrs-page .tvrs-title { overflow-wrap: anywhere }
+.tvrs-page > .tvrs-header {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  column-gap: .5em;
+}
+.tvrs-stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--tvrs-edge);
+}
+.tvrs-stage > img { max-width: min(100%, 950px); max-height: 60dvh }

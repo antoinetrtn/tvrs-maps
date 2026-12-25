@@ -64,7 +64,7 @@ function TopHudBar(p) {
         <MapsBack label={p.t("return_home")} onClick={p.onGoHome} onMouseDown={keepAnswerFocus} />
       </div>
       <div className="hud-top-center">
-        <h1 className="match-target">
+        <h1 className="match-target tvrs-title">
           {isLearn ? p.t("mode_learn") : p.t(`mode_${p.mode}_short`)}
         </h1>
         {p.hearts}
@@ -162,7 +162,7 @@ function BottomHudBar(p) {
         />
       )}
 
-      <MenuBar className="bottom-hud-islands" aria-label={p.t("quiz_answer")}>
+      <MenuBar footer className="bottom-hud-islands" aria-label={p.t("quiz_answer")}>
         {p.mode !== "learn" && (
           <MatchClock role="timer" aria-label={p.t("time")} urgent={p.isTimerLow}>
             {formatTime(p.timeLeft)}
