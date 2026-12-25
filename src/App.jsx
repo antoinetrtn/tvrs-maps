@@ -19,6 +19,7 @@ import { useTranslation } from "./config/i18n";
 import { countryDataMap } from "./data/gameData";
 import PerfSwitchOverlay from "./dev/PerfSwitchOverlay";
 import { markHomeModeSwitch } from "./dev/perfSwitchTracker";
+import { newSeed, readFlightLink } from "./flight/flightLink";
 import useAchievementToasts from "./hooks/useAchievementToasts.jsx";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useCountrySelectHandler } from "./hooks/useCountrySelectHandler";
@@ -44,11 +45,14 @@ import {
   tryFocusGameInput,
 } from "./utils/appHelpers";
 
+const FlightScreen = React.lazy(() => import("./flight/FlightScreen.jsx"));
 const AuthModal = React.lazy(() => import("./components/AuthModal.jsx"));
 const ConfirmationModal = React.lazy(() => import("./components/ConfirmationModal.jsx"));
 
 function App() {
-  const [currentScreen, setCurrentScreen] = useState("home");
+  const [flight, setFlight] = useState(() => readFlightLink());
+  const [flightGlobe, setFlightGlobe] = useState(null);
+  const [currentScreen, setCurrentScreen] = useState(flight ? "flight" : "home");
   const { showHome, homeExiting } = useScreenExit(currentScreen, EXIT_MS);
 
   const {
@@ -125,10 +129,10 @@ function App() {
   useEffect(() => {
     if (session) {
       setShowAuthModal(false);
-    } else if (shouldShowInitialAuthModal(session)) {
+    } else if (!flight && shouldShowInitialAuthModal(session)) {
       setShowAuthModal(true);
     }
-  }, [session]);
+  }, [session, flight]);
 
   const handleGuest = useCallback(() => {
     localStorage.setItem("tvrs-guest-mode", "true");
@@ -227,6 +231,11 @@ function App() {
 
   const startGame = useCallback(
     (selectedMode, subMode, pool = null) => {
+      if (selectedMode === "flight") {
+        setFlight({ seed: newSeed(), rival: null });
+        setCurrentScreen("flight");
+        return;
+      }
       resetGame(selectedMode);
       setMode(selectedMode);
       setTrainingPool(pool?.length ? pool : null); // entraînement ciblé : 1re cible = la moins maîtrisée
@@ -390,6 +399,15 @@ function App() {
   });
 
   const cq = useConquestLayer({ currentScreen, setCurrentScreen, lang, userProfile, sessionView });
+  const closeFlight = useCallback(() => {
+    const url = new URL(location.href);
+    if (url.searchParams.get("vol") === "60") {
+      for (const key of ["vol", "route", "score"]) url.searchParams.delete(key);
+      history.replaceState(history.state, "", url);
+    }
+    setHomeMode("flight");
+    setCurrentScreen("home");
+  }, []);
   const panicActive = isPlaying && !isGameOver && timeLeft > 0 && timeLeft <= 30;
 
   return (
@@ -426,9 +444,25 @@ function App() {
       ) : null}
       <GameSessionView
         {...cq.sessionView}
+        globeProps={
+          currentScreen === "flight"
+            ? { ...sessionView.globeProps, cameraMode: "flight", onFlightGlobe: setFlightGlobe }
+            : cq.sessionView.globeProps
+        }
         isMobileViewport={isMobileViewport}
         closePanel={closePanel}
       />
+      {currentScreen === "flight" && (
+        <React.Suspense fallback={null}>
+          <FlightScreen
+            initial={flight}
+            lang={lang}
+            globe={flightGlobe}
+            onExit={closeFlight}
+            ready={geoStatus.status === "ready"}
+          />
+        </React.Suspense>
+      )}
       {cq.screen}
       {confirmState && (
         <React.Suspense fallback={null}>

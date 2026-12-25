@@ -206,3 +206,28 @@
     display: none;
   }
 }
+
+@keyframes flight-ping {
+  from {
+    opacity: 1;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+
+@keyframes cq-impact {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}

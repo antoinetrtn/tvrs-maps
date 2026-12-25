@@ -21,7 +21,10 @@ export function createHintPool(container) {
       container.appendChild(el);
       els.set(userId, el);
     }
-    el.style.setProperty("--c", color);
+    if (el.__color !== color) {
+      el.__color = color;
+      el.style.setProperty("--c", color);
+    }
     const label = el.lastChild;
     const short = String(name || "?").slice(0, 8);
     if (label.textContent !== short) label.textContent = short;
@@ -32,7 +35,7 @@ export function createHintPool(container) {
     /** Show / move the hint of one opponent. */
     show(userId, { name, color, x, y, dir, leftSide }) {
       const el = ensure(userId, name, color);
-      el.dataset.dir = String(dir);
+      if (el.dataset.dir !== String(dir)) el.dataset.dir = String(dir);
       el.classList.toggle("is-left", leftSide);
       // Block centre sits on (x, y): the tag extends inward.
       const shift = leftSide ? "translate(-100%, 0) translate(4px, 0)" : "translate(-4px, 0)";

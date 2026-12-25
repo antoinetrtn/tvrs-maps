@@ -11,6 +11,14 @@ const figures = {
       <path d="M36 0v5m0 46v5" strokeWidth="2" />
     </g>
   ),
+  flight: (
+    <g>
+      <circle cx="36" cy="28" r="21" />
+      <circle cx="36" cy="28" r="14" strokeDasharray="2 3" />
+      <path d="M36 0v15m0 26v15M8 28h15m26 0h15M29 28h14m-7-7v14" strokeWidth="2" />
+      <path d="M53 7l4 4m-2-2 3-3" strokeWidth="2" />
+    </g>
+  ),
   capitals: (
     <g>
       <path d="M4 50h64M8 46h56M12 42h48M12 24h48l-24-13-24 13ZM16 27h40M36 11V2l11 3-11 3" />

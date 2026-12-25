@@ -65,7 +65,8 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
       />
     );
     const buttons = document.querySelectorAll(".deck-dot");
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(7);
+    expect(screen.getByRole("button", { name: "À vol d’oiseau · 60 s" })).toBeTruthy();
     expect(document.querySelector("[aria-current=true]").title).toBe("Pays du Monde");
     fireEvent.click(screen.getByRole("button", { name: "Conquête 1v1" }));
     expect(setHomeMode).toHaveBeenCalledWith("conquest");
