@@ -16,10 +16,9 @@ describe("Charte Atelier", () => {
     const header = screen.getByRole("banner");
     expect(header.classList.contains("tvrs-header")).toBe(true);
     expect(within(header).getByRole("heading").textContent).toBe("TVRS / Maps");
-    expect(screen.getByRole("button", { name: "Jouer" }).hasAttribute("data-tvrs-sticker")).toBe(
-      true
-    );
-    expect(document.querySelectorAll("[data-tvrs-sticker]")).toHaveLength(1);
+    const play = screen.getByRole("button", { name: "Jouer" });
+    expect(play.matches(".ui-btn--cta.tvrs-inverse")).toBe(true);
+    expect(document.querySelector("[data-tvrs-sticker]")).toBeNull();
     expect(header.querySelector("a").href).toBe("https://tvrs.fr/");
     expect(
       screen.getByRole("navigation", { name: "Accueil" }).matches(".tvrs-footer.tvrs-tools")

@@ -107,7 +107,7 @@
 }
 
 @media (hover: hover) {
-  .ui-btn--primary:hover:not(:disabled):not(.is-loading, [data-tvrs-sticker]) {
+  .ui-btn--primary:hover:not(:disabled):not(.is-loading) {
     transform: translateY(-1px);
     box-shadow: 2px 2px 0 var(--text-main);
     border-color: var(--accent-hover);
@@ -121,7 +121,7 @@
     background: var(--glass-hover);
   }
 
-  .ui-btn--ghost:hover:not(:disabled):not(.is-loading, [data-tvrs-sticker]) {
+  .ui-btn--ghost:hover:not(:disabled):not(.is-loading) {
     color: var(--text-main);
     background: var(--glass-hover);
   }

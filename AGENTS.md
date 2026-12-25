@@ -32,9 +32,10 @@ Les pages intégrées au site principal chargent directement la charte commune.
 - Donner la place centrale à une seule chose. Sur l’accueil, c’est la composition.
   Dans Logos, c’est le dessin. Dans Maison, c’est la maquette manipulable.
   Placer les commandes en bordure, alignées sur des filets gradués aux quarts.
-  Réserver le sticker holographique à l’action prioritaire de la vue. Laisser
-  les autres commandes sur le papier. Limiter le flou progressif au bord du
-  cadre et au voile des dialogues. Garder les textes et les repères nets.
+  Réserver le bouton rectangulaire bleu à l’action principale. Garder
+  les liens secondaires soulignés. Une petite pastille métallisée peut signaler
+  une collection. Limiter le flou progressif au bord du cadre et au voile des
+  dialogues. Garder les textes et les repères nets.
 - Garder le contraste entre Times pour les mots et Courier pour les mesures,
   références et compteurs. Titres italiques à approche serrée, liens soulignés,
   commandes nommées en français. Préserver les accents et les unités.
@@ -73,8 +74,8 @@ dimensions, aux points de rupture et aux comportements propres à la page.
 | `<tvrs-trace motif="F23">` | Entourer l’image d’Arcades pour rejouer son tracé avec `charte/traces.js`. C00, F13 et F14 suivent le même principe. Garder le lien et le texte alternatif de l’image. |
 | `tvrs-meta` | Références, mesures et légendes en chasse fixe. |
 | `tvrs-actions` | Groupe de boutons ou liens. Utiliser aria-pressed ou aria-current avec la valeur true pour la sélection en bleu inversé. |
-| `tvrs-inverse` | Action sur fond bleu avec texte clair. |
-| `data-tvrs-sticker` | Sur un lien ou bouton `tvrs-inverse` pour une dorure irisée. Réserver `data-tvrs-sticker="seal"` aux grandes largeurs avec deux éclats. Laisser la cible fixe. |
+| `tvrs-inverse` | Action principale rectangulaire sur fond bleu. |
+| `data-tvrs-sticker` | Petite pastille de collection sur un bouton secondaire sans `tvrs-inverse`. Laisser sa cible fixe. |
 | `tvrs-panel` | Dialogue, panneau ou menu sur papier avec filet et voile pour les dialogues. |
 | `tvrs-dialog` | Avec `tvrs-panel` sur un dialogue natif ou accessible en React. Utiliser `tvrs-scrim` pour un voile non natif. |
 | `tvrs-panel-head` | Titre `tvrs-title` et bouton `tvrs-close` libellé « Fermer ». |
