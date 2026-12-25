@@ -25,20 +25,22 @@
   white-space: nowrap;
 }
 .hud-time {
-  gap: var(--spacing-ms);
+  --stat-gap: clamp(8px, 2.4vw, 16px);
+  justify-self: end;
+  gap: var(--stat-gap);
+  font: clamp(18px, 2vw, 26px) / 1 var(--tvrs-mono);
+  font-variant-numeric: tabular-nums;
 }
 .hud-time .match-clock {
-  font-size: clamp(18px, 2vw, 26px);
-  min-width: 5ch;
+  font: inherit;
+  min-width: calc(5ch + 0.88em + var(--spacing-sm));
   justify-content: center;
-}
-.hud-time .match-clock svg {
-  display: none;
 }
 .top-hud-bar.maps-bar button.hud-round-action {
   min-height: 48px;
-  min-width: 48px;
-  padding-inline: var(--spacing-md);
+  min-width: 10.5em;
+  padding-inline: var(--spacing-ms);
+  font: var(--tvrs-size) / 1.15 var(--tvrs-text);
   text-decoration: none;
   --action-fill: var(--maps-signal);
   --action-ink: var(--maps-on-signal);
@@ -57,30 +59,26 @@
 .hud-round-action[data-running="true"] .maps-navigation-icon {
   color: var(--maps-heart);
 }
-.hud-score {
-  justify-self: end;
-}
 .maps-bar.top-hud-bar button.hud-progress {
-  display: flex;
-  align-items: center;
+  justify-self: center;
   min-height: 48px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  gap: var(--spacing-ms);
   text-decoration: none;
   --action-ink: var(--tvrs-muted);
   --action-hover: var(--maps-surface);
 }
 .hud-count {
-  gap: var(--spacing-xxs);
+  font: var(--maps-stats);
+  letter-spacing: normal;
 }
 .hud-progress .maps-navigation-icon {
   width: 1.1em;
   margin-left: var(--spacing-xs);
 }
-.hud-progress .score-pill {
-  font: var(--maps-stats);
-  font-variant-numeric: tabular-nums;
+.hud-progress .score-pill,
+.hud-progress .hud-total {
+  font: inherit;
 }
 .hud-progress-line {
   position: absolute;
@@ -98,32 +96,42 @@
   background: var(--maps-signal);
 }
 @media (max-width: 1024px) {
+  .top-hud-bar:not(.learn-mode) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
   .top-hud-bar.maps-bar button.hud-round-action {
+    min-width: 48px;
     padding: 0;
   }
   .hud-round-action > span:not(.ui-btn__icon) {
     display: none;
   }
-  .maps-bar.top-hud-bar button.hud-progress {
-    flex-direction: column;
-    gap: var(--spacing-xxs);
+  .hud-time,
+  .hud-count {
+    font-size: clamp(16px, 4.35vw, 19px);
   }
   .hud-progress .hud-total {
-    font-size: var(--font-size-sm);
+    font-size: 0.88em;
   }
-  .hud-progress .score-pill {
-    font-size: var(--font-size-xl);
+}
+@media (max-width: 480px) {
+  .hud-time .match-clock {
+    min-width: 5ch;
   }
-  .hud-progress .maps-navigation-icon {
-    margin-left: var(--spacing-xxs);
-  }
-  .hud-progress .hud-hearts svg {
-    width: 13px;
+  .hud-time .match-clock svg {
+    display: none;
   }
 }
 @media (max-width: 360px) {
+  .hud-time {
+    --stat-gap: 6px;
+  }
+  .hud-count {
+    font-size: 15px;
+  }
   .hud-progress .maps-navigation-icon {
-    display: none;
+    width: 1em;
+    margin-left: var(--spacing-xxs);
   }
 }
 .bottom-hud-container {

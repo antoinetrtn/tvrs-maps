@@ -40,8 +40,9 @@ describe("Maps match controls", () => {
     const head = within(screen.getByRole("banner"));
     expect(head.getByRole("heading").textContent).toBe("Pays");
     const lives = head.getByRole("img", { name: /Vies restantes/ });
-    expect(lives.querySelectorAll("svg")).toHaveLength(HARDCORE_LIVES);
-    expect(lives.querySelectorAll("svg[data-lost=false]")).toHaveLength(3);
+    expect(lives.querySelectorAll("svg")).toHaveLength(1);
+    expect(lives.textContent).toBe("3");
+    expect(lives.getAttribute("aria-label")).toContain(`3/${HARDCORE_LIVES}`);
     const score = head.getByRole("button", { name: /Progression/ });
     expect(score.textContent).toContain("12/236");
     fireEvent.click(score);
@@ -54,6 +55,19 @@ describe("Maps match controls", () => {
     expect(answers.queryByRole("timer")).toBeNull();
     expect(answers.getByRole("combobox")).toBeTruthy();
     expect(answers.getAllByRole("button")).toHaveLength(2);
+  });
+  it("keeps a single live count next to the timer and play or stop last", () => {
+    const view = render(<Round livesLeft={HARDCORE_LIVES} />);
+    const head = within(screen.getByRole("banner"));
+    for (const n of [HARDCORE_LIVES, 1, 0]) {
+      view.rerender(<Round livesLeft={n} isPlaying={n !== HARDCORE_LIVES} />);
+      const counter = head.getByRole("img", { name: /Vies restantes/ });
+      expect(counter.textContent).toBe(String(n));
+      expect(counter.querySelectorAll("svg")).toHaveLength(1);
+      expect(counter.nextElementSibling).toBe(head.getByRole("timer"));
+      const action = head.getByRole("timer").nextElementSibling;
+      expect(head.getAllByRole("button").at(-1)).toBe(action);
+    }
   });
   it("starts on the current target, and keeps next, previous and stop distinct", () => {
     const navigateFocus = vi.fn(),

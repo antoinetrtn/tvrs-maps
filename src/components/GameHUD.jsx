@@ -47,19 +47,28 @@ function HudHearts({ isHardcoreRun, livesLeft, livesShake, t }) {
       role="img"
       aria-label={`${t("hardcore_lives")}: ${livesLeft}/${HARDCORE_LIVES}`}
     >
-      {Array.from({ length: HARDCORE_LIVES }, (_, i) => (
-        <PixelHeart key={i} width={16} height={16} data-lost={i >= livesLeft} />
-      ))}
+      {livesLeft}
+      <PixelHeart width={18} height={18} />
     </span>
   );
 }
 
 const keepAnswerFocus = (event) => event.preventDefault();
 
-function RoundClock({ t, isTimerLow, timeLeft, hideHudPlayStop, isRunning, onBegin, onStop }) {
+function RoundClock({
+  t,
+  hearts,
+  isTimerLow,
+  timeLeft,
+  hideHudPlayStop,
+  isRunning,
+  onBegin,
+  onStop,
+}) {
   const action = t(isRunning ? "stop" : "start_clock");
   return (
     <div className="hud-time">
+      {hearts}
       <MatchClock role="timer" aria-label={t("time")} urgent={isTimerLow}>
         {formatTime(timeLeft)}
       </MatchClock>
@@ -93,22 +102,21 @@ function TopHudBar(p) {
         )}
       </div>
       {isLearn ? (
-        <h1 className="match-target tvrs-title">{p.t("mode_learn")}</h1>
+        <>
+          <h1 className="match-target tvrs-title">{p.t("mode_learn")}</h1>
+          {p.isMobile && (
+            <BarAction
+              onClick={p.learn.toggle}
+              onMouseDown={keepAnswerFocus}
+              aria-expanded={p.learn.show}
+              aria-label={p.t("data_table")}
+            >
+              {p.t("table_short")}
+            </BarAction>
+          )}
+        </>
       ) : (
-        <RoundClock {...p.clock} t={p.t} />
-      )}
-      <div className="hud-score">
-        {isLearn && p.isMobile && (
-          <BarAction
-            onClick={p.learn.toggle}
-            onMouseDown={keepAnswerFocus}
-            aria-expanded={p.learn.show}
-            aria-label={p.t("data_table")}
-          >
-            {p.t("table_short")}
-          </BarAction>
-        )}
-        {!isLearn && (
+        <>
           <BarAction
             look="hud-island"
             className="hud-progress"
@@ -124,10 +132,10 @@ function TopHudBar(p) {
               <span className="hud-total">/{p.totalPossible}</span>
               <NavigationIcon name="list" />
             </span>
-            {p.hearts}
           </BarAction>
-        )}
-      </div>
+          <RoundClock {...p.clock} hearts={p.hearts} t={p.t} />
+        </>
+      )}
       {!isLearn && (
         <span
           className="hud-progress-line"
