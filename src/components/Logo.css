@@ -1,8 +1,8 @@
 .logo-container.small {
-  width: 44px;
+  width: 32px;
   height: auto;
 }
-:where(.logo-container.medium) {
-  width: 72px;
-  height: auto;
+.home-tvrs tvrs-trace {
+  display: grid;
+  place-items: center;
 }
