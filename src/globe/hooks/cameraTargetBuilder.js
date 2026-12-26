@@ -161,7 +161,8 @@ function resolveDefaultTargetAltitude(isHomeScreen, isMobile) {
   if (isHomeScreen) {
     return isMobile ? 2.0 : 1.25;
   }
-  return isMobile ? 1.8 : 0.68;
+  // Leave a strip of sky between the polar halo and the controls on phones.
+  return isMobile ? 2.08 : 0.68;
 }
 
 const buildSelectedCountryCameraTarget = (opts) => {
@@ -237,7 +238,8 @@ export const applyIdleCameraPointOfView = ({
   }
   if (wasHomeScreen) {
     const startView = getRandomGameStartView();
-    const alt = viewport.width < BREAKPOINTS.mobile ? 1.8 : 1.35;
+    const alt =
+      viewport.width < BREAKPOINTS.mobile ? resolveDefaultTargetAltitude(false, true) : 1.35;
     animateGlobePov(
       globeEl.current,
       { ...startView, altitude: alt },

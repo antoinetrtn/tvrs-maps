@@ -117,6 +117,11 @@ export function printSky(canvas, sky = SKY.night) {
           [0.82, 0.22, 10],
           [0.91, 0.57, 15],
         ];
+  // On portrait screens the globe occupies the full width during a round.
+  // Leave two halftone stars visible just beyond the polar halo.
+  if (width < height && (sky === SKY.slate || sky === SKY.day)) {
+    anchors.push([0.11, 0.125, 6], [0.89, 0.864, 5]);
+  }
   for (const [x, y, size] of anchors) {
     const ink = inkAt(x, y);
     ctx.fillStyle = ink.star;

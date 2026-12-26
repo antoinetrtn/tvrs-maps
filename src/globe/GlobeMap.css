@@ -198,7 +198,6 @@
     filter: grayscale(1);
   }
 }
-.game-layout .globe-backdrop,
 .game-layout .globe-sight {
   display: none;
 }
