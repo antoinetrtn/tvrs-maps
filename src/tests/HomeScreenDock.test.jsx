@@ -25,7 +25,7 @@ describe("HomeScreen Action Dock", () => {
     expect(podiumButton.getAttribute("title")).toBeNull();
   });
 
-  it("renders profile and settings buttons with proper roles, aria-labels and tooltips", () => {
+  it("keeps profile in the dock and exposes settings as a labelled header action", () => {
     render(<HomeScreen {...defaultProps} />);
 
     const profileButton = screen.getByRole("button", { name: "Profil" });
@@ -39,7 +39,8 @@ describe("HomeScreen Action Dock", () => {
     expect(settingsButton).toBeTruthy();
     expect(settingsButton.tagName).toBe("BUTTON");
     expect(settingsButton.getAttribute("aria-label")).toBe("Réglages");
-    expect(settingsButton.getAttribute("data-tooltip")).toBe("Réglages");
+    expect(settingsButton.closest("header")).toBe(screen.getByRole("banner"));
+    expect(settingsButton.textContent).toBe("Réglages");
     expect(settingsButton.getAttribute("title")).toBeNull();
   });
 
@@ -47,7 +48,7 @@ describe("HomeScreen Action Dock", () => {
     const { container } = render(<HomeScreen {...defaultProps} />);
 
     const labels = [...container.querySelectorAll(".home-dock-label")].map((el) => el.textContent);
-    expect(labels).toEqual(["Apprendre", "Classement", "Profil", "Réglages"]);
+    expect(labels).toEqual(["Apprendre", "Classement", "Profil"]);
   });
 
   it.each([
@@ -73,7 +74,7 @@ describe("HomeScreen Action Dock", () => {
     render(<HomeScreen {...defaultProps} />);
     const menu = screen.getByRole("navigation", { name: "Accueil" });
     expect(menu.classList.contains("tvrs-bar")).toBe(true);
-    expect(menu.querySelectorAll("button")).toHaveLength(4);
+    expect(menu.querySelectorAll("button")).toHaveLength(3);
     for (const action of menu.querySelectorAll("button")) {
       expect(action.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
       expect(action.textContent).toBe(action.getAttribute("aria-label"));
@@ -84,10 +85,11 @@ describe("HomeScreen Action Dock", () => {
     render(<HomeScreen {...defaultProps} />);
     const header = screen.getByRole("banner");
     expect(header.classList.contains("maps-navbar")).toBe(true);
-    const [brand, title, rules] = header.children;
+    const [brand, settings] = header.children;
     expect(brand.querySelector("a").href).toBe("https://tvrs.fr/");
     expect(brand.querySelector("img").getAttribute("src")).toBe("/charte/tvrs-cercle.png");
-    expect(title.textContent).toBe("TVRS / Maps");
-    expect(rules.textContent).toContain("15:00");
+    expect(brand.querySelector("h1").textContent).toBe("Maps");
+    expect(settings.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(header.querySelector(".match-clock")).toBeNull();
   });
 });
