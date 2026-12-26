@@ -182,7 +182,7 @@ function buildCityLightsLayer(p) {
   });
   const lit = lightHomeTerrain(terrain, p);
   const nightLand = p.uNight
-    .mul(float(1).sub(p.uShowcaseNode))
+    .mul(float(1).sub(p.showcaseLand))
     .mul(p.isSoloFound)
     .mul(float(1).sub(p.uRegionalNode));
   const terrainLit = mix(
@@ -387,7 +387,7 @@ export function countryGrainOutputNode(isGhostCountry = false) {
     const { landSurface, baseLit } = revealLand(restingLand, ign.landMask, isAwakenedCap, geometry);
     const { capRgb } = buildCityLightsLayer({
       uNight,
-      uShowcaseNode,
+      showcaseLand,
       sphereNormal,
       cartUv,
       baseLit,

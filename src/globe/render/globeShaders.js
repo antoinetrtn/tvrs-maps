@@ -431,7 +431,7 @@ ${SELECT_CITY_DEFS}
 ${FEAT.FEATURE_SURFACE_CHUNK}
 ${HOME_TERRAIN_GLSL}
       // Keep terrain and river detail. Dim discovered land under the city layer.
-      float nightLand = uNight * (1.0 - uShowcaseLights) * isSoloFound * (1.0 - uIsRegionalMode);
+      float nightLand = uNight * (1.0 - showcaseLand) * isSoloFound * (1.0 - uIsRegionalMode);
       activeTerrainLit = mix(activeTerrainLit, activeTerrainLit * vec3(0.34,0.46,0.58) + vec3(0.04,0.08,0.1), nightLand);
       cityPower *= uNight;
       float isRegionalPin = step(0.975, cityAura);
