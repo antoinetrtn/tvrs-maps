@@ -25,6 +25,7 @@
   --tvrs-edge: max(var(--tvrs-margin), env(safe-area-inset-left), env(safe-area-inset-right));
   --tvrs-target: 44px;
   --tvrs-primary: clamp(56px, 7.5dvh, 68px);
+  --tvrs-action-space: clamp(16px, 2.4dvh, 26px);
   --tvrs-tick: 90ms;
   --tvrs-ease: cubic-bezier(.2, .75, .24, 1);
   --tvrs-reveal: 260ms var(--tvrs-ease);
@@ -48,7 +49,7 @@
   :root { --tvrs-height: 56px }
 }
 @media (max-height: 500px) {
-  :root { --tvrs-height: 48px; --tvrs-primary: 54px }
+  :root { --tvrs-height: 48px; --tvrs-primary: 54px; --tvrs-action-space: 12px }
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -155,7 +156,7 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   min-height: calc(var(--tvrs-height) + env(safe-area-inset-bottom));
 }
 /* Repères de coupe aux quarts de la grille. Les affiches gardent leur encre. */
-.tvrs-header::after, .tvrs-footer::after, .tvrs-register::after {
+.tvrs-header::after, .tvrs-register::after {
   content: "";
   position: absolute;
   inset-inline: var(--tvrs-edge);
@@ -167,7 +168,6 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
 }
 .tvrs-register::after { inset-inline: 0 }
 .tvrs-header::after, .tvrs-register::after { bottom: 0; transform: scaleY(-1) }
-.tvrs-footer::after { top: 0 }
 
 /* La mise au point se fait sur une bande étroite, hors des commandes.
    Le papier est opaque et les repères restent nets même sans filtre. */
