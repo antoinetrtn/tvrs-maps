@@ -4,7 +4,7 @@
   --maps-clock: var(--tvrs-ink);
   --maps-signal: var(--tvrs-blue);
   --maps-on-signal: var(--tvrs-reverse);
-  --maps-heart: color-mix(in srgb, #f0244c 72%, var(--tvrs-ink));
+  --maps-heart: #6a501c;
   --maps-positive: color-mix(in srgb, #10b464 65%, var(--tvrs-ink));
   --maps-stats: clamp(1.125rem, 2.7dvh, 1.65rem) / 1 var(--tvrs-mono);
   --bg-color: var(--tvrs-paper);
@@ -281,4 +281,12 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --maps-heart: #ecd597;
+    --error: #ecd597;
+    --warning: #ecd597;
+  }
 }

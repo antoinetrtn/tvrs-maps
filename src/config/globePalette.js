@@ -5,13 +5,20 @@
  */
 import { ACCENT } from "./accentPresets.js";
 
-/** Graphite 03, approved from the Night Render Lab prototype. Display-space sRGB. */
+// Plan libre / Ardoise. Display sRGB, shared by HTML, selection and settled surfaces.
+export const DAY_INK = Object.freeze({
+  ocean: "#f4f1e4",
+  land: "#d2d2bd",
+  border: "#696956",
+  selected: "#ffda78",
+  selectedBorder: "#493d1b",
+});
 export const GRAPHITE_NIGHT = Object.freeze({
-  ocean: "#101114",
-  land: "#3b3e43",
-  border: "#92969b",
-  selected: "#493c2b",
-  selectedBorder: "#f2ca83",
+  ocean: "#1e2529",
+  land: "#415962",
+  border: "#a8bbbc",
+  selected: "#30505a",
+  selectedBorder: "#ecd597",
 });
 
 const INK = "#07060a";
@@ -103,23 +110,19 @@ const buildGlobePalette = () => {
 
 export const GLOBE_PALETTE = Object.freeze(buildGlobePalette());
 
-// Display-space TVRS blue and periwinkle. The relief texture stores the
-// depth-dependent colour before mixing, so the strength stays adjustable.
+// Depth is printed in the same ink as the horizon.
 export const DAYLIGHT = Object.freeze({
-  oceanTint: [8 / 255, 3 / 255, 222 / 255],
-  horizonTint: [163 / 255, 172 / 255, 1],
-  oceanRelief: 0.65,
-  glowColorHex: 0x9b8cff,
+  oceanTint: hexToRgb(DAY_INK.ocean).map((v) => v / 255),
+  horizonTint: [0.61, 0.66, 0.61],
+  oceanRelief: 0.34,
+  glowColorHex: 0xb9c6bc,
   glowPower: 1.35,
-  glowCoef: 0.34,
+  glowCoef: 0.16,
 });
-
-// Keep the same depth map at night. Give its bright shelf colours less
-// weight so the deeper blue also reads on the sunlit side of the globe.
 export const NIGHT = Object.freeze({
   ...DAYLIGHT,
-  oceanTint: [5 / 255, 4 / 255, 104 / 255],
-  horizonTint: [105 / 255, 122 / 255, 245 / 255],
-  oceanRelief: 0.44,
-  glowCoef: 0.24,
+  oceanTint: hexToRgb(GRAPHITE_NIGHT.ocean).map((v) => v / 255),
+  horizonTint: [0.32, 0.46, 0.49],
+  oceanRelief: 0.25,
+  glowColorHex: 0xbbdbd6,
 });

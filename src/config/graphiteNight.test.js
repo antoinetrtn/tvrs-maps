@@ -14,14 +14,14 @@ const contrast = (a, b) => {
   return (l[0] + 0.05) / (l[1] + 0.05);
 };
 
-describe("Graphite night palette", () => {
+describe("Ardoise night palette", () => {
   it("uses the five approved prototype swatches", () => {
-    expect(graphiteRgb("ocean").map((x) => Math.round(x * 255))).toEqual([16, 17, 20]);
-    expect(graphiteRgb("land").map((x) => Math.round(x * 255))).toEqual([59, 62, 67]);
-    expect(graphiteRgb("border").map((x) => Math.round(x * 255))).toEqual([146, 150, 155]);
-    expect(graphiteRgb("selected").map((x) => Math.round(x * 255))).toEqual([73, 60, 43]);
-    expect(graphiteRgb("selectedBorder").map((x) => Math.round(x * 255))).toEqual([242, 202, 131]);
-    expect(graphiteGlsl("land")).toBe("vec3(0.23137, 0.24314, 0.26275)");
+    expect(graphiteRgb("ocean").map((x) => Math.round(x * 255))).toEqual([30, 37, 41]);
+    expect(graphiteRgb("land").map((x) => Math.round(x * 255))).toEqual([65, 89, 98]);
+    expect(graphiteRgb("border").map((x) => Math.round(x * 255))).toEqual([168, 187, 188]);
+    expect(graphiteRgb("selected").map((x) => Math.round(x * 255))).toEqual([48, 80, 90]);
+    expect(graphiteRgb("selectedBorder").map((x) => Math.round(x * 255))).toEqual([236, 213, 151]);
+    expect(graphiteGlsl("land")).toBe("vec3(0.25490, 0.34902, 0.38431)");
   });
 
   it("retains a visible border on land and amber selection", () => {

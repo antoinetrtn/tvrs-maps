@@ -6,7 +6,6 @@
  */
 import * as THREE from "three";
 import {
-  abs,
   acos,
   asin,
   atan,
@@ -40,7 +39,7 @@ import {
   vec4,
 } from "three/tsl";
 
-import { graphiteRgb } from "../../../config/graphiteNight";
+import { dayRgb, graphiteRgb } from "../../../config/graphiteNight";
 import { getBiomeTexture } from "../biomeTexture";
 import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { DISCOVERY } from "../discoveryTimeline";
@@ -82,6 +81,7 @@ function getSharedNodes(polygonGlitchUniforms) {
       uPixelScale: mirrorUniform(polygonGlitchUniforms.uPixelScale),
       uSuccessStart: mirrorUniform(polygonGlitchUniforms.uSuccessStart),
       uSelectStart: mirrorUniform(polygonGlitchUniforms.uSelectStart),
+      uNight: mirrorUniform(polygonGlitchUniforms.uNight),
       uShowcaseLights: mirrorUniform(polygonGlitchUniforms.uShowcaseLights),
       uIsRegionalMode: mirrorUniform(polygonGlitchUniforms.uIsRegionalMode),
       uFeatureMode: mirrorUniform(polygonGlitchUniforms.uFeatureMode),
@@ -156,24 +156,13 @@ export function attachGlitchNodes(material, polygonGlitchUniforms, initial) {
   return { uniforms };
 }
 
-function errorEffect(time, noiseUv, worldPos) {
+function errorEffect(time, noiseUv, worldPos, reduced) {
   const pulse = sin(time.mul(24)).mul(0.4).add(0.6);
   const sweep = step(fract(worldPos.y.mul(0.24).sub(time.mul(6))), 0.2).mul(0.5);
   const errorNoise = hash(noiseUv.add(sin(time.mul(60))));
   const noisyIntensity = pulse.add(sweep).mul(mix(0.6, 1.4, errorNoise));
-  const errorRed = vec3(1.0, 0.05, 0.01).mul(noisyIntensity.add(0.3));
-  const chroma = errorNoise.sub(0.5).mul(0.62);
-  const split = vec3(
-    clamp(errorRed.x.add(chroma.mul(0.5)), 0, 1),
-    clamp(errorRed.y.sub(abs(chroma).mul(0.6)), 0, 1),
-    clamp(errorRed.z.sub(chroma.mul(0.5)), 0, 1)
-  ).toVar();
-  If(errorNoise.greaterThan(0.85), () => {
-    split.assign(mix(split, vec3(0, 1, 1), 0.75));
-  }).ElseIf(errorNoise.lessThan(0.15), () => {
-    split.assign(mix(split, vec3(1, 0, 1), 0.75));
-  });
-  return split;
+  const grain = mix(noisyIntensity, hash(noiseUv), reduced);
+  return mix(vec3(0.19, 0.26, 0.28), vec3(1, 0.83, 0.48), step(0.55, grain));
 }
 
 /**
@@ -238,7 +227,9 @@ function glitchBase(u, lit) {
   );
   const selCell = floor(selUv.mul(vec2(3600.0, 1800.0)));
   // Regional scale (GLSL parity): no 0.1° city blocks inside a département/state.
-  const isCityPx = step(0.25, texture(getCapitalLightsTexture(), selUv).r)
+  const lamps = texture(getCapitalLightsTexture(), selUv);
+  const isCityPx = step(0.25, lamps.r)
+    .mul(u.uNight)
     .mul(float(1).sub(side))
     .mul(float(1).sub(u.uIsRegionalMode));
   const cityOn = isCityPx.mul(step(hash(selCell.add(3.7)), lightProg.mul(1.15).sub(0.15)));
@@ -265,23 +256,28 @@ function glitchBase(u, lit) {
   const edgeOuter = edgeV.mul(edgeOn);
   const restColor = unfoundRestColor(u, lit, sphereDir, selUv, side);
   const restBlackout = float(1).sub(u.uShowcaseLights).mul(float(1).sub(u.uIsRegionalMode));
-  const selNight = vec3(...graphiteRgb("selected"));
+  const selNight = mix(
+    mix(vec3(...dayRgb("selected")), vec3(...graphiteRgb("selected")), u.uNight),
+    vec3(1, 0.82, 0.48),
+    u.uNight.mul(lamps.g).mul(0.75).mul(lightProg)
+  );
   const selLand = mix(restColor, selNight, restBlackout);
   const staticVec = mix(
     mix(mix(lit, selLand, float(1).sub(side)), wallTone, wallOn),
-    CITY_AMBER,
-    cityOn.mul(SELECT_CITY_ALPHA_VALUE)
+    vec3(1, 0.91, 0.65),
+    cityOn.mul(lamps.r.mul(0.32).add(0.68))
   );
   const foundRestingColor = vec3(0.48, 0.34, 0.15);
 
-  const finalStatic = mix(
-    staticVec,
-    mix(EDGE_RGB, vec3(...graphiteRgb("selectedBorder")), restBlackout),
-    edgeOuter
+  const edgeInk = mix(
+    vec3(...dayRgb("selectedBorder")),
+    vec3(...graphiteRgb("selectedBorder")),
+    u.uNight
   );
+  const finalStatic = mix(staticVec, mix(EDGE_RGB, edgeInk, restBlackout), edgeOuter);
   const finalColor = vec3(finalStatic).toVar();
   If(on(u.uIsError), () => {
-    finalColor.assign(errorEffect(time, blockUv, positionWorld));
+    finalColor.assign(errorEffect(time, blockUv, positionWorld, u.uReducedMotion));
   })
     .ElseIf(on(u.uIsSuccess), () => {
       finalColor.assign(
@@ -333,8 +329,9 @@ function unfoundRestColor(u, lit, sphereDir, selUv, side) {
   const biomeShown = max(showcase, regional);
   const hinted = mix(baseRest, biomeTone.mul(0.3), restBlackout.mul(biomeAllowed).mul(0.34));
   const revealed = mix(hinted, biomeLand, biomeShown.mul(biomeAllowed).mul(0.92));
-  const rest = mix(revealed, vec3(...graphiteRgb("land")), restBlackout);
-  return applyPaintedTerrain(rest, selUv, capMask);
+  const landInk = mix(vec3(...dayRgb("land")), vec3(...graphiteRgb("land")), u.uNight);
+  const rest = mix(applyPaintedTerrain(revealed, selUv, capMask), landInk, restBlackout);
+  return rest;
 }
 
 /** Smooth crossfade state (no checkerboard). */

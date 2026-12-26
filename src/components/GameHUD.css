@@ -294,3 +294,138 @@
     animation: none;
   }
 }
+
+/* Plan libre. Only the controls intercept touches, even across the paper wash. */
+.maps-bar.top-hud-bar,
+.maps-bar.bottom-hud-islands {
+  --maps-surface: transparent;
+  --action-ink: var(--tvrs-ink);
+  --link: var(--tvrs-ink);
+  background: none;
+  pointer-events: none;
+}
+.maps-bar.top-hud-bar {
+  padding-top: calc(env(safe-area-inset-top) + clamp(6px, 2.4dvh, 28px));
+}
+.maps-bar.top-hud-bar::after,
+.top-hud-bar .hud-progress-line,
+.hud-progress .maps-navigation-icon {
+  display: none;
+}
+.maps-bar.top-hud-bar::before,
+.maps-bar.bottom-hud-islands::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 -7dvh;
+  background: linear-gradient(
+    to bottom,
+    var(--tvrs-paper),
+    color-mix(in srgb, var(--tvrs-paper) 86%, transparent) 46%,
+    transparent
+  );
+}
+.maps-bar.bottom-hud-islands::before {
+  inset: -8dvh 0 0;
+  transform: scaleY(-1);
+}
+.maps-bar.top-hud-bar > *,
+.maps-bar.bottom-hud-islands > * {
+  position: relative;
+}
+.maps-bar.top-hud-bar button,
+.maps-bar.bottom-hud-islands :is(button, .input-island) {
+  pointer-events: auto;
+}
+.top-hud-bar.maps-bar button:is(.hud-progress, .hud-round-action, .hud-logo-clickable) {
+  --action-ink: var(--tvrs-ink);
+  color: var(--tvrs-ink);
+  background: none;
+  text-decoration: none;
+}
+.top-hud-bar.maps-bar button.hud-logo-clickable {
+  font: italic clamp(18px, 5vw, 26px)/1 var(--tvrs-text);
+}
+.top-hud-bar .hud-logo-clickable .ui-btn__icon {
+  width: clamp(25px, 7vw, 34px);
+  height: clamp(25px, 7vw, 34px);
+  mask: url(/charte/tvrs-cercle.png) center/contain no-repeat;
+  background: currentColor;
+}
+.top-hud-bar .hud-logo-clickable svg {
+  visibility: hidden;
+}
+.top-hud-bar .hud-count,
+.top-hud-bar .hud-hearts {
+  border: 0;
+  padding: 0;
+}
+.top-hud-bar .hud-total {
+  font-size: 0.87em;
+  margin-left: 0.28em;
+}
+.top-hud-bar .hud-time {
+  --stat-gap: clamp(10px, 3vw, 26px);
+}
+.top-hud-bar .hud-round-action .maps-navigation-icon {
+  color: inherit;
+}
+.maps-bar.bottom-hud-islands {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--tvrs-action-space));
+}
+.keyboard-mode .maps-bar.bottom-hud-islands {
+  padding-bottom: var(--spacing-xs);
+}
+.bottom-hud-islands .hud-answer .input-island {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  padding-inline: var(--spacing-sm);
+}
+.bottom-hud-islands .input-island:focus-within {
+  border-bottom-width: 2px;
+}
+.bottom-hud-islands .hud-answer .input-field {
+  font: italic clamp(21px, 5.9vw, 30px)/1.1 var(--tvrs-text);
+  text-align: left;
+}
+.bottom-hud-islands .input-field::placeholder {
+  color: var(--tvrs-ink);
+}
+.bottom-hud-islands .hud-answer .maps-navigation-icon {
+  width: 29px;
+  height: 29px;
+}
+@media (max-width: 360px) {
+  .top-hud-bar .hud-time {
+    --stat-gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .top-hud-bar,
+  .bottom-hud-container {
+    transition: opacity var(--dur-fast) ease-out;
+  }
+}
+[data-globe-moving] :is(.top-hud-bar, .bottom-hud-container) {
+  opacity: 0;
+}
+[data-globe-moving]
+  :is(.top-hud-bar, .bottom-hud-container)
+  :is(button, .input-island, .suggestions-list) {
+  pointer-events: none;
+}
+
+.top-hud-bar .hud-progress .score-pill {
+  color: var(--tvrs-ink);
+}
+.game-layout .scramble-callout {
+  text-shadow: 0 1px 0 var(--tvrs-print-ink);
+}
+@media (prefers-color-scheme: light) {
+  .game-layout .scramble-callout {
+    background: color-mix(in srgb, var(--tvrs-print-ink) 70%, transparent);
+    padding: 2px 4px;
+  }
+}

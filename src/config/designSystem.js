@@ -93,7 +93,7 @@ const THEME = {
     success: "#7fa36b",
     selectionHighlight: "#52b5aa",
     gold: "#52b5aa",
-    error: "#d9543b",
+    error: "#ae862e",
     errorDeep: "#c2462f",
     errorDeeper: "#9c3623",
     errorMuted: "#e8846f",

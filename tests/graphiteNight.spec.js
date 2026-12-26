@@ -13,11 +13,11 @@ async function inspectPixels(page, screenshot) {
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const targets = {
       // Offshore Atlantic near Brazil after the night tint blends with bathymetry.
-      ocean: [11, 15, 139],
-      land: [59, 62, 67],
-      border: [146, 150, 155],
-      selected: [73, 60, 43],
-      selectedBorder: [242, 202, 131],
+      ocean: [30, 37, 41],
+      land: [65, 89, 98],
+      border: [168, 187, 188],
+      selected: [48, 80, 90],
+      selectedBorder: [236, 213, 151],
     };
     const counts = Object.fromEntries(Object.keys(targets).map((key) => [key, 0]));
     for (let i = 0; i < pixels.length; i += 4) {
@@ -30,7 +30,7 @@ async function inspectPixels(page, screenshot) {
   }, screenshot.toString("base64"));
 }
 
-test("Graphite renders the selected country", async ({ page, isMobile }, testInfo) => {
+test("Ardoise renders the selected country", async ({ page, isMobile }, testInfo) => {
   const renderer = testInfo.project.name.endsWith("-webgpu") ? "webgpu" : "webgl";
   test.setTimeout(180_000);
   const errors = [];
@@ -72,7 +72,7 @@ test("Graphite renders the selected country", async ({ page, isMobile }, testInf
   });
   await expect.poll(() => activeRenderer(page)).toBe(renderer);
   const counts = await inspectPixels(page, screenshot);
-  console.info("Graphite rendered pixel counts", renderer, counts);
+  console.info("Ardoise rendered pixel counts", renderer, counts);
   expect(counts.ocean).toBeGreaterThan(100);
   expect(counts.land).toBeGreaterThan(100);
   expect(counts.border).toBeGreaterThan(30);

@@ -54,10 +54,10 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --tvrs-paper: var(--tvrs-print-ink);
-    --tvrs-ink: var(--tvrs-stock);
-    --tvrs-blue: #a3acff;
-    --tvrs-reverse: var(--tvrs-print-ink);
+    --tvrs-paper: #1e2529;
+    --tvrs-ink: #f2efe1;
+    --tvrs-blue: #bbdbd6;
+    --tvrs-reverse: #17252a;
     --tvrs-shade: rgb(0 0 0 / 65%);
   }
   .tvrs-signature { content: url("./tvrs-orchidee.svg#nuit") }
