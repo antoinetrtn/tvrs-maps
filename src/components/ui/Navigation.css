@@ -25,6 +25,10 @@
   cursor: pointer;
   touch-action: manipulation;
 }
+.maps-bar.maps-navbar button.tvrs-toggle {
+  text-decoration: none;
+  gap: 0;
+}
 /* Le filet d'appui est commun à l'Atelier. Ne pas déplacer la cible du pointeur. */
 .maps-bar :is(button.ui-btn, button.ui-icon-btn):active:not(:disabled),
 .tvrs-panel :is(button.ui-icon-btn, button.ui-btn, .ui-option, .tab-bar-tab):active:not(:disabled) {
