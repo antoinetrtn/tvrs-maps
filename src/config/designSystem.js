@@ -376,7 +376,7 @@ export const getFireworkColors = () =>
     ["--accent-hover", "#7cc8bf"],
     ["--success", "#7fa36b"],
     ["--text-main", "#ede6d6"],
-    ["--error", "#d9543b"],
+    ["--error", "#ae862e"],
   ].map(([name, fallback]) => resolveTokenColor(name, fallback));
 
 export const getXpOrbColors = () => ({
