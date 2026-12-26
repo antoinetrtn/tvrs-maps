@@ -2,6 +2,8 @@ import React from "react";
 
 // Dessins au trait des commandes. Le texte du bouton porte le nom accessible.
 const drawings = {
+  previous: <path d="M23 12H1M9 4L1 12L9 20" />,
+  forward: <path d="M1 12H23M15 4L23 12L15 20" />,
   back: <path d="M15 5l-7 7 7 7" strokeWidth="2.6" />,
   next: <path d="M9 5l7 7-7 7" strokeWidth="2.6" />,
   stop: <path d="M5 5h14v14H5Z" fill="currentColor" />,

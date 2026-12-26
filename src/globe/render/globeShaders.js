@@ -1,4 +1,4 @@
-import { graphiteGlsl } from "../../config/graphiteNight";
+import { inkGlsl } from "../../config/graphiteNight";
 import { RIVER_INK } from "../../config/worldPaletteTokens";
 import { DISCOVERY_DEFS, discoveryLandFn } from "./discoveryShaderChunks";
 import * as FEAT from "./featureModeShaderChunks";
@@ -113,6 +113,7 @@ export const GLITCH_FRAGMENT_DECLARATIONS = `
   uniform float uSideShade;
   uniform float uSuccessStart;
   uniform float uSelectStart;
+  uniform float uNight;
   uniform float uShowcaseLights;
   uniform float uIsRegionalMode;
 ${FEAT.FEATURE_DECLARATIONS}
@@ -138,23 +139,9 @@ ${FEAT.FEATURE_DECLARATIONS}
     float sweep = step(fract(worldPos.y * 0.24 - time * 6.0), 0.2) * 0.5;
     float errorNoise = hash(noiseUv + sin(time * 60.0));
     float noisyIntensity = (pulse + sweep) * mix(0.6, 1.4, errorNoise);
-    vec3 errorRed = vec3(1.0, 0.05, 0.01) * (noisyIntensity + 0.3);
-
-    // Ultra-strong red-cyan chromatic split on fail
-    float chroma = (errorNoise - 0.5) * 0.62;
-    vec3 splitColor;
-    splitColor.r = clamp(errorRed.r + chroma * 0.5, 0.0, 1.0);
-    splitColor.g = clamp(errorRed.g - abs(chroma) * 0.6, 0.0, 1.0);
-    splitColor.b = clamp(errorRed.b - chroma * 0.5, 0.0, 1.0);
-
-    // Neon stroboscopic dropouts
-    if (errorNoise > 0.85) {
-      splitColor = mix(splitColor, vec3(0.0, 1.0, 1.0), 0.75); // Cyan flash
-    } else if (errorNoise < 0.15) {
-      splitColor = mix(splitColor, vec3(1.0, 0.0, 1.0), 0.75); // Magenta flash
-    }
-
-    return splitColor;
+    // A broken line of ochre ink. Reduced motion keeps a static stipple.
+    float grain = mix(noisyIntensity, hash(noiseUv), uReducedMotion);
+    return mix(vec3(0.19, 0.26, 0.28), vec3(1.0, 0.83, 0.48), step(0.55, grain));
   }
   ${discoveryLandFn("hash")}
   // Discovery reveal, success window (selection shader still active until auto-advance):
@@ -209,7 +196,8 @@ export const GLITCH_FRAGMENT_BODY = `
   float lightProg = (transitionActive > 0.5) ? 1.0 - floor(uFadeProgress * 5.0) / 5.0 : floor(selectIn * 6.0) / 6.0;
   vec2 selUv = vec2(atan(sphereDir.x, sphereDir.z) / 6.2831853 + 0.5, sphereLat / 3.14159265 + 0.5);
   vec2 selCell = floor(selUv * vec2(3600.0, 1800.0));
-  float isCityPx = step(0.25, texture2D(uCapitalLightsMap, selUv).r) * (1.0 - isWall)
+  vec2 lamps = texture2D(uCapitalLightsMap, selUv).rg;
+  float isCityPx = uNight * step(0.25, lamps.r) * (1.0 - isWall)
     * (1.0 - uIsRegionalMode); // no 0.1° city blocks at regional scale
   float cityOn = isCityPx * step(hash(selCell + 3.7), lightProg * 1.15 - 0.15);
   float wallOn = isWall * step(hash(floor(fragPx * 0.5) + 7.0), lightProg * 2.0);
@@ -228,13 +216,14 @@ export const GLITCH_FRAGMENT_BODY = `
   float biomeShown = max(uShowcaseLights, uIsRegionalMode);
   unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * 0.3, restBlackout * biomeAllowed * 0.34);
   unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * (0.88 + 0.18 * (1.0 - ndv)), biomeShown * biomeAllowed * 0.92);
-  unfoundRestColor = mix(unfoundRestColor, ${graphiteGlsl("land")}, restBlackout);
-  vec3 selNight = ${graphiteGlsl("selected")};
+  unfoundRestColor = mix(unfoundRestColor, ${inkGlsl("land")}, restBlackout);
+  vec3 selNight = ${inkGlsl("selected")};
+  selNight = mix(selNight, vec3(1.0,0.82,0.48), uNight * lamps.g * 0.75 * lightProg);
   vec3 selLand = mix(unfoundRestColor, selNight, restBlackout);
   vec3 wallTone = vec3(1.0, 0.74, 0.3) / max(uSideShade, 0.001);
   vec3 staticVec = mix(mix(litRestingColor, selLand, 1.0 - isWall), wallTone, wallOn);
-  staticVec = mix(staticVec, SELECT_CITY_AMBER, cityOn * SELECT_CITY_ALPHA);
-  staticVec = mix(staticVec, mix(SELECT_EDGE_RGB, ${graphiteGlsl("selectedBorder")}, restBlackout), edgeOuter);
+  staticVec = mix(staticVec, vec3(1.0,0.91,0.65), cityOn * (0.68 + lamps.r * 0.32));
+  staticVec = mix(staticVec, mix(SELECT_EDGE_RGB, ${inkGlsl("selectedBorder")}, restBlackout), edgeOuter);
   vec3 foundRestingColor = vec3(0.48, 0.34, 0.15);
   float deselectDone = step(0.994, uFadeProgress);
 
@@ -386,7 +375,7 @@ ${SELECT_CITY_DEFS}
       vec3 ownerTint = ownerHue * (0.30 + ownerLuma * 1.1);
       landSurface = mix(landSurface, ownerTint, isConquestOwned * biomeAllowed * 0.5);
       // Found land (solo tone or Conquête player colour) follows the same reveal mask.
-      landSurface = mix(landSurface, ${graphiteGlsl("land")}, blackoutAmt);
+      landSurface = mix(landSurface, ${inkGlsl("land")}, blackoutAmt);
       landSurface = mix(DISC_DARK_LAND, landSurface, mix(1.0, landMask, isAwakenedCap));
       vec3 engrave = landSurface * (parallelLine * 0.04 + crossTick * 0.09) + vec3(rimSheen);
       vec3 baseLit = landSurface * limbFactor + engrave;
@@ -441,6 +430,10 @@ ${SELECT_CITY_DEFS}
 
 ${FEAT.FEATURE_SURFACE_CHUNK}
 ${HOME_TERRAIN_GLSL}
+      // Keep terrain and river detail. Dim discovered land under the city layer.
+      float nightLand = uNight * (1.0 - showcaseLand) * isSoloFound * (1.0 - uIsRegionalMode);
+      activeTerrainLit = mix(activeTerrainLit, activeTerrainLit * vec3(0.34,0.46,0.58) + vec3(0.04,0.08,0.1), nightLand);
+      cityPower *= uNight;
       float isRegionalPin = step(0.975, cityAura);
       float worldAura = (isRegionalPin > 0.5 && cityDensity < 0.25) ? 0.0 : cityAura;
       float effectiveAura = mix(worldAura, isRegionalPin * 0.28, uIsRegionalMode) * (1.0 - uFeatureMode);
@@ -491,7 +484,7 @@ ${HOME_TERRAIN_GLSL}
       // Ahead of the front, the found country's city pixels keep their dim selection
       // glow, so the ignition only brightens them (no blackout, no restart).
       float preLit = isAwakenedCap * (1.0 - igniteMask) * (1.0 - uIsRegionalMode) * step(0.25, cityDensity);
-      capRgb = mix(capRgb, SELECT_CITY_AMBER, preLit * SELECT_CITY_ALPHA);
+      capRgb = mix(capRgb, SELECT_CITY_AMBER, preLit * SELECT_CITY_ALPHA * uNight);
       capRgb = mix(capRgb, SELECT_CITY_AMBER, haloBand * isAwakenedCap * DISC_HALO_ALPHA);
 
       vec3 sideRgb = landSurface * 0.58;

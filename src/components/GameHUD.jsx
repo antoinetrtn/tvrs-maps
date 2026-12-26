@@ -79,7 +79,6 @@ function RoundStats({
       {!hideHudPlayStop && (
         <BarAction
           className="hud-round-action"
-          data-tvrs-sticker={isRunning ? undefined : ""}
           data-running={isRunning}
           aria-label={action}
           title={action}
@@ -162,7 +161,7 @@ function HudNavButton({ direction, isFocusedCountry, mode, t, onNavigateFocus })
       onClick={() => onNavigateFocus(direction)}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <NavigationIcon name={isNext ? "next" : "back"} />
+      <NavigationIcon name={isNext ? "forward" : "previous"} />
     </IconButton>
   );
 }

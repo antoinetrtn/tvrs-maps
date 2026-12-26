@@ -42,6 +42,7 @@ export function applyCountrySurfaceGrainShader(
   // A country mid-reveal reads its own holder (origin, timeline, radii); others the globals.
   const g = polygonGlitchUniforms;
   shader.uniforms.uPixelScale = polygonGlitchUniforms.uPixelScale;
+  shader.uniforms.uNight = g.uNight;
   shader.uniforms.uTime = polygonGlitchUniforms.uTime;
   shader.uniforms.uHomeSun = homeSun;
   shader.uniforms.uShowcaseLights = polygonGlitchUniforms.uShowcaseLights;
@@ -87,6 +88,7 @@ export function applyCountrySurfaceGrainShader(
     uniform float uPixelScale;
     uniform float uTime;
     ${HOME_LIGHT_GLSL}
+    uniform float uNight;
     uniform float uShowcaseLights;
     uniform float uIsRegionalMode;
     uniform float uFeatureMode;
