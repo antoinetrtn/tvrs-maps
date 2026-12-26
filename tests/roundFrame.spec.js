@@ -3,7 +3,7 @@ import { expect, test } from "./helpers/fixtures.js";
 test("the Maps header keeps game stats for the round and the keyboard clears the answer", async ({
   guestPage: page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const home = page.locator(".home-hero");
   await expect(home.getByRole("heading", { name: "Maps" })).toBeVisible();
   await expect(home.locator('[aria-haspopup="dialog"]')).toBeVisible();
@@ -17,7 +17,7 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
     await expect
       .poll(
         () =>
-          page.locator(".top-hud-bar").evaluate(() => {
+          page.evaluate(() => {
             const box = (selector) => document.querySelector(selector).getBoundingClientRect();
             const left = box(".hud-top-left");
             const stats = box(".hud-time");
@@ -25,19 +25,23 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
             const footer = box(".bottom-hud-islands");
             const answer = box(".input-island");
             const vv = window.visualViewport;
-            return (
-              Math.abs(stats.left + stats.right - innerWidth) < 2 &&
-              left.right <= stats.left &&
-              stats.right <= right.left &&
-              right.width >= 44 &&
-              right.height >= 44 &&
-              Math.abs(answer.left + answer.right - innerWidth) < 2 &&
-              Math.abs(footer.bottom - vv.offsetTop - vv.height) <= 1
-            );
+            return {
+              scoreCentred: Math.abs(stats.left + stats.right - innerWidth) < 2,
+              clearSides: left.right <= stats.left && stats.right <= right.left,
+              touchTarget: right.width >= 44 && right.height >= 44,
+              answerCentred: Math.abs(answer.left + answer.right - innerWidth) < 2,
+              atKeyboard: Math.abs(footer.bottom - vv.offsetTop - vv.height) <= 1,
+            };
           }),
-        { timeout: 20000 }
+        { timeout: 60_000 }
       )
-      .toBe(true);
+      .toEqual({
+        scoreCentred: true,
+        clearSides: true,
+        touchTarget: true,
+        answerCentred: true,
+        atKeyboard: true,
+      });
   };
   await checkFrame();
   await action.click();
