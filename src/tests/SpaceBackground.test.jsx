@@ -11,8 +11,15 @@ afterEach(() => {
 });
 
 describe("space backdrop", () => {
-  it.each([false, true])("uses a single fixed night in game (reduced motion %s)", (reduced) => {
-    vi.stubGlobal("matchMedia", () => ({ matches: reduced }));
+  it.each([
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ])("keeps a single printed sky in game (reduced motion %s, dark %s)", (reduced, dark) => {
+    vi.stubGlobal("matchMedia", (query) => ({
+      matches: query.includes("color-scheme") ? dark : reduced,
+    }));
     const backgrounds = new Map();
     const context = vi
       .spyOn(HTMLCanvasElement.prototype, "getContext")
@@ -34,7 +41,7 @@ describe("space backdrop", () => {
     rerender(scene(false));
     const night = container.querySelector("canvas");
     expect(container.querySelectorAll("canvas")).toHaveLength(1);
-    expect(backgrounds.get(night)).toBe(SKY.night.ground);
+    expect(backgrounds.get(night)).toBe((dark ? SKY.slate : SKY.day).ground);
     expect(night.className).toBe("");
     context.mockClear();
     window.dispatchEvent(new Event("resize"));

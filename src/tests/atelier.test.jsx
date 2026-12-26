@@ -15,7 +15,12 @@ describe("Charte Atelier", () => {
     render(<HomeScreen lang="fr" homeMode="countries" onStartGame={vi.fn()} />);
     const header = screen.getByRole("banner");
     expect(header.classList.contains("tvrs-header")).toBe(true);
-    expect(within(header).getByRole("heading").textContent).toBe("TVRS / Maps");
+    expect(within(header).getByRole("heading").textContent).toBe("Maps");
+    expect(header.querySelector(".match-clock, .home-lives, .home-rules")).toBeNull();
+    const settings = within(header).getByRole("button", { name: "Réglages" });
+    expect(settings.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(settings.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelectorAll(".home-bottom-right button")).toHaveLength(3);
     const play = screen.getByRole("button", { name: "Jouer" });
     expect(play.matches(".ui-btn--cta.tvrs-inverse")).toBe(true);
     expect(document.querySelector("[data-tvrs-sticker]")).toBeNull();
