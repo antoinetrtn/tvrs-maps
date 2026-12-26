@@ -79,7 +79,7 @@
 .maps-bar.card-actions {
   grid-template-columns: 1fr;
   align-items: stretch;
-  grid-template-rows: minmax(var(--control), auto);
+  grid-template-rows: minmax(var(--tvrs-primary), auto);
 }
 /* En tablette et en paysage, garder le titre sur son axe et partager
    la seconde ligne entre les modes et Jouer. */

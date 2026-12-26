@@ -247,6 +247,7 @@
 @media (max-width: 640px) {
   .flight-start .ui-btn--flight {
     width: 100%;
+    min-height: var(--tvrs-primary);
   }
   .ui-btn--flight.ui-btn--ghost {
     padding-inline: var(--spacing-sm);
