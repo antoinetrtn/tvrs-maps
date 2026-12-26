@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
 import { countryDataMap } from "../../data/gameData";
+import towns from "../../data/town-lights.json";
 import {
   COMPACT_CAPITALS,
   MAJOR_METROPOLISES,
@@ -15,6 +16,29 @@ const TEX_HEIGHT = 1800;
 const STEP_DEG = 0.088;
 
 let sharedCapitalLightsTexture = null;
+
+// Four sizes packed in the two low bits of a 0.1° cell (scripts/town-lights.mjs).
+// Baked once into the existing map. No extra texture, draw call or render loop.
+function stampTownLights(data) {
+  for (const packed of towns) {
+    const cell = packed >>> 2;
+    const size = packed & 3;
+    const x = cell % TEX_WIDTH;
+    const y = Math.floor(cell / TEX_WIDTH);
+    const radius = 2 + size * 1.5;
+    const aspect = Math.max(0.35, Math.sin((Math.PI * y) / TEX_HEIGHT));
+    const dx = Math.ceil(radius / aspect);
+    for (let i = -dx; i <= dx; i++) {
+      for (let j = -Math.floor(radius); j <= radius; j++) {
+        const distance = Math.hypot(i * aspect, j);
+        if (distance > radius) continue;
+        const light = distance <= 0.55 + size * 0.42 ? 150 + size * 35 : 0;
+        const glow = Math.round((120 + size * 40) * (1 - distance / radius));
+        setTexelRG(data, x + i, y + j, light, glow);
+      }
+    }
+  }
+}
 
 function hash1(n) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
@@ -347,6 +371,7 @@ export function getCapitalLightsTexture() {
   const data = new Uint8Array(TEX_WIDTH * TEX_HEIGHT * 4);
 
   stampTopographyChannels(data, TEX_WIDTH, TEX_HEIGHT);
+  stampTownLights(data);
 
   Object.entries(countryDataMap).forEach(([admin, info]) => {
     if (MICRO_TERRITORIES.has(admin)) return;

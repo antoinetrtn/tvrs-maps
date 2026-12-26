@@ -143,8 +143,8 @@ export function blackoutOceanOutputNode(
         float(1).sub(latNorm)
       );
       const sample = texture(relief, uv);
-      const blue = vec3(oceanTint).mul(litDisplayColor().g.mul(1.4).add(0.84));
-      const water = mix(blue, sample.rgb, sample.a.mul(reliefMix));
+      const baseInk = vec3(oceanTint).mul(litDisplayColor().g.mul(0.18).add(0.97));
+      const water = mix(baseInk, vec3(horizonTint), sample.a.mul(reliefMix).mul(sample.g));
       return displayOutput(
         mix(water, vec3(horizonTint), limb)
           .add(waveRgb)

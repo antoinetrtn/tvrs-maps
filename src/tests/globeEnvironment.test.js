@@ -3,12 +3,13 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { getThemeColors } from "../config/designSystem";
 import { DAYLIGHT, NIGHT } from "../config/globePalette";
+import { nightInk } from "../config/graphiteNight";
 import { useGlobeEnvironment } from "../globe/hooks/useGlobeEnvironment";
 import { useGlobeMaterial } from "../globe/hooks/useGlobeMaterial";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("switches the sea and atmosphere with the system without recoloring countries", () => {
+it("switches ocean, atmosphere and city lights without changing game state", () => {
   const preference = new EventTarget();
   preference.matches = false;
   const matchMedia = vi.fn(() => preference);
@@ -29,6 +30,7 @@ it("switches the sea and atmosphere with the system without recoloring countries
       fragmentShader: "#include <dithering_fragment>",
     };
     result.current.material.onBeforeCompile(shader);
+    expect(nightInk.value).toBe(Number(palette === NIGHT));
     expect(result.current.colors.mapBorder).toBe(base.mapBorder);
     expect(result.current.colors.glowColorHex).toBe(palette.glowColorHex);
     expect(result.current.material.defines.TVRS_OCEAN_RELIEF).toBe(1);

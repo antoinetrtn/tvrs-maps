@@ -139,8 +139,8 @@
 /* Only mark the active label in play. */
 .globe-cross {
   position: absolute;
-  width: 21px;
-  height: 21px;
+  width: 13px;
+  height: 13px;
   translate: -50% -50%;
   top: 0;
   left: 0;
@@ -172,13 +172,33 @@
 .globe-cross::after {
   inset: 1px;
   --a: calc(50% - 1.5px);
-  background: var(--tvrs-orange);
+  background: var(--tvrs-print-ink);
 }
 @media (prefers-color-scheme: dark) {
   .globe-sight {
     --dial-night: color-mix(in srgb, var(--tvrs-blue) 70%, var(--tvrs-stock));
   }
-  .globe-cross::after {
-    background: color-mix(in srgb, var(--tvrs-orange) 88%, var(--tvrs-stock));
+  .globe-cross::before {
+    background: var(--tvrs-paper);
   }
+  .globe-cross::after {
+    background: var(--maps-heart);
+  }
+}
+
+.game-layout.globe-map-shell {
+  background: var(--tvrs-paper);
+}
+@media (prefers-color-scheme: dark) {
+  .home-layout .globe-backdrop {
+    filter: grayscale(1) sepia(0.28) hue-rotate(133deg);
+    opacity: 0.66;
+  }
+  .home-layout .globe-sight {
+    filter: grayscale(1);
+  }
+}
+.game-layout .globe-backdrop,
+.game-layout .globe-sight {
+  display: none;
 }

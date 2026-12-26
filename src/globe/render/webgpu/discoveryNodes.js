@@ -26,6 +26,7 @@ export function revealLand(
 // Discovery amber accents: dim lanterns ahead of the ignition front, halo ring on the
 // cap and amber outline/halo on the side walls (GLSL parity).
 export function applyDiscoveryAmber({
+  uNight,
   capRgb,
   landSurface,
   ign,
@@ -43,7 +44,7 @@ export function applyDiscoveryAmber({
   const lanternCap = mix(
     capRgb,
     vec3(...SELECT_CITY_AMBER_RGB),
-    preLit.mul(SELECT_CITY_ALPHA_VALUE)
+    preLit.mul(SELECT_CITY_ALPHA_VALUE).mul(uNight)
   );
   const litCap = mix(
     lanternCap,
