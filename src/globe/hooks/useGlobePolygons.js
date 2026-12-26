@@ -18,6 +18,7 @@ import {
   getStableGlobeCapResolution,
   POLYGON_ALTITUDE,
 } from "../../config/gameConfig";
+import { DAY_INK, GRAPHITE_NIGHT } from "../../config/globePalette";
 import { countryDataMap } from "../../data/gameData";
 import { getFeatureAdmin } from "../../utils/utils";
 import { getPolygonMaterialForFeature } from "../render/globePolygonMaterial";
@@ -42,6 +43,7 @@ import {
   clearAnimatedPolygonMaterials,
   unregisterAnimatedPolygonMaterial,
 } from "../render/polygonGlitchShader";
+import { useNightInk } from "./useGlobeEnvironment";
 import {
   useGhostWorldColor,
   useModeTransitionColor,
@@ -171,6 +173,7 @@ export function useGlobePolygons({
   modeTransitionRef,
   transitionStep = 0,
 }) {
+  const worldInk = useNightInk() ? GRAPHITE_NIGHT : DAY_INK;
   const isRegionalMode = isDepartmentMode || isUsStatesMode;
   const isHomeScreenRef = useRef(isHomeScreen);
   isHomeScreenRef.current = isHomeScreen;
@@ -373,7 +376,10 @@ export function useGlobePolygons({
       const isSelected =
         !isQuietOwnedFocus(admin) && isSameAdmin(admin, selectedCountry, gameDataMap);
       const isFound = foundSet.has(admin);
-
+      if (!isHomeScreen && mode !== "learn" && !isRegionalMode && !conquestOverlay && !isFound) {
+        if (!isSelected) return worldInk.border;
+        if (!isError && !isSuccess) return worldInk.selectedBorder;
+      }
       if (isSelected) {
         return resolveSelectedStroke({ isError, isSuccess, isFound, UI_COLORS, lerpColor });
       }
@@ -390,13 +396,14 @@ export function useGlobePolygons({
       });
     },
     [
+      worldInk,
+      mode,
       conquestOverlay,
       selectedCountry,
       UI_COLORS,
       isError,
       isSuccess,
       foundSet,
-      mode,
       isHomeScreen,
       isRegionalMode,
       lerpColor,

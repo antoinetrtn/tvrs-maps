@@ -18,6 +18,7 @@ import { useFoundProgramWarmup } from "./hooks/useFoundProgramWarmup";
 import { useGlobeBoats } from "./hooks/useGlobeBoats";
 import { useGlobeCamera } from "./hooks/useGlobeCamera";
 import { useGlobeEnvironment } from "./hooks/useGlobeEnvironment";
+import { useGlobeGesture } from "./hooks/useGlobeGesture";
 import { useGlobeInteractions } from "./hooks/useGlobeInteractions";
 import { useGlobeLabels } from "./hooks/useGlobeLabels";
 import {
@@ -76,6 +77,7 @@ const GlobeMap = (props) => {
 
   const globeEl = useRef();
   const globeContainerRef = useRef(null);
+  useGlobeGesture(globeContainerRef, !isHomeScreen && !isEndScreen);
   const dialRef = useRef(null);
   const globeContentWrapperRef = useRef(null);
   const lastCameraPOVRef = useRef({ lat: 0, lng: 0 });

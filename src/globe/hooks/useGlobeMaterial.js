@@ -130,11 +130,11 @@ const applyBlackoutOceanShader = (shader) => {
       vec3 graticuleRgb = graticuleColor * (specialDither * (0.07 + uRimStrength * 0.28));
 
       #ifdef TVRS_OCEAN_RELIEF
-        // North-up equirectangular map. The original lighting only shades the base blue.
+        // North-up equirectangular map. Keep the bathymetry in the paper palette.
         vec2 uvDepth = vec2(atan(sphereDir.x, sphereDir.z) / 6.2831853 + 0.5, 1.0 - latNorm);
         vec4 relief = texture2D(uOceanRelief, uvDepth);
-        vec3 blue = uOceanTint * (0.84 + gl_FragColor.g * 1.4);
-        vec3 water = mix(blue, relief.rgb, relief.a * uReliefMix);
+        vec3 baseInk = uOceanTint * (0.97 + gl_FragColor.g * 0.18);
+        vec3 water = mix(baseInk, uHorizonTint, relief.a * uReliefMix * relief.g);
         gl_FragColor.rgb = mix(water, uHorizonTint, limb) + waveRgb + graticuleRgb;
       #else
         gl_FragColor.rgb += waveRgb + graticuleRgb;
