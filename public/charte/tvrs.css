@@ -195,9 +195,13 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
     }
   }
 }
-.tvrs-header :is(.tvrs-signature, .tvrs-cercle, .tvrs-arcades) {
+.tvrs-header :is(.tvrs-signature, .tvrs-arcades) {
   width: auto;
   height: min(48px, calc(var(--tvrs-height) - 12px));
+}
+.tvrs-header .tvrs-cercle {
+  width: auto;
+  height: clamp(29px, calc(var(--tvrs-height) - 24px), 36px);
 }
 /* Quatre traits de coupe pour le champ d'une épreuve. */
 .tvrs-proof {
@@ -473,51 +477,49 @@ button[data-tvrs-sticker]:focus-visible {
   align-items: center;
   justify-content: center;
 }
+/* Même corps de légende que les vignettes de la galerie. */
+.tvrs-rail button span, .tvrs-rail button[aria-controls]::after,
+.tvrs-tools > button {
+  font: normal .75rem/1.1 var(--tvrs-mono);
+  letter-spacing: 0;
+}
 .tvrs-tools > button {
   flex: 1 1 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: var(--tvrs-control);
   width: auto;
   height: auto;
   justify-self: stretch;
   border: 0;
   border-radius: 0;
-  font-family: var(--tvrs-text);
-  font-size: inherit;
-  font-weight: normal;
-  gap: .4em;
-  padding-inline: clamp(10px, 1.4vw, 36px);
+  gap: 3px;
+  padding-inline: clamp(8px, 1.4vw, 36px);
   white-space: nowrap;
+  text-decoration: none;
 }
 .tvrs-tools > button:not(.tvrs-inverse, [aria-pressed=true]) {
   color: var(--tvrs-blue);
   background: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: .05em;
 }
 @media (hover: hover) {
   .tvrs-tools > button:not(.tvrs-inverse, [aria-pressed=true]):hover { background: var(--tvrs-wash) }
 }
-.tvrs-tools > button + button { border-left: var(--tvrs-rule) }
+.tvrs-tools > button > span { font: inherit }
+.tvrs-tools > button + button { border-left: 1px solid var(--tvrs-line) }
 .tvrs-tools > button > svg {
   flex: none;
-  width: 1.1em;
-  height: 1.1em;
+  width: 21px;
+  height: 21px;
   color: inherit;
 }
 @media (max-width: 760px) {
-  .tvrs-tools > button {
-    flex-direction: column;
-    gap: 2px;
-    font-size: clamp(14px, 4vw, 17px);
-    padding-inline: 2px;
-  }
+  .tvrs-tools > button { padding-inline: 2px }
 }
-@media (max-height: 500px) and (min-width: 570px) {
-  .tvrs-tools > button {
-    flex-direction: row;
-    padding-inline: 5px;
-  }
+@media (max-width: 380px) {
+  .tvrs-tools > button { font-size: .6875rem }
 }
 
 /* Retours de l’Atelier. Le cadre et les zones tactiles restent fixes. */
