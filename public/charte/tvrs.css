@@ -24,6 +24,7 @@
   --tvrs-margin: clamp(14px, 3vw, 60px);
   --tvrs-edge: max(var(--tvrs-margin), env(safe-area-inset-left), env(safe-area-inset-right));
   --tvrs-target: 44px;
+  --tvrs-primary: clamp(56px, 7.5dvh, 68px);
   --tvrs-tick: 90ms;
   --tvrs-ease: cubic-bezier(.2, .75, .24, 1);
   --tvrs-reveal: 260ms var(--tvrs-ease);
@@ -47,7 +48,7 @@
   :root { --tvrs-height: 56px }
 }
 @media (max-height: 500px) {
-  :root { --tvrs-height: 48px }
+  :root { --tvrs-height: 48px; --tvrs-primary: 54px }
 }
 @media (prefers-color-scheme: dark) {
   :root {
