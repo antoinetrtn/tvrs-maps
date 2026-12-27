@@ -50,16 +50,16 @@
     animation: life-lost-flash var(--impact-time) ease-out both;
   }
   .hud-hearts[data-impact] svg {
-    animation: heart-catch var(--impact-time) var(--ease-out) both;
+    animation: heart-catch var(--impact-time) ease-in-out both;
   }
   .hud-hearts[data-impact] .life-count {
-    animation: spend-life var(--impact-time) steps(1) both;
+    animation: spend-life var(--impact-time) ease-in-out both;
   }
   .hud-hearts[data-impact] .life-count::before {
     content: attr(data-from);
     color: var(--tvrs-ivory);
     position: absolute;
     inset: 0;
-    animation: old-life var(--impact-time) steps(1) both;
+    animation: old-life var(--impact-time) ease-in-out both;
   }
 }

@@ -176,6 +176,19 @@
   z-index: var(--z-hud-top);
   width: clamp(74px, 10dvh, 100px);
   aspect-ratio: 0.72;
+  perspective: 540px;
+  pointer-events: none;
+  transform: rotate(-6deg);
+}
+.penalty-turn {
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.penalty-front,
+.penalty-back {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-content: center;
   justify-items: center;
@@ -184,24 +197,28 @@
   border: 1px solid var(--tvrs-ivory);
   color: var(--tvrs-ivory);
   font: bold 1.55rem/1 var(--tvrs-mono);
-  pointer-events: none;
-  box-shadow: 3px 4px 0 var(--black);
-  transform: rotate(-8deg);
+  box-shadow: 2px 3px 0 var(--black);
+  backface-visibility: hidden;
+  transform: translateZ(0.5px);
 }
-.ui-card--penalty::before,
-.ui-card--penalty::after {
+.penalty-back {
+  transform: rotateY(180deg) translateZ(0.5px);
+  background:
+    radial-gradient(circle at 12% 9%, currentColor 2.5px, transparent 3px),
+    radial-gradient(circle at 88% 91%, currentColor 2.5px, transparent 3px), var(--tvrs-brand);
+}
+.penalty-back::before {
   content: "";
   position: absolute;
-  inset: 5px auto auto 5px;
-  width: 10px;
-  height: 10px;
-  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px);
-}
-.ui-card--penalty::after {
-  inset: auto 5px 5px auto;
+  inset: 8%;
+  mask: url("/charte/tvrs-as.svg") center / contain no-repeat;
+  background: currentColor;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ui-card--penalty {
     animation: deal-penalty var(--impact-time) ease-in-out both;
+  }
+  .penalty-turn {
+    animation: turn-ace var(--impact-time) ease-in-out both;
   }
 }
