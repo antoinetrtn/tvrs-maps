@@ -18,8 +18,8 @@ const loc = (href) => {
 
 describe("Conquête invite links", () => {
   it("builds a link on the current host", () => {
-    expect(buildConquestLink("6V8EM4", loc("https://dev-maps.tvrs.fr/x?y=1"))).toBe(
-      "https://dev-maps.tvrs.fr/?conquest=6V8EM4"
+    expect(buildConquestLink("6V8EM4", loc("https://preview.example.org/x?y=1"))).toBe(
+      "https://preview.example.org/?conquest=6V8EM4"
     );
     expect(buildConquestLink("6V8EM4", loc("https://maps.tvrs.fr/"))).toBe(
       "https://maps.tvrs.fr/?conquest=6V8EM4"

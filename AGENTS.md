@@ -1,5 +1,13 @@
 # Charte TVRS pour Codex
 
+## Une tâche, une branche, une PR
+
+- Depuis le dépôt de référence, lancer `./tvrs start nom-court` avec Bash, Node 24, Git et GitHub CLI. Continuer dans le dossier affiché. Cette commande récupère `origin/main`, crée un worktree indépendant et installe les dépendances et le hook. Dans une branche de tâche déjà isolée, utiliser simplement `./tvrs setup`.
+- Définir un résultat vérifiable, lire les consignes locales et examiner `git status`. Garder les modifications des autres intactes. Préférer une PR courte avec un test de régression. Séparer migrations, infra et UI quand elles sont indépendantes.
+- `./tvrs guard` détecte quelques fichiers sensibles et formats de clés. `./tvrs check` lance les contrôles du dépôt. Pour une modification visuelle, comparer mobile et bureau, clair et sombre, sur le rendu modifié. Pour la charte partagée, lancer aussi `node outils/maison.mjs --check` depuis tvrs.fr avec les chemins des worktrees correspondants.
+- Relire le diff, commiter les fichiers voulus, puis `./tvrs pr`. Le hook teste le commit envoyé. GitHub vérifie la PR. Indiquer comportement, tests exécutés, limites et retour arrière. Attendre les contrôles GitHub, SonarCloud et les revues requises avant fusion. Ne pas désactiver les hooks, relever les seuils ou publier des secrets.
+- Seule cible de PR et de livraison, `main`. Aucun push direct vers `main` ou `dev`. Un retour arrière passe par une PR de revert. Pour Maps, lire aussi `.agents/AGENTS.md`. Pour Maison, ne pas régénérer les modèles 3D sans demande.
+
 **Atelier est le modèle par défaut de toute expérience TVRS, actuelle ou future.**
 Sauf demande explicite d’une autre direction, utiliser les composants communs dès
 la première page. La galerie publique de référence est https://branding.tvrs.fr/.
@@ -104,9 +112,6 @@ Respecter les proportions du dessin et garder le même signe en jeu et à l’ac
 Pour les applications suivantes, privilégier les signatures hors bestiaire
 dans `identite/signatures/catalogue.json`. Pour Maps, garder les couleurs
 des régions, les effets du globe et les composants React existants.
-Dans Maps, lire aussi `.agents/AGENTS.md`. Travailler sur une branche dédiée
-et passer par une pull request pour chaque branche cible, jamais de push direct
-sur main ou dev. Vérifier leurs écarts avant de reprendre une modification.
 
 ## Faire évoluer les expériences
 

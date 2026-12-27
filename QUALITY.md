@@ -100,19 +100,17 @@ Headless Chrome needs software WebGL: `--use-gl=angle --use-angle=swiftshader --
 ## CI/CD & Supabase Workflow
 
 ### Branching Model
-- **`main`** : Stable production branch. Direct pushes are banned (enforced via GitHub settings). All changes must merge from `dev` via a release PR.
-- **`dev`** : Staging/Development branch. Direct pushes are banned. Developers work on feature/fix branches and merge them into `dev` via PRs.
-- **`feat/*` or `fix/*`** : Feature or bugfix branches branched off `dev`.
+Use `./tvrs start task-name` from the reference clone and `./tvrs pr` after committing. Only target `main`. Do not push directly or skip required reviews.
 
 ### CI Quality Pipeline
-A GitHub Action (`.github/workflows/quality.yml`) runs on push/PR to `main` and `dev`. It performs:
-1. `npm run format:check` (Prettier).
+A GitHub Action (`.github/workflows/quality.yml`) runs on push/PR to `main`. It performs:
+1. Dependency audit and sensitive file checks.
 2. `npm run lint` (checks formatting, design tokens, bans, ESLint, and runs Knip dead code audit).
 3. `npm run check:tokens` (design-token ghosts / dark drift).
 4. `npm run check:css-rules` (CSS/JS design ratchet, see below).
 5. `npm run check:a11y` (jsx-a11y ratchet, see below).
 6. `npm run test:run` (runs all unit tests in Vitest).
-7. `npm run build` (ensures Vite builds successfully).
+7. Production build and gzip budget. Separate jobs exercise PostgreSQL and a guest round on desktop and mobile.
 
 ### Quality Tooling (ESLint, Prettier, Husky, Sonar, etc.)
 - **ESLint** (flat config): strict rules + react, hooks, a11y (some warn), security, promise, simple-import-sort, prettier, unused-imports.
@@ -143,7 +141,7 @@ A *ratchet* records the **current** number of each forbidden pattern, per file, 
 Any database schema changes must be version-controlled in the repository:
 1. Create a migration locally: `npm run supabase:migration <name>`
 2. Edit the generated SQL file under `supabase/migrations/`
-3. Apply migration to the database: `npm run supabase:push` (automatically deployed on push to `dev`/`main` via GitHub Actions once GitHub secrets are configured).
+3. Test on a disposable database. Merge via a reviewed migration PR to main. The production environment gates deployment.
 
 
 ## Contrôle visuel du globe et des commandes

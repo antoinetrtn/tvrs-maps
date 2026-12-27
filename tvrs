@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Interface commune aux trois dépôts, maintenue dans tvrs.fr.
+set -euo pipefail
+cd "$(dirname "$0")"
+fail() { echo "TVRS — $*" >&2; exit 1; }
+
+if [[ -f scripts/quality-check.js ]]; then
+  project=tvrs-maps
+  hooks=.husky/_
+elif [[ -f outils/publier.mjs ]]; then
+  project=tvrs.fr
+  hooks=.githooks
+elif [[ -f outils/maison.test.mjs ]]; then
+  project=tvrs-home
+  hooks=.githooks
+else
+  fail "Dépôt inconnu"
+fi
+
+setup() {
+  local existing
+  existing=$(git config --get core.hooksPath || true)
+  [[ -z "$existing" || "$existing" == "$hooks" ]] || fail "Hooks personnalisés dans $existing, configuration conservée"
+  if [[ -z "$existing" && -x "$(git rev-parse --git-path hooks/pre-push)" ]]; then
+    fail "Un hook pre-push existe déjà. Intégrer ./tvrs pre-push manuellement."
+  fi
+  case "$project" in
+    tvrs-maps) npm ci --legacy-peer-deps ;;
+    tvrs.fr) npm ci --ignore-scripts --prefix outils/qualite ;;
+  esac
+  [[ -x "$hooks/pre-push" ]] || fail "Hook absent ou non exécutable"
+  git config --local core.hooksPath "$hooks"
+}
+
+guard() {
+  # Seul le fichier client public historique de Maps est accepté à l'identique.
+  local path
+  git ls-files -z | while IFS= read -r -d '' path; do
+    case "${path##*/}" in
+      .env.example) ;;
+      .env|.env.*|*.p12|*.pfx|*.key|*.pem|id_rsa|id_ed25519|credentials.json)
+        [[ "$project" == tvrs-maps && "$path" == .env &&
+           "$(git hash-object -- .env)" == abc1342936dd30a0abc9bbc084054bbaa2cecbe4 ]] ||
+          fail "Fichier sensible suivi par Git ($path)"
+        ;;
+    esac
+  done
+  if git grep -IlE -e '-----BEGIN ([A-Z0-9 ]+ )?PRIVATE KEY-----' -e 'gh[pousr]_[a-zA-Z0-9]{36,}' -e 'github_pat_[a-zA-Z0-9_]{80,}' --; then
+    fail "Clé privée ou jeton probable dans les fichiers suivis"
+  else
+    [[ $? == 1 ]] || fail "Recherche de secrets impossible"
+  fi
+}
+
+check() {
+  guard
+  case "$project" in
+    tvrs-maps) npm run check ;;
+    tvrs.fr)
+      node outils/qualite/lint.mjs
+      node --test outils/accueil.test.mjs outils/atelier.test.mjs
+      node outils/publier.mjs ;;
+    tvrs-home)
+      node --test outils/maison.test.mjs
+      find dist -name '*.js' -print0 | xargs -0 -n1 node --check ;;
+  esac
+}
+
+clean() {
+  [[ -z "$(git status --porcelain)" ]] || fail "Commiter ou ranger les changements locaux avant le push"
+}
+
+pre_push() {
+  local src sha dst old changed=no
+  while read -r src sha dst old; do
+    case "$dst" in
+      refs/heads/main|refs/heads/dev) fail "Destination protégée ($dst). Ouvrir une PR vers main" ;;
+      refs/heads/*)
+        [[ "$src" != "(delete)" ]] || continue
+        [[ "$sha" == "$(git rev-parse HEAD)" ]] || fail "Tester la branche à envoyer dans son propre dossier"
+        changed=yes ;;
+    esac
+  done
+  if [[ "$changed" == yes ]]; then
+    clean
+    check
+    clean
+  fi
+}
+
+case "${1:-}" in
+  setup) setup ;;
+  start)
+    [[ "${2:-}" =~ ^[a-z0-9][a-z0-9-]{0,49}$ ]] || fail "Usage ./tvrs start nom-court"
+    target="../$project-$2"
+    git fetch origin refs/heads/main:refs/remotes/origin/main
+    git worktree add --no-track -b "agent/$2" "$target" origin/main
+    echo "Dossier de travail $(cd "$target" && pwd)"
+    "$target/tvrs" setup ;;
+  guard) guard ;;
+  check) check ;;
+  pre-push) pre_push ;;
+  pr)
+    branch=$(git branch --show-current)
+    [[ "$branch" == agent/* || "$branch" == feat/* || "$branch" == fix/* || "$branch" == chore/* ]] ||
+      fail "Créer une branche de travail avec ./tvrs start"
+    [[ "$(git config --get core.hooksPath)" == "$hooks" && -x "$hooks/pre-push" && "${HUSKY:-1}" != 0 ]] ||
+      fail "Activer les hooks avec ./tvrs setup"
+    clean
+    git push -u origin "HEAD:refs/heads/$branch"
+    gh pr create --base main --head "$branch" --fill ;;
+  *) echo "Usage ./tvrs setup | start nom-court | guard | check | pr"; exit 2 ;;
+esac

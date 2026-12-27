@@ -21,6 +21,7 @@ export default defineConfig({
       use: {
         ...devices["Desktop Chrome"],
         launchOptions: {
+          executablePath: process.env.CHROMIUM || undefined,
           args: [
             "--use-gl=angle",
             "--use-gl=swiftshader",
@@ -37,6 +38,7 @@ export default defineConfig({
       use: {
         ...devices["Pixel 5"],
         launchOptions: {
+          executablePath: process.env.CHROMIUM || undefined,
           args: [
             "--use-gl=angle",
             "--use-gl=swiftshader",
@@ -50,9 +52,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npx vite --host 127.0.0.1 --port 5001",
+    command: "npx vite --host 127.0.0.1 --port 5001 --strictPort",
     url: "http://127.0.0.1:5001",
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 120 * 1000,
   },
 });

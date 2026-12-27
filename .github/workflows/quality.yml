@@ -1,14 +1,16 @@
 name: Quality Check
-
 on:
   push:
-    branches:
-      - main
-      - dev
+    branches: [main]
   pull_request:
-    branches:
-      - main
-      - dev
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -31,32 +33,30 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
 
-      - name: Check formatting (Prettier)
-        run: npm run format:check
+      - name: Check sources, tests, build and bundle size
+        run: ./tvrs check
 
-      - name: Run Quality Check (Lint, custom rules & Knip)
-        run: npm run lint
-
-      - name: Check design tokens
-        run: npm run check:tokens
-
-      - name: Check CSS rules (ratchet)
-        run: npm run check:css-rules
-
-      - name: Check a11y lint (ratchet)
-        run: npm run check:a11y
-
-      - name: Check atomic design system (ratchet)
-        run: npm run check:ds
-
-      - name: Run Tests
-        run: npm run test:run
-
-      - name: Build Project
-        run: npm run build
-
-      - name: Bundle budget (initial JS gzip)
-        run: npm run check:bundle
+  browser:
+    name: Maps desktop and mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- tests/roundFrame.spec.js --retries=0
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: maps-browser
+          path: test-results/
+          retention-days: 7
 
   sql:
     name: Conquest SQL tests
