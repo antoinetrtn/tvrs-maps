@@ -6,15 +6,8 @@
 import { ACCENT } from "./accentPresets.js";
 
 // Plan libre / Ardoise. Display sRGB, shared by HTML, selection and settled surfaces.
-export const DAY_INK = Object.freeze({
-  ocean: "#f4f1e4",
-  land: "#d2d2bd",
-  border: "#696956",
-  selected: "#ffda78",
-  selectedBorder: "#493d1b",
-});
 export const GRAPHITE_NIGHT = Object.freeze({
-  ocean: "#1e2529",
+  ocean: "#0b1596",
   land: "#415962",
   border: "#a8bbbc",
   selected: "#30505a",
@@ -112,17 +105,10 @@ export const GLOBE_PALETTE = Object.freeze(buildGlobePalette());
 
 // Depth is printed in the same ink as the horizon.
 export const DAYLIGHT = Object.freeze({
-  oceanTint: hexToRgb(DAY_INK.ocean).map((v) => v / 255),
-  horizonTint: [0.61, 0.66, 0.61],
+  oceanTint: hexToRgb(GRAPHITE_NIGHT.ocean).map((v) => v / 255),
+  horizonTint: [0.23, 0.47, 0.79],
   oceanRelief: 0.34,
-  glowColorHex: 0xb9c6bc,
+  glowColorHex: 0xbbdbd6,
   glowPower: 1.35,
   glowCoef: 0.16,
-});
-export const NIGHT = Object.freeze({
-  ...DAYLIGHT,
-  oceanTint: hexToRgb(GRAPHITE_NIGHT.ocean).map((v) => v / 255),
-  horizonTint: [0.32, 0.46, 0.49],
-  oceanRelief: 0.25,
-  glowColorHex: 0xbbdbd6,
 });

@@ -45,7 +45,7 @@ describe("space backdrop", () => {
     rerender(scene(false));
     const night = container.querySelector("canvas");
     expect(container.querySelectorAll("canvas")).toHaveLength(1);
-    expect(backgrounds.get(night)).toBe((dark ? SKY.slate : SKY.day).ground);
+    expect(backgrounds.get(night)).toBe(SKY.slate.ground);
     expect(night.className).toBe("");
     context.mockClear();
     window.dispatchEvent(new Event("resize"));

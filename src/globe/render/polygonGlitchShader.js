@@ -2,7 +2,6 @@ import * as THREE from "three";
 
 import { GLITCH_EFFECT_SETTINGS } from "../../config/designSystem";
 import { FEEDBACK_TIMING } from "../../config/gameConstants";
-import { nightInk } from "../../config/graphiteNight";
 import { getBiomeTexture } from "./biomeTexture";
 import { getCapitalLightsTexture } from "./capitalLightsTexture";
 import { DISCOVERY } from "./discoveryTimeline";
@@ -28,7 +27,6 @@ import { attachGlitchNodes } from "./webgpu/glitchNode";
 /** Shared GPU uniforms — one write per frame updates every polygon glitch shader. */
 export const polygonGlitchUniforms = {
   uTime: { value: 0 },
-  uNight: nightInk,
   // 1 when on Home/End screen (planet-wide city-lights showcase), 0 during active gameplay (blackout -> awaken).
   uShowcaseLights: { value: 1 },
   // 1 when in French Departments or US States regional mode (clean micro-scale hydrography + 1px capital pinpoints).

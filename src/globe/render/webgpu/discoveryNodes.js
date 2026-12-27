@@ -26,7 +26,6 @@ export function revealLand(
 // Discovery amber accents: dim lanterns ahead of the ignition front, halo ring on the
 // cap and amber outline/halo on the side walls (GLSL parity).
 export function applyDiscoveryAmber({
-  uNight,
   capRgb,
   landSurface,
   ign,
@@ -35,7 +34,7 @@ export function applyDiscoveryAmber({
   cartUv,
   isSideWall,
 }) {
-  // Ahead of the front the found country's city pixels keep their dim selection glow
+  // Ahead of the front the found country's city pixels start with a dim glow
   // (GLSL parity), so the ignition only brightens them.
   const preLit = isAwakenedCap
     .mul(float(1.0).sub(ign.igniteMask))
@@ -44,7 +43,7 @@ export function applyDiscoveryAmber({
   const lanternCap = mix(
     capRgb,
     vec3(...SELECT_CITY_AMBER_RGB),
-    preLit.mul(SELECT_CITY_ALPHA_VALUE).mul(uNight)
+    preLit.mul(SELECT_CITY_ALPHA_VALUE)
   );
   const litCap = mix(
     lanternCap,

@@ -1,4 +1,4 @@
-import { inkGlsl } from "../../config/graphiteNight";
+import { graphiteGlsl } from "../../config/graphiteNight";
 import { RIVER_INK } from "../../config/worldPaletteTokens";
 import { DISCOVERY_DEFS, discoveryLandFn } from "./discoveryShaderChunks";
 import * as FEAT from "./featureModeShaderChunks";
@@ -113,7 +113,6 @@ export const GLITCH_FRAGMENT_DECLARATIONS = `
   uniform float uSideShade;
   uniform float uSuccessStart;
   uniform float uSelectStart;
-  uniform float uNight;
   uniform float uShowcaseLights;
   uniform float uIsRegionalMode;
 ${FEAT.FEATURE_DECLARATIONS}
@@ -197,7 +196,7 @@ export const GLITCH_FRAGMENT_BODY = `
   vec2 selUv = vec2(atan(sphereDir.x, sphereDir.z) / 6.2831853 + 0.5, sphereLat / 3.14159265 + 0.5);
   vec2 selCell = floor(selUv * vec2(3600.0, 1800.0));
   vec2 lamps = texture2D(uCapitalLightsMap, selUv).rg;
-  float isCityPx = uNight * step(0.25, lamps.r) * (1.0 - isWall)
+  float isCityPx = uShowcaseLights * step(0.25, lamps.r) * (1.0 - isWall)
     * (1.0 - uIsRegionalMode); // no 0.1° city blocks at regional scale
   float cityOn = isCityPx * step(hash(selCell + 3.7), lightProg * 1.15 - 0.15);
   float wallOn = isWall * step(hash(floor(fragPx * 0.5) + 7.0), lightProg * 2.0);
@@ -216,14 +215,13 @@ export const GLITCH_FRAGMENT_BODY = `
   float biomeShown = max(uShowcaseLights, uIsRegionalMode);
   unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * 0.3, restBlackout * biomeAllowed * 0.34);
   unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * (0.88 + 0.18 * (1.0 - ndv)), biomeShown * biomeAllowed * 0.92);
-  unfoundRestColor = mix(unfoundRestColor, ${inkGlsl("land")}, restBlackout);
-  vec3 selNight = ${inkGlsl("selected")};
-  selNight = mix(selNight, vec3(1.0,0.82,0.48), uNight * lamps.g * 0.75 * lightProg);
+  unfoundRestColor = mix(unfoundRestColor, ${graphiteGlsl("land")}, restBlackout);
+  vec3 selNight = ${graphiteGlsl("selected")};
   vec3 selLand = mix(unfoundRestColor, selNight, restBlackout);
   vec3 wallTone = vec3(1.0, 0.74, 0.3) / max(uSideShade, 0.001);
   vec3 staticVec = mix(mix(litRestingColor, selLand, 1.0 - isWall), wallTone, wallOn);
   staticVec = mix(staticVec, vec3(1.0,0.91,0.65), cityOn * (0.68 + lamps.r * 0.32));
-  staticVec = mix(staticVec, mix(SELECT_EDGE_RGB, ${inkGlsl("selectedBorder")}, restBlackout), edgeOuter);
+  staticVec = mix(staticVec, mix(SELECT_EDGE_RGB, ${graphiteGlsl("selectedBorder")}, restBlackout), edgeOuter);
   vec3 foundRestingColor = vec3(0.48, 0.34, 0.15);
   float deselectDone = step(0.994, uFadeProgress);
 
@@ -375,7 +373,7 @@ ${SELECT_CITY_DEFS}
       vec3 ownerTint = ownerHue * (0.30 + ownerLuma * 1.1);
       landSurface = mix(landSurface, ownerTint, isConquestOwned * biomeAllowed * 0.5);
       // Found land (solo tone or Conquête player colour) follows the same reveal mask.
-      landSurface = mix(landSurface, ${inkGlsl("land")}, blackoutAmt);
+      landSurface = mix(landSurface, ${graphiteGlsl("land")}, blackoutAmt);
       landSurface = mix(DISC_DARK_LAND, landSurface, mix(1.0, landMask, isAwakenedCap));
       vec3 engrave = landSurface * (parallelLine * 0.04 + crossTick * 0.09) + vec3(rimSheen);
       vec3 baseLit = landSurface * limbFactor + engrave;
@@ -415,7 +413,7 @@ ${SELECT_CITY_DEFS}
       awakeReliefLit = mix(awakeReliefLit, awakenedSpurTone, ridgeSpur * (0.68 + 0.18 * cityHash));
       awakeReliefLit = mix(awakeReliefLit, awakenedCrestTone, ridgeCrest * 0.86);
       vec3 reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
-      float riverMask = stamps * (1.0 - 0.44 * homeActive()) * mix(1.0, 0.52 * cityPower, uIsRegionalMode);
+      float riverMask = (1.0 - uIsGhost) * (1.0 - 0.18 * homeActive()) * mix(1.0, 0.52 * cityPower, uIsRegionalMode);
       float riverCore = step(0.65, riverVal) * riverMask;
       float riverBank = (1.0 - step(0.65, riverVal)) * step(0.25, riverVal) * riverMask * (1.0 - uIsRegionalMode);
       float riverShimmer = 0.78 + 0.22 * sin(uTime * 2.2 + (cartUv.x * 140.0 + cartUv.y * 90.0));
@@ -430,10 +428,6 @@ ${SELECT_CITY_DEFS}
 
 ${FEAT.FEATURE_SURFACE_CHUNK}
 ${HOME_TERRAIN_GLSL}
-      // Keep terrain and river detail. Dim discovered land under the city layer.
-      float nightLand = uNight * (1.0 - showcaseLand) * isSoloFound * (1.0 - uIsRegionalMode);
-      activeTerrainLit = mix(activeTerrainLit, activeTerrainLit * vec3(0.34,0.46,0.58) + vec3(0.04,0.08,0.1), nightLand);
-      cityPower *= uNight;
       float isRegionalPin = step(0.975, cityAura);
       float worldAura = (isRegionalPin > 0.5 && cityDensity < 0.25) ? 0.0 : cityAura;
       float effectiveAura = mix(worldAura, isRegionalPin * 0.28, uIsRegionalMode) * (1.0 - uFeatureMode);
@@ -484,7 +478,7 @@ ${HOME_TERRAIN_GLSL}
       // Ahead of the front, the found country's city pixels keep their dim selection
       // glow, so the ignition only brightens them (no blackout, no restart).
       float preLit = isAwakenedCap * (1.0 - igniteMask) * (1.0 - uIsRegionalMode) * step(0.25, cityDensity);
-      capRgb = mix(capRgb, SELECT_CITY_AMBER, preLit * SELECT_CITY_ALPHA * uNight);
+      capRgb = mix(capRgb, SELECT_CITY_AMBER, preLit * SELECT_CITY_ALPHA);
       capRgb = mix(capRgb, SELECT_CITY_AMBER, haloBand * isAwakenedCap * DISC_HALO_ALPHA);
 
       vec3 sideRgb = landSurface * 0.58;

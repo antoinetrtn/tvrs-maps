@@ -31,7 +31,7 @@ import {
 } from "three/tsl";
 import { MeshPhongNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
 
-import { dayRgb, graphiteRgb } from "../../../config/graphiteNight";
+import { graphiteRgb } from "../../../config/graphiteNight";
 import { RIVER_INK } from "../../../config/worldPaletteTokens";
 import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { isGlobeWebGPU } from "../globeRendererFlag";
@@ -115,8 +115,8 @@ function buildTerrainReliefAndRivers(p) {
   const terrainPower = p.terrainPower || cityPower;
   const reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
 
-  const riverMask = stamps
-    .mul(float(1).sub(homeActive.mul(0.44)))
+  const riverMask = ghostMask
+    .mul(float(1).sub(homeActive.mul(0.18)))
     .mul(mix(float(1.0), cityPower.mul(0.52), uRegionalNode));
   const riverCore = step(0.65, capitalSample.a).mul(riverMask);
   const riverBank = float(1.0)
@@ -180,17 +180,7 @@ function buildCityLightsLayer(p) {
     capitalSample,
     cityHash,
   });
-  const lit = lightHomeTerrain(terrain, p);
-  const nightLand = p.uNight
-    .mul(float(1).sub(p.showcaseLand))
-    .mul(p.isSoloFound)
-    .mul(float(1).sub(p.uRegionalNode));
-  const terrainLit = mix(
-    lit.terrainLit,
-    lit.terrainLit.mul(vec3(0.34, 0.46, 0.58)).add(vec3(0.04, 0.08, 0.1)),
-    nightLand
-  );
-  const cityPower = lit.cityPower.mul(p.uNight);
+  const { terrainLit, cityPower } = lightHomeTerrain(terrain, p);
   const isRegionalPin = step(0.975, cityAura);
   const worldAura = cityAura.mul(float(1.0).sub(isRegionalPin.mul(step(cityDensity, 0.25))));
   const effectiveAura = mix(worldAura, isRegionalPin.mul(0.42), uRegionalNode).mul(
@@ -381,12 +371,10 @@ export function countryGrainOutputNode(isGhostCountry = false) {
       uShowcaseNode: showcaseLand,
       uRegionalNode,
     });
-    const uNight = mirrorUniform(polygonGlitchUniforms.uNight);
-    const landInk = mix(vec3(...dayRgb("land")), vec3(...graphiteRgb("land")), uNight);
+    const landInk = vec3(...graphiteRgb("land"));
     const restingLand = mix(paletteLand, landInk, blackoutAmt);
     const { landSurface, baseLit } = revealLand(restingLand, ign.landMask, isAwakenedCap, geometry);
     const { capRgb } = buildCityLightsLayer({
-      uNight,
       showcaseLand,
       sphereNormal,
       cartUv,
@@ -404,7 +392,6 @@ export function countryGrainOutputNode(isGhostCountry = false) {
       igniteFlash: max(ign.igniteFlash, homeFlash),
     });
     const rgb = applyDiscoveryAmber({
-      uNight,
       capRgb,
       landSurface,
       ign,

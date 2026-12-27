@@ -1,25 +1,8 @@
-import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 
-import { DAYLIGHT, NIGHT } from "../../config/globePalette";
-import { nightInk } from "../../config/graphiteNight";
+import { DAYLIGHT } from "../../config/globePalette";
 
-const query = "(prefers-color-scheme: dark)";
-const prefersDark = () => window.matchMedia?.(query)?.matches ?? false;
-
-function subscribe(onChange) {
-  const media = window.matchMedia?.(query);
-  media?.addEventListener?.("change", onChange);
-  return () => media?.removeEventListener?.("change", onChange);
-}
-
-export function useNightInk() {
-  return useSyncExternalStore(subscribe, prefersDark, () => false);
-}
-
+// Sun direction and discovery drive lighting independently of the UI theme.
 export function useGlobeEnvironment(colors) {
-  const dark = useNightInk();
-  useLayoutEffect(() => {
-    nightInk.value = Number(dark);
-  }, [dark]);
-  return useMemo(() => ({ ...colors, ...(dark ? NIGHT : DAYLIGHT) }), [colors, dark]);
+  return useMemo(() => ({ ...colors, ...DAYLIGHT }), [colors]);
 }

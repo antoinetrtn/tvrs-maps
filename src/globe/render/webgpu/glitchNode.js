@@ -39,7 +39,7 @@ import {
   vec4,
 } from "three/tsl";
 
-import { dayRgb, graphiteRgb } from "../../../config/graphiteNight";
+import { graphiteRgb } from "../../../config/graphiteNight";
 import { getBiomeTexture } from "../biomeTexture";
 import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { DISCOVERY } from "../discoveryTimeline";
@@ -81,7 +81,6 @@ function getSharedNodes(polygonGlitchUniforms) {
       uPixelScale: mirrorUniform(polygonGlitchUniforms.uPixelScale),
       uSuccessStart: mirrorUniform(polygonGlitchUniforms.uSuccessStart),
       uSelectStart: mirrorUniform(polygonGlitchUniforms.uSelectStart),
-      uNight: mirrorUniform(polygonGlitchUniforms.uNight),
       uShowcaseLights: mirrorUniform(polygonGlitchUniforms.uShowcaseLights),
       uIsRegionalMode: mirrorUniform(polygonGlitchUniforms.uIsRegionalMode),
       uFeatureMode: mirrorUniform(polygonGlitchUniforms.uFeatureMode),
@@ -229,7 +228,7 @@ function glitchBase(u, lit) {
   // Regional scale (GLSL parity): no 0.1° city blocks inside a département/state.
   const lamps = texture(getCapitalLightsTexture(), selUv);
   const isCityPx = step(0.25, lamps.r)
-    .mul(u.uNight)
+    .mul(u.uShowcaseLights)
     .mul(float(1).sub(side))
     .mul(float(1).sub(u.uIsRegionalMode));
   const cityOn = isCityPx.mul(step(hash(selCell.add(3.7)), lightProg.mul(1.15).sub(0.15)));
@@ -256,11 +255,7 @@ function glitchBase(u, lit) {
   const edgeOuter = edgeV.mul(edgeOn);
   const restColor = unfoundRestColor(u, lit, sphereDir, selUv, side);
   const restBlackout = float(1).sub(u.uShowcaseLights).mul(float(1).sub(u.uIsRegionalMode));
-  const selNight = mix(
-    mix(vec3(...dayRgb("selected")), vec3(...graphiteRgb("selected")), u.uNight),
-    vec3(1, 0.82, 0.48),
-    u.uNight.mul(lamps.g).mul(0.75).mul(lightProg)
-  );
+  const selNight = vec3(...graphiteRgb("selected"));
   const selLand = mix(restColor, selNight, restBlackout);
   const staticVec = mix(
     mix(mix(lit, selLand, float(1).sub(side)), wallTone, wallOn),
@@ -269,11 +264,7 @@ function glitchBase(u, lit) {
   );
   const foundRestingColor = vec3(0.48, 0.34, 0.15);
 
-  const edgeInk = mix(
-    vec3(...dayRgb("selectedBorder")),
-    vec3(...graphiteRgb("selectedBorder")),
-    u.uNight
-  );
+  const edgeInk = vec3(...graphiteRgb("selectedBorder"));
   const finalStatic = mix(staticVec, mix(EDGE_RGB, edgeInk, restBlackout), edgeOuter);
   const finalColor = vec3(finalStatic).toVar();
   If(on(u.uIsError), () => {
@@ -329,7 +320,7 @@ function unfoundRestColor(u, lit, sphereDir, selUv, side) {
   const biomeShown = max(showcase, regional);
   const hinted = mix(baseRest, biomeTone.mul(0.3), restBlackout.mul(biomeAllowed).mul(0.34));
   const revealed = mix(hinted, biomeLand, biomeShown.mul(biomeAllowed).mul(0.92));
-  const landInk = mix(vec3(...dayRgb("land")), vec3(...graphiteRgb("land")), u.uNight);
+  const landInk = vec3(...graphiteRgb("land"));
   const rest = mix(applyPaintedTerrain(revealed, selUv, capMask), landInk, restBlackout);
   return rest;
 }

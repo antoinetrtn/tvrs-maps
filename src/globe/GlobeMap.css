@@ -186,14 +186,7 @@
   }
 }
 
-.game-layout.globe-map-shell {
-  background: var(--tvrs-paper);
-}
 @media (prefers-color-scheme: dark) {
-  .home-layout .globe-backdrop {
-    filter: grayscale(1) sepia(0.28) hue-rotate(133deg);
-    opacity: 0.66;
-  }
   .home-layout .globe-sight {
     filter: grayscale(1);
   }

@@ -30,12 +30,6 @@ export const RIVER_INK = {
   light: [0.24, 0.61, 0.94],
 };
 
-const day = {
-  ground: "#f8f7ef",
-  dust: "#0803de",
-  veil: "#4b44cf",
-  star: "#0803de",
-};
 const night = {
   ground: "#0c091b",
   dust: "#6761ff",
@@ -43,9 +37,8 @@ const night = {
   star: "#f8f7ef",
 };
 export const SKY = {
-  day,
   night,
-  slate: { ground: "#161d21", dust: "#738c91", veil: "#58717a", star: "#f2efe1" },
+  slate: { ground: "#101526", dust: "#738c91", veil: "#58717a", star: "#f2efe1" },
   horizon: { ground: "#1d303e", dust: "#adc7ca", veil: "#718db2", star: "#f8f7ef" },
   dusk: ["#273d49", "#223342", "#1a2939", "#151d30", "#101526", "#0c091b"],
   cycle: !blue,

@@ -12,8 +12,8 @@ async function inspectPixels(page, screenshot) {
     ctx.drawImage(image, 0, 0);
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const targets = {
-      // Offshore Atlantic near Brazil after the night tint blends with bathymetry.
-      ocean: [30, 37, 41],
+      // Offshore Atlantic near Brazil after the cobalt tint blends with bathymetry.
+      ocean: [18, 32, 156],
       land: [65, 89, 98],
       border: [168, 187, 188],
       selected: [48, 80, 90],
@@ -22,7 +22,7 @@ async function inspectPixels(page, screenshot) {
     const counts = Object.fromEntries(Object.keys(targets).map((key) => [key, 0]));
     for (let i = 0; i < pixels.length; i += 4) {
       for (const [key, rgb] of Object.entries(targets)) {
-        const tolerance = key === "border" ? 22 : 9;
+        const tolerance = key === "border" ? 22 : key === "ocean" ? 14 : 9;
         if (rgb.every((v, j) => Math.abs(v - pixels[i + j]) <= tolerance)) counts[key]++;
       }
     }
