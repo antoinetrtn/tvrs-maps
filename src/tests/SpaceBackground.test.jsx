@@ -38,6 +38,10 @@ describe("space backdrop", () => {
     const scene = (home) => <SpaceBackground width={90} height={180} isHomeScreen={home} />;
     const { container, rerender } = render(scene(true));
     expect(container.querySelectorAll("canvas")).toHaveLength(reduced ? 1 : 3);
+    if (!reduced) {
+      expect(backgrounds.get(container.querySelector(".sky-day"))).toBe(SKY.horizon.ground);
+      expect(backgrounds.get(container.querySelector(".sky-night"))).toBe(SKY.night.ground);
+    }
     rerender(scene(false));
     const night = container.querySelector("canvas");
     expect(container.querySelectorAll("canvas")).toHaveLength(1);

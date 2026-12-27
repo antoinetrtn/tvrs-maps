@@ -10,7 +10,7 @@
 .maps-navbar {
   z-index: var(--z-hud-top);
 }
-.maps-bar:where(:not(.tvrs-tools)) :is(button.ui-btn, button.ui-icon-btn, button.deck-dot) {
+.maps-bar:where(:not(.tvrs-tools)) :is(button.ui-btn, button.ui-icon-btn) {
   min-height: var(--tvrs-target);
   min-width: var(--tvrs-target);
   width: auto;
@@ -36,8 +36,7 @@
   transform: none;
 }
 @media (hover: hover) {
-  .maps-bar:where(:not(.tvrs-tools))
-    :is(button.ui-btn, button.ui-icon-btn, button.deck-dot):hover:not(:disabled) {
+  .maps-bar:where(:not(.tvrs-tools)) :is(button.ui-btn, button.ui-icon-btn):hover:not(:disabled) {
     background: var(--action-hover, none);
     color: var(--action-hover-ink, var(--tvrs-ink));
     box-shadow: none;
