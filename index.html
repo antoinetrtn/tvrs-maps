@@ -7,6 +7,29 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <title>TVRS / Maps</title>
+    <link rel="preload" as="image" href="/textures/globe-start.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/textures/world-landcover-1440.png" />
+    <style>
+      #root:empty::before, .globe-start {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        /* Keep a cobalt wireframe under the first print even on a cold network. */
+        background-color: #101526;
+        background-image: url(/textures/globe-start.webp),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23576cee' stroke-width='.3'%3E%3Ccircle cx='50' cy='50' r='45' fill='%230b1596'/%3E%3Cellipse cx='50' cy='50' rx='26' ry='45'/%3E%3Cpath d='M5 50h90M50 5v90M11 28q39 9 78 0M11 72q39 9 78 0'/%3E%3C/svg%3E");
+        background-position: center calc(50% + var(--orbit-y, -5dvh));
+        background-size: var(--orbit-size, min(94vw, 63dvh)) auto;
+        background-repeat: no-repeat;
+      }
+      @media (max-width: 640px) {
+        #root:empty::before, .globe-start {
+          --orbit-y: -9dvh;
+          --orbit-size: min(calc(100vw - 16px), 55dvh);
+        }
+      }
+    </style>
     <link rel="stylesheet" href="/charte/tvrs.css" />
     <link
       rel="preload"
@@ -50,99 +73,16 @@
 
     <style>
       #tvrs-boot {
-        position: fixed;
-        inset: 0;
-        z-index: 9998;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: var(--tvrs-paper);
-        color: var(--tvrs-ink);
-        opacity: 1;
-        transition:
-          opacity 160ms steps(3, end),
-          visibility 160ms steps(3, end);
-        pointer-events: auto;
-      }
-      #tvrs-boot.tvrs-boot-done {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-      }
-      .tvrs-boot-inner {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 16px;
-      }
-      .tvrs-boot-logo {
-        color: var(--tvrs-ink);
-        animation: tvrs-boot-pulse 1200ms steps(4, end) infinite alternate;
-      }
-      .tvrs-boot-track {
-        display: flex;
-        gap: 4px;
-        align-items: center;
-      }
-      .tvrs-boot-cell {
-        width: 10px;
-        height: 3px;
-        background-color: rgba(237, 230, 214, 0.16);
-        animation: tvrs-boot-cell-run 900ms steps(3, end) infinite;
-        animation-delay: calc(var(--i, 0) * 120ms);
-      }
-      .tvrs-boot-text {
-        margin: 0;
-        font-family: var(--tvrs-mono);
-        font-size: 11px;
-        letter-spacing: 0.5px;
-        color: var(--tvrs-ink);
-      }
-      @keyframes tvrs-boot-pulse {
-        0% {
-          opacity: 0.45;
-        }
-        100% {
-          opacity: 0.95;
-        }
-      }
-      @keyframes tvrs-boot-cell-run {
-        0%,
-        100% {
-          background-color: rgba(237, 230, 214, 0.16);
-        }
-        50% {
-          background-color: var(--tvrs-ink);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .tvrs-boot-logo,
-        .tvrs-boot-cell {
-          animation: none !important;
-        }
-        .tvrs-boot-logo {
-          opacity: 0.85;
-        }
-        .tvrs-boot-cell {
-          background-color: var(--tvrs-ink);
-        }
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
       }
     </style>
   </head>
   <body>
-    <div id="tvrs-boot" role="status" aria-busy="true" aria-live="polite">
-      <div class="tvrs-boot-inner">
-        <img class="tvrs-boot-logo tvrs-cercle" src="/charte/tvrs-cercle.png" width="76" height="76" alt="TVRS" />
-        <div class="tvrs-boot-track" aria-hidden="true">
-          <span class="tvrs-boot-cell" style="--i: 0"></span>
-          <span class="tvrs-boot-cell" style="--i: 1"></span>
-          <span class="tvrs-boot-cell" style="--i: 2"></span>
-          <span class="tvrs-boot-cell" style="--i: 3"></span>
-          <span class="tvrs-boot-cell" style="--i: 4"></span>
-        </div>
-        <p class="tvrs-boot-text">Chargement du globe…</p>
-      </div>
-    </div>
+    <div id="tvrs-boot" role="status" aria-busy="true" aria-live="polite">Chargement du globe…</div>
     <div id="root" aria-busy="true"></div>
     <script type="module" src="/charte/traces.js"></script>
     <script type="module" src="/src/main.jsx" charset="UTF-8"></script>

@@ -31,7 +31,6 @@ import {
 } from "three/tsl";
 import { MeshPhongNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
 
-import { graphiteRgb } from "../../../config/graphiteNight";
 import { RIVER_INK } from "../../../config/worldPaletteTokens";
 import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { isGlobeWebGPU } from "../globeRendererFlag";
@@ -371,9 +370,7 @@ export function countryGrainOutputNode(isGhostCountry = false) {
       uShowcaseNode: showcaseLand,
       uRegionalNode,
     });
-    const landInk = vec3(...graphiteRgb("land"));
-    const restingLand = mix(paletteLand, landInk, blackoutAmt);
-    const { landSurface, baseLit } = revealLand(restingLand, ign.landMask, isAwakenedCap, geometry);
+    const { landSurface, baseLit } = revealLand(paletteLand, ign.landMask, isAwakenedCap, geometry);
     const { capRgb } = buildCityLightsLayer({
       showcaseLand,
       sphereNormal,

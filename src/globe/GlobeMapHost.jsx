@@ -60,7 +60,8 @@ const GlobeMapHost = (props) => {
     [renderer]
   );
 
-  return !probing ? <GlobeMap key={renderer} {...props} /> : null;
+  if (probing) return <div className="globe-start" aria-hidden="true" />;
+  return <GlobeMap key={renderer} {...props} />;
 };
 
 export default GlobeMapHost;

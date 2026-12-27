@@ -11,6 +11,10 @@ export const FEATURE_FOUND_PULSE_S_VALUE = 0.6;
 export const FEATURE_NEW_FOUND_THRESHOLD = 0.18;
 export const FEATURE_FOUND_PULSE_RGB = [0.86, 1.0, 0.92];
 export const FEATURE_FOUND_PULSE_ALPHA = 0.6;
+// Scale each geographic ink in display space. Keep the unlit side cool,
+// leaving full exposure and city lights for a successful discovery.
+export const DIM_EXPOSURE = [0.46, 0.49, 0.57];
+export const DIM_AMBIENT = [0.016, 0.028, 0.052];
 // Unfound land in game: warm night umber; Home/End keep the original cool grey.
 export const BLACKOUT_TINT_RGB = [1.08, 0.97, 0.8];
 export const BLACKOUT_TINT_HOME_RGB = [0.97, 0.99, 1.03];
