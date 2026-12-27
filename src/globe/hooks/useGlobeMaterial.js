@@ -145,7 +145,7 @@ const applyBlackoutOceanShader = (shader) => {
   `;
 };
 
-/** Globe ocean material: system-aware sea with a dithered rim and graticule. */
+/** Globe ocean material: cobalt sea with a dithered rim and graticule. */
 export function useGlobeMaterial({ UI_COLORS = getThemeColors() } = {}) {
   const globeMaterial = useMemo(() => {
     const baseColor = UI_COLORS.globeMaterialColor || UI_COLORS.mapSea;

@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CONQUEST_PLAYER_COLORS } from "../config/designSystem";
-import { DAY_INK } from "../config/globePalette";
+import { GRAPHITE_NIGHT } from "../config/globePalette";
 import { useGlobePolygons } from "../globe/hooks/useGlobePolygons";
 import { withQuietFocus } from "../multiplayer/conquestFocus";
 
@@ -174,6 +174,6 @@ describe("useGlobePolygons with quiet focus", () => {
     expect(result.current.isQuietOwnedFocus("France")).toBe(false);
 
     const feature = { properties: { ADMIN: "France" } };
-    expect(result.current.getPolygonStroke(feature)).toBe(DAY_INK.selectedBorder);
+    expect(result.current.getPolygonStroke(feature)).toBe(GRAPHITE_NIGHT.selectedBorder);
   });
 });

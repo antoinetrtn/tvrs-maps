@@ -49,5 +49,5 @@ export const HOME_TERRAIN_GLSL = `
       cityPower *= 1.0 - contextAmt;
       float shadowAmt = homeShadow(sphereNormal);
       activeTerrainLit *= 1.0 - vec3(${LAND_SHADOW.join(", ")}) * shadowAmt;
-      cityPower *= 1.0 - 0.96 * homeActive() + 0.81 * shadowAmt;
+      cityPower *= 1.0 - homeActive() + shadowAmt;
 `;
