@@ -44,7 +44,7 @@ function printBand(ctx, width, height, random, sky) {
       if (random() > mass * 1.4) continue;
       const size = pitch * (0.22 + 0.62 * fibre * mass);
       ctx.globalAlpha = (0.18 + random() * 0.48) * (0.4 + fibre * 0.6);
-      const ink = sky ?? (skyDepth(x / width, y / height) > 0.5 ? SKY.night : SKY.day);
+      const ink = sky ?? (skyDepth(x / width, y / height) > 0.5 ? SKY.night : SKY.horizon);
       ctx.fillStyle = fold > 0.025 + 0.06 * sin(6 * u) ? ink.veil : ink.dust;
       ctx.fillRect(x, y, size, size);
     }
@@ -86,7 +86,7 @@ export function printSky(canvas, sky = SKY.night) {
   } else {
     printDusk(ctx, width, height);
   }
-  const inkAt = (u, v) => sky ?? (skyDepth(u, v) > 0.44 ? SKY.night : SKY.day);
+  const inkAt = (u, v) => sky ?? (skyDepth(u, v) > 0.44 ? SKY.night : SKY.horizon);
   printBand(ctx, width, height, random, sky);
   for (let i = 0; i < (width * height) / 850; i++) {
     const x = Math.floor(random() * width);
