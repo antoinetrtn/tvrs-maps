@@ -247,7 +247,7 @@
   width: 28px;
   height: 21px;
   object-fit: cover;
-  border-radius: var(--radius-xs, 2px);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--glass-border);
   flex-shrink: 0;
 }

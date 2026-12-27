@@ -186,7 +186,7 @@
 /* — Desktop wallet — */
 @keyframes wallet-card-enter {
   from {
-    transform: translate3d(0, var(--wallet-entry-y, -26px), 0) scale(0.965);
+    transform: translate3d(0, -26px, 0) scale(0.965);
     opacity: 0.75;
   }
 }

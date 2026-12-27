@@ -1,7 +1,7 @@
 /* Conquête 1v1 rules — looping gameplay capture (480x300, 16:10, pixelated) */
 
 .rules-illu {
-  --ri-adv: var(--text-secondary, var(--text-muted));
+  --ri-adv: var(--text-muted);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);

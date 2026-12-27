@@ -285,7 +285,7 @@
 }
 
 .ui-toast--success {
-  border-left-color: var(--color-success, var(--success, var(--accent)));
+  border-left-color: var(--success);
 }
 
 .ui-toast--error {

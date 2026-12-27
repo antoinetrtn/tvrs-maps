@@ -104,6 +104,9 @@ const cssUsed = new Map(); // name -> [file:line, …]
 for (const file of cssFiles) {
   const css = stripComments(readFileSync(file, "utf8"));
   for (const m of css.matchAll(/(?:^|[^\w-])(--[a-zA-Z][\w-]*)\s*:/g)) {
+    if (file.startsWith(SRC_DIR) && m[1].startsWith("--tvrs-")) {
+      throw new Error(`${file}: ${m[1]} is owned by Atelier (public/charte/tvrs.css)`);
+    }
     cssDefined.add(m[1]);
   }
   const lines = css.split("\n");
