@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getHomeGeoRequest } from "../components/homeModes";
+import { countryDataMap } from "../data/gameData";
 import { createRun, distanceKm, HOLD_MS, START } from "../flight/course";
 import { readFlightLink } from "../flight/flightLink";
 import { milestones } from "../flight/records";
@@ -37,6 +38,23 @@ describe("À vol d’oiseau", () => {
     expect(readFlightLink("?vol=60&conquest=ABCDEF")).toBeNull();
     expect(readFlightLink("?vol=60&route=2&score=9999").rival).toBeNull();
   });
+  it("starts over a country, varies with the route and keeps 60 seconds after arrival", () => {
+    const run = createRun(2, 0, 950);
+    expect(run.pose).toEqual(createRun(2, 300).pose);
+    expect(run.pose).not.toEqual(createRun(3, 0).pose);
+    expect(Object.values(countryDataMap)).toContainEqual(expect.objectContaining(run.pose));
+    expect(run.displayPose(0)).toEqual(START);
+    expect(run.displayPose(475)).not.toEqual(run.pose);
+    expect(run.displayPose(950)).toBe(run.pose);
+    expect(run.secondsLeft(950)).toBe(60);
+    expect(run.snapshot(60949).done).toBe(false);
+    expect(run.snapshot(60950).done).toBe(true);
+    const interrupted = createRun(2, 0, 950);
+    interrupted.move(1, 0, 200);
+    expect(interrupted.displayPose(201)).toBe(interrupted.pose);
+    expect(interrupted.snapshot(60200).done).toBe(true);
+  });
+
   it("uses great circle distance across the date line", () => {
     expect(distanceKm({ lat: 0, lng: -179 }, { lat: 0, lng: 179 })).toBeCloseTo(222.39, 1);
     expect(distanceKm(START, START)).toBe(0);
@@ -44,11 +62,11 @@ describe("À vol d’oiseau", () => {
   it("does not score for sweeping through the target in one or several moves", () => {
     for (const steps of [1, 2, 20]) {
       const run = createRun(2, 0);
-      const { target } = run.snapshot(0);
+      const { target, pose } = run.snapshot(0);
       for (let i = 0; i < steps; i++) {
         run.move(
-          (2 * (START.lng - target.lng)) / steps,
-          (2 * (target.lat - START.lat)) / steps,
+          (2 * (pose.lng - target.lng)) / steps,
+          (2 * (target.lat - pose.lat)) / steps,
           i * 10
         );
         run.settle(i * 10 + 5);

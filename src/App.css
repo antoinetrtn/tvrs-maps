@@ -15,12 +15,12 @@
 
 /* Screen transition (applies only to UI elements to keep the globe slide
    100% smooth): two-step staged transition. Step 1: home screen exits.
-   Step 2: game UI enters after exit delay with stepped opacity & translateY. */
+   Step 2: game UI fades in as the camera approaches the first target. */
 .app-container.glitch-active .top-hud-bar,
 .app-container.glitch-active .hud-bottom-right,
 .app-container.glitch-active .bottom-hud-container,
 .app-container.glitch-active .end-screen-overlay {
-  animation: game-ui-step-in var(--dur-base) steps(3, end) var(--dur-screen-exit) both;
+  animation: game-ui-step-in var(--dur-base) var(--ease-out) var(--dur-screen-exit) both;
 }
 
 .app-container::after {

@@ -1,7 +1,45 @@
 import { useEffect } from "react";
 import * as THREE from "three";
 
+import { isHomeCardFlyActive } from "../render/homeCardFly";
 import { runInIdleSlices } from "../render/idleQueue";
+import {
+  attachPolygonGlitchShader,
+  unregisterAnimatedPolygonMaterial,
+} from "../render/polygonGlitchShader";
+import { createPhongMaterial } from "../render/webgpu/surfaceNodes";
+
+// All targets share the same selection program. Compile one off-scene cap
+// while the carousel is idle, and keep it alive across the switch to play.
+export function useSelectionProgramWarmup(globeEl, ready) {
+  useEffect(() => {
+    if (!ready) return;
+    let probe;
+    const cancel = runInIdleSlices([
+      () => {
+        const globe = globeEl.current;
+        const renderer = globe?.renderer?.();
+        if (!renderer?.compileAsync || isHomeCardFlyActive()) return;
+        const material = createPhongMaterial({ side: THREE.DoubleSide, toneMapped: false });
+        probe = new THREE.Mesh(new THREE.PlaneGeometry(), material);
+        attachPolygonGlitchShader(material, {
+          kind: "cap",
+          isIsolated: true,
+          isSelectionHighlight: true,
+          getBaseColorForCountryAndKind: () => material.color,
+        });
+        // A missed warm-up just leaves compilation to the first real draw.
+        renderer.compileAsync(probe, globe.camera(), globe.scene()).catch(() => {});
+        unregisterAnimatedPolygonMaterial(material);
+      },
+    ]);
+    return () => {
+      cancel();
+      probe?.geometry.dispose();
+      probe?.material.dispose();
+    };
+  }, [globeEl, ready]);
+}
 
 // Delay after the first question appears: let the card/HUD settle first.
 const WARMUP_DELAY_MS = 1200;
@@ -95,6 +133,7 @@ export function useFoundProgramWarmup(globeEl, { active }) {
       cancel = runInIdleSlices(
         [
           () => {
+            if (isHomeCardFlyActive()) return run();
             attempts += 1;
             const found = precompileFoundPrograms(globeEl?.current) > 0;
 

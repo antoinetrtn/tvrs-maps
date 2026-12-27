@@ -52,7 +52,7 @@
 .home-screen-overlay.is-exiting .home-hero,
 .home-screen-overlay.is-exiting .home-stage-container,
 .home-screen-overlay.is-exiting .home-bottom-right {
-  animation: home-block-exit var(--dur-screen-exit) var(--steps-band) forwards;
+  animation: home-block-exit var(--dur-screen-exit) var(--ease-out) forwards;
   pointer-events: none;
 }
 

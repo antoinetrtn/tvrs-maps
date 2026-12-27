@@ -3,6 +3,7 @@ import "../components/ui/ui.css";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import ModeShutter from "../components/ModeShutter.jsx";
+import { pickStartTarget } from "../utils/trainingPool";
 import { isConquestEnabled, readConquestPreview } from "./conquestConfig";
 import {
   CONQUEST_FOCUS_HOLD_MS,
@@ -130,6 +131,16 @@ export function useConquestLayer({
     return () => clearTimeout(id);
   }, [focus]);
 
+  // The lobby is not a round. Focus once when the server starts the match,
+  // without claiming a country or changing the shared clock.
+  const activeConquest = previewMode ? previewConquest : conquest;
+  const match = activeConquest?.match;
+  const liveMatchId = active && match?.status === "live" ? match.id : null;
+  useEffect(() => {
+    if (!liveMatchId) return;
+    setFocus({ id: pickStartTarget("countries"), sticky: false, opening: true });
+  }, [liveMatchId]);
+
   const basePerf = sessionView.globeProps.perfProfile;
   // No country labels during a match: a label shows the flag/capital, which
   // would leak the answer of a steal challenge.
@@ -149,6 +160,7 @@ export function useConquestLayer({
         mode: "countries",
         foundList: EMPTY_FOUND,
         selectedCountry: focus?.id || null,
+        matchOpening: Boolean(focus?.opening),
         onCountrySelect: handleCountryClick,
         perfProfile,
         isHomeScreen: false,
@@ -158,7 +170,6 @@ export function useConquestLayer({
     };
   }, [active, sessionView, conquestOverlay, focus, handleCountryClick, perfProfile]);
 
-  const activeConquest = previewMode ? previewConquest : conquest;
   const screen =
     active && activeConquest ? (
       <>

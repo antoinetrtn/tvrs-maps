@@ -1,10 +1,16 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PLAY_MODES } from "../config/gameConfig";
 import { useCountryStatsRecorder } from "../hooks/useCountryStatsRecorder";
 import { useGameSession } from "../hooks/useGameSession";
 import { countryStatsService } from "../services/countryStats";
-import { buildTrainingPool, getTrainableKeys, getTrainingLabel } from "../utils/trainingPool";
+import {
+  buildTrainingPool,
+  getTrainableKeys,
+  getTrainingLabel,
+  pickStartTarget,
+} from "../utils/trainingPool";
 
 const DATA = {
   France: { name_fr: "France", name_en: "France", lat: 46, lng: 2, region: "Europe" },
@@ -38,6 +44,26 @@ function sessionProps(overrides = {}) {
 }
 
 beforeEach(() => localStorage.clear());
+
+describe("départ de partie", () => {
+  it.each(PLAY_MODES)("tire dans les cibles jouables de %s dès le lancement", (mode) => {
+    const keys = getTrainableKeys(mode);
+    expect(keys.length).toBeGreaterThan(1);
+    expect(pickStartTarget(mode, null, () => 0)).toBe(keys[0]);
+    expect(pickStartTarget(mode, null, () => 0.99999)).toBe(keys.at(-1));
+  });
+
+  it("ne reprend pas les pays de la carte précédente quand on lance les départements", () => {
+    const props = sessionProps();
+    const { result } = renderHook(() => useGameSession(props));
+    const key = pickStartTarget("departments", ["France", "75"]);
+    act(() => result.current.resetGame(key));
+    expect(props.setSelectedCountry).toHaveBeenLastCalledWith("75");
+    expect(result.current.isPlaying).toBe(false);
+    act(() => result.current.resetGame());
+    expect(props.setSelectedCountry).toHaveBeenLastCalledWith(null);
+  });
+});
 
 describe("pool d'entraînement", () => {
   it("liste les clés jouables de chaque mode (capitales : seulement celles qui en ont une)", () => {

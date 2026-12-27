@@ -1,3 +1,5 @@
+import { countryDataMap } from "../data/gameData";
+
 // Keep the order stable so previously shared itineraries stay replayable.
 const places = [
   ["Dakar", 14.72, -17.47],
@@ -58,7 +60,7 @@ function itinerary(seed) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return arr[Math.floor((state / 4294967296) * arr.length)];
   };
-  // The first city is close to the initial meridian. No long first crossing.
+  // Keep the original first-city draw for shared routes.
   const route = [pick(places.slice(0, 6))];
   const remaining = new Set(places);
   remaining.delete(route[0]);
@@ -72,19 +74,44 @@ function itinerary(seed) {
   return route;
 }
 
-export function createRun(seed, now) {
+// Use a separate draw so shared routes keep their cities in the same order.
+// Start on land a short flight away, never inside the first scoring circle.
+function departure(seed, target) {
+  const nearby = Object.values(countryDataMap).filter((country) => {
+    const km = distanceKm(country, target);
+    return km >= 1800 && km <= 5000;
+  });
+  const index = (Math.imul(seed, 2654435761) >>> 0) % nearby.length;
+  const { lat, lng } = nearby[index];
+  return { lat, lng };
+}
+
+export function createRun(seed, now, approachMs = 0) {
   const route = itinerary(seed);
   const hits = [];
-  let pose = START,
+  let pose = departure(seed, route[0]),
     passed = 0,
     index = 0;
-  const deadline = now + DURATION_MS;
+  let startsAt = now + approachMs;
+  function displayPose(time) {
+    if (time >= startsAt || !approachMs) return pose;
+    const t = Math.max(0, (time - now) / approachMs);
+    const ease = t * t * (3 - 2 * t);
+    return steer(START, wrap(START.lng - pose.lng) * ease, (pose.lat - START.lat) * ease);
+  }
+  const takeControl = (time) => {
+    if (time >= startsAt) return;
+    pose = displayPose(time);
+    startsAt = time;
+  };
+  const deadline = () => startsAt + DURATION_MS;
   let anchor = null;
   let since = 0;
   let missed = false;
   let justHit = false;
-  const secondsLeft = (time) => Math.max(0, Math.ceil((deadline - time) / 1000));
-  const done = (time) => time >= deadline || index === route.length;
+  const secondsLeft = (time) =>
+    Math.max(0, Math.ceil((deadline() - Math.max(time, startsAt)) / 1000));
+  const done = (time) => time >= deadline() || index === route.length;
   const cancel = () => {
     anchor = null;
     missed = false;
@@ -94,6 +121,7 @@ export function createRun(seed, now) {
     get pose() {
       return pose;
     },
+    displayPose,
     secondsLeft,
     snapshot(time) {
       return {
@@ -110,12 +138,14 @@ export function createRun(seed, now) {
     cancel,
     skip(time) {
       if (done(time)) return;
+      takeControl(time);
       cancel();
       passed++;
       index++;
     },
     move(dx, dy, time) {
       if (done(time) || (!dx && !dy)) return;
+      takeControl(time);
       pose = steer(pose, dx, dy);
       // Allow finger jitter, but measure accumulated drift from one fixed point.
       if (anchor && distanceKm(pose, anchor) < 32) return;
@@ -130,7 +160,7 @@ export function createRun(seed, now) {
       return anchor ? Math.min(1, Math.max(0, time - since) / HOLD_MS) : 0;
     },
     settle(time) {
-      if (!anchor || time < since + HOLD_MS || since + HOLD_MS >= deadline) return false;
+      if (!anchor || time < since + HOLD_MS || since + HOLD_MS >= deadline()) return false;
       const target = route[index];
       anchor = null;
       missed = distanceKm(pose, target) > RADIUS_KM;

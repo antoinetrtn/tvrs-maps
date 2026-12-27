@@ -1,5 +1,7 @@
 .home-stage-container .ui-card--mode-deck {
-  padding: var(--spacing-xs) 0 var(--tvrs-action-space);
+  /* The footer already centres its controls within the rail. */
+  padding: var(--spacing-xs) 0
+    max(0px, calc(var(--spacing-sm) - (var(--tvrs-height) - var(--tvrs-control)) / 2));
   display: grid;
   align-items: center;
   gap: var(--spacing-sm) var(--tvrs-edge);

@@ -8,7 +8,7 @@ import {
   isHomeCardFlyActive,
   REGIONAL_MODE_BLEND_MS,
   setRegionalModeTarget,
-  startHomeFlight,
+  startCameraFlight,
   stepRegionalModeUniform,
 } from "../globe/render/homeCardFly";
 import { polygonGlitchUniforms } from "../globe/render/polygonGlitchShader";
@@ -90,11 +90,11 @@ describe("home flight path", () => {
         },
       };
       const done = vi.fn();
-      startHomeFlight(view, france, CAMERA_MS.home, done);
+      startCameraFlight(view, france, CAMERA_MS.home, done);
       advance(48);
       advance(48);
       const before = pose;
-      advance(180);
+      advance(1500);
       expect(pose.altitude).toBeLessThan(before.altitude);
       expect(pose.altitude).toBeGreaterThan(before.altitude * 0.75);
       beginHomeCardFly(0);
@@ -102,7 +102,7 @@ describe("home flight path", () => {
       advance(1000);
       expect(pose).toEqual(stopped);
       expect(done).not.toHaveBeenCalled();
-      startHomeFlight(view, france, CAMERA_MS.home, done);
+      startCameraFlight(view, france, CAMERA_MS.home, done);
       for (let i = 0; i < 12; i++) advance(50);
       expect(pose).toEqual(france);
       expect(done).toHaveBeenCalledTimes(1);

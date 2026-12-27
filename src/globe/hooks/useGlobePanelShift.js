@@ -46,9 +46,12 @@ export function useGlobePanelShift(
       return undefined;
     }
 
-    const start = performance.now();
+    let last = performance.now();
+    let elapsed = 0;
     const tick = (now) => {
-      const t = Math.min(1, (now - start) / durationMs);
+      elapsed += Math.max(0, Math.min(now - last, durationMs / 8));
+      last = now;
+      const t = Math.min(1, elapsed / durationMs);
       const k = easeOutCubic(t);
       apply(
         from.x + (toX - from.x) * k,

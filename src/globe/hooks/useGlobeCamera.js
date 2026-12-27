@@ -25,7 +25,7 @@ import { polygonGlitchUniforms } from "../render/polygonGlitchShader";
 import { setSelectionOutlineDpr } from "../render/selectionOutline";
 import {
   applyIdleCameraPointOfView,
-  flyHomeCardCamera,
+  flyGlobeCamera,
   getCustomModePointOfView,
   getHomeCardPointOfView,
   getKeyboardShift,
@@ -110,6 +110,7 @@ export function useGlobeCamera(props) {
     isRegionalMapRef = useRef(false);
   const previousSelectedCountryRef = useRef(null),
     previousModeKeyRef = useRef(null);
+  const wasEndScreenRef = useRef(false);
   const reducedMotion = usePrefersReducedMotion();
   const isRegionalMap = Boolean(getActiveModeConfig(modeForCamera, learnSubMode)?.bounds);
   isRegionalMapRef.current = isRegionalMap;
@@ -262,13 +263,20 @@ export function useGlobeCamera(props) {
   // Layout effect so a home card click starts the camera fly before paint / layer work.
   useLayoutEffect(() => {
     // The result animation owns the camera while the mobile keyboard closes.
-    if (props.printing) return;
+    const replay = wasEndScreenRef.current && !isEndScreen;
+    wasEndScreenRef.current = isEndScreen;
+    if (props.printing) {
+      beginHomeCardFly(0);
+      return;
+    }
     if (globeEl.current) {
       bindCameraTestGlobe(globeEl.current);
       bindSwitchTraceGlobe(globeEl.current);
     }
     const leavingHome = !isHomeScreen && wasHomeScreenRef.current;
-    const selectionChanged = leavingHome || selectedCountry !== previousSelectedCountryRef.current;
+    const opening =
+      leavingHome || replay || (props.matchOpening && !previousSelectedCountryRef.current);
+    const selectionChanged = opening || selectedCountry !== previousSelectedCountryRef.current;
     const frame = { ...viewport, height: globeHeight };
     const customPOV = getCustomModePointOfView(modeForCamera, learnSubMode, frame, isPanelOpen);
     // Only the visible mode owns the home camera, never the delayed mesh commit.
@@ -279,10 +287,16 @@ export function useGlobeCamera(props) {
     const modeChanged = previousModeKeyRef.current !== modeKey;
     previousModeKeyRef.current = modeKey;
     const camMs = (ms) => cameraDuration(ms, reducedMotion);
-    if (modeChanged) {
+    if (modeChanged || (!isHomeScreen && selectionChanged)) {
       beginHomeCardFly(0);
       if (leavingHome) cancelGlobePovTween(globeEl.current);
     }
+    const syncPose = () => {
+      const pov = readClampedGlobePov(globeEl.current);
+      if (!pov) return;
+      setZoomLevel(pov.altitude);
+      setCameraPOV({ lat: pov.lat, lng: pov.lng });
+    };
     if (isHomeScreen && modeChanged && globeEl.current) {
       if (isRegionalMap) setGlobeMinAltitude(REGIONAL_MIN_ALTITUDE);
       const target = getHomeCardPointOfView({
@@ -293,18 +307,14 @@ export function useGlobeCamera(props) {
       });
       const ms = initial ? 0 : camMs(CAMERA_MS.home);
       lastTargetRef.current = target;
-      const syncPose = () => {
-        const pov = readClampedGlobePov(globeEl.current);
-        if (!pov) return;
-        setZoomLevel(pov.altitude);
-        setCameraPOV({ lat: pov.lat, lng: pov.lng });
-      };
-      flyHomeCardCamera(globeEl.current, target, ms, syncPose);
+      flyGlobeCamera(globeEl.current, target, ms, syncPose);
     } else if (!isHomeScreen && selectedCountry && globeEl.current) {
       handleSelectedCountryCamera({
         globeEl,
         selectedCountry,
-        previousSelectedCountry: leavingHome ? null : previousSelectedCountryRef.current,
+        opening,
+        syncPose,
+        previousSelectedCountry: opening ? null : previousSelectedCountryRef.current,
         gameDataMap,
         customPOV,
         selectionChanged,
@@ -341,6 +351,7 @@ export function useGlobeCamera(props) {
     viewport.height,
     globeHeight,
     props.printing,
+    props.matchOpening,
     isHomeScreen,
     perfProfile,
     isKeyboardMode,
