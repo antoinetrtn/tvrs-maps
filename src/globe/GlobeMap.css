@@ -250,14 +250,3 @@
     animation: light-seat var(--dur-slow) var(--steps-band) both;
   }
 }
-@keyframes light-seat {
-  from {
-    transform: scale(0.3);
-  }
-  68% {
-    transform: scale(1.45);
-  }
-  to {
-    transform: scale(1);
-  }
-}

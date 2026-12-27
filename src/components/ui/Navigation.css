@@ -106,3 +106,34 @@
     font-size: clamp(1rem, 4.7vw, 1.35rem);
   }
 }
+
+/* Toolbar in the masthead on wide screens. */
+@media (min-width: 641px) {
+  .maps-bar.tvrs-tools::after {
+    display: none;
+  }
+  .maps-bar.tvrs-tools > button.ui-icon-btn {
+    flex: none;
+    flex-direction: row;
+    border: 0;
+    gap: var(--spacing-sm);
+    color: var(--tvrs-ivory);
+    font: 1rem/1 var(--tvrs-text);
+    padding-inline: clamp(10px, 1.6vw, 28px);
+  }
+  .maps-bar.tvrs-tools > button.ui-icon-btn:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    background: none;
+  }
+  .maps-bar.tvrs-tools .maps-navigation-icon {
+    color: inherit;
+  }
+}
+@media (min-width: 641px) and (hover: hover) {
+  .maps-bar.tvrs-tools > button.ui-icon-btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    background: none;
+  }
+}
