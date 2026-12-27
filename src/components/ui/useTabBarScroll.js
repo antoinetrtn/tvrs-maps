@@ -42,6 +42,17 @@ export function useTabBarScroll({ trackRef, value, options }) {
     };
     track.addEventListener("scroll", onScroll, { passive: true });
 
+    const onWheel = (event) => {
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY))
+        return;
+      const limit = Math.max(0, track.scrollWidth - track.clientWidth);
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? track.clientWidth : 1;
+      const target = Math.min(limit, Math.max(0, track.scrollLeft + event.deltaY * unit));
+      if (Math.abs(target - track.scrollLeft) < 1) return;
+      event.preventDefault();
+      track.scrollLeft = target;
+    };
+    track.addEventListener("wheel", onWheel, { passive: false });
     let observer;
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(() => {
@@ -53,6 +64,7 @@ export function useTabBarScroll({ trackRef, value, options }) {
 
     return () => {
       track.removeEventListener("scroll", onScroll);
+      track.removeEventListener("wheel", onWheel);
       observer?.disconnect();
     };
   }, [trackRef, scrollToActive, updateOverflow]);

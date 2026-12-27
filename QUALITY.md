@@ -157,3 +157,10 @@ Lancer `npx playwright test tests/graphiteNight.spec.js --workers=1` après tout
 2. **Contraste** — comparer `round-light.png` et `round-dark.png`. Les étoiles restent visibles jusqu’aux commandes. Vérifier les flèches, le texte saisi et le chrono en ivoire. Le test mesure la luminosité des pixels sous les deux barres et contrôle le masque du flou et l’absence de graduations.
 3. **Découverte** — comparer le Brésil sélectionné puis trouvé dans `discovery.png`. Les verts et ocres sont déjà distincts avant la réponse. Seul le pays trouvé doit s’éclairer avec ses villes. Refaire le parcours en zoomant sur l’Amazone pour vérifier les fleuves.
 4. **Téléphone** — exécuter `npx playwright test tests/roundFrame.spec.js --workers=1` pour la géométrie du clavier. Sur un appareil réel, compléter par une ouverture du clavier et une rotation en paysage. Contrôler que la zone de saisie reste lisible et que le flou ne crée pas de bande au-dessus du clavier.
+
+### Tablette et modes régionaux
+
+- Vérifier l'accueil en 820 × 1100, 1100 × 820 et 1366 × 840. Les outils tiennent sur une ligne entre la signature et les réglages. Le sélecteur reste à gauche de Jouer. En dessous de 641 px, vérifier les outils en bas.
+- Dans Classement puis Profil, parcourir jusqu'au dernier filtre au doigt, à la molette et avec les flèches du clavier. La sélection doit rester visible sans seconde rangée.
+- Sur iPadOS, vérifier avec et sans barre de remplissage automatique que le voile s'estompe sous la saisie. Le test de viewport simule la réduction et le décalage de la zone visible.
+- Dans France et États-Unis, comparer le fond à l'accueil et en partie. Sélectionner la Gironde et la Californie, puis valider. Vérifier les hachures avant la réponse, la lumière à Bordeaux et Sacramento après, le trait des fleuves et les frontières à deux niveaux de zoom. Refaire avec les animations réduites.

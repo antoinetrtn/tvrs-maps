@@ -164,3 +164,61 @@
   flex: 0 0 auto;
   padding-inline: var(--spacing-xs);
 }
+
+/* A single swipeable track with room for the first and last tab. */
+:is(.leaderboard-panel, .profile-panel) .tab-bar {
+  flex-shrink: 0;
+  --fade-start: 0px;
+  --fade-end: 0px;
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar[data-overflow-start] {
+  --fade-start: 24px;
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar[data-overflow-end] {
+  --fade-end: 24px;
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar::before,
+:is(.leaderboard-panel, .profile-panel) .tab-bar::after,
+:is(.leaderboard-panel, .profile-panel) .tab-bar-indicator {
+  display: none;
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar .tab-bar-track {
+  flex-flow: row nowrap;
+  scroll-snap-type: none;
+  justify-content: safe center;
+  gap: 0;
+  min-width: 0;
+  max-width: none;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black var(--fade-start),
+    black calc(100% - var(--fade-end)),
+    transparent
+  );
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar .tab-bar-track .tab-bar-tab {
+  flex: 0 0 auto;
+  padding-inline: var(--spacing-ms);
+  min-height: var(--tvrs-target);
+  color: var(--tvrs-ink);
+  background: none;
+  text-decoration: none;
+  border-radius: 0;
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar-l1 .tab-bar-track .tab-bar-tab {
+  flex-grow: 1;
+  font-size: 1.125rem;
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar .tab-bar-track .tab-bar-tab.active {
+  color: var(--tvrs-blue);
+  font-style: italic;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar-l2 .tab-bar-tab {
+  font: 0.75rem/1.1 var(--tvrs-mono);
+}
+:is(.leaderboard-panel, .profile-panel) .tab-bar .tab-bar-tab:focus-visible {
+  outline-color: var(--tvrs-blue);
+}
