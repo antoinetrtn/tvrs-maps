@@ -47,6 +47,10 @@ export function useBootGate({ geoStatus, standalone = false }) {
     const bootEl = document.getElementById("tvrs-boot");
     const rootEl = document.getElementById("root");
 
+    if (hasGeoError || standalone) {
+      const cover = document.querySelector(".globe-start");
+      if (cover) cover.dataset.ready = "true";
+    }
     if (hasGeoError) {
       dismissBootOverlay(bootEl);
       clearRootBusy(rootEl);
@@ -58,7 +62,7 @@ export function useBootGate({ geoStatus, standalone = false }) {
       clearRootBusy(rootEl);
       setBootDismissed(true);
     }
-  }, [isReady, hasGeoError, bootDismissed]);
+  }, [isReady, hasGeoError, bootDismissed, standalone]);
 
   return {
     isBootReady: bootDismissed || isReady,

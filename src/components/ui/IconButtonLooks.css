@@ -54,3 +54,37 @@
   background: var(--maps-surface);
   color: var(--action-ink);
 }
+
+/* Equal side bearings keep the title on the centre of the sheet. */
+.panel-header.tvrs-panel-head {
+  display: grid;
+  grid-template-columns: var(--tvrs-target) minmax(0, 1fr) var(--tvrs-target);
+  gap: 0;
+}
+.panel-header.tvrs-panel-head > :is(.panel-title, .tab-bar, .tvrs-title) {
+  grid-area: 1/2;
+  min-width: 0;
+  text-align: center;
+  justify-self: center;
+}
+.panel-header.tvrs-panel-head > .ui-icon-btn--panel-close {
+  grid-area: 1/3;
+  color: var(--tvrs-blue);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  justify-self: end;
+}
+.panel-header.tvrs-panel-head > .ui-icon-btn--panel-close svg {
+  width: 22px;
+  height: 22px;
+}
+.profile-panel .panel-header .tab-bar .tab-bar-track .tab-bar-tab {
+  padding-inline: var(--spacing-xs);
+  font-size: clamp(1rem, 4vw, 1.125rem);
+}
+@media (max-width: 480px) {
+  .profile-panel .panel-header .tab-bar-tab svg {
+    display: none;
+  }
+}

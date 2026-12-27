@@ -34,5 +34,9 @@ export function useFirstGlobe(globeEl, home, hasLand) {
       if (scene.onAfterRender === afterFrame) scene.onAfterRender = previous;
     };
   }, [globeEl, hasLand, home, pending]);
-  return pending && home;
+  useEffect(() => {
+    const cover = document.querySelector(".globe-start");
+    if (!cover || cover.dataset.ready === "true") return;
+    if (!home || !pending) cover.dataset.ready = "true";
+  }, [pending, home]);
 }

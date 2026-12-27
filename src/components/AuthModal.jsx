@@ -329,7 +329,7 @@ const AuthModal = ({ isOpen, onClose, onGuest, lang = "fr" }) => {
         </IconButton>
       )}
       <DialogTitle className="panel-title">{title}</DialogTitle>
-      <PanelCloseButton text label={t("close")} onClick={onClose} />
+      <PanelCloseButton label={t("close")} onClick={onClose} />
     </div>
   );
 

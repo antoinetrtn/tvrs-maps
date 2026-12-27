@@ -1,79 +1,18 @@
-/* ==========================================================================
-   AUTOCOMPLETE SUGGESTIONS LIST (Combobox Listbox)
-   ========================================================================== */
-
 .suggestions-list {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  padding: var(--spacing-sm);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-  width: 100%;
   pointer-events: auto;
-  box-shadow: var(--glass-shadow);
-  margin-bottom: var(--spacing-sm);
 }
-
 .suggestion-item {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  /* Comfortable touch target — a missed tap closes the mobile keyboard. */
-  min-height: var(--control-lg);
-  color: var(--text-main);
-  font-family: var(--font-main);
-  font-size: var(--font-size-md);
-  font-weight: 500;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   cursor: pointer;
-  box-shadow: none;
-  transition:
-    background var(--dur-micro) var(--steps-press),
-    color var(--dur-micro) var(--steps-press),
-    box-shadow var(--dur-micro) var(--steps-press),
-    transform var(--dur-micro) var(--steps-press);
+  background: transparent;
 }
-
-@media (max-width: 1024px) {
-  .suggestion-item {
-    font-size: var(--font-size-base);
-  }
-}
-
-.suggestion-item[aria-selected="true"],
-.suggestion-item.is-selected {
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.suggestion-item:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent);
-  transform: translate(1px, 0);
-}
-
-.suggestion-item:active {
-  transform: var(--press-offset);
-  transition: transform var(--dur-micro) var(--steps-press);
-}
-
-/* Already found entry in list: dimmed with checkmark */
 .suggestion-item[data-found="true"] {
-  opacity: 0.5;
+  opacity: 0.66;
 }
-
-.suggestion-item[data-found="true"]:hover,
-.suggestion-item[data-found="true"][aria-selected="true"] {
-  opacity: 0.8;
-}
-
 .suggestion-item .sug-left {
   display: flex;
   align-items: baseline;
@@ -108,4 +47,69 @@
 
 .sug-check {
   font-weight: 600;
+}
+
+/* Answers share the writing surface. Match the input's horizontal measure. */
+.bottom-hud-islands .suggestions-list {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  width: auto;
+  justify-self: stretch;
+  text-align: left;
+  margin: 0 calc(var(--tvrs-target) + var(--spacing-sm));
+  min-width: 0;
+  max-height: clamp(var(--tvrs-target), calc(var(--visible-height, 100dvh) - 154px), 132px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  z-index: var(--z-raised);
+}
+.bottom-hud-islands .suggestions-list::before {
+  display: none;
+}
+.bottom-hud-islands .suggestion-item {
+  min-height: var(--tvrs-target);
+  padding: 0 var(--spacing-sm);
+  flex: none;
+  font: 1.04rem/1.1 var(--tvrs-text);
+  color: var(--tvrs-ivory);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.bottom-hud-islands .suggestion-item .sug-text {
+  font: inherit;
+}
+.bottom-hud-islands .suggestion-item .sug-sub {
+  color: inherit;
+  opacity: 0.8;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: italic 0.92rem/1 var(--tvrs-text);
+}
+.bottom-hud-islands .sug-found-badge {
+  color: inherit;
+}
+.bottom-hud-islands .suggestion-item[aria-selected="true"] {
+  color: var(--maps-lantern);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transform: none;
+}
+.bottom-hud-islands .suggestion-item:not([data-found])::after {
+  content: "↵" / "";
+  margin-left: var(--spacing-xs);
+}
+
+@media (hover: hover) {
+  .bottom-hud-islands .suggestion-item:hover {
+    color: var(--maps-lantern);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
