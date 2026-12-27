@@ -33,7 +33,7 @@ const SpaceBackground = React.memo(({ isHomeScreen, width, height }) => {
     <div className="globe-backdrop" aria-hidden="true" style={size}>
       {isHomeScreen && SKY.cycle && <SkyPlate {...size} ink={null} />}
       {isHomeScreen && (!SKY.cycle || animate) && (
-        <SkyPlate {...size} ink={SKY.day} className={animate ? "sky-day" : undefined} />
+        <SkyPlate {...size} ink={SKY.horizon} className={animate ? "sky-day" : undefined} />
       )}
       {animate && <SkyPlate {...size} ink={SKY.night} className="sky-night" />}
       {!isHomeScreen && <SkyPlate {...size} ink={dark ? SKY.slate : SKY.day} />}
