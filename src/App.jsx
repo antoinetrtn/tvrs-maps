@@ -180,7 +180,6 @@ function App() {
     globeFeedbackRef,
     livesLeft,
     isHardcoreRun,
-    mistakes,
   } = useGameSession({
     mode,
     allCountryKeys: sessionKeys,
@@ -214,15 +213,6 @@ function App() {
     isGameOver,
     popupError,
   });
-
-  // Transient red flash when a life is lost (wrong answer in game modes)
-  const [lifeLostFlash, setLifeLostFlash] = useState(false);
-  useEffect(() => {
-    if (mistakes === 0) return undefined; // no flash on mount or resetGame
-    setLifeLostFlash(true);
-    const timeoutId = setTimeout(() => setLifeLostFlash(false), 1000);
-    return () => clearTimeout(timeoutId);
-  }, [mistakes]);
 
   const preserveInputFocus = useCallback(() => {
     if (mode === "learn") return;
@@ -424,9 +414,7 @@ function App() {
       className={`app-container ${isScreenGlitching ? "glitch-active" : ""} ${isPanelOpen ? "data-panel-open" : ""}`}
       style={appStyle}
     >
-      {(panicActive || lifeLostFlash) && (
-        <div className={`panic-vignette-overlay${panicActive ? "" : " life-lost"}`} />
-      )}
+      {panicActive && <div className="panic-vignette-overlay" aria-hidden="true" />}
       {showHome ? (
         <HomeScreen
           onStartGame={startGame}

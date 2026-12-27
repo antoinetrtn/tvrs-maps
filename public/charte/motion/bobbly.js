@@ -1,5 +1,3 @@
-import { phase, smooth, out } from './tempo.js'
-
 // Les bulles ouvrent des fenêtres sur le tirage, en suivant le geste
 // de la plume. L’encre et les points de trame restent immobiles.
 const beads = [
@@ -12,22 +10,22 @@ const beads = [
   [271,28], [291,20], [306,35], [308,54]
 ]
 
+// Un seul mouvement de croissance, sans palier entre les perles et les
+// lettres. Le rayon continue d’augmenter jusque dans les bords de la trame.
+const drops=beads.map(([x,y],i)=>({x,y,start:x*.00074+(i*7%5)*.016}))
+
 export function bobbly({ctx,image}) {
   return t=>{
     ctx.save()
-    if (t<.8) {
-      ctx.beginPath()
-      for (const [i,[x,y]] of beads.entries()) {
-        const delay=x*.00082+(i*7%5)*.021
-        const rise=out(phase(t,delay,delay+.31))
-        if (!rise) continue
-        const cy=y+12*(1-rise)
-        const r=(7+i%5)*rise+44*smooth(phase(t,.39+delay*.52,.79))
-        ctx.moveTo(x+r,cy)
-        ctx.arc(x,cy,r,0,Math.PI*2)
-      }
-      ctx.clip()
+    ctx.beginPath()
+    for (const {x,y,start} of drops) {
+      const age=t-start
+      if (age<=0) continue
+      const r=31*age+48*Math.max(0,t-.76)**2
+      ctx.moveTo(x+r,y)
+      ctx.arc(x,y,r,0,Math.PI*2)
     }
+    ctx.clip()
     ctx.resetTransform()
     ctx.drawImage(image,0,0,ctx.canvas.width,ctx.canvas.height)
     ctx.restore()

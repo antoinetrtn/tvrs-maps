@@ -11,8 +11,55 @@
   width: 1.06em;
   height: auto;
 }
+.life-target {
+  display: grid;
+  position: relative;
+  z-index: var(--z-raised);
+}
+.life-count {
+  position: relative;
+}
+.life-impact {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  pointer-events: none;
+  z-index: var(--z-fx);
+  overflow: hidden;
+  --catch-x: 0px;
+  --catch-y: 0px;
+}
+.life-impact::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --flare: color-mix(in srgb, var(--life-red) 54%, transparent);
+  --haze: color-mix(in srgb, var(--life-red) 13%, transparent);
+  --edge-light: var(--life-red), var(--flare) 14%, var(--haze) 52%, transparent;
+  background:
+    linear-gradient(to right, var(--edge-light)) left / 12% 100%,
+    linear-gradient(to left, var(--edge-light)) right / 12% 100%,
+    linear-gradient(to bottom, var(--edge-light)) top / 100% 14%,
+    linear-gradient(to top, var(--edge-light)) bottom / 100% 14%;
+  background-repeat: no-repeat;
+  border: 3px solid var(--life-red);
+  opacity: 0.62;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .hearts-shake {
-    animation: hearts-shake var(--dur-slow) steps(2);
+  .life-impact::before {
+    animation: life-lost-flash var(--impact-time) ease-out both;
+  }
+  .hud-hearts[data-impact] svg {
+    animation: heart-catch var(--impact-time) var(--ease-out) both;
+  }
+  .hud-hearts[data-impact] .life-count {
+    animation: spend-life var(--impact-time) steps(1) both;
+  }
+  .hud-hearts[data-impact] .life-count::before {
+    content: attr(data-from);
+    color: var(--tvrs-ivory);
+    position: absolute;
+    inset: 0;
+    animation: old-life var(--impact-time) steps(1) both;
   }
 }

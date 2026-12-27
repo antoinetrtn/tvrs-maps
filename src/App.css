@@ -54,11 +54,6 @@
   animation: panic-pulse var(--dur-reveal) ease-in-out infinite alternate;
 }
 
-/* One-shot red flash when a life is lost (wrong answer) */
-.panic-vignette-overlay.life-lost {
-  animation: life-lost-flash var(--dur-count) ease-out 1 forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .app-container.glitch-active .top-hud-bar,
   .app-container.glitch-active .hud-bottom-right,
@@ -72,10 +67,5 @@
   .app-container.glitch-active::after {
     animation: none;
     opacity: 0;
-  }
-
-  .panic-vignette-overlay.life-lost {
-    animation: none;
-    box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--error) 55%, transparent);
   }
 }
