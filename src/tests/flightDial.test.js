@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished } from "vitest";
 
 import { createBlueGlobe } from "../flight/blueGlobe";
 
@@ -12,6 +12,8 @@ it.each([token("print-ink"), paper])(
   "keeps all 180 ticks bright on the night sky with a %s clock",
   (clock) => {
     const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    onTestFinished(() => canvas.remove());
     Object.defineProperty(canvas, "clientWidth", { value: 390 });
     canvas.style.color = token("brand");
     canvas.style.setProperty("--tvrs-stock", paper);
