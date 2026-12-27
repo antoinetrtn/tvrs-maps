@@ -158,6 +158,9 @@ function useFlightGlobe(run, active, sync) {
       globe.draw(run.current?.displayPose(performance.now()) ?? START);
     };
     resize();
+    // A shared Vol link skips the 3D globe that normally dismisses the cover.
+    const cover = document.querySelector(".globe-start");
+    if (cover) cover.dataset.ready = "true";
     const observer = new ResizeObserver(resize);
     observer.observe(canvas.current);
     return () => observer.disconnect();
