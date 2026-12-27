@@ -1,5 +1,8 @@
 import { expect, showMode, test } from "./helpers/fixtures.js";
 
+// Compare CSS pixels across phones and desktop, including on software GPUs.
+test.use({ deviceScaleFactor: 1, locale: "fr-FR", actionTimeout: 60_000 });
+
 async function inspectPixels(page, screenshot) {
   return page.evaluate(async (base64) => {
     const image = new Image();
@@ -133,7 +136,7 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
   const info = isMobile ? page.locator(".score-pill") : page.locator(".ui-btn--hud-island");
   await info.click();
   const row = page.locator('.data-panel-row[data-country-key="Brazil"]');
-  await row.scrollIntoViewIfNeeded();
+  await row.scrollIntoViewIfNeeded({ timeout: 60_000 });
   await row.click();
   if (isMobile) await info.click();
   await expect(row).toHaveClass(/selected/);
@@ -141,6 +144,7 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
   if (await panelClose.isVisible()) await panelClose.click();
 
   await page.waitForTimeout(2000);
+  const framing = await page.evaluate(() => window.__TVRS_GLOBE_EL__.pointOfView());
   // Only sample the play area. A dark toolbar used to pass the ocean check by itself.
   const header = await page.locator(".top-hud-bar").boundingBox();
   const controls = await page.locator(".bottom-hud-islands").boundingBox();
@@ -172,12 +176,19 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
   await answer.click();
   await expect(answer).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath(`graphite-${renderer}-answer.png`) });
-  await answer.fill(
-    ((await answer.getAttribute("placeholder")) || "").includes("ponse") ? "Brésil" : "Brazil"
-  );
+  await answer.fill("Brésil");
   await answer.press("Enter");
   await expect(page.locator(".score-pill")).toHaveText("1", { timeout: 15000 });
   await page.waitForTimeout(2400);
+  // Play flies to a different neighbour after the answer. Measure the same
+  // patch of Brazil in both shots, regardless of the next random country.
+  await page.evaluate((pov) => {
+    window.__TVRS_GLOBE_EL__.pointOfView(pov, 0);
+  }, framing);
+  await page.waitForFunction((pov) => {
+    const current = window.__TVRS_GLOBE_EL__.pointOfView();
+    return Math.abs(current.lat - pov.lat) < 0.1 && Math.abs(current.lng - pov.lng) < 0.1;
+  }, framing);
   const after = await inspectPixels(
     page,
     await page.screenshot({
