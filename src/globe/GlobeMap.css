@@ -12,22 +12,6 @@
   height: 100%;
 }
 
-.globe-stage > .globe-start {
-  position: absolute;
-  z-index: var(--z-raised-2);
-}
-.globe-start[data-ready="true"] {
-  opacity: 0;
-  visibility: hidden;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .globe-start[data-ready="true"] {
-    transition:
-      opacity var(--tvrs-reveal),
-      visibility var(--tvrs-reveal);
-  }
-}
-
 .globe-backdrop,
 .globe-backdrop canvas {
   position: absolute;

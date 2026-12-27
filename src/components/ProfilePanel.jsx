@@ -262,7 +262,7 @@ const ProfilePanel = ({
           value={activeTab}
           onChange={setActiveTab}
         />
-        <PanelCloseButton text label={t("close")} onClick={onClose} stopPropagation />
+        <PanelCloseButton label={t("close")} onClick={onClose} stopPropagation />
       </div>
 
       <div className="panel-body scrollbar-styled">

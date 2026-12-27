@@ -410,7 +410,7 @@ const GlobeMap = (props) => {
 
   const attachContextLossHandlers = useGlobeContextLoss(globeEl);
 
-  const pending = useFirstGlobe(globeEl, isHomeScreen, Boolean(polygonsData?.length));
+  useFirstGlobe(globeEl, isHomeScreen, Boolean(polygonsData?.length));
 
   const handleGlobeReady = useCallback(() => {
     attachContextLossHandlers();
@@ -521,19 +521,6 @@ const GlobeMap = (props) => {
           />
           <GlobeDial dialRef={dialRef} home={isHomeScreen} />
         </div>
-        {isHomeScreen && (
-          <div
-            aria-hidden="true"
-            className="globe-start"
-            data-ready={!pending}
-            style={{
-              "--orbit-size": globePanelShift.diameter
-                ? `${globePanelShift.diameter}px`
-                : undefined,
-              "--orbit-y": `${globePanelShift.y}px`,
-            }}
-          />
-        )}
       </div>
     </div>
   );

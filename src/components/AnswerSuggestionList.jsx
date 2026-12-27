@@ -18,10 +18,18 @@ const AnswerSuggestionList = ({
   onSelect,
   t,
 }) => {
+  const list = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const rail = list.current;
+    if (!rail) return;
+    if (activeIndex < 0) rail.scrollTop = 0;
+    else rail.children[activeIndex]?.scrollIntoView?.({ block: "nearest" });
+  }, [activeIndex, suggestions]);
   if (!suggestions || suggestions.length === 0) return null;
 
   return (
     <div
+      ref={list}
       id={id}
       role="listbox"
       tabIndex={-1}

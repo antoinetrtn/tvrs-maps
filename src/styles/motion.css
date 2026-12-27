@@ -243,3 +243,23 @@
     transform: scale(1);
   }
 }
+
+@keyframes deal-penalty {
+  0% {
+    transform: perspective(560px) translate3d(35%, 65%, -180px) rotateY(86deg) rotateZ(24deg);
+    opacity: 0;
+  }
+  28% {
+    transform: perspective(560px) translate3d(0, 0, 48px) rotateY(-12deg) rotateZ(-4deg);
+    opacity: 1;
+  }
+  45%,
+  72% {
+    transform: perspective(560px) translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(560px) translate3d(0, -62%, -120px) rotateY(-42deg) rotateZ(12deg);
+    opacity: 0;
+  }
+}
