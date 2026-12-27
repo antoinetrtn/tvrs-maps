@@ -3,6 +3,7 @@ import { RIVER_INK } from "../../config/worldPaletteTokens";
 import { DISCOVERY_DEFS, discoveryLandFn } from "./discoveryShaderChunks";
 import * as FEAT from "./featureModeShaderChunks";
 import { HOME_TERRAIN_GLSL } from "./homeLight";
+import { REGIONAL_GLSL } from "./regionalShader";
 import { DIM_AMBIENT, DIM_EXPOSURE, SELECTION_STYLE_DEFS } from "./selectionStyle";
 
 const dimTerrain = (source) =>
@@ -398,15 +399,7 @@ ${SELECT_CITY_DEFS}
       float cityHash = cityCellHash(cityCellId);
       float cityHash2 = cityCellHash(cityCellId + vec2(37.2, 91.7));
 
-      vec2 degreesXY = cartUv * vec2(360.0,180.0) - vec2(180.0,90.0);
-      float east = step(-30.0,degreesXY.x);
-      vec2 local = mix((degreesXY + vec2(126.,-23.))/vec2(60.,28.),(degreesXY + vec2(6.,-41.))/vec2(16.,11.),east);
-      float inPlate = step(0.,min(local.x,local.y)) * step(max(local.x,local.y),1.);
-      vec2 printUv = vec2(local.x,(local.y+east)*0.5);
-      vec2 plate = texture2D(uRegionalAtlas,printUv).rg * inPlate;
-      float pinRadius = clamp(fwidth(printUv.y) * 1536.0 * 2.2 / 11.0,0.12,0.56);
-      float lamp = step(1.0-pinRadius,plate.g);
-      float regMicroSpark = mix(step(0.975,cityAura),lamp,inPlate);
+${REGIONAL_GLSL}
       // Fade coarse ridges as the finer atlas takes over.
       float stamps = (1.0 - uIsGhost) * mix(0.16, 1.0, smoothstep(0.14, 0.65, fwidth(cartUv.y) * 1800.0));
       float reliefMask = stamps * (1.0 - 0.64 * homeActive()) * mix(1.0, 0.36 * cityPower, uIsRegionalMode);
@@ -445,7 +438,8 @@ ${FEAT.FEATURE_SURFACE_CHUNK}
 ${HOME_TERRAIN_GLSL}
       float isRegionalPin = mix(step(0.975,cityAura), regMicroSpark,uIsRegionalMode);
       float worldAura = (isRegionalPin > 0.5 && cityDensity < 0.25) ? 0.0 : cityAura;
-      float effectiveAura = mix(worldAura, max(isRegionalPin,plate.g * plate.g * 2.5), uIsRegionalMode) * (1.0 - uFeatureMode);
+      float effectiveAura = mix(worldAura, max(isRegionalPin,plate.g * plate.g * 2.5), uIsRegionalMode)
+        * (1.0 - uFeatureMode);
 
       float trafficWave = 0.85 + 0.15 * sin(uTime * 2.8 - worldAura * 8.5 + cityHash * 6.2831853);
       float satTwinkle = 0.84 + 0.16 * sin(uTime * 4.2 + cityHash2 * 6.2831853);
