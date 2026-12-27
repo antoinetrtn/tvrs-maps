@@ -109,7 +109,7 @@ describe("Maps match controls", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tableau des données", expanded: false }));
     expect(setShowLearnPanel).toHaveBeenCalledOnce();
   });
-  it("shows actual rules as players change mode and duration", () => {
+  it("keeps the home header free of match counters across modes", () => {
     const home = (mode) => (
       <HomeScreen
         lang="fr"
@@ -121,13 +121,11 @@ describe("Maps match controls", () => {
     );
     const view = render(home("countries"));
     const header = screen.getByRole("banner");
-    expect(header.textContent).toContain("6:00");
-    expect(header.textContent).toContain("Vies restantes");
-    view.rerender(home("flight"));
-    expect(header.textContent).toContain("1:00");
-    expect(header.textContent).not.toContain("Vies restantes");
-    view.rerender(home("conquest"));
-    expect(header.textContent).toContain("1v1");
-    expect(header.textContent).not.toContain("1:00");
+    for (const mode of ["countries", "flight", "conquest"]) {
+      view.rerender(home(mode));
+      expect(within(header).getByRole("heading", { name: "Maps" })).toBeTruthy();
+      expect(within(header).getByRole("button", { name: "Réglages" })).toBeTruthy();
+      expect(header.textContent).not.toMatch(/6:00|1:00|1v1|Vies restantes/);
+    }
   });
 });
