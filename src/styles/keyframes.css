@@ -125,40 +125,31 @@
 /* — from src/components/GameHUDLives.css — */
 @keyframes heart-catch {
   0%,
-  47%,
+  62%,
   100% {
-    transform: none;
+    transform: scale(1);
   }
-  66% {
-    transform: scale(2.15);
-  }
-  75% {
-    transform: scale(1.7);
-  }
-  81% {
-    transform: scale(2.45);
-    color: var(--tvrs-ivory);
-  }
-  94% {
-    transform: scale(0.9);
+  80% {
+    transform: scale(1.78);
   }
 }
 @keyframes spend-life {
-  0% {
+  0%,
+  76% {
     color: transparent;
   }
-  75% {
-    color: var(--life-red);
-  }
-  94% {
-    color: inherit;
+  85%,
+  100% {
+    color: var(--tvrs-ivory);
   }
 }
 @keyframes old-life {
-  0% {
+  0%,
+  68% {
     opacity: 1;
   }
-  75% {
+  76%,
+  100% {
     opacity: 0;
   }
 }

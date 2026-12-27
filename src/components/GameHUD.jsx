@@ -189,15 +189,24 @@ function BottomHudBar(p) {
         className="bottom-hud-islands"
         aria-label={p.t("quiz_answer")}
       >
-        {p.combobox.suggestions.length > 0 && p.combobox.inputProps["aria-expanded"] && (
-          <AnswerSuggestionList
-            id={p.combobox.inputProps["aria-controls"]}
-            suggestions={p.combobox.suggestions}
-            activeIndex={p.combobox.activeIndex}
-            onSelect={p.combobox.choose}
-            t={p.t}
-          />
-        )}
+        <div
+          className="answer-reveal"
+          style={{
+            "--rows": p.combobox.inputProps["aria-expanded"]
+              ? Math.min(3, p.combobox.suggestions.length)
+              : 0,
+          }}
+        >
+          {p.combobox.inputProps["aria-expanded"] && (
+            <AnswerSuggestionList
+              id={p.combobox.inputProps["aria-controls"]}
+              suggestions={p.combobox.suggestions}
+              activeIndex={p.combobox.activeIndex}
+              onSelect={p.combobox.choose}
+              t={p.t}
+            />
+          )}
+        </div>
 
         <div className="hud-answer">
           <HudNavButton

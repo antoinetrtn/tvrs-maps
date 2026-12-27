@@ -76,6 +76,8 @@ describe("Maps match controls", () => {
       expect(frame.style.height).toBe("320px");
       expect(frame.style.top).toBe("40px");
       expect(frame.style.left).toBe("3px");
+      expect(first.querySelector(".penalty-back").getAttribute("aria-hidden")).toBe("true");
+      expect(first.querySelector(".penalty-front")).toBeTruthy();
       expect(first.textContent).toContain("−1");
       act(() => vi.advanceTimersByTime(600));
       view.rerender(<Round livesLeft={1} isPlaying />);
@@ -83,7 +85,7 @@ describe("Maps match controls", () => {
       act(() => vi.advanceTimersByTime(600));
       expect(penalty()).toBeTruthy();
       expect(document.activeElement).toBe(field);
-      act(() => vi.advanceTimersByTime(600));
+      act(() => vi.advanceTimersByTime(800));
       expect(penalty()).toBeNull();
       view.rerender(<Round livesLeft={3} />);
       expect(penalty()).toBeNull();
