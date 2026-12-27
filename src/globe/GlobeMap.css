@@ -137,10 +137,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .dial-ticks {
-    transition: opacity 320ms ease-out;
+    transition: opacity var(--dur-slow) ease-out;
   }
   [data-dial-active] .dial-ticks {
-    transition-duration: 120ms;
+    transition-duration: var(--dur-fast);
   }
 }
 
