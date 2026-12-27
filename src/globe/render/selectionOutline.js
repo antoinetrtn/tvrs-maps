@@ -23,7 +23,7 @@ const MAX_CELLS = 1000;
 export const OUTLINE_TEX_SIZE = N;
 export const INSIDE_VALUE = 255;
 /** Outline width in CSS px (× renderer pixel ratio → device px, see setSelectionOutlineDpr). */
-export const OUTLINE_CSS_PX = 1.5;
+export const OUTLINE_CSS_PX = 2.4;
 const coverage = new Uint8Array(N * N);
 const data = new Uint8Array(N * N);
 const distances = new Uint8Array(N * N);

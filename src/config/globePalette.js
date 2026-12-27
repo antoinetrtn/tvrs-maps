@@ -10,6 +10,7 @@ export const GRAPHITE_NIGHT = Object.freeze({
   ocean: "#0b1596",
   land: "#415962",
   border: "#a8bbbc",
+  regionalBorder: "#fff5d6",
   selected: "#30505a",
   selectedBorder: "#ecd597",
 });

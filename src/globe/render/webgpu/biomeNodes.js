@@ -43,7 +43,8 @@ export function applyBiomePalette(p) {
     .mul(biomeAllowed)
     .mul(float(1.0).sub(uRegionalNode));
   const hinted = mix(landSurface, dimTerrain(biomeTone), biomeHint);
-  const revealed = mix(hinted, biomeLand, biomeReveal.mul(0.92));
+  const regionalDim = uRegionalNode.mul(float(1).sub(uShowcaseNode)).mul(isUnfoundDarkCap).mul(0.3);
+  const revealed = mix(hinted, biomeLand, biomeReveal.mul(0.92)).mul(float(1).sub(regionalDim));
   if (!lit || !maxC) return painted(revealed);
   // Conquête: translucent owner tint over the realistic palette (GLSL ownerTint).
   const ownerHue = lit.div(max(maxC, 0.001));

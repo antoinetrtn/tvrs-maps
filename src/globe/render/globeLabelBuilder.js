@@ -265,6 +265,7 @@ function getScrambledHtml(ratio, ctx) {
 
 function renderRevealingLabel(el, ctx) {
   const { isFoundMinimized, labelDot, labelShadow, labelStalk, labelText } = ctx;
+  const lantern = isFoundMinimized && (ctx.isDeptMode || ctx.isUsStatesMode);
   const dotSize = isFoundMinimized ? "4px" : "6px";
   const dotOffset = isFoundMinimized ? "-2px" : "-3px";
   const stalkHeight = isFoundMinimized ? "7px" : "15px";
@@ -279,7 +280,9 @@ function renderRevealingLabel(el, ctx) {
       ${
         ctx.d.isSelected && !isFoundMinimized && !ctx.d.isError
           ? '<span aria-hidden="true" class="globe-cross"></span>'
-          : `<div style="
+          : lantern
+            ? '<span aria-hidden="true" class="regional-lantern"></span>'
+            : `<div style="
         position: absolute;
         width: ${dotSize};
         height: ${dotSize};
