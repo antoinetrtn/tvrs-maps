@@ -49,8 +49,9 @@ describe("départ de partie", () => {
   it.each(PLAY_MODES)("tire dans les cibles jouables de %s dès le lancement", (mode) => {
     const keys = getTrainableKeys(mode);
     expect(keys.length).toBeGreaterThan(1);
-    expect(pickStartTarget(mode, null, () => 0)).toBe(keys[0]);
-    expect(pickStartTarget(mode, null, () => 0.99999)).toBe(keys.at(-1));
+    expect(keys).toContain(pickStartTarget(mode));
+    expect(pickStartTarget(mode, [keys.at(-1)])).toBe(keys.at(-1));
+    expect(pickStartTarget(mode, ["invalid-key"])).toBeNull();
   });
 
   it("ne reprend pas les pays de la carte précédente quand on lance les départements", () => {
