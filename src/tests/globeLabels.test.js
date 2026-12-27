@@ -1,0 +1,161 @@
+import { cleanup, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { getThemeColors } from "../config/designSystem";
+import { countryDataMap } from "../data/gameData";
+import { useGlobeLabels } from "../globe/hooks/useGlobeLabels";
+
+vi.mock("../data/gameData", () => ({
+  countryDataMap: {
+    Spain: {
+      lat: 40,
+      lng: -4,
+      name_fr: "Espagne",
+      name_en: "Spain",
+      capital: "Madrid",
+      iso2: "ES",
+    },
+    France: { lat: 46, lng: 2, capital: "Paris", iso2: "FR" },
+    Italy: { lat: 42, lng: 12, capital: "Rome", iso2: "IT" },
+  },
+}));
+
+function renderLabels(options = {}) {
+  const defaults = {
+    mode: "countries",
+    cameraPOV: { lat: 46, lng: 2 },
+    countrySizes: {},
+    zoomLevel: 1,
+    foundList: [],
+    foundSet: new Set(),
+    globeEl: { current: {} },
+    gameDataMap: countryDataMap,
+    lang: "fr",
+    isError: false,
+    REGION_COLORS_LABELS: {},
+    UI_COLORS: getThemeColors(),
+    t: (key) => (key === "error" ? "Erreur" : key),
+    ...options,
+  };
+  return renderHook((props) => useGlobeLabels({ ...defaults, ...props }), { initialProps: {} });
+}
+function reveal({ current }) {
+  vi.useFakeTimers();
+  const el = current.createLabelElement(current.labelsData[0]);
+  vi.advanceTimersByTime(500);
+  return el;
+}
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("étiquettes du globe", () => {
+  it("attend le globe et respecte l'accueil et la désactivation des étiquettes", () => {
+    const { result, rerender } = renderLabels({ isEndScreen: true, globeEl: { current: null } });
+    expect(result.current.labelsData).toEqual([]);
+    const globeEl = { current: {} };
+    rerender({ globeEl, isHomeScreen: true });
+    expect(result.current.labelsData).toEqual([]);
+    rerender({ globeEl, perfProfile: { maxLabels: 0 } });
+    expect(result.current.labelsData).toEqual([]);
+    rerender({ globeEl });
+    expect(result.current.labelsData).toHaveLength(3);
+  });
+  it("place la sélection devant la dernière réponse et limite la liste de fin de partie", () => {
+    const { result, rerender } = renderLabels({
+      selectedCountry: "Spain",
+      foundList: ["Italy", "France"],
+      foundSet: new Set(["Italy", "France"]),
+    });
+    const { labelsData, getHtmlAltitude } = result.current;
+    expect(labelsData.map((d) => d.admin)).toEqual(["Spain", "France"]);
+    expect(getHtmlAltitude(labelsData[0])).toBeGreaterThan(getHtmlAltitude(labelsData[1]));
+    rerender({ isEndScreen: true, perfProfile: { maxLabels: 1 } });
+    expect(result.current.labelsData.map((d) => d.admin)).toEqual(["Spain"]);
+  });
+  it("actualise la distance en traversant le méridien 180° et renouvelle la traduction", () => {
+    const { result, rerender } = renderLabels({
+      mode: "learn",
+      gameDataMap: { Fiji: { name_fr: "Fidji", name_en: "Fiji" }, Far: { lat: 0, lng: 0 } },
+      canonicalPositions: { Fiji: { lat: 0, lng: -179 } },
+      cameraPOV: { lat: 0, lng: 179 },
+    });
+    const first = result.current.labelsData[0];
+    expect(result.current.labelsData).toHaveLength(1);
+    expect(first).toMatchObject({ country: "Fidji", distToCenter: 2 });
+    rerender({ cameraPOV: { lat: 0, lng: 178 } });
+    expect(result.current.labelsData[0]).toBe(first);
+    expect(first.distToCenter).toBe(3);
+    rerender({ lang: "en" });
+    expect(result.current.labelsData[0].country).toBe("Fiji");
+    expect(first.country).toBe("Fidji");
+  });
+  it("révèle uniquement la capitale en révision des capitales", () => {
+    const { result } = renderLabels({
+      mode: "learn",
+      learnSubMode: "capitals",
+      selectedCountry: "Spain",
+    });
+    const el = reveal(result);
+    expect(el.textContent).toContain("Madrid");
+    expect(el.textContent).not.toContain("Espagne");
+    expect(el.querySelector("img").getAttribute("src")).toBe("/flags/es.svg");
+  });
+  it("remplace l'erreur par la réponse trouvée sans exposer la capitale en jeu", () => {
+    const { result, rerender } = renderLabels({ selectedCountry: "Spain", isError: true });
+    vi.useFakeTimers();
+    const warning = result.current.createLabelElement(result.current.labelsData[0]);
+    expect(warning.textContent).toContain("Erreur");
+    expect(warning.textContent).not.toContain("Espagne");
+    rerender({ isError: false, foundSet: new Set(["Spain"]), isPanelOpen: true });
+    const answer = result.current.createLabelElement(result.current.labelsData[0]);
+    vi.advanceTimersByTime(500);
+    expect(answer.textContent).toContain("Espagne");
+    expect(answer.textContent).not.toContain("Madrid");
+  });
+  it("montre les départements proches en nombre limité sur mobile et les masque au dézoom", () => {
+    const gameDataMap = Object.fromEntries(
+      Array.from({ length: 60 }, (_, i) => [`dept${i}`, { lat: 46, lng: 2 + i / 10 }])
+    );
+    const { result, rerender } = renderLabels({
+      mode: "departments",
+      isDepartmentMode: true,
+      gameDataMap,
+      isEndScreen: true,
+    });
+    expect(result.current.labelsData).toHaveLength(56);
+    rerender({ perfProfile: { isMobile: true } });
+    expect(result.current.labelsData).toHaveLength(28);
+    rerender({ mode: "learn", perfProfile: { isMobile: true } });
+    expect(result.current.labelsData).toHaveLength(6);
+    rerender({ zoomLevel: 1.2 });
+    expect(result.current.labelsData).toEqual([]);
+  });
+  it("ancre un État trouvé sur sa capitale et masque ses voisins inconnus", () => {
+    const { result } = renderLabels({
+      mode: "us_states",
+      isDepartmentMode: true,
+      cameraPOV: { lat: 38, lng: -121 },
+      gameDataMap: {
+        California: { lat: 36, lng: -119, code: "CA", capital: "Sacramento" },
+        Nevada: { lat: 39, lng: -117, code: "NV" },
+      },
+      foundSet: new Set(["California"]),
+    });
+    expect(result.current.labelsData).toHaveLength(1);
+    expect(result.current.labelsData[0]).toMatchObject({ lat: 38.58, lng: -121.49 });
+    expect(reveal(result).textContent).toContain("Sacramento");
+  });
+  it("identifie les montagnes et masque les reliefs trop éloignés", () => {
+    const { result, rerender } = renderLabels({
+      mode: "learn",
+      isRiversMountainsMode: true,
+      gameDataMap: { Alpes: { type: "mountain_range", lat: 46, lng: 6 } },
+    });
+    expect(reveal(result).textContent).toContain("🏔️");
+    rerender({ zoomLevel: 3 });
+    expect(result.current.labelsData).toEqual([]);
+  });
+});
