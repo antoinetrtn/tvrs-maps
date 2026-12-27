@@ -5,6 +5,10 @@ export const SELECT_EDGE_RGB_VALUE = [1.0, 0.76, 0.32];
 export const SELECT_HALO_ALPHA_VALUE = 0.55;
 export const SELECT_PULSE_S_VALUE = 2.4;
 export const SELECT_PULSE_STEPS_VALUE = 4;
+// Scale each geographic ink in display space. Keep the unlit side cool,
+// leaving full exposure and city lights for a successful discovery.
+export const DIM_EXPOSURE = [0.46, 0.49, 0.57];
+export const DIM_AMBIENT = [0.016, 0.028, 0.052];
 // Unfound land in game: warm night umber; Home/End keep the original cool grey.
 export const BLACKOUT_TINT_RGB = [1.08, 0.97, 0.8];
 export const BLACKOUT_TINT_HOME_RGB = [0.97, 0.99, 1.03];

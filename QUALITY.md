@@ -148,3 +148,12 @@ Any database schema changes must be version-controlled in the repository:
 2. Edit the generated SQL file under `supabase/migrations/`
 3. Apply migration to the database: `npm run supabase:push` (automatically deployed on push to `dev`/`main` via GitHub Actions once GitHub secrets are configured).
 
+
+## Contrôle visuel du globe et des commandes
+
+Lancer `npx playwright test tests/graphiteNight.spec.js --workers=1` après toute modification du globe, de ses textures, des barres ou du chargement. Les captures restent dans `test-results/` pour comparaison. Le contrôle utilise une session invitée et bloque le fichier des frontières pendant la première capture.
+
+1. **Démarrage à froid** — dans `first.png`, la Terre doit déjà être visible. Vérifier la continuité du disque, de sa taille et de son centre au passage à la 3D dans `home-light.png`. L’image initiale provient du globe Maps à 18° N et 20° E, avec la marge du cadran. Sur réseau lent, un dessin filaire occupe le même cadre pendant son téléchargement.
+2. **Contraste** — comparer `round-light.png` et `round-dark.png`. Les étoiles restent visibles jusqu’aux commandes. Vérifier les flèches, le texte saisi et le chrono en ivoire. Le test mesure la luminosité des pixels sous les deux barres et contrôle le masque du flou et l’absence de graduations.
+3. **Découverte** — comparer le Brésil sélectionné puis trouvé dans `discovery.png`. Les verts et ocres sont déjà distincts avant la réponse. Seul le pays trouvé doit s’éclairer avec ses villes. Refaire le parcours en zoomant sur l’Amazone pour vérifier les fleuves.
+4. **Téléphone** — exécuter `npx playwright test tests/roundFrame.spec.js --workers=1` pour la géométrie du clavier. Sur un appareil réel, compléter par une ouverture du clavier et une rotation en paysage. Contrôler que la zone de saisie reste lisible et que le flou ne crée pas de bande au-dessus du clavier.

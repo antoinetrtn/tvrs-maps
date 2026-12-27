@@ -23,6 +23,9 @@
   font: clamp(15px, 1.5vw, 22px) / 1 var(--tvrs-mono);
   font-variant-numeric: tabular-nums;
 }
+.hud-time .match-clock .maps-navigation-icon {
+  color: inherit;
+}
 .hud-time .match-clock {
   font: inherit;
   min-width: calc(5ch + 0.88em + var(--spacing-xs));
@@ -35,8 +38,8 @@
   gap: 0.24em;
   font: italic clamp(17px, 1.4vw, 21px) / 1 var(--tvrs-text);
   text-decoration: none;
-  --action-ink: var(--tvrs-print-ink);
-  --action-hover-ink: var(--tvrs-print-ink);
+  --action-ink: var(--tvrs-ivory);
+  --action-hover-ink: var(--tvrs-stock);
 }
 .hud-round-action .maps-navigation-icon {
   color: inherit;
@@ -44,9 +47,9 @@
   height: 0.85em;
 }
 .top-hud-bar button.hud-round-action[data-running="true"] {
-  --action-ink: var(--tvrs-ink);
+  --action-ink: var(--tvrs-ivory);
   --action-hover: var(--tvrs-wash);
-  --action-hover-ink: var(--tvrs-ink);
+  --action-hover-ink: var(--tvrs-ivory);
 }
 .hud-round-action[data-running="true"] .maps-navigation-icon {
   color: var(--maps-heart);
@@ -54,7 +57,7 @@
 .maps-bar.top-hud-bar button.hud-progress {
   white-space: nowrap;
   text-decoration: none;
-  --action-ink: var(--tvrs-muted);
+  --action-ink: var(--tvrs-ivory);
   --action-hover: var(--maps-surface);
 }
 .hud-count {
@@ -196,7 +199,7 @@
   width: 100%;
   background: transparent;
   border: none;
-  color: var(--text-main);
+  color: var(--tvrs-ivory);
   text-align: center;
   font: 500 1.17rem var(--tvrs-text);
   padding: 0;
@@ -276,9 +279,6 @@
 .maps-bar.top-hud-bar,
 .maps-bar.bottom-hud-islands {
   --maps-surface: transparent;
-  --action-ink: var(--tvrs-ink);
-  --link: var(--tvrs-ink);
-  background: none;
   pointer-events: none;
 }
 .maps-bar.top-hud-bar {
@@ -289,27 +289,45 @@
 .hud-progress .maps-navigation-icon {
   display: none;
 }
-/* The shared header/footer edge is disabled on the floating HUD. Fade the
-   blur itself, not just its tint. Keep text and arrows on the sharp layer. */
-.maps-bar.top-hud-bar::before,
-.maps-bar.bottom-hud-islands::before {
+/* Space stays dark in both themes. Mask the blur and the ink together.
+   A single veil fades into the stars rather than into the page paper. */
+.maps-bar:is(.home-hero, .top-hud-bar, .bottom-hud-islands) {
+  --maps-clock: var(--tvrs-ivory);
+  --maps-heart: #ecd597;
+  --action-ink: var(--tvrs-ivory);
+  --action-hover-ink: var(--tvrs-stock);
+  --link: var(--tvrs-ivory);
+  color: var(--tvrs-ivory);
+  background: none;
+  isolation: isolate;
+}
+.maps-bar.home-hero::after {
+  display: none;
+}
+.maps-bar:is(.home-hero, .top-hud-bar, .bottom-hud-islands)::before {
+  --falloff: clamp(24px, 5dvh, 56px);
+  --fade-to: bottom;
   content: "";
   position: absolute;
   pointer-events: none;
   inset: 0 0 calc(-1 * var(--falloff));
-  background: color-mix(in srgb, var(--tvrs-paper) 83%, transparent);
-  mask-image: linear-gradient(to bottom, black 0%, rgb(0 0 0 / 90%) 40%, transparent);
-  --falloff: clamp(24px, 6dvh, 68px);
+  background: color-mix(in srgb, var(--black) 54%, transparent);
+  mask-image: linear-gradient(
+    to var(--fade-to),
+    black,
+    rgb(0 0 0 / 82%) 39%,
+    rgb(0 0 0 / 26%) 73%,
+    transparent
+  );
 }
 .maps-bar.bottom-hud-islands::before {
+  --fade-to: top;
   inset: calc(-1 * var(--falloff)) 0 0;
-  mask-image: linear-gradient(to top, black 0%, rgb(0 0 0 / 90%) 38%, transparent);
 }
 @media not (prefers-reduced-transparency: reduce) {
-  .maps-bar.top-hud-bar::before,
-  .maps-bar.bottom-hud-islands::before {
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
+  .maps-bar:is(.home-hero, .top-hud-bar, .bottom-hud-islands)::before {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
   }
   .maps-bar.bottom-hud-islands:focus-within::after {
     content: "";
@@ -324,6 +342,7 @@
     z-index: var(--z-raised);
   }
 }
+.maps-bar.home-hero > *,
 .maps-bar.top-hud-bar > *,
 .maps-bar.bottom-hud-islands > * {
   position: relative;
@@ -333,8 +352,8 @@
   pointer-events: auto;
 }
 .top-hud-bar.maps-bar button:is(.hud-progress, .hud-round-action, .hud-logo-clickable) {
-  --action-ink: var(--tvrs-ink);
-  color: var(--tvrs-ink);
+  --action-ink: var(--tvrs-ivory);
+  color: var(--tvrs-ivory);
   background: none;
   text-decoration: none;
 }
@@ -387,7 +406,7 @@
   text-align: left;
 }
 .bottom-hud-islands .input-field::placeholder {
-  color: var(--tvrs-ink);
+  color: var(--tvrs-ivory);
 }
 .bottom-hud-islands .hud-answer .maps-navigation-icon {
   width: 29px;
@@ -414,7 +433,7 @@
 }
 
 .top-hud-bar .hud-progress .score-pill {
-  color: var(--tvrs-ink);
+  color: var(--tvrs-ivory);
 }
 .game-layout .scramble-callout {
   text-shadow: 0 1px 0 var(--tvrs-print-ink);

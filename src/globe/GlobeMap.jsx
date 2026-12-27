@@ -14,6 +14,7 @@ import { useTranslation } from "../config/i18n";
 import { noteGlobeMapRender } from "../dev/switchTrace";
 import { resolveEffectiveMode } from "./effectiveMode";
 import GlobeDial from "./GlobeDial";
+import { useFirstGlobe } from "./hooks/useFirstGlobe";
 import { useFoundProgramWarmup } from "./hooks/useFoundProgramWarmup";
 import { useGlobeBoats } from "./hooks/useGlobeBoats";
 import { useGlobeCamera } from "./hooks/useGlobeCamera";
@@ -409,6 +410,8 @@ const GlobeMap = (props) => {
 
   const attachContextLossHandlers = useGlobeContextLoss(globeEl);
 
+  const pending = useFirstGlobe(globeEl, isHomeScreen, Boolean(polygonsData?.length));
+
   const handleGlobeReady = useCallback(() => {
     attachContextLossHandlers();
     styleGlobeGraticules();
@@ -518,6 +521,19 @@ const GlobeMap = (props) => {
           />
           <GlobeDial dialRef={dialRef} home={isHomeScreen} />
         </div>
+        {isHomeScreen && (
+          <div
+            aria-hidden="true"
+            className="globe-start"
+            data-ready={!pending}
+            style={{
+              "--orbit-size": globePanelShift.diameter
+                ? `${globePanelShift.diameter}px`
+                : undefined,
+              "--orbit-y": `${globePanelShift.y}px`,
+            }}
+          />
+        )}
       </div>
     </div>
   );
