@@ -18,7 +18,7 @@ import {
   getStableGlobeCapResolution,
   POLYGON_ALTITUDE,
 } from "../../config/gameConfig";
-import { DAY_INK, GRAPHITE_NIGHT } from "../../config/globePalette";
+import { GRAPHITE_NIGHT } from "../../config/globePalette";
 import { countryDataMap } from "../../data/gameData";
 import { getFeatureAdmin } from "../../utils/utils";
 import { getPolygonMaterialForFeature } from "../render/globePolygonMaterial";
@@ -43,7 +43,6 @@ import {
   clearAnimatedPolygonMaterials,
   unregisterAnimatedPolygonMaterial,
 } from "../render/polygonGlitchShader";
-import { useNightInk } from "./useGlobeEnvironment";
 import {
   useGhostWorldColor,
   useModeTransitionColor,
@@ -173,7 +172,7 @@ export function useGlobePolygons({
   modeTransitionRef,
   transitionStep = 0,
 }) {
-  const worldInk = useNightInk() ? GRAPHITE_NIGHT : DAY_INK;
+  const worldInk = GRAPHITE_NIGHT;
   const isRegionalMode = isDepartmentMode || isUsStatesMode;
   const isHomeScreenRef = useRef(isHomeScreen);
   isHomeScreenRef.current = isHomeScreen;
