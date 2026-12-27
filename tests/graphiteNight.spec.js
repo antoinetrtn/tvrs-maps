@@ -110,6 +110,10 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
     await page.goto(`/?renderer=${renderer}`, { waitUntil: "domcontentloaded" });
     const print = page.locator('.globe-start[data-ready="false"]');
     await expect(print).toBeVisible({ timeout: 45000 });
+    await expect(
+      page.getByRole("status").filter({ hasText: "Chargement de la carte" })
+    ).toHaveClass(/sr-only/);
+    await expect(page.locator(".geo-status-wrapper")).toHaveCount(0);
     await page.evaluate(async () => {
       const img = new Image();
       img.src = "/textures/globe-start.webp";

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 
 import { useTranslation } from "../config/i18n";
 import ErrorState from "./ui/ErrorState";
-import LoadingState from "./ui/LoadingState";
 
 export default function GeoDataStatus({ status, onRetry, lang }) {
   const t = useTranslation(lang);
@@ -32,9 +31,9 @@ export default function GeoDataStatus({ status, onRetry, lang }) {
       return null;
     }
     return (
-      <div className="geo-status-wrapper">
-        <LoadingState title={t("geo_loading")} />
-      </div>
+      <span className="sr-only" role="status" aria-live="polite">
+        {t("geo_loading")}
+      </span>
     );
   }
 
