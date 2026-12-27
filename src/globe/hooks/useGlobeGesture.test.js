@@ -17,6 +17,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("hides the scale on a tap release and ignores a different pointer", () => {
+  cleanup = bindGlobeGesture(stage, root);
+  send("pointerdown", 1);
+  send("pointerup", 2);
+  expect(graduated()).toBe(true);
+  expect(moving()).toBe(false);
+  send("pointerup", 1);
+  expect(graduated()).toBe(false);
+  expect(moving()).toBe(false);
+});
+
 it("keeps taps visible and restores the controls after the last pointer", () => {
   cleanup = bindGlobeGesture(stage, root);
   send("pointerdown", 1);
@@ -52,5 +63,6 @@ it("restores after a wheel sequence, loss of focus or unmount", () => {
   expect(moving()).toBe(false);
   stage.dispatchEvent(new Event("wheel"));
   cleanup();
+  expect(graduated()).toBe(false);
   expect(moving()).toBe(false);
 });
