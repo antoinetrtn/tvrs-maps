@@ -4,7 +4,13 @@ import { COUNTRY_SURFACE_GRAIN_FRAGMENT_BODY } from "../globe/render/globeShader
 import { countryGrainOutputNode } from "../globe/render/webgpu/surfaceNodes";
 
 describe("globe blackout (Terre sans électricité)", () => {
-  it("desaturates unfound land from the base colour instead of a hard-coded terrain hue", () => {
+  it("dims geographic inks before relief, preserving the terrain until discovery", () => {
+    expect(COUNTRY_SURFACE_GRAIN_FRAGMENT_BODY).toContain(
+      "landSurface = mix(landSurface, biomeTone * vec3("
+    );
+    expect(COUNTRY_SURFACE_GRAIN_FRAGMENT_BODY).not.toMatch(
+      /mix\(landSurface, vec3\([^)]+\), blackoutAmt\)/
+    );
     expect(COUNTRY_SURFACE_GRAIN_FRAGMENT_BODY).toContain("float blackoutAmt");
     expect(COUNTRY_SURFACE_GRAIN_FRAGMENT_BODY).toContain("vec3 blackoutGrey = vec3(surfaceLuma)");
     expect(COUNTRY_SURFACE_GRAIN_FRAGMENT_BODY).toMatch(

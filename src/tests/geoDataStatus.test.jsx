@@ -33,7 +33,7 @@ describe("GeoDataStatus", () => {
       vi.advanceTimersByTime(20);
     });
     const statusEl = screen.getByRole("status");
-    expect(statusEl).toBeTruthy();
+    expect(statusEl.classList.contains("sr-only")).toBe(true);
     expect(statusEl.getAttribute("aria-live")).toBe("polite");
     expect(screen.getByText("Chargement de la carte")).toBeTruthy();
   });

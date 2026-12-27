@@ -52,5 +52,5 @@
   min-height: var(--tvrs-control);
   justify-content: center;
   background: var(--maps-surface);
-  color: var(--tvrs-ink);
+  color: var(--action-ink);
 }

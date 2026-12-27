@@ -20,18 +20,23 @@ function loadLandcoverInto(tex) {
   if (typeof Image === "undefined" || typeof document === "undefined") return;
   const img = new Image();
   img.decoding = "async";
+  const finish = () => {
+    tex.userData.settled = true;
+  };
+  img.onerror = finish;
   img.onload = () => {
     const canvas = document.createElement("canvas");
     canvas.width = BIOME_TEX_WIDTH;
     canvas.height = BIOME_TEX_HEIGHT;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return;
+    if (!ctx) return finish();
     ctx.drawImage(img, 0, 0);
     const rgba = ctx.getImageData(0, 0, BIOME_TEX_WIDTH, BIOME_TEX_HEIGHT).data;
     const grey = new Uint8Array(BIOME_TEX_WIDTH * BIOME_TEX_HEIGHT);
     for (let i = 0; i < grey.length; i++) grey[i] = rgba[i * 4];
     tex.image.data.set(bakeLandcover(grey, BIOME_TEX_WIDTH, BIOME_TEX_HEIGHT));
     tex.needsUpdate = true;
+    finish();
   };
   img.src = LANDCOVER_URL;
 }

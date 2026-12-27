@@ -365,6 +365,7 @@ export function useGlobeCamera(props) {
       : 0
   );
   const globePanelShift = {
+    diameter: homeFrame?.diameter,
     // A small optical zoom keeps the target legible without changing the
     // orbit distance chosen by the player or accumulating zoom on each focus.
     zoom:
