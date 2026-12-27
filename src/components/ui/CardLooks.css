@@ -172,9 +172,7 @@
 
 /* The penalty never steals the keyboard or captures a second answer. */
 .ui-card--penalty {
-  position: fixed;
-  left: 50%;
-  translate: -50% -50%;
+  position: relative;
   z-index: var(--z-hud-top);
   width: clamp(74px, 10dvh, 100px);
   aspect-ratio: 0.72;
@@ -188,7 +186,7 @@
   font: bold 1.55rem/1 var(--tvrs-mono);
   pointer-events: none;
   box-shadow: 3px 4px 0 var(--black);
-  rotate: -8deg;
+  transform: rotate(-8deg);
 }
 .ui-card--penalty::before,
 .ui-card--penalty::after {
@@ -204,6 +202,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .ui-card--penalty {
-    animation: deal-penalty calc(var(--dur-step) * 11) var(--ease-out) both;
+    animation: deal-penalty var(--impact-time) ease-in-out both;
   }
 }
