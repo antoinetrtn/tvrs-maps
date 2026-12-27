@@ -61,11 +61,21 @@ describe("Maps match controls", () => {
     try {
       const view = render(<Round livesLeft={3} isPlaying />);
       const field = screen.getByRole("combobox");
-      const penalty = () => view.container.querySelector(".ui-card--penalty");
+      const penalty = () => document.querySelector(".ui-card--penalty");
       act(() => field.focus());
       expect(penalty()).toBeNull();
       view.rerender(<Round livesLeft={2} isPlaying />);
       const first = penalty();
+      const frame = first.parentElement;
+      expect(frame.style.height).toBe("722px");
+      expect(screen.getByRole("img", { name: /Vies restantes/ }).dataset.impact).toBe("true");
+      view.rerender(
+        <Round livesLeft={2} isPlaying viewport={{ top: 40, left: 3, width: 370, height: 320 }} />
+      );
+      expect(penalty()).toBe(first);
+      expect(frame.style.height).toBe("320px");
+      expect(frame.style.top).toBe("40px");
+      expect(frame.style.left).toBe("3px");
       expect(first.textContent).toContain("−1");
       act(() => vi.advanceTimersByTime(600));
       view.rerender(<Round livesLeft={1} isPlaying />);

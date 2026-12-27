@@ -246,20 +246,25 @@
 
 @keyframes deal-penalty {
   0% {
-    transform: perspective(560px) translate3d(35%, 65%, -180px) rotateY(86deg) rotateZ(24deg);
+    transform: perspective(560px) rotateY(82deg) rotateZ(18deg) scale(0.5);
     opacity: 0;
   }
-  28% {
-    transform: perspective(560px) translate3d(0, 0, 48px) rotateY(-12deg) rotateZ(-4deg);
+  16% {
+    transform: perspective(560px) rotateY(-16deg) rotateZ(-12deg) scale(1.1);
     opacity: 1;
   }
-  45%,
-  72% {
-    transform: perspective(560px) translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg);
+  28%,
+  48% {
+    transform: perspective(560px) rotateY(0deg) rotateZ(-8deg) scale(1);
     opacity: 1;
   }
+  75% {
+    transform: translate(var(--catch-x), var(--catch-y)) rotate(12deg) scale(0.22);
+    opacity: 1;
+  }
+  79%,
   100% {
-    transform: perspective(560px) translate3d(0, -62%, -120px) rotateY(-42deg) rotateZ(12deg);
+    transform: translate(var(--catch-x), var(--catch-y)) scale(0.05);
     opacity: 0;
   }
 }

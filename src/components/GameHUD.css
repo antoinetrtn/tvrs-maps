@@ -296,65 +296,6 @@
 .maps-bar.home-hero::after {
   display: none;
 }
-/* Let the far veil diffuse first, then soften the ground nearest the text.
-   Mask both blur and ink so there is no seam behind the keyboard accessory. */
-.maps-bar:is(.home-hero, .top-hud-bar, .bottom-hud-islands)::before,
-.maps-bar.bottom-hud-islands::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: var(--z-below);
-  --falloff: clamp(62px, 11dvh, 124px);
-  inset: 0 0 calc(-1 * var(--falloff));
-  --direction: to bottom;
-  background: color-mix(in srgb, var(--black) 64%, transparent);
-  mask-image: linear-gradient(
-    var(--direction),
-    black,
-    color-mix(in srgb, black 93%, transparent) 30%,
-    color-mix(in srgb, black 53%, transparent) 53%,
-    color-mix(in srgb, black 20%, transparent) 74%,
-    color-mix(in srgb, black 7%, transparent) 87%,
-    transparent
-  );
-}
-.maps-bar.bottom-hud-islands::before,
-.maps-bar.bottom-hud-islands::after {
-  --direction: to top;
-  inset: calc(-1 * var(--falloff)) 0 0;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in srgb, black 7%, transparent) calc(var(--falloff) * 0.18),
-    color-mix(in srgb, black 27%, transparent) calc(var(--falloff) * 0.45),
-    color-mix(in srgb, black 67%, transparent) calc(var(--falloff) * 0.8),
-    color-mix(in srgb, black 93%, transparent) var(--falloff),
-    black calc(100% - var(--tail, 0px)),
-    var(--end, black)
-  );
-}
-.maps-bar.bottom-hud-islands::after {
-  --falloff: clamp(24px, 5dvh, 52px);
-  background: none;
-}
-.keyboard-mode .maps-bar.bottom-hud-islands:is(:focus-within, :has(.suggestions-list)) {
-  --tail: 112px;
-  --end: transparent;
-}
-.keyboard-mode .maps-bar.bottom-hud-islands::before,
-.keyboard-mode .maps-bar.bottom-hud-islands::after {
-  bottom: calc(-1 * var(--tail, 0px));
-}
-@media not (prefers-reduced-transparency: reduce) {
-  .maps-bar:is(.home-hero, .top-hud-bar, .bottom-hud-islands)::before {
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-  }
-  .maps-bar.bottom-hud-islands::after {
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-  }
-}
 .maps-bar.bottom-hud-islands .hud-answer {
   z-index: var(--z-raised);
 }
