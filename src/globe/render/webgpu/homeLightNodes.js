@@ -24,6 +24,6 @@ export function lightHomeTerrain(terrain, p) {
   );
   const cityPower = p.cityPower
     .mul(float(1).sub(contextAmt))
-    .mul(float(1).sub(homeActive.mul(0.96)).add(shadow.mul(0.81)));
+    .mul(float(1).sub(homeActive).add(shadow));
   return { terrainLit, cityPower };
 }

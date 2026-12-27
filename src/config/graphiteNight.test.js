@@ -15,8 +15,8 @@ const contrast = (a, b) => {
 };
 
 describe("Ardoise night palette", () => {
-  it("uses the five approved prototype swatches", () => {
-    expect(graphiteRgb("ocean").map((x) => Math.round(x * 255))).toEqual([30, 37, 41]);
+  it("pairs cobalt water with slate land and amber contours", () => {
+    expect(graphiteRgb("ocean").map((x) => Math.round(x * 255))).toEqual([11, 21, 150]);
     expect(graphiteRgb("land").map((x) => Math.round(x * 255))).toEqual([65, 89, 98]);
     expect(graphiteRgb("border").map((x) => Math.round(x * 255))).toEqual([168, 187, 188]);
     expect(graphiteRgb("selected").map((x) => Math.round(x * 255))).toEqual([48, 80, 90]);

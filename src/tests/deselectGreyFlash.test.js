@@ -60,9 +60,7 @@ describe("deselect fade settles to the unfound blackout look", () => {
     expect(glitchNodeSrc).toMatch(/biomeLand/);
     expect(glitchNodeSrc).toMatch(/const biomeShown = max\(showcase, regional\);/);
     expect(glitchNodeSrc).toMatch(/const selLand = mix\(restColor, selNight, restBlackout\);/);
-    expect(glitchNodeSrc).toContain(
-      'const landInk = mix(vec3(...dayRgb("land")), vec3(...graphiteRgb("land")), u.uNight)'
-    );
+    expect(glitchNodeSrc).toContain('const landInk = vec3(...graphiteRgb("land"))');
     expect(glitchNodeSrc).toContain(
       "mix(applyPaintedTerrain(revealed, selUv, capMask), landInk, restBlackout)"
     );
