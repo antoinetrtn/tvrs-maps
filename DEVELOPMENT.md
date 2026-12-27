@@ -39,3 +39,13 @@ Pour que les pipelines fonctionnent sur GitHub, les secrets suivants doivent êt
 | `SUPABASE_ACCESS_TOKEN` | Jeton d'accès personnel de l'API Supabase | Compte Supabase > Access Tokens |
 | `SUPABASE_DB_PASSWORD` | Mot de passe de la base de données PostgreSQL | Créé à l'initialisation du projet Supabase |
 | `SUPABASE_PROJECT_REF` | Référence unique de votre projet Supabase | URL du projet ou paramètres généraux |
+
+## Couverture des changements
+
+Après une modification de JavaScript ou de JSX, lancer `npm run test:coverage`
+puis `npm run check:coverage -- origin/main`. Ajouter les nouveaux fichiers à
+l’index avant la comparaison. Corriger les lignes signalées en testant le
+comportement attendu. Le contrôle GitHub utilise le commit de base de la PR
+et conserve le rapport LCOV sept jours. Au moins 80 % des lignes exécutables
+modifiées dans `src` hors tests doivent être couvertes. Le calcul SonarCloud
+reste indépendant et peut inclure les conditions et une fenêtre historique.

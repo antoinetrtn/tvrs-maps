@@ -34,3 +34,6 @@ playwright-report/
 test-results/
 .antigravitycli/
 .env*
+
+# Vitest coverage
+coverage/
