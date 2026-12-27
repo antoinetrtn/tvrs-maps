@@ -2,13 +2,17 @@
 const DIAL_EXTENT = 1.088;
 const edge = DIAL_EXTENT * 1000;
 export const DIAL_VIEWBOX = `-${edge} -${edge} ${edge * 2} ${edge * 2}`;
-export const DIAL_TICKS = Array.from({ length: 180 }, (_, i) => {
-  const angle = (i * Math.PI) / 90;
-  const end = i % 15 === 0 ? DIAL_EXTENT : i % 5 === 0 ? 1.056 : 1.032;
-  const point = (r) =>
-    [Math.cos(angle), Math.sin(angle)].map((v) => (v * r * 1000).toFixed(2)).join(" ");
-  return `M${point(1.015)}L${point(end)}`;
-}).join("");
+// Repères + Boussole. Keep the four fixed bearings out of the fading path.
+function tick(i, end) {
+  const angle = (i * Math.PI) / 18;
+  const point = (r) => [Math.cos(angle), Math.sin(angle)].map((v) => (v * r).toFixed(2)).join(" ");
+  return `M${point(1027)}L${point(end)}`;
+}
+
+export const DIAL_MARKS = [0, 9, 18, 27].map((i) => tick(i, 1062)).join("");
+export const DIAL_TICKS = Array.from({ length: 36 }, (_, i) =>
+  i % 9 === 0 ? "" : tick(i, i % 3 === 0 ? 1051 : 1039)
+).join("");
 
 // The edge of a sphere is a tangent, not its equator. Projection matrix [5]
 // includes both the changing FOV and the lens zoom used with the keyboard.
@@ -20,8 +24,12 @@ export function dialHeight(distance, radius, projectionY) {
 export function syncDial(node, camera, radius) {
   if (!node || !camera.isPerspectiveCamera) return;
   const height = dialHeight(camera.position.length(), radius, camera.projectionMatrix.elements[5]);
-  // Once the limb is beyond every corner, avoid rasterising a huge empty SVG.
-  const visible = height <= DIAL_EXTENT * Math.hypot(1, camera.aspect);
-  const size = visible ? `${Math.round(height * 10000) / 100}%` : "0%";
+  // Compare projected diameter with the usable frame, including the home rails.
+  // Fade with the lens itself, so reversing a pinch never leaves a stray arc.
+  const fit = Number(node.dataset.fit) || Math.min(1, camera.aspect);
+  const t = Math.min(1, Math.max(0, (height / fit - 1) / 0.12));
+  const opacity = String(Math.round((1 - t * t * (3 - 2 * t)) * 100) / 100);
+  if (node.style.opacity !== opacity) node.style.opacity = opacity;
+  const size = t < 1 ? `${Math.round(height * 10000) / 100}%` : "0%";
   if (node.style.height !== size) node.style.height = size;
 }

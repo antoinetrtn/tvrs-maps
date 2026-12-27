@@ -79,7 +79,7 @@ const GlobeMap = (props) => {
   const localGlobe = useRef();
   const globeEl = props.sceneRef ?? localGlobe;
   const globeContainerRef = useRef(null);
-  useGlobeGesture(globeContainerRef, !isHomeScreen && !isEndScreen);
+  useGlobeGesture(globeContainerRef, !props.printing);
   const dialRef = useRef(null);
   const globeContentWrapperRef = useRef(null);
   const lastCameraPOVRef = useRef({ lat: 0, lng: 0 });
@@ -521,7 +521,10 @@ const GlobeMap = (props) => {
             ringAltitude={getSelectionEffectAltitude}
             onBackgroundClick={handleBackgroundClick}
           />
-          <GlobeDial dialRef={dialRef} home={isHomeScreen} />
+          <GlobeDial
+            dialRef={dialRef}
+            fit={(globePanelShift.diameter ?? Math.min(globeWidth, globeHeight)) / globeHeight}
+          />
         </div>
       </div>
     </div>
