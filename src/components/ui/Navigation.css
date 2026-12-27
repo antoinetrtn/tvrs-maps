@@ -26,8 +26,9 @@
   touch-action: manipulation;
 }
 .maps-bar.maps-navbar button.tvrs-toggle {
-  text-decoration: none;
-  gap: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  gap: 0.18em;
 }
 /* Le filet d'appui est commun à l'Atelier. Ne pas déplacer la cible du pointeur. */
 .maps-bar :is(button.ui-btn, button.ui-icon-btn):active:not(:disabled),

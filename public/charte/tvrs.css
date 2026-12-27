@@ -649,7 +649,7 @@ button[data-tvrs-sticker]:focus-visible {
   letter-spacing: -.035em;
   color: var(--tvrs-muted);
   touch-action: pan-y pinch-zoom;
-  transform: translateX(calc(-50% + 100% * var(--slot) + clamp(-110px, var(--drag-x, 0px), 110px) - 16px * var(--wallet-scroll, 0)));
+  transform: translateX(calc(-50% + 100% * var(--slot) + clamp(-100%, var(--drag-x, 0px), 100%) - 16px * var(--wallet-scroll, 0)));
 }
 .tvrs-reel > :is(a,button)[aria-current=true] {
   font-style: italic;
@@ -668,6 +668,11 @@ button[data-tvrs-sticker]:focus-visible {
   pointer-events: none;
 }
 .tvrs-reel > [data-away] { pointer-events: none; opacity: 0 }
+.tvrs-reel[data-moving] > [data-away] { opacity: 1 }
+/* À quatre, la même vignette ferme la boucle à gauche et à droite. */
+.tvrs-reel[data-moving=next]:has(> :nth-child(4):last-child) > [data-away] {
+  translate: 400% 0;
+}
 .tvrs-reel > :is(a,button):focus-visible { outline-offset: -3px }
 @media (prefers-reduced-motion:no-preference) {
   .tvrs-reel:not([data-moving]) > :is(a,button):not([data-wrap]) {
@@ -689,3 +694,10 @@ button[data-tvrs-sticker]:focus-visible {
 @media (prefers-reduced-transparency:reduce) {
   .tvrs-reel::after { display:none }
 }
+
+.tvrs-picker{
+ display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:0;justify-self:center;
+ width:min(100%,638px);user-select:none
+}
+.tvrs-picker .tvrs-arrow{height:var(--tvrs-control);text-decoration:none}
+.tvrs-picker .tvrs-arrow svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.55}
