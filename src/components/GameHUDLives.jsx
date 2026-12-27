@@ -34,8 +34,13 @@ function LifeImpact({ target, viewport, label, duration }) {
       style={{ top, left, width, height, "--impact-time": duration }}
     >
       <Card look="penalty" role="status">
-        <PixelHeart width={36} height={36} />
-        <span className="sr-only">{label} </span>−1
+        <span className="penalty-turn">
+          <span className="penalty-back" aria-hidden="true" />
+          <span className="penalty-front">
+            <PixelHeart width={36} height={36} />
+            <span className="sr-only">{label} </span>−1
+          </span>
+        </span>
       </Card>
     </div>,
     document.body
@@ -47,7 +52,7 @@ export default function HudHearts({ lives, viewport, label }) {
   const target = useRef(null);
   const [lostFrom, setLostFrom] = useState(null);
   // On the last life the end screen takes over after the existing error flash.
-  const ms = lives === 0 ? FEEDBACK_TIMING.flashMs : 1100;
+  const ms = lives === 0 ? FEEDBACK_TIMING.flashMs : 1350;
   useLayoutEffect(() => {
     const from = previous.current;
     previous.current = lives;
