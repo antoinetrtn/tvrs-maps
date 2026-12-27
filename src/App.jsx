@@ -441,6 +441,10 @@ function App() {
       ) : null}
       <GameSessionView
         {...cq.sessionView}
+        onReplay={() => startGame(mode)}
+        award={achievements[0]}
+        dismissAward={dismissAchievement}
+        gameDuration={gameDuration}
         isMobileViewport={isMobileViewport}
         closePanel={closePanel}
       />
@@ -459,7 +463,7 @@ function App() {
 
       <ToastViewport />
       <AchievementStack
-        achievements={achievements}
+        achievements={showEndScreen && !trainingPool ? [] : achievements}
         onDismiss={dismissAchievement}
         roundViewport={cq.sessionView.showHud ? viewport : null}
       />
