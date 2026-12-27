@@ -29,5 +29,5 @@ Toujours exécuter et valider localement avant de pousser :
 Pour modifier le schéma de base de données :
 1. Créez une nouvelle migration locale : `npm run supabase:migration <nom>`
 2. Écrivez le code SQL dans le nouveau fichier généré sous `supabase/migrations/`.
-3. Poussez sur la branche `dev`. La CI/CD se chargera d'appliquer automatiquement la migration sur l'instance de développement.
-4. Une fois validé, la fusion sur `main` appliquera la migration sur l'instance de production.
+3. Tester sur une base jetable et ouvrir une PR vers `main`. Vérifier le résultat SQL et documenter le retour arrière.
+4. Après fusion, la migration passe par le workflow GitHub protégé de production. Aucun push distant de base depuis le poste de développement.

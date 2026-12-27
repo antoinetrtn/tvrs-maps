@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ds-review.sh — revue design system d'une PR avant merge dans dev (sur la box, via Antigravity CLI).
-# Usage : scripts/ds-review.sh [base=origin/dev] [model=gemini-3.8-flash-high]
+# Usage : scripts/ds-review.sh [base=origin/main] [model=gemini-3.8-flash-high]
 # Sans crédits Gemini (ou sans agy), affiche le diff + la checklist : la revue est alors faite à la main.
 set -uo pipefail
-BASE="${1:-origin/dev}"
+BASE="${1:-origin/main}"
 MODEL="${2:-gemini-3.8-flash-high}"
 AGY="${AGY:-$HOME/.local/bin/agy}"
 ROOT="$(git rev-parse --show-toplevel)"

@@ -5,8 +5,8 @@ import { getAuthRedirectUrl } from "../services/supabaseClient";
 describe("getAuthRedirectUrl", () => {
   it("returns the current deployment origin + path without query or hash", () => {
     expect(
-      getAuthRedirectUrl({ origin: "https://dev-maps.tvrs.fr", pathname: "/", search: "?x=1" })
-    ).toBe("https://dev-maps.tvrs.fr/");
+      getAuthRedirectUrl({ origin: "https://preview.example.org", pathname: "/", search: "?x=1" })
+    ).toBe("https://preview.example.org/");
     expect(getAuthRedirectUrl({ origin: "http://localhost:5001", pathname: "/play" })).toBe(
       "http://localhost:5001/play"
     );

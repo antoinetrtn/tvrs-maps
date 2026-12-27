@@ -31,7 +31,7 @@ These rules standardize the retro TV static glitch animation and country polygon
 * **Enriching Challenges**: The achievement panel must be enriched with new challenges whenever a new game mode is added to TVRS Maps. Every new mode should add at least 5-10 specific challenges to maintain player engagement.
 
 ## 7. Git Workflow & Branching
-* **No Direct Push to Protected Branches**: Never push directly to `dev` or `main` branches. Even if access credentials bypass repository rules, you must create a dedicated feature or fix branch (e.g., `feature/...` or `fix/...`) and open a Pull Request.
+* **Delivery**: Run `./tvrs start task-name` for an isolated worktree based on `origin/main`. Read the root AGENTS.md. Use `./tvrs pr` after committing. Never push directly to main or revive dev. Wait for all checks and required reviews.
 
 ## 8. Card & Container Border-Radius Alignment
 * **Strict Token Conformance**: Cards, modals, HUD containers, and category cards MUST use standard compact border-radius tokens (`var(--radius-md)` or `var(--radius-sm)`, ~8px max). Never use oversized rounded corners (such as 16px-24px or arbitrary large radii) that diverge from the retro-technical UI design system.

@@ -39,7 +39,7 @@ Vols (défi plus dur), bouclier visible, cooldown 60 s, bonus continent, pénali
 ## Phase 2 (vols, boucliers, bonus)
 Migrations : `20261010220000_conquest_phase2_steal.sql` + `20261010220100_conquest_seed_capitals.sql`
 (générée par `npm run generate:conquest-seed`). **Non appliquées** : elles partiront avec le prochain
-merge `dev` → `main` (workflow `supabase-deploy`, approbation Antoine dans l'environnement Production).
+merge de la PR de migration vers `main` (workflow `supabase-deploy`, approbation Antoine dans l'environnement Production).
 Ne pas activer le flag sur un déploiement dont la base n'a pas ces migrations : le vol renverrait
 « Connexion au serveur impossible » (la capture simple reste fonctionnelle).
 

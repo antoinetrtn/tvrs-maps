@@ -1,2 +1,1 @@
-echo "Running full quality check before push..."
-npm run check
+exec ./tvrs pre-push

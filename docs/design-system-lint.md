@@ -29,7 +29,7 @@ Un écran ne restyle jamais `.ui-btn` / `.ui-icon-btn` / `.ui-card` lui-même (m
 | `local-keyframes` | `@keyframes` hors `src/styles/motion.css` / `keyframes.css` |
 | `adhoc-atom-class` | sélecteur CSS `.xxx-btn / -button / -modal / -slider / -toggle / -switch / -card` (restyle local d'un atome) |
 
-Fonctionnement en ratchet : les violations existantes sont figées dans `scripts/ratchet-baselines/ds-atoms.json`. Toute nouvelle violation fait échouer `npm run check` et la CI (`Quality Check`, PR vers `dev`/`main`). Une règle à 0 devient donc bloquante à 100 %. Après une correction : `npm run check:ds -- --update`. Ne jamais remonter la baseline.
+Fonctionnement en ratchet : les violations existantes sont figées dans `scripts/ratchet-baselines/ds-atoms.json`. Toute nouvelle violation fait échouer `npm run check` et la CI (`Quality Check`, PR vers `main`). Une règle à 0 devient donc bloquante à 100 %. Après une correction : `npm run check:ds -- --update`. Ne jamais remonter la baseline.
 
 Exception revue en PR : commentaire `ds-atoms-allow: <règle> — raison` sur la ligne ou la ligne du dessus.
 
@@ -37,13 +37,13 @@ Complète les garde-fous existants : `check:tokens` (tokens fantômes, sync dark
 
 ## Blocage du merge (GitHub)
 
-Protection de la branche `dev` : PR obligatoire (0 review requise), check requis **`Lint, Test, and Build`** (workflow `Quality Check`, qui lance `check:ds`), branche à jour avec `dev` exigée (strict). `main` n'est pas modifiée.
+Avant fusion vers `main`, valider la PR et le contrôle **Lint, Test, and Build**, qui lance `check:ds`.
 
-## Revue design system avant chaque merge dans dev
+## Revue design system avant chaque merge dans main
 
 Pas de clé API, pas d'Action Gemini : la revue tourne sur la box avec l'abonnement existant via Antigravity CLI.
 
-1. `scripts/ds-review.sh` (ou `scripts/ds-review.sh origin/dev gemini-3.8-flash-medium`) :
+1. `scripts/ds-review.sh` (ou `scripts/ds-review.sh origin/main gemini-3.8-flash-medium`) :
    - lance `npm run check:ds` (bloquant) ;
    - envoie le diff `src/` + ce document à Gemini (`agy --model gemini-3.8-flash-high -p …`) qui liste les atomes recomposés et rend `VERDICT: OK` / `VERDICT: A CORRIGER`.
 2. Corriger les duplications signalées, relancer jusqu'à `VERDICT: OK`.
