@@ -96,7 +96,11 @@ function RoundStats({
 function TopHudBar(p) {
   const isLearn = p.mode === "learn";
   return (
-    <Navbar className={`top-hud-bar ${isLearn ? "learn-mode" : ""}`} style={p.topBarStyle}>
+    <Navbar
+      data-tvrs-flush=""
+      className={`top-hud-bar ${isLearn ? "learn-mode" : ""}`}
+      style={p.topBarStyle}
+    >
       <div className="hud-top-left">
         <MapsBack label={p.t("return_home")} onClick={p.onGoHome} onMouseDown={keepAnswerFocus} />
         {!isLearn && (
@@ -178,16 +182,16 @@ function getInputIslandClass(error, warning, success, rejected) {
 function BottomHudBar(p) {
   if (p.hide) return null;
 
-  const isSmall = window.innerWidth < BREAKPOINTS.desktop;
-  const bottomStyle = isSmall
-    ? {
-        position: "absolute",
-        top: 0,
-        left: "50%",
-        transform: `translate3d(-50%, ${p.viewport.top + p.viewport.height}px, 0) translateY(-100%)`,
-        bottom: "auto",
-      }
-    : {};
+  // The keyboard may resize the layout viewport or only pan the visible area.
+  // Position the bar by its bottom edge, independently of entrance transforms.
+  const visibleBottom = Math.round((p.viewport.top ?? 0) + p.viewport.height);
+  const bottomStyle =
+    p.viewport.width < BREAKPOINTS.desktop
+      ? {
+          bottom: `max(0px, calc(100% - ${visibleBottom}px))`,
+          "--visible-height": `${p.viewport.height}px`,
+        }
+      : undefined;
 
   return (
     <div
@@ -204,7 +208,12 @@ function BottomHudBar(p) {
         />
       )}
 
-      <MenuBar footer className="bottom-hud-islands" aria-label={p.t("quiz_answer")}>
+      <MenuBar
+        footer
+        data-tvrs-flush=""
+        className="bottom-hud-islands"
+        aria-label={p.t("quiz_answer")}
+      >
         <div className="hud-answer">
           <HudNavButton
             direction="prev"

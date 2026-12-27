@@ -65,8 +65,7 @@
 }
 .maps-bar.mode-picker button.deck-dot.active {
   color: var(--tvrs-blue);
-  outline: 1px solid currentColor;
-  outline-offset: -1px;
+  background: linear-gradient(currentColor 0 0) center bottom / 1.25em 2px no-repeat;
 }
 .maps-bar.mode-picker button.deck-dot:focus-visible {
   outline: 2px dashed currentColor;
@@ -74,7 +73,7 @@
 }
 .deck-dot svg {
   width: min(84%, 3.5rem);
-  height: calc(var(--control) - 12px);
+  height: calc(var(--control) - 16px);
 }
 .maps-bar.card-actions {
   grid-template-columns: 1fr;

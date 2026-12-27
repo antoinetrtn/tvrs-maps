@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 
 import { SKY } from "../config/worldPaletteTokens";
+import { useNightInk } from "../globe/hooks/useGlobeEnvironment";
 import { bindHomeSky } from "../globe/render/homeLight";
 import { printSky } from "../globe/render/printSky";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
@@ -21,6 +22,7 @@ const SkyPlate = React.memo(({ ink, width, height, className }) => {
 });
 
 const SpaceBackground = React.memo(({ isHomeScreen, width, height }) => {
+  const dark = useNightInk();
   const reduced = usePrefersReducedMotion();
   const animate = isHomeScreen && SKY.cycle && !reduced;
   useLayoutEffect(() => {
@@ -33,9 +35,8 @@ const SpaceBackground = React.memo(({ isHomeScreen, width, height }) => {
       {isHomeScreen && (!SKY.cycle || animate) && (
         <SkyPlate {...size} ink={SKY.day} className={animate ? "sky-day" : undefined} />
       )}
-      {(!isHomeScreen || animate) && (
-        <SkyPlate {...size} ink={SKY.night} className={animate ? "sky-night" : undefined} />
-      )}
+      {animate && <SkyPlate {...size} ink={SKY.night} className="sky-night" />}
+      {!isHomeScreen && <SkyPlate {...size} ink={dark ? SKY.slate : SKY.day} />}
     </div>
   );
 });
