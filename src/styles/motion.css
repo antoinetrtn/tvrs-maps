@@ -231,3 +231,15 @@
     opacity: 0;
   }
 }
+
+@keyframes light-seat {
+  from {
+    transform: scale(0.3);
+  }
+  68% {
+    transform: scale(1.45);
+  }
+  to {
+    transform: scale(1);
+  }
+}

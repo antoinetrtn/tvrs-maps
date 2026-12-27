@@ -35,6 +35,7 @@ import { RIVER_INK } from "../../../config/worldPaletteTokens";
 import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { isGlobeWebGPU } from "../globeRendererFlag";
 import { polygonGlitchUniforms } from "../polygonGlitchShader";
+import { getRegionalAtlas } from "../regionalAtlas";
 import { applyBiomePalette } from "./biomeNodes";
 import { blackoutRiverTone, buildBlackoutLand } from "./blackoutNodes.js";
 import { applyDiscoveryAmber, revealLand, wakePower } from "./discoveryNodes";
@@ -116,8 +117,10 @@ function buildTerrainReliefAndRivers(p) {
 
   const riverMask = ghostMask
     .mul(float(1).sub(homeActive.mul(0.18)))
-    .mul(mix(float(1.0), cityPower.mul(0.52), uRegionalNode));
-  const riverCore = step(0.65, capitalSample.a).mul(riverMask);
+    .mul(mix(float(1.0), cityPower.mul(0.78), uRegionalNode));
+  const riverCore = mix(step(0.65, capitalSample.a), p.plate.r, uRegionalNode.mul(p.inPlate)).mul(
+    riverMask
+  );
   const riverBank = float(1.0)
     .sub(step(0.65, capitalSample.a))
     .mul(step(0.25, capitalSample.a))
@@ -174,17 +177,33 @@ function buildCityLightsLayer(p) {
   const cityAura = capitalSample.g;
   const cityHash = hash(cityCellId);
   const cityHash2 = hash(cityCellId.add(vec2(37.2, 91.7)));
+  const degreesXY = cartUv.mul(vec2(360, 180)).sub(vec2(180, 90));
+  const east = step(-30, degreesXY.x);
+  const local = mix(
+    degreesXY.add(vec2(126, -23)).div(vec2(60, 28)),
+    degreesXY.add(vec2(6, -41)).div(vec2(16, 11)),
+    east
+  );
+  const inPlate = step(0, min(local.x, local.y)).mul(step(max(local.x, local.y), 1));
+  const printUv = vec2(local.x, local.y.add(east).mul(0.5));
+  const plate = texture(getRegionalAtlas(), printUv).rg.mul(inPlate);
+  const pinRadius = clamp(fwidth(printUv.y).mul((1536 * 2.2) / 11), 0.12, 0.56);
+  const lamp = step(float(1).sub(pinRadius), plate.g);
   const { terrainLit: terrain } = buildTerrainReliefAndRivers({
+    plate,
+    inPlate,
     ...p,
     capitalSample,
     cityHash,
   });
   const { terrainLit, cityPower } = lightHomeTerrain(terrain, p);
-  const isRegionalPin = step(0.975, cityAura);
+  const isRegionalPin = mix(step(0.975, cityAura), lamp, inPlate.mul(uRegionalNode));
   const worldAura = cityAura.mul(float(1.0).sub(isRegionalPin.mul(step(cityDensity, 0.25))));
-  const effectiveAura = mix(worldAura, isRegionalPin.mul(0.42), uRegionalNode).mul(
-    float(1.0).sub(uFeatureNode)
-  );
+  const effectiveAura = mix(
+    worldAura,
+    max(isRegionalPin, plate.g.mul(plate.g).mul(2.5)),
+    uRegionalNode
+  ).mul(float(1.0).sub(uFeatureNode));
   const trafficWave = sin(uTimeNode.mul(2.8).sub(worldAura.mul(8.5)).add(cityHash.mul(6.2831853)))
     .mul(0.2)
     .add(0.8);

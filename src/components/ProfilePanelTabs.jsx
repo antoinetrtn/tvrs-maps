@@ -110,21 +110,20 @@ export function ProfileTabContent({
     }
   };
 
+  if (isGuestRestricted) {
+    return (
+      <div className="profile-guest">
+        <InvaderAvatar invaderId={selectedAvatar} color={selectedColor} size={48} />
+        <p className="profile-blur-text">{t("auth_required")}</p>
+        <Button variant="primary" onClick={handleUnlockClick} look="profile-unlock">
+          {t("auth_sign_in")}
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="profile-tab-content px-band-in">
-      {/* Blurring Overlay for guest mode */}
-      {isGuestRestricted && (
-        <div className="profile-blur-overlay">
-          <Card look="locked" glass>
-            <p className="profile-blur-text text-natural-case">{t("auth_required")}</p>
-            <Button variant="primary" onClick={handleUnlockClick} look="profile-unlock">
-              {t("auth_sign_in")}
-            </Button>
-          </Card>
-        </div>
-      )}
-
-      <div className={`profile-customization-container ${isGuestRestricted ? "blurred" : ""}`}>
+      <div className="profile-customization-container">
         <form onSubmit={handleSaveProfile} className="profile-form">
           {/* Scrollable Middle Area - contains sticky header + content in ONE scroll block (no double scroll) */}
           <div className="profile-form-middle scrollbar-styled">
@@ -139,7 +138,6 @@ export function ProfileTabContent({
                 placeholder="Pseudo..."
                 maxLength={20}
                 className="glass-panel"
-                disabled={isGuestRestricted}
               />
             </div>
 
@@ -188,7 +186,6 @@ export function ProfileTabContent({
                 selectedAvatar={selectedAvatar}
                 setSelectedAvatar={setSelectedAvatar}
                 setSelectedColor={setSelectedColor}
-                disabled={isGuestRestricted}
               />
             </div>
           </div>
@@ -197,7 +194,7 @@ export function ProfileTabContent({
 
           <ProfileFooter
             t={t}
-            disabled={isSaving || isGuestRestricted}
+            disabled={isSaving}
             isSaving={isSaving}
             saveSuccess={saveSuccess}
             showSignOut={isSupabaseConfigured && Boolean(session)}
@@ -234,8 +231,6 @@ export function StatsTabContent({
     <div className="stats-tab-content px-band-in">
       {/* Scrollable Middle Area (Contains ONLY Achievements) */}
       <div className="badges-gallery-section">
-        <span className="section-label">Challenges & Émotes</span>
-
         <TabBar
           level={2}
           label="Challenges & Émotes"

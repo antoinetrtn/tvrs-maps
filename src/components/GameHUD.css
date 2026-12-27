@@ -444,3 +444,17 @@
     padding: 2px 4px;
   }
 }
+
+/* iPadOS reserves a QuickType accessory strip outside visualViewport.
+   Continue the veil past the field and feather out below that strip. */
+.keyboard-mode .maps-bar.bottom-hud-islands:focus-within::before,
+.keyboard-mode .maps-bar.bottom-hud-islands:focus-within::after {
+  bottom: -112px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--falloff, 36px),
+    black calc(100% - 122px),
+    transparent
+  );
+}

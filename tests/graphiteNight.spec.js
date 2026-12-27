@@ -25,6 +25,7 @@ async function inspectPixels(page, screenshot) {
     // selected country. A solid slate fill used to pass the old pixel test.
     let forest = 0,
       earth = 0,
+      litForest = 0,
       lit = 0;
     for (let i = 0; i < pixels.length; i += 4) {
       const r = pixels[i],
@@ -32,13 +33,15 @@ async function inspectPixels(page, screenshot) {
         b = pixels[i + 2];
       if (g > r + 6 && g > b + 3 && g > 33 && g < 94) forest++;
       if (r > g + 8 && g > b + 6 && r > 64 && r < 145) earth++;
+      // Exclude the amber selection hatch from the discovery measurement.
+      if (g > 100 && g > r + 6 && g > b + 16) litForest++;
       if (g > 96 && g > b + 22 && r > b + 15) lit++;
       for (const [key, rgb] of Object.entries(targets)) {
         const tolerance = key === "border" ? 22 : key === "ocean" ? 14 : 9;
         if (rgb.every((v, j) => Math.abs(v - pixels[i + j]) <= tolerance)) counts[key]++;
       }
     }
-    return { ...counts, forest, earth, lit };
+    return { ...counts, forest, earth, lit, litForest };
   }, screenshot.toString("base64"));
 }
 
@@ -200,7 +203,7 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
       path: testInfo.outputPath("discovery.png"),
     })
   );
-  expect(after.lit).toBeGreaterThan(counts.lit + 150);
+  expect(after.litForest).toBeGreaterThan(counts.litForest * 1.15 + 150);
   expect(errors).toEqual([]);
 });
 

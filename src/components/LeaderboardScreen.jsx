@@ -12,7 +12,6 @@ import {
   MapPin,
   TreePine,
   Trophy,
-  User,
 } from "pixelarticons/react";
 import React, { useEffect, useRef, useState } from "react";
 
@@ -23,7 +22,7 @@ import ConquestLeaderboard from "../multiplayer/ConquestLeaderboard.jsx";
 import { getLeaderboard, getUserHistory, isSupabaseConfigured } from "../services/supabaseClient";
 import { formatTime } from "../utils/utils";
 import InvaderAvatar from "./InvaderAvatar";
-import LeaderboardRow, { LeaderboardList, LeaderboardNotice } from "./LeaderboardRow";
+import LeaderboardRow, { LeaderboardList } from "./LeaderboardRow";
 import Card from "./ui/Card";
 import Dialog, { DialogTitle } from "./ui/Dialog";
 import EmptyState from "./ui/EmptyState";
@@ -427,62 +426,46 @@ const LeaderboardScreen = ({
               />
             </div>
 
-            {/* Stats Summary cards always displayed at the top of active mode */}
-            <div className="personal-stats-grid px-cascade">
-              <Card
-                look="stat-chip"
-                glass
-                role="group"
-                aria-label={`${t("games_played")} : ${currentRecord.gamesPlayed}`}
-                title={t("games_played")}
-              >
-                <span className="sr-only">{t("games_played")}</span>
-                <Gamepad width={14} height={14} className="stat-icon" aria-hidden="true" />
-                <span className="stat-value highlight-cyan">{currentRecord.gamesPlayed}</span>
-              </Card>
-              <Card
-                look="stat-chip"
-                glass
-                role="group"
-                aria-label={`${t("best_score")} : ${currentRecord.maxScore}`}
-                title={t("best_score")}
-              >
-                <span className="sr-only">{t("best_score")}</span>
-                <Trophy width={14} height={14} className="stat-icon" aria-hidden="true" />
-                <span className="stat-value highlight-green">{currentRecord.maxScore}</span>
-              </Card>
-              <Card
-                look="stat-chip"
-                glass
-                role="group"
-                aria-label={`${t("best_time")} : ${currentRecord.bestTime ? formatTime(currentRecord.bestTime) : "--"}`}
-                title={t("best_time")}
-              >
-                <span className="sr-only">{t("best_time")}</span>
-                <Clock width={14} height={14} className="stat-icon" aria-hidden="true" />
-                <span className="stat-value highlight-magenta">
-                  {currentRecord.bestTime ? formatTime(currentRecord.bestTime) : "--"}
-                </span>
-              </Card>
-            </div>
-
-            {/* Conditional Rendering of Tab Content */}
-            {activeTab === "global" ? (
-              <>
-                {!isSignedIn && (
-                  <LeaderboardNotice
-                    aria-label={t("leaderboard_guest")}
-                    title={t("leaderboard_guest")}
-                  >
-                    <User width={14} height={14} className="lb-notice-icon" aria-hidden="true" />
-                    <span>{t("leaderboard_guest_short")}</span>
-                  </LeaderboardNotice>
-                )}
-                {renderGlobalContent()}
-              </>
-            ) : (
-              renderHistoryContent()
+            {activeTab === "personal" && currentRecord.gamesPlayed > 0 && (
+              <div className="personal-stats-grid px-cascade">
+                <Card
+                  look="stat-chip"
+                  glass
+                  role="group"
+                  aria-label={`${t("games_played")} : ${currentRecord.gamesPlayed}`}
+                  title={t("games_played")}
+                >
+                  <span className="sr-only">{t("games_played")}</span>
+                  <Gamepad width={14} height={14} className="stat-icon" aria-hidden="true" />
+                  <span className="stat-value highlight-cyan">{currentRecord.gamesPlayed}</span>
+                </Card>
+                <Card
+                  look="stat-chip"
+                  glass
+                  role="group"
+                  aria-label={`${t("best_score")} : ${currentRecord.maxScore}`}
+                  title={t("best_score")}
+                >
+                  <span className="sr-only">{t("best_score")}</span>
+                  <Trophy width={14} height={14} className="stat-icon" aria-hidden="true" />
+                  <span className="stat-value highlight-green">{currentRecord.maxScore}</span>
+                </Card>
+                <Card
+                  look="stat-chip"
+                  glass
+                  role="group"
+                  aria-label={`${t("best_time")} : ${currentRecord.bestTime ? formatTime(currentRecord.bestTime) : "--"}`}
+                  title={t("best_time")}
+                >
+                  <span className="sr-only">{t("best_time")}</span>
+                  <Clock width={14} height={14} className="stat-icon" aria-hidden="true" />
+                  <span className="stat-value highlight-magenta">
+                    {currentRecord.bestTime ? formatTime(currentRecord.bestTime) : "--"}
+                  </span>
+                </Card>
+              </div>
             )}
+            {activeTab === "global" ? renderGlobalContent() : renderHistoryContent()}
           </div>
         </div>
       )}

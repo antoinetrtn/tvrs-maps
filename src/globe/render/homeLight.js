@@ -38,16 +38,16 @@ export const HOME_LIGHT_GLSL = `
 // Both renderers use the same print inks and shadow strengths.
 export const LAND_SHADOW = [0.64, 0.57, 0.38];
 export const SEA_SHADOW = [0.55, 0.55, 0.48];
-export const CONTEXT_BASE = [0.085, 0.095, 0.16];
-export const CONTEXT_RANGE = [0.46, 0.48, 0.52];
+export const CONTEXT_BASE = [0.024, 0.067, 0.204];
+export const CONTEXT_RANGE = [0.19, 0.39, 0.56];
 
 export const HOME_TERRAIN_GLSL = `
-      float contextAmt = uHomeWorld * uIsRegionalMode;
-      float paperLuma = dot(activeTerrainLit, vec3(0.299, 0.587, 0.114));
-      vec3 contextInk = vec3(${CONTEXT_BASE.join(", ")}) + paperLuma * vec3(${CONTEXT_RANGE.join(", ")});
+      float contextAmt = max(uHomeWorld * uIsRegionalMode, uIsGhost);
+      vec4 soft = textureLod(uBiomeMap, cartUv, 2.2);
+      vec3 contextInk = vec3(${CONTEXT_BASE.join(", ")}) + soft.rgb * vec3(${CONTEXT_RANGE.join(", ")});
       activeTerrainLit = mix(activeTerrainLit, contextInk, contextAmt);
       cityPower *= 1.0 - contextAmt;
-      float shadowAmt = homeShadow(sphereNormal);
+      float shadowAmt = homeShadow(sphereNormal) * (1.0 - contextAmt);
       activeTerrainLit *= 1.0 - vec3(${LAND_SHADOW.join(", ")}) * shadowAmt;
       cityPower *= 1.0 - homeActive() + shadowAmt;
 `;

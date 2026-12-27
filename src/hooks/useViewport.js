@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { BREAKPOINTS, KEYBOARD_CLOSE_DELAY_MS } from "../config/gameConstants";
+import { KEYBOARD_CLOSE_DELAY_MS } from "../config/gameConstants";
 
 // A software keyboard can shrink both viewports (Android) or only the
 // visual viewport (iOS). Keep one full-size scene across all intermediate
@@ -11,7 +11,6 @@ function measureViewport(previous) {
   const editing = document.activeElement?.matches("input, textarea, [contenteditable=true]");
   const keepFrame =
     previous &&
-    width < BREAKPOINTS.desktop &&
     Math.abs(width - previous.width) <= 2 &&
     (editing || previous.height < previous.sceneHeight * 0.85);
   return {
@@ -66,18 +65,11 @@ export function useViewport() {
     };
   }, []);
 
-  const mobile = viewport.width < BREAKPOINTS.desktop;
-  const keyboardModeCandidate =
-    mobile && (viewport.height < viewport.sceneHeight * 0.85 || viewport.top > 20);
+  const keyboardModeCandidate = viewport.height < viewport.sceneHeight * 0.85 || viewport.top > 20;
   const [isKeyboardMode, setIsKeyboardMode] = useState(false);
-  const effectiveKeyboardMode = mobile && (keyboardModeCandidate || isKeyboardMode);
+  const effectiveKeyboardMode = keyboardModeCandidate || isKeyboardMode;
 
   useEffect(() => {
-    if (!mobile) {
-      setIsKeyboardMode(false);
-      return undefined;
-    }
-
     if (keyboardModeCandidate) {
       setIsKeyboardMode(true);
       return undefined;
@@ -85,7 +77,7 @@ export function useViewport() {
 
     const closeTimer = setTimeout(() => setIsKeyboardMode(false), KEYBOARD_CLOSE_DELAY_MS);
     return () => clearTimeout(closeTimer);
-  }, [keyboardModeCandidate, mobile]);
+  }, [keyboardModeCandidate]);
 
   return {
     viewport,

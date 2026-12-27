@@ -186,7 +186,7 @@ function BottomHudBar(p) {
   // Position the bar by its bottom edge, independently of entrance transforms.
   const visibleBottom = Math.round((p.viewport.top ?? 0) + p.viewport.height);
   const bottomStyle =
-    p.viewport.width < BREAKPOINTS.desktop
+    p.viewport.width < BREAKPOINTS.desktop || p.isKeyboardMode
       ? {
           bottom: `max(0px, calc(100% - ${visibleBottom}px))`,
           "--visible-height": `${p.viewport.height}px`,
@@ -370,7 +370,7 @@ const GameHUD = ({
     <HudHearts isHardcoreRun={isHardcoreRun} livesLeft={livesLeft} livesShake={livesShake} t={t} />
   );
 
-  const topBarStyle = isMobile ? { top: viewport.top } : undefined;
+  const topBarStyle = isMobile || isKeyboardMode ? { top: viewport.top } : undefined;
   const isTimerLow = timeLeft > 0 && timeLeft <= 30;
   const islandClass = getInputIslandClass(inputError, inputWarning, inputSuccess, isRejected);
 

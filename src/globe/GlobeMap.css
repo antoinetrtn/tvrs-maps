@@ -203,10 +203,50 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .home-layout .globe-sight {
+  .globe-sight {
     filter: grayscale(1);
   }
 }
 .game-layout .globe-sight {
-  display: none;
+  opacity: 0.88;
+}
+
+/* The point at the foot of the label stays legible at every map scale. */
+.regional-lantern {
+  position: absolute;
+  inset: -8px;
+  display: block;
+  background: radial-gradient(
+    circle,
+    var(--tvrs-ivory) 0 2px,
+    var(--maps-lantern) 2px 3px,
+    color-mix(in srgb, var(--maps-lantern) 64%, transparent) 4px,
+    transparent 8px
+  );
+}
+.regional-lantern::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 1px;
+  background: var(--tvrs-ivory);
+  clip-path: polygon(
+    43% 0,
+    57% 0,
+    57% 43%,
+    100% 43%,
+    100% 57%,
+    57% 57%,
+    57% 100%,
+    43% 100%,
+    43% 57%,
+    0 57%,
+    0 43%,
+    43% 43%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .regional-lantern {
+    animation: light-seat var(--dur-slow) var(--steps-band) both;
+  }
 }

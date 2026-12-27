@@ -148,7 +148,12 @@ describe("WebGPU effect ports", () => {
     expect(shader.fragmentShader).toContain("bayer4x4");
     expect(shader.fragmentShader).toContain("borderStep");
     expect(shader.fragmentShader).not.toContain("discard");
-    expect(GLITCH_FRAGMENT_BODY).not.toContain("gl_FragCoord");
+    // Only the selection screen uses pixels, so its pitch survives zoom.
+    // The terrain, border grain and discovery remain fixed to the sphere.
+    const hatchRow = "float row = floor(gl_FragCoord.x / pitch) - floor(gl_FragCoord.y / pitch);";
+    expect(GLITCH_FRAGMENT_BODY).toContain(hatchRow);
+    expect(GLITCH_FRAGMENT_BODY.replace(hatchRow, "")).not.toContain("gl_FragCoord");
+    expect(GLITCH_FRAGMENT_BODY).toMatch(/float sweep = .*uReducedMotion/);
     expect(GLITCH_FRAGMENT_BODY).toContain("sphereDir");
     expect(FRESNEL_FRAGMENT_SHADER).not.toContain("gl_FragCoord");
   });

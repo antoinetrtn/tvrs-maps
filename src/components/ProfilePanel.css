@@ -346,39 +346,30 @@
   }
 }
 
-/* Guest Blur Mode Styles */
-.profile-blur-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: var(--z-floating-2);
-  /* TODO(design): pointed at --xp-shadow-trans, a token that never existed — the
-     overlay has always rendered without a dimming backdrop. Kept identical;
-     likely intended: a translucent scrim such as var(--overlay-bg). */
-  background: transparent;
-  padding: var(--spacing-md);
-  box-sizing: border-box;
+.profile-guest {
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-md);
+  text-align: center;
 }
-
+.sheet-panel.profile-panel:has(.profile-guest) {
+  height: min(360px, var(--tvrs-limit));
+}
+.profile-panel .quick-stats-grid > * {
+  border: 0;
+  background: none;
+}
 .profile-panel .ui-btn--profile-unlock {
   min-height: var(--tvrs-target);
 }
 
 .profile-blur-text {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  max-width: 28ch;
+  font: 1.15rem/1.35 var(--tvrs-text);
   color: var(--text-main);
   margin: 0;
   line-height: 1.4;
-}
-
-.profile-customization-container.blurred {
-  filter: blur(4px);
-  pointer-events: none;
-  opacity: 0.4;
-  user-select: none;
 }
 
 /* Logout link at the end of the page */
@@ -451,22 +442,6 @@
 .profile-panel .panel-header {
   position: relative;
   z-index: var(--z-panel-menu);
-}
-
-@media (max-width: 480px) {
-  .profile-panel .tab-bar-tab {
-    flex: 1 1 auto;
-    padding-inline: var(--spacing-xs);
-  }
-
-  .profile-panel .tab-bar-tab:first-of-type {
-    flex-shrink: 0;
-  }
-
-  .profile-panel .tab-bar-label {
-    white-space: normal;
-    text-wrap: balance;
-  }
 }
 
 form.profile-form {

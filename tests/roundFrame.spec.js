@@ -58,7 +58,7 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
     const gap =
       el.getBoundingClientRect().bottom - el.querySelector("form").getBoundingClientRect().bottom;
     return {
-      reachesKeyboard: layer.bottom === "0px" && parseFloat(layer.height) > el.offsetHeight,
+      reachesKeyboard: parseFloat(layer.bottom) < 0 && parseFloat(layer.height) > el.offsetHeight,
       masked: layer.maskImage.includes("linear-gradient"),
       gap,
     };
