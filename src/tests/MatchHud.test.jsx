@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import React, { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -55,6 +55,31 @@ describe("Maps match controls", () => {
     expect(answers.queryByRole("timer")).toBeNull();
     expect(answers.getByRole("combobox")).toBeTruthy();
     expect(answers.getAllByRole("button")).toHaveLength(2);
+  });
+  it("deals a temporary penalty on each lost life without stealing focus", () => {
+    vi.useFakeTimers();
+    try {
+      const view = render(<Round livesLeft={3} isPlaying />);
+      const field = screen.getByRole("combobox");
+      const penalty = () => view.container.querySelector(".ui-card--penalty");
+      act(() => field.focus());
+      expect(penalty()).toBeNull();
+      view.rerender(<Round livesLeft={2} isPlaying />);
+      const first = penalty();
+      expect(first.textContent).toContain("−1");
+      act(() => vi.advanceTimersByTime(600));
+      view.rerender(<Round livesLeft={1} isPlaying />);
+      expect(penalty()).not.toBe(first);
+      act(() => vi.advanceTimersByTime(600));
+      expect(penalty()).toBeTruthy();
+      expect(document.activeElement).toBe(field);
+      act(() => vi.advanceTimersByTime(600));
+      expect(penalty()).toBeNull();
+      view.rerender(<Round livesLeft={3} />);
+      expect(penalty()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it("keeps a single live count next to the timer and play or stop last", () => {
     const view = render(<Round livesLeft={HARDCORE_LIVES} />);

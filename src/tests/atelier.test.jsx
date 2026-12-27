@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -31,12 +31,15 @@ describe("Charte Atelier", () => {
   });
 
   it("keeps language controls and the close action in the Atelier dialog", () => {
-    render(<SettingsPanel open lang="fr" onClose={vi.fn()} gameDuration={300} />);
+    const onClose = vi.fn();
+    render(<SettingsPanel open lang="fr" onClose={onClose} gameDuration={300} />);
     const dialog = screen.getByRole("dialog", { name: "Réglages" });
     expect(dialog.matches(".tvrs-dialog.tvrs-panel")).toBe(true);
-    expect(
-      within(dialog).getByRole("button", { name: "Fermer" }).matches(".tvrs-panel-head .tvrs-close")
-    ).toBe(true);
+    const close = within(dialog).getByRole("button", { name: "Fermer" });
+    expect(close.matches(".tvrs-panel-head .ui-icon-btn--panel-close")).toBe(true);
+    expect(close.querySelector("svg")).toBeTruthy();
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledOnce();
     expect(
       dialog.querySelector('.tvrs-options [role="radio"][aria-checked=true]').textContent
     ).toBe("Français");
