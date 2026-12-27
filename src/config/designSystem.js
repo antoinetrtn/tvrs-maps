@@ -407,3 +407,15 @@ export const CONQUEST_CURSOR_STYLE = {
   tagText: "#ede6d6",
   sightline: "#ede6d6",
 };
+
+// Planisphère, tirage fixe sur cobalt dans les deux thèmes.
+export const PRINT_INKS = {
+  ink: "#0803de",
+  paper: "#f6f3e7",
+  coral: "#ff9974",
+  grid: "#c9dfff43",
+  halo: "#8fb9ff",
+  context: "#f6f3e738",
+  axis: "#f6f3e78a",
+  dots: "#0803de66",
+};

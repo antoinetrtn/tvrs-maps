@@ -261,6 +261,8 @@ export function useGlobeCamera(props) {
 
   // Layout effect so a home card click starts the camera fly before paint / layer work.
   useLayoutEffect(() => {
+    // The result animation owns the camera while the mobile keyboard closes.
+    if (props.printing) return;
     if (globeEl.current) {
       bindCameraTestGlobe(globeEl.current);
       bindSwitchTraceGlobe(globeEl.current);
@@ -338,6 +340,7 @@ export function useGlobeCamera(props) {
     viewport.width,
     viewport.height,
     globeHeight,
+    props.printing,
     isHomeScreen,
     perfProfile,
     isKeyboardMode,

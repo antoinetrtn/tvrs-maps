@@ -1,0 +1,65 @@
+.print-atlas .ui-btn {
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  letter-spacing: inherit;
+  padding: 0;
+  min-height: 44px;
+  white-space: normal;
+}
+.print-atlas .ui-btn:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: -3px;
+}
+.print-atlas .print-head .ui-btn:last-child {
+  background: none;
+  -webkit-backdrop-filter: none;
+  justify-self: end;
+  backdrop-filter: none;
+}
+.print-nav .ui-btn--primary {
+  background: var(--tvrs-ivory);
+  color: var(--tvrs-brand);
+  text-decoration: none;
+  min-height: var(--tvrs-primary);
+  padding-inline: 6px;
+}
+.print-list > .ui-btn {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  gap: 10px;
+  padding: 4px 8px;
+  text-decoration: none;
+  min-height: clamp(44px, 6dvh, 70px);
+  font-style: normal;
+}
+.print-list > .ui-btn:disabled {
+  opacity: 1;
+}
+.print-list > .correct {
+  background: var(--tvrs-ivory);
+  color: var(--tvrs-brand);
+}
+.print-list > .incorrect,
+.print-groups > .ui-btn[aria-pressed="true"] {
+  color: var(--print-coral);
+  text-decoration: underline;
+}
+.print-groups > .ui-btn {
+  grid-template-columns: 34% 1fr auto;
+  padding-inline: 0;
+}
+.print-stats .ui-btn {
+  font: italic 18px var(--tvrs-text);
+}
+@media (max-height: 460px) {
+  .print-nav .ui-btn--primary {
+    min-height: 44px;
+  }
+}
