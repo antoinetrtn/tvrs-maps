@@ -14,6 +14,7 @@ import {
   paintedTerrainUniforms,
 } from "./paintedTerrain";
 import { polygonGlitchUniforms } from "./polygonGlitchShader";
+import { getRegionalAtlas } from "./regionalAtlas";
 
 // Terrain detail goes in right before the found-land reveal mask (globeShaders.js).
 const PAINTED_ANCHOR = "      // Found land (solo tone or Conquête";
@@ -61,6 +62,7 @@ export function applyCountrySurfaceGrainShader(
   shader.uniforms.uIsGhost = { value: isGhostCountry ? 1.0 : 0.0 };
   shader.uniforms.uIgniteSelf = igniteHolder ? igniteHolder.self : { value: 0.0 };
   shader.uniforms.uCapitalLightsMap = { value: getCapitalLightsTexture() };
+  shader.uniforms.uRegionalAtlas = { value: getRegionalAtlas() };
   shader.uniforms.uBiomeMap = { value: getBiomeTexture() };
   Object.assign(shader.uniforms, paintedTerrainUniforms);
   shader.vertexShader = `
@@ -104,6 +106,7 @@ export function applyCountrySurfaceGrainShader(
     uniform float uReducedMotion;
     uniform float uHomeWake;
     uniform sampler2D uCapitalLightsMap;
+    uniform sampler2D uRegionalAtlas;
     uniform sampler2D uBiomeMap;
 ${PAINTED_GLSL_DECLARATIONS}    ${GLSL_BAYER_4X4_FN}
     float cityCellHash(vec2 p) {

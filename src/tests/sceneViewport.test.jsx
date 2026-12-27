@@ -40,10 +40,10 @@ describe("mobile scene framing", () => {
     expect(result.current.viewport).toMatchObject({ width: 844, height: 390, sceneHeight: 390 });
   });
 
-  it("handles a visual viewport that shrinks and scrolls over a fixed layout", () => {
+  it.each([390, 1024, 1366])("follows a panned visual viewport at width %i", (width) => {
     vi.useFakeTimers();
-    resize(390, 844);
-    const vv = Object.assign(new EventTarget(), { width: 390, height: 844, offsetTop: 0 });
+    resize(width, 844);
+    const vv = Object.assign(new EventTarget(), { width, height: 844, offsetTop: 0 });
     vi.stubGlobal("visualViewport", vv);
     const { result } = renderHook(useViewport);
     act(() => {

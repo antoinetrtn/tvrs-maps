@@ -318,14 +318,21 @@ export function getFeatureSeed(item, idx = 0) {
   return (item?.lat || idx) * 19.31 + (item?.lng || idx) * 11.73 + idx * 7.1;
 }
 
+export function forEachRiver(draw) {
+  Object.values(riversMountainsDataMap).forEach((item, idx) => {
+    if (item?.type === "river" && item.path) draw(item.path, getFeatureSeed(item, idx));
+  });
+  EXTRA_RIVERS_FLAT.forEach((flat, idx) => {
+    draw(flatPairsToPath(flat, 0), 811.3 + idx * 37.9);
+  });
+}
+
 export function stampTopographyChannels(data, texWidth, texHeight) {
   Object.values(riversMountainsDataMap).forEach((item, idx) => {
     if (!item?.path) return;
     const seed = getFeatureSeed(item, idx);
     if (item.type === "mountain_range" || item.type === "mountain") {
       stampMountainChain(data, texWidth, texHeight, item.path, item.spread, item.height, seed);
-    } else if (item.type === "river") {
-      stampRiverPolyline(data, texWidth, texHeight, item.path, seed);
     }
   });
 
@@ -341,9 +348,7 @@ export function stampTopographyChannels(data, texWidth, texHeight) {
     );
   });
 
-  EXTRA_RIVERS_FLAT.forEach((flat, idx) => {
-    stampRiverPolyline(data, texWidth, texHeight, flatPairsToPath(flat, 0), 811.3 + idx * 37.9);
-  });
+  forEachRiver((path, seed) => stampRiverPolyline(data, texWidth, texHeight, path, seed));
 
   Object.values(departmentsDataMap).forEach((dept) => {
     stampRegionalPinpoint(data, texWidth, texHeight, dept?.lat, dept?.lng);

@@ -4,6 +4,7 @@ import { getLearnLabelLimit, getPlayVisibleCountryKeys } from "../../config/game
 import { countryDataMap } from "../../data/gameData";
 import { getCanonicalPosition, getFlagEmoji, getLabelRenderRadius } from "../../utils/utils";
 import { createGlobeLabelElement } from "../render/globeLabelBuilder";
+import { stateSeat } from "../render/regionalAtlas";
 
 function getLabelVisibilityThreshold({
   isDepartmentMode,
@@ -230,7 +231,8 @@ function resolveLabelEntry({ key, data, modeName, hideCountryLine = false }, ctx
   });
   if (zoomLevel > visibilityThreshold) return null;
 
-  const { lat: useLat, lng: useLng } = getLabelCoords(data, key, ctxCanonical);
+  const capital = isFound && modeName === "us_states" ? stateSeat(data.code) : null;
+  const { lat: useLat, lng: useLng } = capital ?? getLabelCoords(data, key, ctxCanonical);
   const distToCenter = getCenterDistance(useLat, useLng, pov);
 
   const labelRadius = getLabelRadius({

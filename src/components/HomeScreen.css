@@ -71,3 +71,35 @@
   animation: home-block-exit var(--dur-screen-exit) var(--steps-band) forwards;
   pointer-events: none;
 }
+
+/* On wide screens the map tools occupy the free centre of the masthead.
+   Leave a single row for mode choice and Play, anchored to the globe. */
+@media (min-width: 641px) {
+  .home-screen-overlay {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-screen-overlay .home-hero,
+  .home-screen-overlay .home-bottom-right {
+    grid-area: 1 / 1;
+  }
+  .home-screen-overlay .home-bottom-right {
+    z-index: var(--z-hud-top);
+    align-self: center;
+    justify-self: center;
+    width: auto;
+    min-height: 0;
+    padding: env(safe-area-inset-top) 0 0;
+    background: none;
+    border: 0;
+  }
+  .home-screen-overlay .home-stage-container {
+    grid-area: 2 / 1;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .home-stage-container .ui-card--mode-deck {
+    width: min(100%, 1080px);
+    margin: auto;
+    padding-block: var(--tvrs-action-space);
+  }
+}

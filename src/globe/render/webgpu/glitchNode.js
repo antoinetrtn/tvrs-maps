@@ -30,6 +30,7 @@ import {
   normalize,
   positionLocal,
   positionWorld,
+  screenCoordinate,
   select,
   sin,
   step,
@@ -254,10 +255,23 @@ function glitchBase(u, lit) {
   const edgeV = step(mask, threshold).mul(inBox).mul(float(1).sub(side));
   const edgeOn = step(hash(ocCell.add(7.0)), lightProg.mul(2.0));
   const edgeOuter = edgeV.mul(edgeOn);
-  const restColor = unfoundRestColor(u, lit, sphereDir, selUv, side);
+  const restColor = unfoundRestColor(u, lit, sphereDir, selUv, side).mul(
+    float(1).sub(u.uIsRegionalMode.mul(float(1).sub(u.uShowcaseLights)).mul(0.3))
+  );
   const restBlackout = float(1).sub(u.uShowcaseLights).mul(float(1).sub(u.uIsRegionalMode));
   const selNight = restColor.mul(1.16);
-  const selLand = mix(restColor, selNight, restBlackout);
+  const pitch = max(1, u.uPixelScale);
+  const px = floor(screenCoordinate.xy.div(pitch));
+  const row = px.x.add(px.y);
+  const moving = float(1).sub(u.uReducedMotion);
+  const phase = floor(time.mul(9)).mul(moving);
+  const hatch = step(6, mod(row, 8));
+  const sweep = step(0.88, fract(row.div(112).sub(phase.div(24)))).mul(moving);
+  const selLand = mix(
+    mix(restColor, selNight, restBlackout),
+    vec3(1, 0.79, 0.27),
+    hatch.mul(0.36).add(0.13).add(sweep.mul(0.14)).mul(lightProg)
+  );
   const staticVec = mix(
     mix(mix(lit, selLand, float(1).sub(side)), wallTone, wallOn),
     vec3(1, 0.91, 0.65),

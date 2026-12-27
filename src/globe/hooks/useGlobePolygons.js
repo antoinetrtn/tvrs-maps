@@ -132,16 +132,16 @@ function resolveUnselectedStroke({
   UI_COLORS,
   lerpColor,
 }) {
-  if (isHomeScreen && (!isRegionalMode || d.isGhostCountry)) {
+  if (isHomeScreen && !isRegionalMode) {
     return UI_COLORS.mapBorder;
   }
   if (isRegionalMode) {
-    if (d.isGhostCountry) return lerpColor(UI_COLORS.mapSea, UI_COLORS.paper, 0.13);
+    if (d.isGhostCountry) return GRAPHITE_NIGHT.selected;
     if (isFound) {
       if (isPerfectScore) return UI_COLORS.gold;
       return resolveFoundCountryStroke({ isSelected, UI_COLORS, lerpColor });
     }
-    return UI_COLORS.accent || UI_COLORS.paper;
+    return GRAPHITE_NIGHT.regionalBorder;
   }
   if (isFound) {
     return resolveFoundCountryStroke({ isSelected, UI_COLORS, lerpColor });

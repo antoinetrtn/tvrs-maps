@@ -3,6 +3,7 @@ import { RIVER_INK } from "../../config/worldPaletteTokens";
 import { DISCOVERY_DEFS, discoveryLandFn } from "./discoveryShaderChunks";
 import * as FEAT from "./featureModeShaderChunks";
 import { HOME_TERRAIN_GLSL } from "./homeLight";
+import { REGIONAL_GLSL } from "./regionalShader";
 import { DIM_AMBIENT, DIM_EXPOSURE, SELECTION_STYLE_DEFS } from "./selectionStyle";
 
 const dimTerrain = (source) =>
@@ -219,8 +220,16 @@ export const GLITCH_FRAGMENT_BODY = `
   vec3 unlit = ${dimTerrain("biomeS.rgb")};
   unfoundRestColor = mix(unfoundRestColor, unlit, restBlackout * biomeAllowed);
   unfoundRestColor = mix(unfoundRestColor, biomeS.rgb * (0.88 + 0.18 * (1.0 - ndv)), biomeShown * biomeAllowed * 0.92);
+  unfoundRestColor *= 1.0 - 0.30 * uIsRegionalMode * (1.0 - uShowcaseLights);
   vec3 selNight = unfoundRestColor * 1.16;
   vec3 selLand = mix(unfoundRestColor, selNight, restBlackout);
+  // Printed diagonal screen with a slow stepped sweep inside the selected shape.
+  float pitch = max(1.0, uPixelScale);
+  float row = floor(gl_FragCoord.x / pitch) - floor(gl_FragCoord.y / pitch);
+  float phase = floor(uTime * 9.0) * (1.0 - uReducedMotion);
+  float hatch = step(6.0, mod(row, 8.0));
+  float sweep = step(0.88, fract(row / 112.0 - phase / 24.0)) * (1.0 - uReducedMotion);
+  selLand = mix(selLand, vec3(1.0, 0.79, 0.27), (0.13 + hatch * 0.36 + sweep * 0.14) * lightProg);
   vec3 wallTone = vec3(1.0, 0.74, 0.3) / max(uSideShade, 0.001);
   vec3 staticVec = mix(mix(litRestingColor, selLand, 1.0 - isWall), wallTone, wallOn);
   staticVec = mix(staticVec, vec3(1.0,0.91,0.65), cityOn * (0.68 + lamps.r * 0.32));
@@ -370,6 +379,7 @@ ${SELECT_CITY_DEFS}
       float biomeHint = (1.0 - showcaseLand) * isUnfoundDarkCap * biomeAllowed * (1.0 - uIsRegionalMode);
       landSurface = mix(landSurface, ${dimTerrain("biomeTone")}, biomeHint);
       landSurface = mix(landSurface, biomeLand, biomeReveal * 0.92);
+      landSurface *= 1.0 - 0.30 * uIsRegionalMode * (1.0 - showcaseLand) * isUnfoundDarkCap;
       // Conquête: translucent owner tint over the realistic palette (relief/forests stay visible).
       vec3 ownerHue = gl_FragColor.rgb / max(maxC, 0.001);
       float ownerLuma = dot(landSurface, vec3(0.299, 0.587, 0.114));
@@ -389,11 +399,7 @@ ${SELECT_CITY_DEFS}
       float cityHash = cityCellHash(cityCellId);
       float cityHash2 = cityCellHash(cityCellId + vec2(37.2, 91.7));
 
-      vec2 regSub = fract(cartUv * vec2(3600.0, 1800.0));
-      vec2 regCellId = floor(cartUv * vec2(14400.0, 7200.0));
-      float regSubHash = cityCellHash(regCellId);
-      float regCenterDot = step(0.28, regSub.x) * step(regSub.x, 0.72) * step(0.28, regSub.y) * step(regSub.y, 0.72);
-      float regMicroSpark = regCenterDot + (1.0 - regCenterDot) * step(0.84, regSubHash) * 0.65;
+${REGIONAL_GLSL}
       // Fade coarse ridges as the finer atlas takes over.
       float stamps = (1.0 - uIsGhost) * mix(0.16, 1.0, smoothstep(0.14, 0.65, fwidth(cartUv.y) * 1800.0));
       float reliefMask = stamps * (1.0 - 0.64 * homeActive()) * mix(1.0, 0.36 * cityPower, uIsRegionalMode);
@@ -415,8 +421,8 @@ ${SELECT_CITY_DEFS}
       awakeReliefLit = mix(awakeReliefLit, awakenedSpurTone, ridgeSpur * (0.68 + 0.18 * cityHash));
       awakeReliefLit = mix(awakeReliefLit, awakenedCrestTone, ridgeCrest * 0.86);
       vec3 reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
-      float riverMask = (1.0 - uIsGhost) * (1.0 - 0.18 * homeActive()) * mix(1.0, 0.52 * cityPower, uIsRegionalMode);
-      float riverCore = step(0.65, riverVal) * riverMask;
+      float riverMask = (1.0 - uIsGhost) * (1.0 - 0.18 * homeActive()) * mix(1.0, 0.78 * cityPower, uIsRegionalMode);
+      float riverCore = mix(step(0.65,riverVal),plate.r,uIsRegionalMode * inPlate) * riverMask;
       float riverBank = (1.0 - step(0.65, riverVal)) * step(0.25, riverVal) * riverMask * (1.0 - uIsRegionalMode);
       float riverShimmer = 0.78 + 0.22 * sin(uTime * 2.2 + (cartUv.x * 140.0 + cartUv.y * 90.0));
       vec3 darkRiverTone = mix(vec3(0.08, 0.14, 0.19), vec3(0.10, 0.105, 0.11), blackoutAmt);
@@ -430,9 +436,10 @@ ${SELECT_CITY_DEFS}
 
 ${FEAT.FEATURE_SURFACE_CHUNK}
 ${HOME_TERRAIN_GLSL}
-      float isRegionalPin = step(0.975, cityAura);
+      float isRegionalPin = mix(step(0.975,cityAura), regMicroSpark,uIsRegionalMode);
       float worldAura = (isRegionalPin > 0.5 && cityDensity < 0.25) ? 0.0 : cityAura;
-      float effectiveAura = mix(worldAura, isRegionalPin * 0.28, uIsRegionalMode) * (1.0 - uFeatureMode);
+      float effectiveAura = mix(worldAura, max(isRegionalPin,plate.g * plate.g * 2.5), uIsRegionalMode)
+        * (1.0 - uFeatureMode);
 
       float trafficWave = 0.85 + 0.15 * sin(uTime * 2.8 - worldAura * 8.5 + cityHash * 6.2831853);
       float satTwinkle = 0.84 + 0.16 * sin(uTime * 4.2 + cityHash2 * 6.2831853);
@@ -471,7 +478,7 @@ ${HOME_TERRAIN_GLSL}
         tierArterial * (0.78 + 0.16 * cityHash2) * trafficWave +
         tierTentacle * (0.46 + 0.20 * cityHash2) * satTwinkle
       );
-      float regionalSparkAlpha = isRegionalPin * regMicroSpark * (0.88 + 0.12 * satTwinkle);
+      float regionalSparkAlpha = isRegionalPin * (0.88 + 0.12 * satTwinkle);
       float sparkAlpha = mix(worldSparkAlpha, regionalSparkAlpha, uIsRegionalMode)
         * cityPower * (1.0 - uFeatureMode);
       // Leading edge of the ignition wave burns in the existing win gold.

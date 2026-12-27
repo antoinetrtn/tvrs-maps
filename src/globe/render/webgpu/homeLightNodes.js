@@ -1,5 +1,16 @@
-import { dot, float, materialReference, mix, smoothstep, step, vec3 } from "three/tsl";
+import {
+  dot,
+  float,
+  materialReference,
+  max,
+  mix,
+  smoothstep,
+  step,
+  texture,
+  vec3,
+} from "three/tsl";
 
+import { getBiomeTexture } from "../biomeTexture";
 import { CONTEXT_BASE, CONTEXT_RANGE, homeSun, LAND_SHADOW, SEA_SHADOW } from "../homeLight";
 import { mirrorUniform } from "./tslCommon";
 
@@ -15,10 +26,13 @@ export function oceanLight(normal) {
 }
 
 export function lightHomeTerrain(terrain, p) {
-  const contextAmt = materialReference("userData.homeWorld", "float").mul(p.uRegionalNode);
-  const paperLuma = dot(terrain, vec3(0.299, 0.587, 0.114));
-  const contextInk = vec3(...CONTEXT_BASE).add(paperLuma.mul(vec3(...CONTEXT_RANGE)));
-  const shadow = homeShadow(p.sphereNormal);
+  const contextAmt = max(
+    materialReference("userData.homeWorld", "float").mul(p.uRegionalNode),
+    float(1).sub(p.ghostMask)
+  );
+  const soft = texture(getBiomeTexture(), p.cartUv).level(2.2);
+  const contextInk = vec3(...CONTEXT_BASE).add(soft.rgb.mul(vec3(...CONTEXT_RANGE)));
+  const shadow = homeShadow(p.sphereNormal).mul(float(1).sub(contextAmt));
   const terrainLit = mix(terrain, contextInk, contextAmt).mul(
     vec3(1).sub(vec3(...LAND_SHADOW).mul(shadow))
   );
