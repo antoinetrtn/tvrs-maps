@@ -5,6 +5,7 @@
   --maps-signal: var(--tvrs-blue);
   --maps-on-signal: var(--tvrs-reverse);
   --maps-heart: #6a501c;
+  --life-red: #ed233b;
   --maps-lantern: #ecd597;
   --maps-positive: color-mix(in srgb, #10b464 65%, var(--tvrs-ink));
   --maps-stats: clamp(1.125rem, 2.7dvh, 1.65rem) / 1 var(--tvrs-mono);

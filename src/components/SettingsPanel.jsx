@@ -44,7 +44,7 @@ const SettingsPanel = ({
     >
       <div className="panel-header tvrs-panel-head">
         <DialogTitle className="panel-title">{t("settings")}</DialogTitle>
-        <PanelCloseButton text label={t("close")} onClick={onClose} />
+        <PanelCloseButton label={t("close")} onClick={onClose} />
       </div>
 
       <div className="panel-body scrollbar-styled">

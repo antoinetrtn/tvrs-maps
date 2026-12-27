@@ -68,68 +68,48 @@ export function arcades({ctx,ink}) {
     if (i) letter.rect(x+13,56,54,105)
     return {x,vault,letter}
   })
-  const tip=new Path2D('M4 180 L37 147 52 162 44 169 H60 V191 H44 L52 198 37 213Z')
-  const elbow=new Path2D('M310 168 H327 V154 H350 V195 H310Z')
+  // L’encoche isole la pointe de la flèche sous le T. Les lettres ne
+  // partagent jamais le déplacement du trait de retour.
+  const facade=new Path2D('M-16 -20H369V159.5H50L37 146L23 159.5H-16Z')
+  const tip=new Path2D('M2 180L37 145L54 162L48 168H57V192H48L54 198L37 215Z')
   return t=>{
-    const run=phase(t,.51,.91)
-    const shift=256*(1-smooth(run))
-    const lift=x=>15*(1-smooth(phase(Math.abs(x-37-shift),18,68)))*(1-smooth(phase(t,.84,.93)))
-    for (const [i,{x,vault,letter}] of bays.entries()) {
-      const u=phase(t-i*.073,0,.37)
+    ctx.save()
+    ctx.clip(facade)
+    if (t>=.48) ink()
+    else for (const [i,{x,vault,letter}] of bays.entries()) {
+      const u=phase(t-i*.04,0,.29)
       if (!u) continue
       ctx.save()
-      ctx.beginPath()
-      ctx.rect(0,0,353,159.5)
-      ctx.clip()
-      // La pointe passe sous les trois piliers intermédiaires.
-      for (const pillar of [98,178,258]) {
-        const notch=new Path2D()
-        notch.rect(0,0,353,163)
-        notch.rect(pillar-11,159.5-lift(pillar),22,20)
-        ctx.clip(notch,'evenodd')
-      }
       ctx.translate(0,159)
       ctx.scale(1,spring(u,.74))
       ctx.translate(0,-159)
       ctx.clip(vault,'evenodd')
-      ctx.beginPath()
-      ctx.rect(0,0,353,153)
-      ctx.rect(0,152,24,8)
-      ctx.rect(34,152,318,7)
-      ctx.clip()
       ink()
       ctx.restore()
-      const v=phase(t-i*.073,.125,.51)
+      const v=phase(t-i*.04,.07,.35)
       if (!v) continue
       ctx.save()
       ctx.beginPath()
       ctx.rect(x+12,49,56,110)
       ctx.clip()
-      ctx.translate(x+40,106-72*(1-spring(v,1.08))-lift(x+40))
+      ctx.translate(x+40,106-72*(1-spring(v,1.08)))
       ctx.scale(1,.3+.7*out(v))
       ctx.translate(-x-40,-106)
       ctx.clip(letter)
       ink()
       ctx.restore()
     }
-    const turn=phase(t,.43,.55)
-    if (!turn) return
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(350-40*turn,158,40,38)
-    ctx.clip()
-    ctx.clip(elbow)
-    ink()
     ctx.restore()
-    if (!run) return
+    if (t<=.48) return
+    const shift=264*(1-smooth(phase(t,.53,.9)))
     ctx.save()
     ctx.beginPath()
-    ctx.rect(52+shift,169,264-shift,22)
+    ctx.rect(52+shift,159.5,310-shift,38)
     ctx.clip()
     ink()
     ctx.restore()
     ctx.save()
-    ctx.translate(shift,0)
+    ctx.translate(shift,15*smooth(phase(shift,0,52)))
     ctx.clip(tip)
     ink()
     ctx.restore()

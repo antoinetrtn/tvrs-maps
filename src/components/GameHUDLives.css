@@ -7,7 +7,7 @@
   border-inline-end: 1px solid var(--tvrs-line);
 }
 .hud-hearts svg {
-  color: var(--maps-heart);
+  color: var(--life-red);
   width: 1.06em;
   height: auto;
 }

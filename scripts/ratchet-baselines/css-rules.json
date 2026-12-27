@@ -12,7 +12,6 @@
     "src/styles/glitchMoments.css": 5
   },
   "hover-unguarded": {
-    "src/components/AnswerSuggestionList.css": 2,
     "src/components/EndScreen.css": 4,
     "src/components/LeaderboardScreen.css": 2,
     "src/components/ProfilePanel.css": 3,

@@ -60,7 +60,7 @@ const GlobeMapHost = (props) => {
     [renderer]
   );
 
-  if (probing) return <div className="globe-start" aria-hidden="true" />;
+  if (probing) return null;
   return <GlobeMap key={renderer} {...props} />;
 };
 

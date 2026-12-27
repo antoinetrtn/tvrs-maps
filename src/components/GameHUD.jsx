@@ -13,6 +13,7 @@ import {
 } from "../utils/answerField";
 import AnswerSuggestionList from "./AnswerSuggestionList";
 import { PixelHeart } from "./PixelHeart";
+import Card from "./ui/Card";
 import IconButton from "./ui/IconButton";
 import { BarAction, MapsBack, MatchClock, MenuBar, Navbar } from "./ui/Navigation";
 import NavigationIcon from "./ui/NavigationIcon";
@@ -198,22 +199,22 @@ function BottomHudBar(p) {
       className={`bottom-hud-container ${p.isKeyboardMode ? "keyboard-mode" : ""} ${p.mode === "learn" ? "learn-search-bar" : ""}`}
       style={bottomStyle}
     >
-      {p.combobox.suggestions.length > 0 && p.combobox.inputProps["aria-expanded"] && (
-        <AnswerSuggestionList
-          id={p.combobox.inputProps["aria-controls"]}
-          suggestions={p.combobox.suggestions}
-          activeIndex={p.combobox.activeIndex}
-          onSelect={p.combobox.choose}
-          t={p.t}
-        />
-      )}
-
       <MenuBar
         footer
         data-tvrs-flush=""
         className="bottom-hud-islands"
         aria-label={p.t("quiz_answer")}
       >
+        {p.combobox.suggestions.length > 0 && p.combobox.inputProps["aria-expanded"] && (
+          <AnswerSuggestionList
+            id={p.combobox.inputProps["aria-controls"]}
+            suggestions={p.combobox.suggestions}
+            activeIndex={p.combobox.activeIndex}
+            onSelect={p.combobox.choose}
+            t={p.t}
+          />
+        )}
+
         <div className="hud-answer">
           <HudNavButton
             direction="prev"
@@ -315,9 +316,10 @@ const GameHUD = ({
     prevLivesRef.current = livesLeft;
     if (livesLeft !== null && prev !== null && livesLeft < prev) {
       setLivesShake(true);
-      const timer = setTimeout(() => setLivesShake(false), 500);
+      const timer = setTimeout(() => setLivesShake(false), 1150);
       return () => clearTimeout(timer);
     }
+    setLivesShake(false);
     return undefined;
   }, [livesLeft]);
 
@@ -399,6 +401,17 @@ const GameHUD = ({
         t={t}
       />
 
+      {livesShake && isHardcoreRun && (
+        <Card
+          key={livesLeft}
+          look="penalty"
+          role="status"
+          style={{ top: (viewport.top ?? 0) + viewport.height * 0.37 }}
+        >
+          <PixelHeart width={36} height={36} />
+          <span className="sr-only">{t("hardcore_lives")} </span>−1
+        </Card>
+      )}
       <BottomHudBar
         hide={hideLearnInput && mode === "learn"}
         mode={mode}

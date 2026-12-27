@@ -7,28 +7,48 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <title>TVRS / Maps</title>
-    <link rel="preload" as="image" href="/textures/globe-start.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/charte/tvrs-cercle.png" fetchpriority="high" />
     <link rel="preload" as="image" href="/textures/world-landcover-1440.png" />
     <style>
-      #root:empty::before, .globe-start {
-        content: "";
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        /* Keep a cobalt wireframe under the first print even on a cold network. */
-        background-color: #101526;
-        background-image: url(/textures/globe-start.webp),
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23576cee' stroke-width='.3'%3E%3Ccircle cx='50' cy='50' r='45' fill='%230b1596'/%3E%3Cellipse cx='50' cy='50' rx='26' ry='45'/%3E%3Cpath d='M5 50h90M50 5v90M11 28q39 9 78 0M11 72q39 9 78 0'/%3E%3C/svg%3E");
-        background-position: center calc(50% + var(--orbit-y, -5dvh));
-        background-size: var(--orbit-size, min(94vw, 63dvh)) auto;
-        background-repeat: no-repeat;
+      /* Même tirage avant et après le montage de React, jusqu'au premier rendu du terrain. */
+      .globe-start {
+        position:fixed;inset:0;z-index:var(--z-vignette,9990);
+        display:grid;place-content:center;justify-items:center;
+        color:#fffbe8;background:#100bd0;
+        background-image:radial-gradient(#fff3 .8px,transparent 1px);
+        background-size:5px 5px;
       }
-      @media (max-width: 640px) {
-        #root:empty::before, .globe-start {
-          --orbit-y: -9dvh;
-          --orbit-size: min(calc(100vw - 16px), 55dvh);
+      .globe-start .press {
+        display:flex;align-items:center;gap:.12em;
+        font:italic clamp(44px,9vmin,82px)/1 "Times New Roman",serif;
+        letter-spacing:-.055em;padding-right:.12em;
+      }
+      .globe-start img {width:1.04em;height:1.04em;object-fit:contain;filter:brightness(0) invert(1)}
+      .globe-start .meter {
+        display:block;position:relative;width:100%;height:13px;
+        margin-top:1.25rem;border:1px solid currentColor;padding:2px;
+      }
+      .globe-start .meter::before {
+        content:"";display:block;width:100%;height:100%;
+        background:repeating-linear-gradient(90deg,currentColor 0 calc(5% - 2px),transparent calc(5% - 2px) 5%);
+      }
+      .globe-start[data-ready=true],body:has(.geo-status-wrapper.is-blocking) .globe-start {
+        visibility:hidden;pointer-events:none;
+      }
+      @media (prefers-reduced-motion:no-preference) {
+        .globe-start[data-ready=false] img {animation:orbit-mark 2.4s steps(24) infinite}
+        .globe-start[data-ready=false] .meter::before {animation:print-tiles 2.2s steps(18) both}
+        .globe-start[data-ready=false] .meter::after {
+          content:"";position:absolute;inset:2px auto 2px 2px;width:5%;
+          background:currentColor;animation:print-cursor 1.4s steps(19) infinite;
+        }
+        .globe-start[data-ready=true] {
+          clip-path:inset(0 0 100%);transition:clip-path 320ms steps(18) 80ms,visibility 0s 400ms;
         }
       }
+      @keyframes orbit-mark {to{transform:rotate(360deg)}}
+      @keyframes print-tiles {from{clip-path:inset(0 95% 0 0)}to{clip-path:inset(0 5% 0 0)}}
+      @keyframes print-cursor {to{left:calc(95% - 2px)}}
     </style>
     <link rel="stylesheet" href="/charte/tvrs.css" />
     <link
@@ -82,6 +102,10 @@
     </style>
   </head>
   <body>
+    <div class="globe-start" data-ready="false" aria-hidden="true">
+      <span class="press"><img src="/charte/tvrs-cercle.png" alt="">Maps</span>
+      <span class="meter"></span>
+    </div>
     <div id="tvrs-boot" role="status" aria-busy="true" aria-live="polite">Chargement du globe…</div>
     <div id="root" aria-busy="true"></div>
     <script type="module" src="/charte/traces.js"></script>

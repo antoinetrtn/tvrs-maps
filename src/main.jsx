@@ -11,6 +11,15 @@ import ReactDOM from "react-dom/client";
 
 import App from "./App.jsx";
 
+// Escape hatch for a stalled GPU probe, outside the React tree.
+const boot = document.querySelector(".globe-start");
+if (boot) {
+  const reveal = () => {
+    boot.dataset.ready = "true";
+  };
+  if (import.meta.env.DEV && location.hash.startsWith("#/dev/components")) reveal();
+  else window.setTimeout(reveal, 30000);
+}
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 // Dev-only component gallery: `import.meta.env.DEV` is false in production builds,

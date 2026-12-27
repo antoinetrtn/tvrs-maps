@@ -100,7 +100,7 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
   });
   await page.emulateMedia({ colorScheme: "light" });
   await page.addInitScript(() => localStorage.setItem("tvrs-guest-mode", "true"));
-  // Hold geometry back until the static globe is actually on screen.
+  // Hold geometry back and check the same press covers the entire startup.
   let resume;
   const gate = new Promise((resolve) => {
     resume = resolve;
@@ -113,17 +113,20 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
     await page.goto(`/?renderer=${renderer}`, { waitUntil: "domcontentloaded" });
     const print = page.locator('.globe-start[data-ready="false"]');
     await expect(print).toBeVisible({ timeout: 45000 });
-    await page.evaluate(async () => {
-      const img = new Image();
-      img.src = "/textures/globe-start.webp";
-      await img.decode();
-    });
-    const first = await inspectPixels(
-      page,
-      await print.screenshot({ scale: "css", path: testInfo.outputPath("first.png") })
-    );
-    expect(first.ocean).toBeGreaterThan(300);
-    expect(first.lit).toBeGreaterThan(300);
+    await expect(print.locator(".meter")).toBeVisible();
+    await expect(print.locator(".press")).toHaveText("Maps");
+    await print.locator("img").evaluate((img) => img.decode());
+    expect(
+      await print.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.width === innerWidth &&
+          r.height === innerHeight &&
+          document.elementFromPoint(2, 2) === el
+        );
+      })
+    ).toBe(true);
+    await print.screenshot({ scale: "css", path: testInfo.outputPath("first.png") });
   } finally {
     resume();
   }
