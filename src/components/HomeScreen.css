@@ -93,26 +93,6 @@
     background: none;
     border: 0;
   }
-  .home-bottom-right.tvrs-tools::after {
-    display: none;
-  }
-  .home-bottom-right.tvrs-tools > button.ui-icon-btn {
-    flex: none;
-    flex-direction: row;
-    border: 0;
-    gap: var(--spacing-sm);
-    color: var(--tvrs-ivory);
-    font: 1rem/1 var(--tvrs-text);
-    padding-inline: clamp(10px, 1.6vw, 28px);
-  }
-  .home-bottom-right.tvrs-tools > button.ui-icon-btn:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    background: none;
-  }
-  .home-bottom-right.tvrs-tools .maps-navigation-icon {
-    color: inherit;
-  }
   .home-screen-overlay .home-stage-container {
     grid-area: 2 / 1;
     padding-bottom: env(safe-area-inset-bottom);
@@ -121,12 +101,5 @@
     width: min(100%, 1080px);
     margin: auto;
     padding-block: var(--tvrs-action-space);
-  }
-}
-@media (min-width: 641px) and (hover: hover) {
-  .home-bottom-right.tvrs-tools > button.ui-icon-btn:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    background: none;
   }
 }
