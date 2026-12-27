@@ -1,0 +1,235 @@
+.print-atlas.end-screen-overlay {
+  --edge: clamp(16px, 4vw, 70px);
+  --baseline: max(var(--safe-bottom), clamp(14px, 2.4dvh, 26px));
+  --line: color-mix(in srgb, var(--tvrs-ivory) 34%, transparent);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: 100%;
+  height: 100dvh;
+  color: var(--tvrs-ivory);
+  font: italic clamp(18px, 2.6dvh, 26px)/1.1 var(--tvrs-text);
+  pointer-events: auto;
+  background: var(--tvrs-brand);
+  overflow: clip;
+}
+.print-atlas[data-opening="true"] {
+  background: transparent;
+}
+.print-atlas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.print-atlas .print-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 4px;
+  padding: max(6px, var(--safe-top)) var(--edge) 4px;
+  align-items: center;
+  width: 100%;
+  max-width: none;
+  bottom: auto;
+  margin: 0;
+  animation: none;
+}
+.print-head .print-brand {
+  justify-self: start;
+  gap: 4px;
+  text-decoration: none;
+  font-size: clamp(21px, 3.8dvh, 34px);
+}
+.print-brand img {
+  width: 1.24em;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+.print-atlas small {
+  font: clamp(13px, 2dvh, 21px)/1.1 var(--tvrs-mono);
+  letter-spacing: normal;
+}
+.print-layout {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  align-self: stretch;
+  grid-template-columns: 100%;
+  grid-template-rows: auto minmax(74px, 1fr) minmax(auto, max-content) auto;
+  padding: 0 var(--edge) var(--baseline);
+  gap: clamp(5px, 1.3dvh, 14px);
+  align-items: center;
+  text-align: center;
+}
+.print-atlas:is([data-view="score"], [data-view="finish"]) .print-layout {
+  grid-template-rows: 1.2fr min(50vw, 45dvh) 1fr auto;
+}
+.print-title {
+  color: inherit;
+  display: grid;
+  gap: 8px;
+  font: italic clamp(34px, min(7.5dvh, 12vw), 82px)/1 var(--tvrs-text);
+  margin: 0;
+}
+.print-title:focus {
+  outline-color: transparent;
+}
+.print-atlas:is([data-view="score"], [data-view="finish"]) .print-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(10px, 2.7vw, 32px);
+  font-size: clamp(56px, min(18dvh, 31vw), 225px);
+  line-height: 0.85;
+}
+.print-caption {
+  position: absolute;
+  bottom: 8%;
+  text-align: center;
+  width: 100%;
+  font-size: clamp(28px, 5.5dvh, 58px);
+  opacity: var(--caption, 0);
+}
+.print-atlas[data-opening="true"] .print-title {
+  opacity: var(--arrival, 0);
+  transform: scale(calc(0.42 + 0.58 * var(--arrival, 0)));
+}
+.print-atlas[data-opening="true"] :is(.print-key, .print-nav) {
+  opacity: var(--legend, 0);
+  transform: translateY(calc((1 - var(--legend, 0)) * 16px));
+}
+.print-slot {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.print-atlas[data-view="score"] .print-slot {
+  margin-inline: calc(-1 * var(--edge));
+  cursor: crosshair;
+}
+.print-slot span {
+  color: var(--tvrs-brand);
+  background: var(--tvrs-ivory);
+  padding: 8px;
+}
+.print-key {
+  display: flex;
+  justify-content: center;
+  gap: clamp(16px, 6vw, 78px);
+  align-items: center;
+  font-size: clamp(17px, min(5.5vw, 3dvh), 34px);
+}
+.print-key i {
+  width: 0.55em;
+  height: 0.55em;
+  background: var(--print-coral);
+}
+.print-nav {
+  display: grid;
+  width: min(100%, 790px);
+  justify-self: center;
+  gap: 12px;
+  grid-template-columns: minmax(max-content, 1fr) 2fr;
+  font-size: clamp(19px, min(5.7vw, 3.1dvh), 32px);
+}
+.print-list {
+  display: grid;
+  align-content: start;
+  max-height: 100%;
+  min-height: 0;
+  overflow: auto;
+  width: min(100%, 660px);
+  justify-self: center;
+}
+.print-groups small {
+  min-width: 5ch;
+  text-align: right;
+}
+.print-meter {
+  height: clamp(10px, 1.6dvh, 18px);
+  background: var(--line);
+  mask: repeating-linear-gradient(90deg, black 0 calc(5% - 1.6px), transparent calc(5% - 1.6px) 5%);
+}
+.print-meter i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.print-stats {
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  font: clamp(13px, 1.7dvh, 19px) var(--tvrs-mono);
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 481px) {
+  .print-atlas:is([data-view="review"], [data-view="groups"]) .print-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(min(45vw, 320px), 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 4vw;
+  }
+  .print-atlas:is([data-view="review"], [data-view="groups"]) .print-slot {
+    grid-area: 1/1/4/2;
+  }
+  .print-title {
+    font-size: clamp(27px, 4vw, 68px);
+  }
+  .print-nav {
+    font-size: clamp(17px, 2vw, 28px);
+  }
+}
+@media (max-height: 680px) {
+  .print-layout {
+    gap: 4px;
+    grid-template-rows: auto minmax(90px, 1fr) minmax(0, auto) auto;
+  }
+  .print-groups {
+    max-height: min(310px, 46dvh);
+  }
+  .print-title {
+    font-size: 28px;
+  }
+}
+@media (max-height: 460px) {
+  .print-atlas.end-screen-overlay {
+    --baseline: max(8px, var(--safe-bottom));
+  }
+  .print-atlas:is([data-view="score"], [data-view="finish"]) .print-layout {
+    grid-template-rows: 1fr 36dvh 1fr auto;
+  }
+  .print-atlas:is([data-view="score"], [data-view="finish"]) .print-title {
+    font-size: 15dvh;
+  }
+  .print-caption {
+    bottom: 3%;
+    font-size: 22px;
+  }
+  .print-title {
+    font-size: 24px;
+  }
+}
+
+.print-key {
+  position: relative;
+}
+.print-award {
+  position: absolute;
+  top: 100%;
+  text-align: center;
+}
+@media (max-height: 640px) {
+  .print-award {
+    top: auto;
+    bottom: 100%;
+    background: var(--tvrs-brand);
+  }
+}
+@media (max-width: 480px) {
+  .print-atlas[data-view="score"] .print-title small {
+    font-size: clamp(12px, 3.8vw, 16px);
+  }
+}

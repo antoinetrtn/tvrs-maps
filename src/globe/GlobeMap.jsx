@@ -77,7 +77,8 @@ const GlobeMap = (props) => {
   } = props;
   const t = useTranslation(lang);
 
-  const globeEl = useRef();
+  const localGlobe = useRef();
+  const globeEl = props.sceneRef ?? localGlobe;
   const globeContainerRef = useRef(null);
   useGlobeGesture(globeContainerRef, !isHomeScreen && !isEndScreen);
   const dialRef = useRef(null);
@@ -211,7 +212,8 @@ const GlobeMap = (props) => {
     shouldAutoRotate,
     viewport,
     isHomeScreen,
-    isKeyboardMode,
+    printing: props.printing,
+    isKeyboardMode: props.printing ? false : isKeyboardMode,
     isEndScreen,
     learnSubMode,
     gameDataMap,
@@ -514,7 +516,7 @@ const GlobeMap = (props) => {
             pointRadius={getPointRadius}
             pointAltitude={getPointAltitude}
             pointsTransitionDuration={isHomeScreen ? 0 : GLITCH_SELECTION_TRANSITION_MS}
-            htmlElementsData={labelsData}
+            htmlElementsData={props.printing ? [] : labelsData}
             htmlElement={createLabelElement}
             htmlLat={getLatWrapped}
             htmlLng={getLngWrapped}
