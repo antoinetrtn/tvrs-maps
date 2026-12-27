@@ -19,8 +19,11 @@
 }
 .home-hero .home-tvrs {
   gap: var(--spacing-xs);
-  color: var(--tvrs-ink);
+  color: inherit;
   text-decoration: none;
+}
+.home-hero tvrs-trace > :is(img, canvas) {
+  filter: brightness(0) invert(1);
 }
 .home-hero .home-hero-title {
   margin: 0;

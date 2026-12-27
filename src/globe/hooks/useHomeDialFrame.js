@@ -11,7 +11,11 @@ export function fitHomeDial(width, height, top, bottom, altitude) {
   const diameter = height * dialHeight(1 + altitude, 1, PROJECTION_Y);
   const available = Math.min(width, bottom - top) - 16;
   if (available <= 0 || !diameter) return null;
-  return { zoom: Math.min(1, available / diameter), y: Math.round((top + bottom - height) / 2) };
+  return {
+    diameter: Math.min(available, diameter),
+    zoom: Math.min(1, available / diameter),
+    y: Math.round((top + bottom - height) / 2),
+  };
 }
 
 export function useHomeDialFrame(enabled, width, height, altitude) {

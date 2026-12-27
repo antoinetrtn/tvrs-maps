@@ -6,7 +6,12 @@
 import { dot, float, max, mix, texture, vec3 } from "three/tsl";
 
 import { getBiomeTexture } from "../biomeTexture";
+import { DIM_AMBIENT, DIM_EXPOSURE } from "../selectionStyle";
 import { applyPaintedTerrain } from "./paintedNodes";
+
+export function dimTerrain(ink) {
+  return ink.mul(vec3(...DIM_EXPOSURE)).add(vec3(...DIM_AMBIENT));
+}
 
 export function applyBiomePalette(p) {
   const {
@@ -37,7 +42,7 @@ export function applyBiomePalette(p) {
     .mul(isUnfoundDarkCap)
     .mul(biomeAllowed)
     .mul(float(1.0).sub(uRegionalNode));
-  const hinted = mix(landSurface, biomeTone.mul(0.3), biomeHint.mul(0.34));
+  const hinted = mix(landSurface, dimTerrain(biomeTone), biomeHint);
   const revealed = mix(hinted, biomeLand, biomeReveal.mul(0.92));
   if (!lit || !maxC) return painted(revealed);
   // Conquête: translucent owner tint over the realistic palette (GLSL ownerTint).

@@ -58,6 +58,7 @@ import {
   SELECT_PULSE_S_VALUE,
   SELECT_PULSE_STEPS_VALUE,
 } from "../selectionStyle";
+import { dimTerrain } from "./biomeNodes";
 import {
   FEATURE_FOUND_PULSE_VEC,
   featureFoundPulseNode,
@@ -255,7 +256,7 @@ function glitchBase(u, lit) {
   const edgeOuter = edgeV.mul(edgeOn);
   const restColor = unfoundRestColor(u, lit, sphereDir, selUv, side);
   const restBlackout = float(1).sub(u.uShowcaseLights).mul(float(1).sub(u.uIsRegionalMode));
-  const selNight = vec3(...graphiteRgb("selected"));
+  const selNight = restColor.mul(1.16);
   const selLand = mix(restColor, selNight, restBlackout);
   const staticVec = mix(
     mix(mix(lit, selLand, float(1).sub(side)), wallTone, wallOn),
@@ -318,11 +319,9 @@ function unfoundRestColor(u, lit, sphereDir, selUv, side) {
   const capMask = float(1).sub(side);
   const biomeAllowed = biomeSample.a.mul(capMask);
   const biomeShown = max(showcase, regional);
-  const hinted = mix(baseRest, biomeTone.mul(0.3), restBlackout.mul(biomeAllowed).mul(0.34));
+  const hinted = mix(baseRest, dimTerrain(biomeTone), restBlackout.mul(biomeAllowed));
   const revealed = mix(hinted, biomeLand, biomeShown.mul(biomeAllowed).mul(0.92));
-  const landInk = vec3(...graphiteRgb("land"));
-  const rest = mix(applyPaintedTerrain(revealed, selUv, capMask), landInk, restBlackout);
-  return rest;
+  return applyPaintedTerrain(revealed, selUv, capMask);
 }
 
 /** Smooth crossfade state (no checkerboard). */
