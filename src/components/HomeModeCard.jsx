@@ -11,7 +11,7 @@ export default function ModeCard({ modeItem, lang, t, onStartGame, onOpenConques
   const isConquest = key === HOME_CONQUEST_KEY;
   const title = lang === "fr" ? modeItem.titleFr : modeItem.titleEn;
   return (
-    <Card look="mode-deck" className="is-top-card" data-mode={key}>
+    <Card look="mode-deck" className="is-top-card tvrs-launch" data-mode={key}>
       {children}
       <MenuBar
         illustrated

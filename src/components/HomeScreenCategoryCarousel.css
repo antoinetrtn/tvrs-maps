@@ -1,10 +1,8 @@
-.home-stage-container .ui-card--mode-deck {
-  /* The footer already centres its controls within the rail. */
-  padding: var(--spacing-xs) 0
-    max(0px, calc(var(--spacing-sm) - (var(--tvrs-height) - var(--tvrs-control)) / 2));
-  display: grid;
-  align-items: center;
-  gap: var(--spacing-sm) var(--tvrs-edge);
+@media (width < 641px) {
+  /* The tools below Play already include half the rail inset and the safe area. */
+  .home-stage-container .tvrs-launch {
+    padding-bottom: calc(var(--tvrs-action-space) - (var(--tvrs-height) - var(--tvrs-control)) / 2);
+  }
 }
 .maps-bar.mode-picker,
 .maps-bar.card-actions {
@@ -31,10 +29,4 @@
   grid-template-columns: 1fr;
   align-items: stretch;
   grid-template-rows: minmax(var(--tvrs-primary), auto);
-}
-@container home-stage (min-width: 600px) {
-  .home-stage-container .ui-card--mode-deck {
-    grid-template-columns: minmax(0, 1fr) min(38%, 580px);
-    padding-block: var(--spacing-sm);
-  }
 }

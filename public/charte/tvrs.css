@@ -64,6 +64,72 @@
   .tvrs-cercle { filter: invert(1) }
 }
 
+/* Chargement commun dès la première image, avant les scripts des expériences. */
+.tvrs-loading {
+  color: var(--tvrs-reverse);
+  background-color: var(--tvrs-brand);
+}
+@media (prefers-color-scheme: dark) {
+  .tvrs-loading {
+    color: var(--tvrs-blue);
+    background-color: var(--tvrs-paper);
+  }
+}
+.tvrs-loading :is(canvas, img) { filter: brightness(0) invert(1) }
+
+/* Maps et Maison gardent le tirage à l’écran jusqu’au premier rendu 3D. */
+.tvrs-loading[data-ready] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background-image: radial-gradient(#fff3 .8px, transparent 1px);
+  background-size: 5px 5px;
+}
+.tvrs-loading .press {
+  display: flex;
+  align-items: center;
+  gap: .12em;
+  padding-right: .12em;
+  font: italic clamp(44px, 9vmin, 82px)/1 var(--tvrs-text);
+  letter-spacing: -.055em;
+}
+.tvrs-loading > .meter {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  height: 13px;
+  margin-top: 1.25rem;
+  border: 1px solid;
+  padding: 2px;
+}
+.tvrs-loading > .meter::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, currentColor 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
+}
+.tvrs-loading[data-ready=true] { visibility: hidden; pointer-events: none }
+@media (prefers-reduced-motion: no-preference) {
+  .tvrs-loading[data-ready=false] > .meter::before { animation: tvrs-tiles 2.2s steps(18) both }
+  .tvrs-loading[data-ready=false] > .meter::after {
+    content: "";
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    width: 5%;
+    background: currentColor;
+    animation: tvrs-cursor 1.4s steps(19) infinite;
+  }
+  .tvrs-loading[data-ready=true] {
+    clip-path: inset(0 0 100%);
+    transition: clip-path 320ms steps(18) 80ms, visibility 0s 400ms;
+  }
+  @keyframes tvrs-tiles { from { clip-path: inset(0 95% 0 0) } to { clip-path: inset(0 5% 0 0) } }
+  @keyframes tvrs-cursor { to { left: calc(95% - 2px) } }
+}
+
 /* Socle pour les pages HTML. Les composants peuvent aussi être utilisés seuls. */
 .tvrs-ui {
   margin: 0;
@@ -701,3 +767,22 @@ button[data-tvrs-sticker]:focus-visible {
 }
 .tvrs-picker .tvrs-arrow{height:var(--tvrs-control);text-decoration:none}
 .tvrs-picker .tvrs-arrow svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.55}
+
+/* Accueils TVRS et Maps : même espace du sélecteur au bouton et du bouton au bord utile. */
+.tvrs-launch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto var(--tvrs-primary);
+  align-items: center;
+  gap: var(--tvrs-action-space) var(--tvrs-edge);
+  width: min(100%, calc(1080px + 2 * var(--tvrs-edge)));
+  margin-inline: auto;
+  padding: 4px var(--tvrs-edge) calc(var(--tvrs-action-space) + env(safe-area-inset-bottom));
+}
+@media (min-width: 641px) {
+  .tvrs-launch {
+    grid-template-columns: minmax(0, 1fr) 38%;
+    grid-template-rows: var(--tvrs-primary);
+    padding-top: var(--tvrs-action-space);
+  }
+}
