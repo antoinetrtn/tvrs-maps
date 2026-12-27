@@ -29,9 +29,7 @@
   margin: 0;
 }
 .home-stage-container {
-  container: home-stage / inline-size;
   background: var(--tvrs-paper);
-  padding-inline: var(--tvrs-edge);
   position: relative;
   z-index: var(--z-home-content);
   min-width: 0;
@@ -79,11 +77,5 @@
   }
   .home-screen-overlay .home-stage-container {
     grid-area: 2 / 1;
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  .home-stage-container .ui-card--mode-deck {
-    width: min(100%, 1080px);
-    margin: auto;
-    padding-block: var(--tvrs-action-space);
   }
 }

@@ -14,7 +14,7 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
     const play = await page.locator(".card-actions .ui-btn--cta").boundingBox();
     const below = await page.locator(".home-bottom-right button").first().boundingBox();
     const gap = play.y - (above.y + above.height);
-    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeGreaterThanOrEqual(12);
     expect(Math.abs(below.y - (play.y + play.height) - gap)).toBeLessThan(1);
   }
   await page.locator(".card-actions .ui-btn--cta").click();
