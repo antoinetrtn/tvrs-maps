@@ -18,6 +18,8 @@ export const test = base.extend({
   guestPage: async ({ page }, use) => {
     await openGuestHome(page);
     await page.locator(".ui-card--mode-deck.is-top-card").waitFor();
+    // Coordinate-based swipes need the interactive surface, not just the mounted deck.
+    await expect(page.locator(".globe-start")).toBeHidden({ timeout: 45_000 });
     await showMode(page, "countries");
     await use(page);
   },
