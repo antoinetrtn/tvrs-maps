@@ -10,7 +10,10 @@ export default function useScreenGlitch(currentScreen) {
   useEffect(() => {
     const wasHome = prevScreenRef.current === "home";
     prevScreenRef.current = currentScreen;
-    if (!(wasHome && currentScreen === "game")) return undefined;
+    if (!(wasHome && currentScreen === "game")) {
+      setGlitching(false);
+      return undefined;
+    }
     setGlitching(true);
     const timer = setTimeout(() => setGlitching(false), SCREEN_TRANSITION_MS);
     return () => clearTimeout(timer);

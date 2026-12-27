@@ -84,6 +84,9 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .flight-world {
+    animation: ui-fade-in var(--dur-slow) var(--ease-out) both;
+  }
   .flight-hit {
     animation: flight-ping var(--dur-count) ease-out;
   }

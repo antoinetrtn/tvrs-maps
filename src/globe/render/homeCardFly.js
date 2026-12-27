@@ -33,18 +33,17 @@ export function flightPose(from, to, progress) {
   return { lat: from.lat + (to.lat - from.lat) * pan, lng: from.lng + longitude * pan, altitude };
 }
 
-export function startHomeFlight(globe, target, duration, onComplete) {
+export function startCameraFlight(globe, target, duration, onComplete) {
   const from = globe.pointOfView();
   beginHomeCardFly(duration);
   publishCameraFly(target, duration);
-  const start = nowMs();
-  let last = start;
+  let last = nowMs();
   let elapsed = 0;
   const tick = () => {
     const now = nowMs();
-    // A long frame during the layer switch must not consume the whole fly.
-    // Bound the extension too, e.g. after resuming a suspended tab.
-    elapsed = Math.max(elapsed + Math.min(now - last, 50), now - start - 240);
+    // Count visible steps. A shader compile or a suspended tab can take longer
+    // than the entire approach, even before its first frame.
+    elapsed += Math.min(now - last, duration / 8);
     last = now;
     const t = Math.min(1, elapsed / duration);
     globe.pointOfView(flightPose(from, target, t), 0);

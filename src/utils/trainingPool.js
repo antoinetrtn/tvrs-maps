@@ -3,6 +3,7 @@ import { countryDataMap } from "../data/gameData";
 import { riversMountainsDataMap } from "../data/riversMountainsData";
 import { usStatesDataMap } from "../data/usStatesData";
 import { DEFAULT_TRAINING_POOL_SIZE, pickTrainingPool } from "../services/countryStats";
+import { secureRandomInt } from "./secureRandom";
 
 const MODE_DATA = {
   countries: countryDataMap,
@@ -17,8 +18,18 @@ export function getTrainableKeys(mode) {
   const dataMap = MODE_DATA[mode];
   if (!dataMap) return [];
   return Object.keys(dataMap).filter(
-    (key) => dataMap[key]?.lat !== undefined && (mode !== "capitals" || dataMap[key]?.capital)
+    (key) =>
+      Number.isFinite(dataMap[key]?.lat) &&
+      Number.isFinite(dataMap[key]?.lng) &&
+      (mode !== "capitals" || dataMap[key]?.capital)
   );
+}
+
+/** Tirer dans le mode demandé, même si le carrousel affiche encore la carte précédente. */
+export function pickStartTarget(mode, pool) {
+  const keys = getTrainableKeys(mode);
+  const candidates = pool?.length ? pool.filter((key) => keys.includes(key)) : keys;
+  return candidates.length ? candidates[secureRandomInt(0, candidates.length)] : null;
 }
 
 /** Pool d'entraînement (ordre : moins maîtrisés d'abord) à partir des stats d'un mode. */

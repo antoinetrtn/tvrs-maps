@@ -17,7 +17,7 @@ import {
   frameBoundsAltitude,
   isGlobePovTweenActive,
 } from "../render/globeAltitude";
-import { beginHomeCardFly, startHomeFlight } from "../render/homeCardFly";
+import { beginHomeCardFly, isHomeCardFlyActive, startCameraFlight } from "../render/homeCardFly";
 import { CAMERA_MS, cameraDuration, selectCameraDuration } from "./cameraTiming";
 import { getHomeDesktopPov } from "./homePov";
 
@@ -28,6 +28,19 @@ const getRandomGameStartView = () => {
   const jitter = () => (Math.random() * 2 - 1) * GAME_START_VIEW_JITTER_DEG;
   return { lat: base.lat + jitter(), lng: base.lng + jitter() };
 };
+
+// The lens narrows at close range. Use the same projection for the
+// regional overview and the first target so the map stays legible.
+function fitRegionalLens(base) {
+  let altitude = base;
+  for (let i = 0; i < 5; i++) {
+    const fov = computeEffectiveCameraFov(altitude);
+    const fit =
+      (base * Math.tan((CAMERA_FOV_DEG * Math.PI) / 360)) / Math.tan((fov * Math.PI) / 360);
+    altitude = (altitude + fit) / 2;
+  }
+  return clampGlobeAltitude(altitude);
+}
 
 export const getCustomModePointOfView = (mode, learnSubMode, viewport, isPanelOpen) => {
   const config = getActiveModeConfig(mode, learnSubMode);
@@ -64,18 +77,11 @@ export const getHomeCardPointOfView = ({ mode, learnSubMode, viewport, isPanelOp
       viewport.width / viewport.height,
       compact ? 0.51 : 0.68
     );
-    let altitude = base;
-    for (let i = 0; i < 5; i++) {
-      const fov = computeEffectiveCameraFov(altitude);
-      const fit =
-        (base * Math.tan((CAMERA_FOV_DEG * Math.PI) / 360)) / Math.tan((fov * Math.PI) / 360);
-      altitude = (altitude + fit) / 2;
-    }
     // The title and footer now frame a centred stage, even in landscape.
     return {
       ...customPOV,
       lat: (bounds.latMin + bounds.latMax) / 2,
-      altitude: clampGlobeAltitude(altitude),
+      altitude: fitRegionalLens(base),
     };
   }
   if (viewport.width >= BREAKPOINTS.mobile) return getHomeDesktopPov(viewport);
@@ -85,10 +91,10 @@ export const getHomeCardPointOfView = ({ mode, learnSubMode, viewport, isPanelOp
 };
 
 /** Interruptible fly: stop on the current pose (no snap), then tween to target. */
-export const flyHomeCardCamera = (globe, target, durationMs, onComplete) => {
+export const flyGlobeCamera = (globe, target, durationMs, onComplete) => {
   if (!globe || !target) return;
   if (isGlobePovTweenActive()) cancelGlobePovTween(globe);
-  if (durationMs > 0) return startHomeFlight(globe, target, durationMs, onComplete);
+  if (durationMs > 0) return startCameraFlight(globe, target, durationMs, onComplete);
   beginHomeCardFly(0);
   animateGlobePov(globe, target, 0);
   onComplete?.();
@@ -144,8 +150,8 @@ function resolveTargetAltitude({
     if (isHomeScreen) {
       return customPOV.altitude;
     }
-    const zoomMultiplier = hasPreviousSelection ? REGIONAL_PICK_ZOOM : 1;
-    return clampGlobeAltitude(Math.min(preservedAltitude, customPOV.altitude * zoomMultiplier));
+    if (!hasPreviousSelection) return fallbackAltitude;
+    return clampGlobeAltitude(Math.min(preservedAltitude, customPOV.altitude * REGIONAL_PICK_ZOOM));
   }
 
   if (isAntarctica) {
@@ -162,7 +168,7 @@ function resolveDefaultTargetAltitude(isHomeScreen, isMobile) {
     return isMobile ? 2.0 : 1.25;
   }
   // Leave a strip of sky between the polar halo and the controls on phones.
-  return isMobile ? 2.08 : 0.68;
+  return isMobile ? 2.35 : 1.8;
 }
 
 const buildSelectedCountryCameraTarget = (opts) => {
@@ -171,7 +177,7 @@ const buildSelectedCountryCameraTarget = (opts) => {
   const canonical = canonicalPositions[data?.admin] || getCanonicalPosition(data || {});
 
   const isMobile = viewport.width < BREAKPOINTS.mobile;
-  const customModeAltitude = customPOV ? customPOV.altitude : null;
+  const customModeAltitude = customPOV ? fitRegionalLens(customPOV.altitude) : null;
   const defaultAltitude = resolveDefaultTargetAltitude(isHomeScreen, isMobile);
   const fallbackAltitude = customModeAltitude ?? defaultAltitude;
   const preservedAltitude =
@@ -261,6 +267,8 @@ export function handleSelectedCountryCamera({
   isHomeScreen,
   perfProfile,
   camMs,
+  opening,
+  syncPose,
 }) {
   const data =
     gameDataMap[selectedCountry] ||
@@ -272,7 +280,9 @@ export function handleSelectedCountryCamera({
     // A resize is not a second regional pick, even on the first question.
     const pt = lastTargetRef.current;
     const currentPOV =
-      !selectionChanged && pt && isGlobePovTweenActive() ? pt : globeEl.current.pointOfView();
+      !selectionChanged && pt && (isGlobePovTweenActive() || isHomeCardFlyActive())
+        ? pt
+        : globeEl.current.pointOfView();
     const target = buildSelectedCountryCameraTarget({
       ...props,
       data,
@@ -290,6 +300,14 @@ export function handleSelectedCountryCamera({
       !selectionChanged && pt && previousSelectedCountry === selectedCountry && targetChanged;
 
     if (selectionChanged || (onlyViewportNudge && !isInteractingRef.current)) {
+      if (opening || (onlyViewportNudge && isHomeCardFlyActive())) {
+        // The soft keyboard can change the visible centre during take-off.
+        // Retarget from the current pose without launching a competing tween.
+        const ms = opening ? CAMERA_MS.gameStart : CAMERA_MS.nudgeMobile;
+        lastTargetRef.current = target;
+        flyGlobeCamera(globeEl.current, target, camMs(ms), syncPose);
+        return;
+      }
       const duration = selectCameraDuration({
         isHomeScreen,
         onlyViewportNudge,

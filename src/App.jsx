@@ -44,6 +44,7 @@ import {
   shouldShowInitialAuthModal,
   tryFocusGameInput,
 } from "./utils/appHelpers";
+import { pickStartTarget } from "./utils/trainingPool";
 
 const FlightScreen = React.lazy(() => import("./flight/FlightScreen.jsx"));
 const AuthModal = React.lazy(() => import("./components/AuthModal.jsx"));
@@ -222,14 +223,16 @@ function App() {
   const startGame = useCallback(
     (selectedMode, subMode, pool = null) => {
       if (selectedMode === "flight") {
-        setFlight({ seed: newSeed(), rival: null });
-        setCurrentScreen("flight");
+        React.startTransition(() => {
+          setFlight({ seed: newSeed(), rival: null });
+          setCurrentScreen("flight");
+        });
         return;
       }
-      resetGame(selectedMode);
+      const targetMode = selectedMode === "learn" ? (subMode ?? learnSubMode) : selectedMode;
+      resetGame(pickStartTarget(targetMode, pool));
       setMode(selectedMode);
-      setTrainingPool(pool?.length ? pool : null); // entraînement ciblé : 1re cible = la moins maîtrisée
-      if (pool?.length) setSelectedCountry(pool[0]);
+      setTrainingPool(pool?.length ? pool : null);
       if (selectedMode === "learn" && subMode) {
         setLearnSubMode(subMode);
       }
@@ -243,7 +246,7 @@ function App() {
       refocus();
       [50, 150, 300].forEach((ms) => setTimeout(refocus, ms));
     },
-    [resetGame, extInputRef, setTrainingPool]
+    [resetGame, extInputRef, setTrainingPool, learnSubMode]
   );
 
   useEffect(() => {
@@ -253,9 +256,8 @@ function App() {
   }, [startGame]);
 
   const goHome = useCallback(() => {
-    resetGame(DEFAULT_MODE);
+    resetGame();
     clearTraining();
-    setSelectedCountry(null);
     setMode(DEFAULT_MODE);
     setHomeMode(DEFAULT_MODE);
     setShowLearnPanel(false);
@@ -263,7 +265,7 @@ function App() {
     setShowInfoModal(false);
     setShowResultsTable(false);
     setCurrentScreen("home");
-  }, [resetGame, setSelectedCountry, clearTraining]);
+  }, [resetGame, clearTraining]);
 
   const handleCustomConfirm = (message, action) =>
     setConfirmState({

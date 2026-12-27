@@ -1,10 +1,11 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { getHomeCardPointOfView } from "../globe/hooks/cameraTargetBuilder";
 import { CAMERA_MS } from "../globe/hooks/cameraTiming";
 import { getHomeDesktopPov } from "../globe/hooks/homePov";
 import { useGlobeCamera } from "../globe/hooks/useGlobeCamera";
+import { isHomeCardFlyActive } from "../globe/render/homeCardFly";
 
 const createMockGlobe = (initialPov = { lat: 16, lng: 28, altitude: 1.6 }) => {
   let currentPov = { ...initialPov };
@@ -258,11 +259,44 @@ describe("home card camera fly duration and interruption", () => {
     rerender();
     props.isHomeScreen = false;
     rerender();
-    const moves = globeEl.current.pointOfView.mock.calls.filter(([target]) => target);
-    expect(moves.at(-1)).toEqual([
-      expect.objectContaining({ lat: 36.2, lng: 138.25, altitude: 0.68 }),
-      CAMERA_MS.select,
-    ]);
+    expect(globalThis.__TVRS_CAMERA_TEST__).toMatchObject({
+      target: { lat: 36.2, lng: 138.25, altitude: 1.8 },
+      durationMs: CAMERA_MS.gameStart,
+    });
+    expect(globeEl.current.pointOfView().lat).toBeCloseTo(46.2, 1);
+  });
+
+  it("lets a new answer interrupt the approach and replays even with the same target", () => {
+    const globeEl = createMockGlobe();
+    const props = {
+      globeEl,
+      viewport,
+      mode: "countries",
+      isHomeScreen: true,
+      isEndScreen: false,
+      selectedCountry: null,
+      gameDataMap: { Japan: { lat: 36, lng: 138 }, France: { lat: 46, lng: 2 } },
+    };
+    const { rerender } = renderHook(() => useGlobeCamera(props));
+    props.isHomeScreen = false;
+    props.selectedCountry = "Japan";
+    rerender();
+    expect(isHomeCardFlyActive()).toBe(true);
+    props.selectedCountry = "France";
+    rerender();
+    expect(isHomeCardFlyActive()).toBe(false);
+    expect(globalThis.__TVRS_CAMERA_TEST__).toMatchObject({
+      target: { lng: 2 },
+      durationMs: CAMERA_MS.select,
+    });
+    props.printing = props.isEndScreen = true;
+    rerender();
+    props.printing = props.isEndScreen = false;
+    rerender();
+    expect(globalThis.__TVRS_CAMERA_TEST__).toMatchObject({
+      target: { lng: 2 },
+      durationMs: CAMERA_MS.gameStart,
+    });
   });
 
   it("flies to France with a non-zero home duration when switching from world", () => {
@@ -345,5 +379,58 @@ describe("mobile keyboard during a regional game", () => {
     rerender(false);
     expect(globeEl.current.pointOfView()).toEqual(first);
     expect(result.current.globePanelShift).toMatchObject({ y: 0, zoom: 1 });
+  });
+});
+
+describe("opening camera on a phone", () => {
+  const base = {
+    mode: "countries",
+    viewport: { width: 390, height: 844 },
+    perfProfile: { isMobile: true },
+    gameDataMap: { Japan: { lat: 36.2, lng: 138.25 } },
+  };
+
+  it("goes straight to the selected country with reduced motion", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    try {
+      const globeEl = createMockGlobe();
+      const { rerender } = renderHook(
+        (home) =>
+          useGlobeCamera({
+            ...base,
+            globeEl,
+            isHomeScreen: home,
+            selectedCountry: home ? null : "Japan",
+          }),
+        { initialProps: true }
+      );
+      rerender(false);
+      expect(isHomeCardFlyActive()).toBe(false);
+      expect(globeEl.current.pointOfView()).toMatchObject({ lng: 138.25, altitude: 2.35 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps the first altitude when the keyboard appears and lands on the visible centre", () => {
+    vi.useFakeTimers();
+    try {
+      const globeEl = createMockGlobe();
+      const props = { ...base, globeEl, isHomeScreen: true, selectedCountry: null };
+      const { rerender } = renderHook(() => useGlobeCamera(props));
+      props.isHomeScreen = false;
+      props.selectedCountry = "Japan";
+      rerender();
+      act(() => vi.advanceTimersByTime(180));
+      props.isKeyboardMode = true;
+      props.viewport = { width: 390, height: 480, sceneHeight: 844 };
+      const mid = globeEl.current.pointOfView();
+      rerender();
+      expect(globeEl.current.pointOfView()).toEqual(mid);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(globeEl.current.pointOfView()).toEqual({ lat: 36.2, lng: 138.25, altitude: 2.35 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

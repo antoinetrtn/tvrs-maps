@@ -1,7 +1,9 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { useSelectionProgramWarmup } from "../globe/hooks/useFoundProgramWarmup";
 import { useGlobeShaderWarmup } from "../globe/hooks/useGlobeShaderWarmup";
+import { beginHomeCardFly } from "../globe/render/homeCardFly";
 
 // A program whose parallel link is still running.
 const pendingProgram = { isReady: () => false };
@@ -45,10 +47,53 @@ describe("useGlobeShaderWarmup", () => {
     expect(renderer.render).not.toHaveBeenCalled();
   });
 
+  it("keeps drawing while the opening flight is moving", () => {
+    const { globe, renderer, composer } = makeGlobe();
+    const ref = { current: globe };
+    renderHook(() => useGlobeShaderWarmup(ref, "countries|Japan"));
+    beginHomeCardFly(950);
+    try {
+      composer.render();
+      expect(renderer.render).toHaveBeenCalledOnce();
+      expect(renderer.compile).not.toHaveBeenCalled();
+    } finally {
+      beginHomeCardFly(0);
+    }
+  });
+
   it("restores the composer on unmount", () => {
     const { globe, composer } = makeGlobe();
     const { unmount } = renderHook(() => useGlobeShaderWarmup({ current: globe }, "k"));
     unmount();
     expect(composer.render).toBe(composer.originalRender);
+  });
+});
+
+describe("first selection shader", () => {
+  it("compiles one off-scene cap and retains it until the globe unmounts", () => {
+    vi.useFakeTimers();
+    try {
+      const { globe, renderer } = makeGlobe();
+      renderer.compileAsync = vi.fn().mockResolvedValue(undefined);
+      const ref = { current: globe };
+      const { rerender, unmount } = renderHook((ready) => useSelectionProgramWarmup(ref, ready), {
+        initialProps: false,
+      });
+      vi.advanceTimersByTime(100);
+      expect(renderer.compileAsync).not.toHaveBeenCalled();
+      rerender(true);
+      vi.advanceTimersByTime(100);
+      expect(renderer.compileAsync).toHaveBeenCalledOnce();
+      const mesh = renderer.compileAsync.mock.calls[0][0];
+      expect(mesh.parent).toBeNull();
+      expect(mesh.material.transparent).toBe(false);
+      const dispose = vi.spyOn(mesh.material, "dispose");
+      rerender(true);
+      expect(dispose).not.toHaveBeenCalled();
+      unmount();
+      expect(dispose).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

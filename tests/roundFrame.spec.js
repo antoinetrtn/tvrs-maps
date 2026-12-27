@@ -9,6 +9,14 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
   await expect(home.locator('[aria-haspopup="dialog"]')).toBeVisible();
   await expect(home.locator(".home-rules,.match-clock")).toHaveCount(0);
   await expect(page.locator(".home-bottom-right button")).toHaveCount(3);
+  if (page.viewportSize().width <= 640) {
+    const above = await page.locator(".mode-picker").boundingBox();
+    const play = await page.locator(".card-actions .ui-btn--cta").boundingBox();
+    const below = await page.locator(".home-bottom-right button").first().boundingBox();
+    const gap = play.y - (above.y + above.height);
+    expect(gap).toBeGreaterThan(0);
+    expect(Math.abs(below.y - (play.y + play.height) - gap)).toBeLessThan(1);
+  }
   await page.locator(".card-actions .ui-btn--cta").click();
   const action = page.locator(".hud-round-action");
   await expect(action).toBeVisible();

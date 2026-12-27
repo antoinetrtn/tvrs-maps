@@ -13,7 +13,9 @@ import Button from "../components/ui/Button";
 import { MapsBack, MatchClock, Navbar } from "../components/ui/Navigation";
 import NavigationIcon from "../components/ui/NavigationIcon";
 import TextField from "../components/ui/TextField";
+import { CAMERA_MS, cameraDuration } from "../globe/hooks/cameraTiming";
 import { printSky } from "../globe/render/printSky";
+import { prefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { triggerSelectionHaptic } from "../utils/haptics";
 import { createBlueGlobe } from "./blueGlobe";
 import { createRun, HOLD_MS, RADIUS_KM, START } from "./course";
@@ -153,9 +155,12 @@ function useFlightGlobe(run, active, sync) {
     renderer.current = globe;
     const resize = () => {
       globe.resize();
-      globe.draw(run.current?.pose ?? START);
+      globe.draw(run.current?.displayPose(performance.now()) ?? START);
     };
     resize();
+    // A shared Vol link skips the 3D globe that normally dismisses the cover.
+    const cover = document.querySelector(".globe-start");
+    if (cover) cover.dataset.ready = "true";
     const observer = new ResizeObserver(resize);
     observer.observe(canvas.current);
     return () => observer.disconnect();
@@ -168,9 +173,10 @@ function useFlightGlobe(run, active, sync) {
       const current = run.current;
       if (!current) return;
       const now = performance.now();
-      if (current.pose !== lastPose) {
-        renderer.current.draw(current.pose);
-        lastPose = current.pose;
+      const pose = current.displayPose(now);
+      if (pose !== lastPose) {
+        renderer.current.draw(pose);
+        lastPose = pose;
       }
       const second = current.secondsLeft(now);
       if (current.settle(now) || second !== lastSecond) {
@@ -274,7 +280,11 @@ export default function FlightScreen({ initial, lang, onExit, viewport }) {
   const begin = (next) => {
     const now = performance.now();
     setChallenge(next);
-    run.current = createRun(next.seed, now);
+    run.current = createRun(
+      next.seed,
+      now,
+      cameraDuration(CAMERA_MS.gameStart, prefersReducedMotion())
+    );
     sync(now);
   };
   const move = (dx, dy) => {

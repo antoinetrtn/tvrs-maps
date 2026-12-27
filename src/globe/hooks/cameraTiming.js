@@ -1,7 +1,7 @@
 export const CAMERA_MS = {
   endScreen: 700,
   home: 550,
-  gameStart: 650,
+  gameStart: 950,
   customPov: 500,
   select: 360,
   selectHome: 650,

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import { isHomeCardFlyActive } from "../render/homeCardFly";
+
 // How long after a state change we keep looking for freshly assigned
 // materials (globe.gl applies data/accessor changes on a debounced digest).
 const WARM_WINDOW_MS = 900;
@@ -108,6 +110,9 @@ export function useGlobeShaderWarmup(globeEl, warmKey, { holdFrames = true } = {
         const camera = target === renderer ? args[1] : globe.camera?.();
         if (
           holdRef.current &&
+          // Keep the globe visible throughout a flight, as on the carousel.
+          // Holding the composer here would hide the entire camera motion.
+          !isHomeCardFlyActive() &&
           shouldHoldForWarmup(renderer, scene, camera, state, performance.now())
         ) {
           return undefined;

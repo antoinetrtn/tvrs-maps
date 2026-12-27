@@ -384,28 +384,15 @@ export function useGameSession({
   }, [mistakes, isHardcoreRun, isGameOver, stopGame]);
 
   const resetGame = useCallback(
-    (_newMode) => {
+    (firstTarget = null) => {
       setFoundList([]);
       setTimeLeft(gameDuration);
       setIsPlaying(false);
       setIsGameOver(false);
       setShowEndScreen(false);
-      if (activeDataMap) {
-        const keys = Object.keys(activeDataMap).filter(
-          (k) =>
-            activeDataMap[k]?.lat !== undefined ||
-            (Array.isArray(activeDataMap[k]?.path) && activeDataMap[k].path.length > 0)
-        );
-        if (keys.length > 0) {
-          const randomIndex = Math.floor(Math.random() * keys.length);
-          setSelectedCountry(keys[randomIndex]);
-        } else {
-          setSelectedCountry(null);
-        }
-      } else {
-        setSelectedCountry(null);
-      }
-      resetNavigationTrail(null);
+      setSelectedCountry(firstTarget);
+      resetNavigationTrail(firstTarget);
+      setFeedback(null);
       setIsNewPB(false);
       setXpResult(null);
       conqueredRegionsThisGameRef.current = [];
@@ -419,7 +406,7 @@ export function useGameSession({
       queuedGuessRef.current = null;
       setMistakes(0);
     },
-    [activeDataMap, resetNavigationTrail, gameDuration, setSelectedCountry]
+    [resetNavigationTrail, gameDuration, setSelectedCountry]
   );
 
   const handleSuccessfulGuess = useCallback(

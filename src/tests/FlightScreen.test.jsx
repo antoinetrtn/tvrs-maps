@@ -22,6 +22,19 @@ describe("Flight screen", () => {
     cleanup();
     vi.unstubAllGlobals();
   });
+  it("reveals a shared flight as soon as its own globe is drawn", () => {
+    const cover = document.createElement("div");
+    cover.className = "globe-start";
+    cover.dataset.ready = "false";
+    document.body.append(cover);
+    try {
+      render(<FlightScreen initial={{ seed: 2, rival: 1 }} lang="fr" onExit={vi.fn()} />);
+      expect(cover.dataset.ready).toBe("true");
+    } finally {
+      cover.remove();
+    }
+  });
+
   it.each([
     ["fr", "Démarrer", "Lisbonne", "Passer", "La Havane"],
     ["en", "Start", "Lisbon", "Skip", "Havana"],

@@ -15,7 +15,7 @@ import { noteGlobeMapRender } from "../dev/switchTrace";
 import { resolveEffectiveMode } from "./effectiveMode";
 import GlobeDial from "./GlobeDial";
 import { useFirstGlobe } from "./hooks/useFirstGlobe";
-import { useFoundProgramWarmup } from "./hooks/useFoundProgramWarmup";
+import { useFoundProgramWarmup, useSelectionProgramWarmup } from "./hooks/useFoundProgramWarmup";
 import { useGlobeBoats } from "./hooks/useGlobeBoats";
 import { useGlobeCamera } from "./hooks/useGlobeCamera";
 import { useGlobeEnvironment } from "./hooks/useGlobeEnvironment";
@@ -212,6 +212,7 @@ const GlobeMap = (props) => {
     viewport,
     isHomeScreen,
     printing: props.printing,
+    matchOpening: props.matchOpening,
     isKeyboardMode: props.printing ? false : isKeyboardMode,
     isEndScreen,
     learnSubMode,
@@ -275,6 +276,8 @@ const GlobeMap = (props) => {
     foundList,
     enabled: !isHomeScreen && !isDepartmentMode && !isUsStatesMode && mode !== "learn",
   });
+
+  useSelectionProgramWarmup(globeEl, Boolean(countriesData?.length));
 
   // First correct answer: link the opaque "success" programs ahead of time.
   useFoundProgramWarmup(globeEl, {
