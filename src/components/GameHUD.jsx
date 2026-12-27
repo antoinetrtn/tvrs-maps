@@ -1,9 +1,9 @@
 import "./GameHUD.css";
-import "./GameHUDLives.css";
+import "./GameHUDVeil.css";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
-import { BREAKPOINTS, HARDCORE_LIVES } from "../config/gameConstants";
+import { BREAKPOINTS } from "../config/gameConstants";
 import { useTranslation } from "../config/i18n";
 import useAnswerCombobox from "../hooks/useAnswerCombobox";
 import {
@@ -12,8 +12,7 @@ import {
   shieldAutofillText,
 } from "../utils/answerField";
 import AnswerSuggestionList from "./AnswerSuggestionList";
-import { PixelHeart } from "./PixelHeart";
-import Card from "./ui/Card";
+import HudHearts from "./GameHUDLives";
 import IconButton from "./ui/IconButton";
 import { BarAction, MapsBack, MatchClock, MenuBar, Navbar } from "./ui/Navigation";
 import NavigationIcon from "./ui/NavigationIcon";
@@ -37,21 +36,6 @@ function resolvePlaceholderText({ mode, learnSubMode, requireSelection, compact,
   if (compact) return t("answer_short");
   if (mode === "rivers_mountains") return t("search_placeholder_rivers_mountains");
   return t("answer_placeholder");
-}
-
-function HudHearts({ isHardcoreRun, livesLeft, livesShake, t }) {
-  if (!isHardcoreRun || livesLeft === null) return null;
-  return (
-    <span
-      className={`hud-hearts ${livesShake ? "hearts-shake" : ""}`}
-      title={t("hardcore_lives")}
-      role="img"
-      aria-label={`${t("hardcore_lives")}: ${livesLeft}/${HARDCORE_LIVES}`}
-    >
-      <PixelHeart width={18} height={18} />
-      {livesLeft}
-    </span>
-  );
 }
 
 const keepAnswerFocus = (event) => event.preventDefault();
@@ -308,21 +292,6 @@ const GameHUD = ({
     prevScoreRef.current = score;
   }, [score]);
 
-  // Hardcore lives: brief shake when a heart is lost.
-  const [livesShake, setLivesShake] = useState(false);
-  const prevLivesRef = useRef(livesLeft);
-  useEffect(() => {
-    const prev = prevLivesRef.current;
-    prevLivesRef.current = livesLeft;
-    if (livesLeft !== null && prev !== null && livesLeft < prev) {
-      setLivesShake(true);
-      const timer = setTimeout(() => setLivesShake(false), 1150);
-      return () => clearTimeout(timer);
-    }
-    setLivesShake(false);
-    return undefined;
-  }, [livesLeft]);
-
   // Guarantee text input focus on game launch, restart, or mode change
   useEffect(() => {
     const focusInput = () => {
@@ -368,8 +337,8 @@ const GameHUD = ({
 
   const isMobile = viewport.width < BREAKPOINTS.desktop;
 
-  const hearts = (
-    <HudHearts isHardcoreRun={isHardcoreRun} livesLeft={livesLeft} livesShake={livesShake} t={t} />
+  const hearts = isHardcoreRun && livesLeft !== null && (
+    <HudHearts lives={livesLeft} viewport={viewport} label={t("hardcore_lives")} />
   );
 
   const topBarStyle = isMobile || isKeyboardMode ? { top: viewport.top } : undefined;
@@ -401,17 +370,6 @@ const GameHUD = ({
         t={t}
       />
 
-      {livesShake && isHardcoreRun && (
-        <Card
-          key={livesLeft}
-          look="penalty"
-          role="status"
-          style={{ top: (viewport.top ?? 0) + viewport.height * 0.37 }}
-        >
-          <PixelHeart width={36} height={36} />
-          <span className="sr-only">{t("hardcore_lives")} </span>−1
-        </Card>
-      )}
       <BottomHudBar
         hide={hideLearnInput && mode === "learn"}
         mode={mode}
