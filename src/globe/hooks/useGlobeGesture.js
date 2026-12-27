@@ -12,7 +12,9 @@ export function bindGlobeGesture(stage, root) {
     root.setAttribute("data-globe-moving", "");
   }
   function show() {
-    if (!pointers.size) root.removeAttribute("data-globe-moving");
+    if (pointers.size) return;
+    stage.removeAttribute("data-dial-active");
+    root.removeAttribute("data-globe-moving");
   }
   function reset() {
     clearTimeout(timer);
@@ -25,6 +27,8 @@ export function bindGlobeGesture(stage, root) {
   stage.addEventListener(
     "pointerdown",
     (event) => {
+      // Contact reveals the scale. Only a drag or pinch hides the HUD.
+      stage.setAttribute("data-dial-active", "");
       pointers.set(event.pointerId, [event.clientX, event.clientY]);
       if (pointers.size > 1) hide();
     },
@@ -43,6 +47,7 @@ export function bindGlobeGesture(stage, root) {
   stage.addEventListener(
     "wheel",
     () => {
+      stage.setAttribute("data-dial-active", "");
       hide();
       timer = setTimeout(show, 170);
     },

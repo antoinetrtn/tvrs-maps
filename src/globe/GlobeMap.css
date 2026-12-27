@@ -12,6 +12,11 @@
   height: 100%;
 }
 
+/* Match the sky density of the Horizon study without dimming the globe. */
+.globe-backdrop {
+  opacity: 0.65;
+}
+
 .globe-backdrop,
 .globe-backdrop canvas {
   position: absolute;
@@ -107,7 +112,6 @@
 
 /* À vol d’oiseau — fixed to the projection, inside the moving globe frame. */
 .globe-sight {
-  --dial-night: color-mix(in srgb, var(--tvrs-stock) 78%, var(--tvrs-brand));
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -121,18 +125,22 @@
   height: 0;
   width: auto;
   aspect-ratio: 1;
-  stroke-width: 1.2;
+  stroke: var(--tvrs-ivory);
+  stroke-width: 1.15;
+  stroke-opacity: 0.68;
 }
-.dial-day,
-.dial-night {
+.dial-ticks {
   opacity: 0;
 }
+[data-dial-active] .dial-ticks {
+  opacity: 0.88;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .dial-day {
-    animation: sky-paper var(--dur-sky) ease-in-out infinite alternate;
+  .dial-ticks {
+    transition: opacity 320ms ease-out;
   }
-  .dial-night {
-    animation: sky-ink var(--dur-sky) ease-in-out infinite alternate;
+  [data-dial-active] .dial-ticks {
+    transition-duration: 120ms;
   }
 }
 
@@ -175,24 +183,12 @@
   background: var(--tvrs-print-ink);
 }
 @media (prefers-color-scheme: dark) {
-  .globe-sight {
-    --dial-night: color-mix(in srgb, var(--tvrs-blue) 70%, var(--tvrs-stock));
-  }
   .globe-cross::before {
     background: var(--tvrs-paper);
   }
   .globe-cross::after {
     background: var(--maps-heart);
   }
-}
-
-@media (prefers-color-scheme: dark) {
-  .globe-sight {
-    filter: grayscale(1);
-  }
-}
-.game-layout .globe-sight {
-  opacity: 0.88;
 }
 
 /* The point at the foot of the label stays legible at every map scale. */

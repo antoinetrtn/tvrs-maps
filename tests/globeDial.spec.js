@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/fixtures.js";
 
-test("la rosace cadre le globe et le viseur apparaît seulement en jeu", async ({
+test("les graduations accompagnent le geste et le viseur apparaît seulement en jeu", async ({
   page,
   isMobile,
 }) => {
@@ -39,6 +39,8 @@ test("la rosace cadre le globe et le viseur apparaît seulement en jeu", async (
   expect(await dial.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
   const longitude = () => page.evaluate(() => window.__TVRS_GLOBE_EL__.pointOfView().lng);
   const initial = await longitude();
+  const ticks = dial.locator(".dial-ticks");
+  await expect(ticks).toHaveCSS("opacity", "0");
   if (isMobile) {
     const session = await page.context().newCDPSession(page);
     for (let i = 0; i < 5; i++) {
@@ -47,13 +49,16 @@ test("la rosace cadre le globe et le viseur apparaît seulement en jeu", async (
         touchPoints: [{ x: x + 16 * i, y }],
       });
     }
+    await expect(ticks).toHaveCSS("opacity", "0.88");
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } else {
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + 64, y, { steps: 4 });
+    await expect(ticks).toHaveCSS("opacity", "0.88");
     await page.mouse.up();
   }
+  await expect(ticks).toHaveCSS("opacity", "0");
   await expect
     .poll(async () => Math.abs((await longitude()) - initial), { timeout: 15_000 })
     .toBeGreaterThan(1);
