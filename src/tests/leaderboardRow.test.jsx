@@ -89,13 +89,19 @@ describe("LeaderboardScreen mode tabs", () => {
 
     fireEvent.click(usStatesTab);
     expect(usStatesTab.getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByText("48")).toBeTruthy();
+    expect(screen.queryByText("48")).toBeNull();
     expect(getLbSpy).toHaveBeenCalledWith("us_states");
 
     // Shared EmptyState title is visible (not sr-only)
     const emptyTitle = await screen.findByText("Aucun score enregistré pour ce mode.");
     expect(emptyTitle.className).not.toContain("sr-only");
 
+    // Personal records live in History and follow the selected game.
+    const history = vi.spyOn(supabaseClient, "getUserHistory").mockResolvedValue({ data: [] });
+    fireEvent.click(screen.getByRole("tab", { name: "Historique" }));
+    expect(await screen.findByText("48")).toBeTruthy();
+    expect(usStatesTab.getAttribute("aria-selected")).toBe("true");
+    history.mockRestore();
     getLbSpy.mockRestore();
   });
 });
