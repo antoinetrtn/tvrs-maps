@@ -45,6 +45,7 @@ const night = {
 export const SKY = {
   day,
   night,
+  slate: { ground: "#161d21", dust: "#738c91", veil: "#58717a", star: "#f2efe1" },
   dusk: ["#f8f7ef", "#dddff7", "#8f94df", "#383891", "#17163e", "#0c091b"],
   cycle: !blue,
 };

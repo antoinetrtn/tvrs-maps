@@ -237,7 +237,7 @@ const HomeScreenCategoryCarousel = ({
             disabled={exiting}
             detail={titleOf(nextMode, lang)}
           />
-          <div className="deck-dots-row tvrs-strip">
+          <div className="deck-dots-row">
             {gameModesCarousel.map((item, index) => {
               const title = titleOf(item, lang);
               return (

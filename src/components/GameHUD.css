@@ -119,8 +119,7 @@
 .bottom-hud-container {
   position: fixed;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
   pointer-events: none;
   z-index: var(--z-hud);
   display: flex;
@@ -132,6 +131,10 @@
 
 .bottom-hud-container .suggestions-list {
   max-width: min(100%, var(--island-width));
+  max-height: max(72px, calc(var(--visible-height, 100dvh) - 2 * var(--tvrs-height) - 48px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: var(--z-raised);
 }
 
 .maps-bar.bottom-hud-islands {
@@ -286,22 +289,40 @@
 .hud-progress .maps-navigation-icon {
   display: none;
 }
+/* The shared header/footer edge is disabled on the floating HUD. Fade the
+   blur itself, not just its tint. Keep text and arrows on the sharp layer. */
 .maps-bar.top-hud-bar::before,
 .maps-bar.bottom-hud-islands::before {
   content: "";
   position: absolute;
   pointer-events: none;
-  inset: 0 0 -7dvh;
-  background: linear-gradient(
-    to bottom,
-    var(--tvrs-paper),
-    color-mix(in srgb, var(--tvrs-paper) 86%, transparent) 46%,
-    transparent
-  );
+  inset: 0 0 calc(-1 * var(--falloff));
+  background: color-mix(in srgb, var(--tvrs-paper) 83%, transparent);
+  mask-image: linear-gradient(to bottom, black 0%, rgb(0 0 0 / 90%) 40%, transparent);
+  --falloff: clamp(24px, 6dvh, 68px);
 }
 .maps-bar.bottom-hud-islands::before {
-  inset: -8dvh 0 0;
-  transform: scaleY(-1);
+  inset: calc(-1 * var(--falloff)) 0 0;
+  mask-image: linear-gradient(to top, black 0%, rgb(0 0 0 / 90%) 38%, transparent);
+}
+@media not (prefers-reduced-transparency: reduce) {
+  .maps-bar.top-hud-bar::before,
+  .maps-bar.bottom-hud-islands::before {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .maps-bar.bottom-hud-islands:focus-within::after {
+    content: "";
+    position: absolute;
+    inset: -24px 0 0;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    mask-image: linear-gradient(to top, black 25%, transparent);
+  }
+  .maps-bar.bottom-hud-islands:focus-within .hud-answer {
+    z-index: var(--z-raised);
+  }
 }
 .maps-bar.top-hud-bar > *,
 .maps-bar.bottom-hud-islands > * {
@@ -348,7 +369,8 @@
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--tvrs-action-space));
 }
 .keyboard-mode .maps-bar.bottom-hud-islands {
-  padding-bottom: var(--spacing-xs);
+  min-height: 0;
+  padding-block: var(--spacing-sm) var(--spacing-ms);
 }
 .bottom-hud-islands .hud-answer .input-island {
   background: none;
@@ -357,8 +379,8 @@
   border-radius: 0;
   padding-inline: var(--spacing-sm);
 }
-.bottom-hud-islands .input-island:focus-within {
-  border-bottom-width: 2px;
+.bottom-hud-islands .hud-answer .input-island:focus-within {
+  box-shadow: inset 0 -1px currentColor;
 }
 .bottom-hud-islands .hud-answer .input-field {
   font: italic clamp(21px, 5.9vw, 30px)/1.1 var(--tvrs-text);

@@ -25,7 +25,7 @@ describe("HomeScreen Action Dock", () => {
     expect(podiumButton.getAttribute("title")).toBeNull();
   });
 
-  it("renders profile and settings buttons with proper roles, aria-labels and tooltips", () => {
+  it("keeps profile in the dock and exposes settings as a labelled header action", () => {
     render(<HomeScreen {...defaultProps} />);
 
     const profileButton = screen.getByRole("button", { name: "Profil" });
@@ -39,7 +39,8 @@ describe("HomeScreen Action Dock", () => {
     expect(settingsButton).toBeTruthy();
     expect(settingsButton.tagName).toBe("BUTTON");
     expect(settingsButton.getAttribute("aria-label")).toBe("Réglages");
-    expect(settingsButton.getAttribute("data-tooltip")).toBe("Réglages");
+    expect(settingsButton.closest("header")).toBe(screen.getByRole("banner"));
+    expect(settingsButton.textContent).toBe("Réglages");
     expect(settingsButton.getAttribute("title")).toBeNull();
   });
 
@@ -47,7 +48,7 @@ describe("HomeScreen Action Dock", () => {
     const { container } = render(<HomeScreen {...defaultProps} />);
 
     const labels = [...container.querySelectorAll(".home-dock-label")].map((el) => el.textContent);
-    expect(labels).toEqual(["Apprendre", "Classement", "Profil", "Réglages"]);
+    expect(labels).toEqual(["Apprendre", "Classement", "Profil"]);
   });
 
   it.each([
