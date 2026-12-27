@@ -25,10 +25,6 @@
 .home-hero .home-hero-title {
   margin: 0;
 }
-.home-bottom-right.tvrs-tools {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .home-stage-container {
   container: home-stage / inline-size;
   background: var(--tvrs-paper);

@@ -104,6 +104,10 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     );
     const buttons = document.querySelectorAll(".deck-dot");
     expect(buttons).toHaveLength(7);
+    expect(buttons[0].style.getPropertyValue("--slot")).toBe("0");
+    expect(buttons[6].style.getPropertyValue("--slot")).toBe("-1");
+    expect(buttons[1].style.getPropertyValue("--slot")).toBe("1");
+    expect(Array.from(buttons).filter((button) => button.tabIndex === 0)).toEqual([buttons[0]]);
     expect(screen.getByRole("button", { name: "À vol d’oiseau · 60 s" })).toBeTruthy();
     expect(document.querySelector("[aria-current=true]").title).toBe("Pays du Monde");
     fireEvent.click(screen.getByRole("button", { name: "Conquête 1v1" }));

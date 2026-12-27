@@ -60,6 +60,8 @@ test("the mode bar supports direct selection, swipes, wheel and keyboard", async
   await expect(mode).toHaveAttribute("data-mode", "countries");
   await next.click();
   await expect(mode).toHaveAttribute("data-mode", "capitals");
+  await index.getByRole("button", { name: "Capitales du Monde" }).click();
+  await expect(mode).toHaveAttribute("data-mode", "capitals");
   await index.getByRole("button", { name: "Montagnes & Fleuves" }).click();
   await expect(index).toBeVisible();
   await expect(mode).toHaveAttribute("data-mode", "rivers_mountains");
