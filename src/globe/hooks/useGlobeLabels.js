@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef } from "react";
 
 import { getLearnLabelLimit, getPlayVisibleCountryKeys } from "../../config/gameConfig";
 import { countryDataMap } from "../../data/gameData";
-import { getCanonicalPosition, getFlagEmoji, getLabelRenderRadius } from "../../utils/utils";
+import { getCanonicalPosition, getLabelRenderRadius } from "../../utils/utils";
 import { createGlobeLabelElement } from "../render/globeLabelBuilder";
 import { stateSeat } from "../render/regionalAtlas";
 
@@ -97,7 +97,6 @@ function buildNewLabel({
     country: lang === "fr" ? data.name_fr || key : data.name_en || key,
     capital: lang === "fr" ? data.capital_fr || data.capital : data.capital,
     region: data.region,
-    flag: getFlagEmoji(data.iso2),
     iso2: data.iso2,
     code: data.code,
     size,
@@ -244,7 +243,8 @@ function resolveLabelEntry({ key, data, modeName, hideCountryLine = false }, ctx
   if (!isSelected && distToCenter > labelRadius) return null;
 
   const learnShowCapitals = modeName === "capitals";
-  const cacheKey = `${key}_${modeName}`;
+  // The globe reuses DOM nodes by object identity. Never recycle a revealed result in play.
+  const cacheKey = `${key}_${modeName}_${isEndScreen ? "end" : "active"}`;
   const cached = labelsCacheRef.current[cacheKey];
   if (
     isCachedLabelMatch(cached, {

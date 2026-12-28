@@ -7,6 +7,49 @@ test("the Finistère demo stays fully visible on narrow screens", async ({ guest
   await expect(pill).toBeInViewport({ ratio: 1, timeout: 15_000 });
 });
 
+test("a globe tap keeps the flag secret until the quiz offers four choices", async ({
+  guestPage: page,
+  isMobile,
+}) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ colorScheme: isMobile ? "dark" : "light", reducedMotion: "reduce" });
+  const flagRequests = [];
+  page.on("request", (req) => {
+    if (new URL(req.url()).pathname.startsWith("/flags/")) flagRequests.push(req.url());
+  });
+  await page.locator(".card-actions button").click();
+  const target = page.locator(".globe-label-element .upgrade-pill");
+  await expect(target).toHaveText("???", { timeout: 30_000 });
+  await expect(target).toHaveCSS("pointer-events", "none");
+
+  // Aim at a known point in France, then use a real pointer on the canvas.
+  const { x, y } = await page.evaluate(async () => {
+    const globe = window.__TVRS_GLOBE_EL__;
+    const lat = 46.4;
+    const lng = 2.4;
+    globe.pointOfView({ lat, lng, altitude: 0.63 }, 0);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const rect = globe.renderer().domElement.getBoundingClientRect();
+    const pos = globe.getScreenCoords(lat, lng, 0.003);
+    return { x: rect.left + pos.x, y: rect.top + pos.y };
+  });
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(target).toBeInViewport();
+  await expect(target).toHaveText("???");
+  const input = page.locator("#q-resp-field");
+  await input.fill("France");
+  await input.press("Enter");
+  await page.locator(".maps-upgrade").filter({ hasText: "France" }).click();
+  const capital = page.getByRole("combobox", { name: "Capitale" });
+  await expect(capital).toBeVisible();
+  expect(flagRequests).toEqual([]);
+  await capital.fill("Paris");
+  await capital.press("Enter");
+  await expect(page.locator(".quiz-flags img")).toHaveCount(4);
+  await expect(page.locator(".globe-label-element img")).toHaveCount(0);
+});
+
 test("the Maps header keeps game stats for the round and the keyboard clears the answer", async ({
   guestPage: page,
 }) => {

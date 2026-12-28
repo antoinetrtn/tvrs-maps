@@ -390,12 +390,3 @@
 .top-hud-bar .hud-progress .score-pill {
   color: var(--tvrs-ivory);
 }
-.game-layout .scramble-callout {
-  text-shadow: 0 1px 0 var(--tvrs-print-ink);
-}
-@media (prefers-color-scheme: light) {
-  .game-layout .scramble-callout {
-    background: color-mix(in srgb, var(--tvrs-print-ink) 70%, transparent);
-    padding: 2px 4px;
-  }
-}

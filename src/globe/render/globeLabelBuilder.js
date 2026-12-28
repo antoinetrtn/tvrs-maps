@@ -1,24 +1,11 @@
 import { shouldScrambleLabel } from "../../config/gameConfig";
 import { countryDataMap } from "../../data/gameData";
 import { riversMountainsDataMap } from "../../data/riversMountainsData";
-import { scrambleText } from "../../utils/utils";
 
-function getFlagDimensions({ compact, minimized, prominent }) {
-  if (minimized) return { w: 14, h: 10, flagClass: " compact minimized-found" };
-  if (compact) return { w: 16, h: 12, flagClass: " compact" };
-  if (prominent) return { w: 56, h: 42, flagClass: " prominent" };
-  return { w: 44, h: 33, flagClass: "" };
-}
-
-function buildGlobeLabelFlagHtml(
-  iso2,
-  { compact = false, minimized = false, prominent = false } = {}
-) {
+function buildGlobeLabelFlagHtml(iso2, compact) {
   if (!iso2 || iso2.length < 2) return "";
-  const { w, h, flagClass } = getFlagDimensions({ compact, minimized, prominent });
-  const scaleVar = prominent
-    ? "var(--globe-flag-scale, 1.15)"
-    : "var(--globe-flag-scale, var(--ui-scale, 1))";
+  const [w, h, flagClass] = compact ? [16, 12, " compact"] : [44, 33, ""];
+  const scaleVar = "var(--globe-flag-scale, var(--ui-scale, 1))";
   return `<img src="/flags/${iso2.toLowerCase()}.svg" alt="" class="globe-label-flag${flagClass}" width="${w}" height="${h}" style="width:calc(${w}px * ${scaleVar});height:calc(${h}px * ${scaleVar});object-fit:cover;border-radius:var(--radius-sm);border:1px solid color-mix(in srgb, var(--text-main) 22%, transparent);flex-shrink:0;display:block;" />`;
 }
 
@@ -94,105 +81,20 @@ function getLabelBackground({ isFoundMinimized, isRegionalTag, labelShadow, labe
   return "";
 }
 
-function renderGlitchLabel(
-  el,
-  { d, t, UI_COLORS, labelDot, labelStalk, labelText, labelShadow, flagHtml, labelRowLayout }
-) {
-  const isCapitalsMode = d.mode === "capitals";
-  const isReliefMode = d.mode === "rivers_mountains";
-  const isErrorLabel = d.isError;
-
-  let glitchLine1Class = "glitch-country";
-  let glitchLine1Raw = d.country;
-  if (isErrorLabel) {
-    glitchLine1Class = "glitch-error";
-    glitchLine1Raw = `⚠ ${t("error")}`;
-  } else if (isCapitalsMode) {
-    glitchLine1Class = "glitch-capital";
-    glitchLine1Raw = d.capital;
-  } else if (isReliefMode) {
-    glitchLine1Class = "glitch-relief";
-    glitchLine1Raw = d.country;
+// Keep the answer, its length and its flag out of the marker, even during errors.
+function renderTargetPill(el, isError, t) {
+  const marker = document.createElement("div");
+  marker.className = "globe-label-element globe-target";
+  marker.innerHTML = '<span class="globe-cross" aria-hidden="true"></span>';
+  const pill = document.createElement("span");
+  pill.className = "upgrade-pill";
+  pill.textContent = isError ? t("error") : t("unrevealed_placeholder");
+  if (!isError) {
+    pill.setAttribute("role", "img");
+    pill.setAttribute("aria-label", t("to_guess"));
   }
-
-  const dotColor = isErrorLabel ? UI_COLORS.error : labelDot;
-  const stalkColor = isErrorLabel ? UI_COLORS.error : labelStalk;
-  const textColor = isErrorLabel ? UI_COLORS.error : labelText;
-
-  el.innerHTML = `
-    <div class="globe-label-element" style="position: relative; width: 0; height: 0; pointer-events: none;">
-      ${
-        d.isSelected && !isErrorLabel
-          ? '<span aria-hidden="true" class="globe-cross"></span>'
-          : `<div style="
-        position: absolute;
-        width: 6px;
-        height: 6px;
-        background: ${dotColor};
-        border-radius: 0;
-        left: -3px;
-        top: -3px;
-        box-shadow: 0 0 0 1px color-mix(in srgb, ${labelShadow} 75%, transparent);
-        opacity: 1;
-      "></div>`
-      }
-      <!-- Stalk Line (Shortened to 15px) -->
-      <div style="
-        position: absolute;
-        width: 1.2px;
-        height: 15px;
-        background: ${stalkColor};
-        left: -0.6px;
-        bottom: 3px;
-        opacity: 0.85;
-      "></div>
-      <!-- Centered Minimalist Label directly above the stalk (placed at bottom: 21px) -->
-      <div class="scramble-callout" style="
-        position: absolute;
-        left: 50%;
-        bottom: 21px;
-        transform: translateX(-50%);
-        animation: labelReveal 0.22s var(--ease-out) forwards;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        font-family: var(--font-display, monospace) !important;
-        white-space: nowrap;
-        color: ${textColor};
-        opacity: 1;
-      ">
-        <div style="font-weight: 700; font-size: calc(13px * var(--ui-scale, 1)); min-height: calc(15px * var(--ui-scale, 1)); line-height: calc(15px * var(--ui-scale, 1)); display: flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--font-display, monospace) !important; ${flagHtml ? labelRowLayout : ""}">
-          ${flagHtml || ""}
-          <span class="${glitchLine1Class}" data-text="${glitchLine1Raw}" style="font-family: var(--font-display, monospace) !important;">${isErrorLabel ? glitchLine1Raw : scrambleText(glitchLine1Raw)}</span>
-        </div>
-        ${
-          isCapitalsMode && !isErrorLabel
-            ? `
-          <div style="font-weight: 500; font-size: calc(11px * var(--ui-scale, 1)); height: calc(13px * var(--ui-scale, 1)); line-height: calc(13px * var(--ui-scale, 1)); color: color-mix(in srgb, ${UI_COLORS.textMuted} 80%, transparent); margin-top: 1px; font-family: var(--font-display, monospace) !important;">
-            <span class="glitch-country" data-text="${d.country}" style="font-family: var(--font-display, monospace) !important;">${scrambleText(d.country)}</span>
-          </div>
-        `
-            : ""
-        }
-      </div>
-    </div>
-  `;
-
-  let hasBeenAttached = false;
-  const interval = setInterval(() => {
-    const isAttached = document.body.contains(el);
-    if (isAttached) {
-      hasBeenAttached = true;
-    }
-    if (hasBeenAttached && !isAttached) {
-      clearInterval(interval);
-      return;
-    }
-    el.querySelectorAll(".glitch-country, .glitch-capital, .glitch-relief").forEach((node) => {
-      const raw = node.dataset.text || "";
-      node.innerText = scrambleText(raw, Math.random());
-    });
-  }, 150);
+  marker.append(pill);
+  el.append(marker);
 }
 
 function buildDeptLabelContent(scramble, ctx) {
@@ -229,8 +131,7 @@ function buildDefaultLabelContent(scramble, ctx) {
   if (revealAll && d.capital && !isCapitals && !isFoundMinimized) {
     baseText = `${d.country} (${d.capital})`;
   }
-  const prefix = d.iso2 ? "" : `${iconSymbol || d.flag || ""}`;
-  const textSpan = `<span>${prefix}${prefix ? " " : ""}${scramble(baseText)}</span>`;
+  const textSpan = `<span>${iconSymbol}${scramble(baseText)}</span>`;
   const line1 = flagHtml
     ? `<div style="display:flex; ${labelRowLayout}">${flagHtml}${textSpan}</div>`
     : textSpan;
@@ -356,8 +257,7 @@ function renderRevealingLabel(el, ctx) {
 
 /**
  * Creates and configures a DOM element representing a label on the 3D globe.
- * Handles both the glitch/scrambling state and normal clean state, including
- * the lifecycle intervals for active text animation.
+ * Hidden targets use a neutral marker. Only revealed labels animate their text.
  */
 export function createGlobeLabelElement(
   d,
@@ -392,42 +292,26 @@ export function createGlobeLabelElement(
   const isDeptMode = d.mode === "departments";
   const isUsStatesMode = d.mode === "us_states";
   const isFoundMinimized = isPlayMode && Boolean(d.isFound);
-  const showLabelFlag = d.iso2 && d.mode !== "rivers_mountains";
-  const flagProminent = showLabelFlag && isPlayMode && d.isSelected && !d.isFound && !isPanelOpen;
-  const flagHtml = showLabelFlag
-    ? buildGlobeLabelFlagHtml(d.iso2, {
-        compact: isPanelOpen || isFoundMinimized,
-        minimized: isFoundMinimized,
-        prominent: flagProminent,
-      })
-    : "";
-  const labelRowLayout =
-    isPanelOpen || isFoundMinimized
-      ? "flex-direction: row; align-items: center; gap: 4px;"
-      : "flex-direction: column; align-items: center; gap: 3px;";
-
-  const isGlitchMode = shouldScrambleLabel(d.mode, {
+  const hidden = shouldScrambleLabel(d.mode ?? mode, {
     isFound: d.isFound,
     isHomeScreen,
     isEndScreen,
     isSelected: d.isSelected,
     isLearn: mode === "learn",
   });
-
-  if (isGlitchMode) {
-    renderGlitchLabel(el, {
-      d,
-      t,
-      UI_COLORS,
-      labelDot,
-      labelStalk,
-      labelText,
-      labelShadow,
-      flagHtml,
-      labelRowLayout,
-    });
+  if (hidden) {
+    renderTargetPill(el, d.isError, t);
     return el;
   }
+
+  // A correct name can still be followed by a flag question.
+  const flagHtml =
+    !isPlayMode && d.mode !== "rivers_mountains"
+      ? buildGlobeLabelFlagHtml(d.iso2, isPanelOpen)
+      : "";
+  const labelRowLayout = isPanelOpen
+    ? "flex-direction: row; align-items: center; gap: 4px;"
+    : "flex-direction: column; align-items: center; gap: 3px;";
 
   const itemData =
     gameDataMap?.[d.admin] || countryDataMap[d.admin] || riversMountainsDataMap[d.admin];

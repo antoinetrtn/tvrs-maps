@@ -106,10 +106,11 @@ it("localizes capitals, ranks solved entries first and never reveals extras acci
       region: "group",
       name_fr: "Autriche",
       name_en: "Austria",
+      iso2: "AT",
       capital: "Vienna",
       capital_fr: "Vienne",
     },
-    b: { region: "group", name_fr: "Espagne", name_en: "Spain", capital: "Madrid" },
+    b: { region: "group", name_fr: "Espagne", name_en: "Spain", capital: "Madrid", iso2: "ES" },
   };
   const extraEntries = [
     { key: "a", data: {} },
@@ -117,6 +118,7 @@ it("localizes capitals, ranks solved entries first and never reveals extras acci
   ];
   const options = { dataMap, extraEntries, foundList: ["b"], mode: "capitals" };
   const result = getPanelData(options);
+  expect(result.rowsByRegion.group.some((row) => row.iso2)).toBe(false);
   expect(result.total).toBe(3);
   expect(result.rowsByRegion.group).toMatchObject([
     { key: "b", name: "Madrid", sublabel: "Espagne", revealed: true },
@@ -126,6 +128,7 @@ it("localizes capitals, ranks solved entries first and never reveals extras acci
   const learn = getPanelData({ ...options, lang: "en", revealAll: true, mode: "countries" });
   expect(learn.rowsByRegion.group[1]).toMatchObject({
     name: "Austria",
+    iso2: "AT",
     sublabel: "Vienna",
     found: false,
     revealed: true,

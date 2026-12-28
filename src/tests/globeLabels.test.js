@@ -34,7 +34,7 @@ function renderLabels(options = {}) {
     isError: false,
     REGION_COLORS_LABELS: {},
     UI_COLORS: getThemeColors(),
-    t: (key) => (key === "error" ? "Erreur" : key),
+    t: (key) => ({ error: "Erreur", unrevealed_placeholder: "???", to_guess: "À deviner" })[key],
     ...options,
   };
   return renderHook((props) => useGlobeLabels({ ...defaults, ...props }), { initialProps: {} });
@@ -92,6 +92,29 @@ describe("étiquettes du globe", () => {
     expect(result.current.labelsData[0].country).toBe("Fiji");
     expect(first.country).toBe("Fidji");
   });
+  it.each(["countries", "capitals"])("masque les indices sur chaque sélection en %s", (mode) => {
+    const { result, rerender } = renderLabels({ mode, selectedCountry: "Spain" });
+    for (const [selectedCountry, isPanelOpen] of [
+      ["Spain", false],
+      ["Italy", true],
+    ]) {
+      rerender({ selectedCountry, isPanelOpen });
+      const el = reveal(result);
+      expect(el.querySelector(".upgrade-pill").textContent).toBe("???");
+      expect(el.querySelector(".globe-cross")).toBeTruthy();
+      expect(el.querySelector("img, [data-text]")).toBeNull();
+      expect(el.innerHTML).not.toMatch(/flags\/|Espagne|Madrid|Italy|Rome/);
+    }
+  });
+  it("ne réutilise pas les drapeaux du bilan lors de la partie suivante", () => {
+    const { result, rerender } = renderLabels({ selectedCountry: "Spain" });
+    rerender({ isEndScreen: true });
+    const previous = result.current.labelsData[0];
+    expect(reveal(result).querySelector("img").getAttribute("src")).toBe("/flags/es.svg");
+    rerender({ isEndScreen: false });
+    expect(result.current.labelsData[0]).not.toBe(previous);
+    expect(reveal(result).querySelector("img")).toBeNull();
+  });
   it("révèle uniquement la capitale en révision des capitales", () => {
     const { result } = renderLabels({
       mode: "learn",
@@ -109,11 +132,13 @@ describe("étiquettes du globe", () => {
     const warning = result.current.createLabelElement(result.current.labelsData[0]);
     expect(warning.textContent).toContain("Erreur");
     expect(warning.textContent).not.toContain("Espagne");
+    expect(warning.querySelector("img")).toBeNull();
     rerender({ isError: false, foundSet: new Set(["Spain"]), isPanelOpen: true });
     const answer = result.current.createLabelElement(result.current.labelsData[0]);
     vi.advanceTimersByTime(500);
     expect(answer.textContent).toContain("Espagne");
     expect(answer.textContent).not.toContain("Madrid");
+    expect(answer.querySelector("img")).toBeNull();
   });
   it("montre les départements proches en nombre limité sur mobile et les masque au dézoom", () => {
     const gameDataMap = Object.fromEntries(
