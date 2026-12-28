@@ -49,6 +49,6 @@ export function applyBiomePalette(p) {
   // Conquête: translucent owner tint over the realistic palette (GLSL ownerTint).
   const ownerHue = lit.div(max(maxC, 0.001));
   const ownerLuma = dot(revealed, vec3(0.299, 0.587, 0.114));
-  const ownerTint = ownerHue.mul(ownerLuma.mul(1.1).add(0.3));
-  return painted(mix(revealed, ownerTint, isConquestOwned.mul(biomeAllowed).mul(0.5)));
+  const ownerTint = ownerHue.mul(ownerLuma.mul(1.32).add(0.18));
+  return painted(mix(revealed, ownerTint, isConquestOwned.mul(biomeAllowed).mul(0.72)));
 }

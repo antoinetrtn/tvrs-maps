@@ -176,6 +176,7 @@ export function useConquestLayer({
         <ModeShutter screen="conquest" />
         <React.Suspense fallback={null}>
           <ConquestCursorLayer
+            glass
             shieldFrameRef={shieldFrameRef}
             conquest={activeConquest}
             countriesData={sessionView.globeProps.countriesData}
@@ -183,6 +184,7 @@ export function useConquestLayer({
           />
           <ConquestShieldLayer conquest={activeConquest} shieldFrameRef={shieldFrameRef} />
           <ConquestScreen
+            hud={sessionView.hudProps}
             lang={lang}
             conquest={activeConquest}
             onExit={exit}

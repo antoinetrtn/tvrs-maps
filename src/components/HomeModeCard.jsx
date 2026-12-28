@@ -22,10 +22,19 @@ export default function ModeCard({ modeItem, lang, t, onStartGame, onOpenConques
         <BarAction
           look="cta"
           className="tvrs-inverse tvrs-title"
-          icon={<NavigationIcon name="play" />}
+          icon={modeItem.playLabel ? undefined : <NavigationIcon name="play" />}
           onClick={() => (isConquest ? onOpenConquest?.() : onStartGame(key))}
         >
-          {t("play")}
+          {modeItem.playLabel ? (
+            <>
+              <span key={key}>{modeItem.playLabel}</span>{" "}
+              <svg aria-hidden="true" viewBox="0 0 20 20">
+                <path d="M2 18L18 2M3 2H18V17" />
+              </svg>
+            </>
+          ) : (
+            t("play")
+          )}
         </BarAction>
       </MenuBar>
       <p className="sr-only" id={`card-desc-${key}`}>

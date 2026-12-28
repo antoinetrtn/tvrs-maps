@@ -235,6 +235,19 @@
 .maps-bar .ui-btn--hud-island .score-increased-flash {
   color: var(--maps-positive);
 }
+.maps-updated .bottom-hud-islands .hud-answer > .ui-icon-btn[data-confirm] {
+  --action-hover-ink: var(--tvrs-ivory);
+  background: transparent;
+  color: var(--tvrs-ivory);
+  align-self: center;
+  width: var(--tvrs-target);
+  min-width: var(--tvrs-target);
+  height: var(--tvrs-target);
+  min-height: var(--tvrs-target);
+}
+.maps-updated .bottom-hud-islands .hud-answer > .ui-icon-btn[data-confirm]:disabled {
+  opacity: 0.4;
+}
 .ui-btn--flight {
   min-height: var(--tvrs-target);
   font-size: clamp(0.9375rem, 1.4vw, 1.125rem);
@@ -258,4 +271,21 @@
     width: auto;
     min-height: var(--tvrs-target);
   }
+}
+
+.maps-updated .card-actions .ui-btn.ui-btn--cta {
+  justify-self: stretch;
+  height: var(--tvrs-primary);
+  gap: 0.42em;
+  font-size: clamp(21px, 2vw, 34px);
+  line-height: 1;
+  font-style: italic;
+  text-decoration: none;
+}
+.maps-updated .card-actions .tvrs-inverse > svg {
+  width: 0.65em;
+  height: 0.65em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
 }

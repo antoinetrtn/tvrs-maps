@@ -7,6 +7,7 @@ import Button from "../components/ui/Button.jsx";
 import PanelCloseButton from "../components/ui/PanelCloseButton.jsx";
 import TextField from "../components/ui/TextField";
 import { showToast } from "../components/ui/Toast.jsx";
+import ClaimInput from "../maps/ClaimInput";
 import {
   ANSWER_INPUT_PROPS,
   focusAnswerInputSafely,
@@ -21,6 +22,7 @@ import {
   resolveCountryClick,
 } from "./conquestLogic";
 import ConquestStealPanel from "./ConquestStealPanel.jsx";
+import { LiveQuiz } from "./liveQuiz";
 
 // Per-country history panel, loaded on first open.
 const LazyCountryTimeline = React.lazy(() => import("./ConquestCountryTimeline.jsx"));
@@ -58,6 +60,8 @@ function useConquestActions({
   onFocusCountry,
   answer,
   setAnswer,
+  setCaptured,
+  compact,
 }) {
   const [stealTarget, setStealTarget] = useState(null);
   const [challenge, setChallenge] = useState(null);
@@ -103,7 +107,9 @@ function useConquestActions({
       setStealTarget(res.reason === "already_owned" ? res.country_id : null);
       if (res.ok || res.reason === "already_owned") setAnswer("");
       if (res.ok) {
-        showToast({ message: `${countryName(res.country_id)} ${t.captured}`, tone: "success" });
+        setCaptured(res.country_id);
+        if (!compact)
+          showToast({ message: `${countryName(res.country_id)} ${t.captured}`, tone: "success" });
       } else {
         showToast({ message: refusal(res), tone: "error" });
       }
@@ -286,7 +292,11 @@ const HudAnswer = ({
   </div>
 );
 
+const supportsQuiz = ({ kind, answer_type: type }) =>
+  kind !== "knowledge" || type === "choice" || type === "text";
+
 const ConquestHud = ({
+  hud,
   lang,
   conquest,
   phase,
@@ -302,6 +312,7 @@ const ConquestHud = ({
   const [answer, setAnswer] = useState("");
   const inputRef = useRef(null);
   const [timelineCountry, setTimelineCountry] = useState(null);
+  const [captured, setCaptured] = useState(null);
 
   const standings = useMemo(
     () => computeStandings(players, claims, bonuses),
@@ -318,7 +329,14 @@ const ConquestHud = ({
       onFocusCountry,
       answer,
       setAnswer,
+      setCaptured,
+      compact: Boolean(hud),
     });
+
+  const compact = phase === "live" && hud;
+  useEffect(() => {
+    if (challenge) setCaptured(null);
+  }, [challenge]);
 
   useCountryClickHandler({
     phase,
@@ -338,46 +356,64 @@ const ConquestHud = ({
     openTimeline: conquest.countryTimeline ? setTimelineCountry : () => {},
   });
 
+  const input = { inputRef, answer, setAnswer, submit };
+  const free = !challenge && !timelineCountry && !stealTarget && !lockouts.length;
   const myPlayer = players?.find((p) => p.user_id === userId);
   const myColor = myPlayer ? getPaletteEntry(myPlayer.color)?.hex : undefined;
 
   return (
     <div className="conquest-hud">
       <HudTopBar standings={standings} userId={userId} phase={phase} clockMs={clockMs} t={t} />
-      <HudFeed feed={feed} onFocusCountry={onFocusCountry} t={t} />
-      <HudAnswer
-        challenge={challenge}
-        lockouts={lockouts}
-        stealTarget={stealTarget}
-        lang={lang}
-        countryName={countryName}
-        t={t}
-        openSteal={openSteal}
-        answerSteal={answerSteal}
-        cancelSteal={cancelSteal}
-        submit={submit}
-        inputRef={inputRef}
-        answer={answer}
-        setAnswer={setAnswer}
-        phase={phase}
-        onFocusCountry={onFocusCountry}
-        myColor={myColor}
-        timeline={
-          timelineCountry && {
-            countryId: timelineCountry,
-            title: countryName(timelineCountry),
-            load: conquest.countryTimeline,
-            describe: (event) =>
-              event.kind === "fortify"
-                ? `${players.find((p) => p.user_id === event.actor_id)?.display_name || "?"} ${t.timelineFortified}`
-                : formatFeedEvent(event, { players, countryName, lang }),
-            colorOf: (id) => getPaletteEntry(players.find((p) => p.user_id === id)?.color)?.hex,
-            close: (
-              <PanelCloseButton label={t.stealCancel} onClick={() => setTimelineCountry(null)} />
-            ),
+      {!compact && <HudFeed feed={feed} onFocusCountry={onFocusCountry} t={t} />}
+      {compact && free ? (
+        <ClaimInput
+          {...input}
+          {...{ hud, lang, countryClickRef }}
+          offer={Boolean(captured)}
+          country={captured}
+        />
+      ) : compact && challenge && supportsQuiz(challenge) ? (
+        <LiveQuiz
+          key={challenge.country_id + challenge.expires_at}
+          {...{ hud, lang, challenge }}
+          onAnswer={answerSteal}
+          onCancel={cancelSteal}
+        />
+      ) : (
+        <HudAnswer
+          challenge={challenge}
+          lockouts={lockouts}
+          stealTarget={stealTarget}
+          lang={lang}
+          countryName={countryName}
+          t={t}
+          openSteal={openSteal}
+          answerSteal={answerSteal}
+          cancelSteal={cancelSteal}
+          submit={submit}
+          inputRef={inputRef}
+          answer={answer}
+          setAnswer={setAnswer}
+          phase={phase}
+          onFocusCountry={onFocusCountry}
+          myColor={myColor}
+          timeline={
+            timelineCountry && {
+              countryId: timelineCountry,
+              title: countryName(timelineCountry),
+              load: conquest.countryTimeline,
+              describe: (event) =>
+                event.kind === "fortify"
+                  ? `${players.find((p) => p.user_id === event.actor_id)?.display_name || "?"} ${t.timelineFortified}`
+                  : formatFeedEvent(event, { players, countryName, lang }),
+              colorOf: (id) => getPaletteEntry(players.find((p) => p.user_id === id)?.color)?.hex,
+              close: (
+                <PanelCloseButton label={t.stealCancel} onClick={() => setTimelineCountry(null)} />
+              ),
+            }
           }
-        }
-      />
+        />
+      )}
     </div>
   );
 };

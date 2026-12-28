@@ -1,500 +1,195 @@
-.sheet-panel.profile-panel {
-  height: min(780px, var(--tvrs-limit));
-  overflow: hidden;
+.account-panel .profile-form,
+.account-panel .profile-records,
+.account-panel .profile-level {
+  margin: 0;
 }
-.profile-panel.sheet-panel .panel-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding-bottom: 0;
-  min-height: 0;
+.account-identity .ui-textfield-field {
+  min-width: 0;
 }
-
-/* Avatar Preview Level Tag */
-
-/* (.avatar-glow::after halo removed: it referenced --glow-color, a token that
-   never existed, so the invalid border made the pseudo-element render nothing) */
-
-/* Form layouts */
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-md);
+.account-identity input {
   width: 100%;
-}
-
-.form-group label {
-  font-size: var(--font-size-xs);
-  font-family: var(--font-main);
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.profile-form-header .ui-textfield-field {
-  margin-bottom: var(--spacing-md);
-}
-
-/* Unified Grid: 4 columns for Avatars, Colors and Badges */
-.avatar-form-group {
-  /* No longer flex:1 with own overflow: reuse mobile no-double-scroll logic.
-     Let it size to content (full invaders grid) so it scrolls as part of the single
-     .profile-form-middle block along with niv, stats etc. */
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  overflow: visible;
-  min-height: auto;
-}
-
-.avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--spacing-sm);
-  width: 100%;
-  flex: none;
-  overflow-y: visible; /* no nested scroll: part of parent scroll block */
-  padding-right: 0;
-  -webkit-overflow-scrolling: touch;
-  align-content: start;
-  height: auto;
-}
-
-.avatar-option {
-  width: 100%;
-  aspect-ratio: 1;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
-  position: relative;
-}
-
-.avatar-option:not(:disabled):hover {
-  background: var(--glass-hover);
-  transform: translateY(-1px);
-}
-
-.avatar-option.active {
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
-}
-
-.avatar-lock-overlay {
-  position: absolute;
-  inset: 0;
-  background: var(--xp-shadow-heavy);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-}
-
-.avatar-lock-overlay .lock-icon {
-  color: var(--text-muted);
-}
-
-.avatar-lock-overlay .lock-lvl {
-  font-size: var(--font-size-2xs);
-  font-weight: 600;
-  color: var(--text-muted);
-  font-family: var(--font-display);
-}
-
-/* Stats tab */
-.stats-tab-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  height: auto;
-  overflow: hidden;
-}
-
-/* XP progress card */
-
-.xp-card-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-sm);
-}
-
-.xp-avatar-wrap {
-  background: var(--subtle-tint);
-  padding: var(--spacing-xs);
+  min-width: 0;
+  min-height: var(--tvrs-target);
+  background: none;
+  border: 0;
   border-radius: 0;
-  display: flex;
+  border-bottom: var(--tvrs-rule);
+  padding: 0 0 4px;
 }
-
-.xp-level-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xxs);
-}
-
-.xp-level-title {
-  font-family: var(--font-display);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--text-main);
-  text-transform: none;
-}
-
-.xp-total-count {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  text-transform: none;
-}
-
-/* Quick Stats Grid */
-.quick-stats-grid {
+.profile-form .profile-level {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-lg);
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 18px;
 }
-
-.profile-xp {
-  margin-bottom: var(--spacing-md);
+.profile-level small {
+  font: 15px/1 var(--tvrs-mono);
 }
-
-.stat-label {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
+.profile-level .xp-bar {
+  grid-column: 1/-1;
+  height: 6px;
+  border: none;
+}
+.profile-records {
+  display: flex;
+  gap: 8px;
+  justify-content: space-around;
+  border-block: 1px solid var(--tvrs-line);
+  padding-block: 16px;
   text-align: center;
 }
-
-.stat-value {
-  font-family: var(--font-display);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--text-main);
+.profile-records dt {
+  font: normal 16px/1.2 var(--tvrs-text);
+  color: var(--tvrs-muted);
 }
-
-/* Badges section */
-.badges-gallery-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  flex: 1;
-  overflow: hidden;
-  min-height: 0;
+.profile-records dd {
+  margin: 5px 0 0;
+  font: 19px/1 var(--tvrs-mono);
 }
-
+.profile-form .avatar-form-group {
+  padding: 0;
+  margin: 22px 0;
+  border: 0;
+  min-width: 0;
+}
+.account-panel .profile-form legend {
+  margin: 0 0 12px;
+}
+.avatar-grid,
 .badges-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--spacing-sm);
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  margin-bottom: var(--spacing-xs);
-  align-content: start;
-  padding: var(--spacing-xs);
-  margin-inline: calc(-1 * var(--spacing-xs));
-  scroll-padding: var(--spacing-xs);
-  box-sizing: border-box;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
 }
-
+.avatar-option,
 .badge-tile {
-  aspect-ratio: 1;
+  position: relative;
+  min-height: clamp(44px, 6.6dvh, 56px);
+  background: none;
+  color: var(--tvrs-blue);
+  border: none;
+  display: grid;
+  place-items: center;
   padding: 0;
-  background: var(--glass-bg);
-  border: 1px solid var(--badge-color-border);
-  border-radius: 0;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
 }
-
-.badge-tile:hover {
-  background: var(--glass-hover);
-  border-color: var(--text-main);
+:is(.avatar-option, .badge-tile).locked {
+  color: var(--tvrs-muted);
 }
-
-.badge-tile.unlocked {
-  background: color-mix(in srgb, var(--badge-color-border) 14%, var(--glass-bg));
-  box-shadow: none;
+.locked .invader-avatar {
+  opacity: 0.46;
 }
-
-.badge-tile.selected {
-  border-color: var(--text-main);
-  box-shadow: inset 0 0 0 2px var(--text-main);
-}
-
-.badge-lock-badge {
+:is(.avatar-option, .badge-tile).locked > svg:last-child {
   position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 14px;
-  height: 14px;
-  background: var(--xp-shadow-heavy);
-  border-radius: 0;
+  right: 1px;
+  bottom: 4px;
+}
+.avatar-option:disabled {
+  cursor: default;
+}
+:is(.avatar-option, .badge-tile)[aria-pressed="true"] {
+  background: var(--tvrs-blue);
+  color: var(--tvrs-reverse);
+}
+.badge-tile[aria-pressed="true"] .invader-avatar {
+  opacity: 1;
+}
+@media (hover: hover) {
+  :is(.avatar-option, .badge-tile):not(:disabled):hover {
+    outline: 1px solid var(--tvrs-blue);
+    outline-offset: -1px;
+  }
+}
+@media (max-width: 360px) {
+  .avatar-grid {
+    column-gap: 1px;
+  }
+  .avatar-option.locked > svg:last-child {
+    right: 0;
+    bottom: 0;
+  }
+  .badges-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-height: 640px) {
+  .profile-form .avatar-form-group {
+    margin-block: 14px;
+  }
+}
+.profile-guest {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 20px;
+  padding-top: clamp(28px, 6dvh, 52px);
+}
+.profile-guest p {
+  margin: 0;
+  max-width: 29ch;
+  font: 20px/1.25 var(--tvrs-text);
+}
+.profile-sticky-footer {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+.account-panel .tvrs-inverse {
+  min-height: var(--tvrs-primary);
+  width: 100%;
+  font: italic 22px/1 var(--tvrs-text);
+  color: var(--tvrs-reverse);
+  background: var(--tvrs-blue);
+  border: none;
+}
+.account-panel .profile-signout-link {
+  min-height: var(--tvrs-target);
+  font: 17px/1 var(--tvrs-text);
+  color: var(--tvrs-blue);
+  text-decoration: underline;
+}
+.stats-tab-content {
+  padding-top: 8px;
+}
+.badge-detail {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
+  gap: 16px;
+  border-block: 1px solid var(--tvrs-line);
+  padding: 16px 0;
+  margin-bottom: 12px;
 }
-
-/* Selected badge detail */
-
-.badge-detail-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
+.badge-detail > svg {
+  flex: none;
 }
-
-.badge-detail-icon-glow {
-  padding: var(--spacing-xs);
-  background: var(--subtle-tint);
-  border: 1px dashed var(--badge-detail-color);
-  border-radius: 0;
-  box-shadow: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.badge-detail-title-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xxs);
-}
-
-.badge-detail-name {
-  font-family: var(--font-display);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--text-main);
+.badge-detail h3 {
+  font: italic 23px/1.1 var(--tvrs-text);
   margin: 0;
 }
-
-.badge-detail-status {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+.badge-detail p {
+  font: 16px/1.25 var(--tvrs-text);
+  margin: 4px 0;
 }
-
-.badge-detail-status.unlocked {
-  color: var(--success);
+.badge-detail small {
+  font: 14px/1 var(--tvrs-mono);
+  color: var(--tvrs-muted);
 }
-
-.badge-detail-status.locked {
-  color: var(--text-muted);
-}
-
-.badge-detail-description {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  line-height: 1.4;
-  margin: 0;
-}
-
-/* Form Actions */
-
 .form-feedback {
   padding: var(--spacing-xs);
   border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
-  margin-top: var(--spacing-xs);
+  margin-block: var(--spacing-xs);
   text-align: center;
   border: 1px solid transparent;
 }
-
 .form-feedback.error {
   background: var(--xp-error-bg);
   border-color: var(--xp-error-border);
   color: var(--error);
 }
-
 .form-feedback.success {
   background: var(--xp-success-bg);
   border-color: var(--xp-success-border);
   color: var(--success);
 }
-
-/* Responsive adjustments for mobile */
-@media (max-width: 640px) {
-  .badges-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--spacing-sm);
-  }
-
-  .quick-stats-grid {
-    gap: var(--spacing-xs);
-  }
-}
-
-.profile-guest {
-  margin: auto;
-  display: grid;
-  justify-items: center;
-  gap: var(--spacing-md);
-  text-align: center;
-}
-.sheet-panel.profile-panel:has(.profile-guest) {
-  height: min(360px, var(--tvrs-limit));
-}
-.profile-panel .quick-stats-grid > * {
-  border: 0;
-  background: none;
-}
-.profile-panel .ui-btn--profile-unlock {
-  min-height: var(--tvrs-target);
-}
-
-.profile-blur-text {
-  max-width: 28ch;
-  font: 1.15rem/1.35 var(--tvrs-text);
-  color: var(--text-main);
-  margin: 0;
-  line-height: 1.4;
-}
-
-/* Logout link at the end of the page */
-.profile-signout-wrapper {
-  margin-top: var(--spacing-xs);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-}
-
-.profile-signout-link {
-  font-size: var(--font-size-xs);
-  text-decoration: underline;
-  opacity: 0.75;
-}
-
-.profile-signout-link:hover {
-  color: var(--error);
-  opacity: 1;
-}
-
-@media (max-width: 1024px) {
-  .profile-panel .profile-tab-content,
-  .profile-panel .profile-customization-container,
-  .profile-panel form.profile-form,
-  .profile-panel .stats-tab-content {
-    flex: 1;
-    min-height: 0;
-    height: auto;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Remove nested scrolling inside the avatar selector on mobile */
-  .avatar-grid {
-    overflow-y: visible;
-    height: auto;
-    flex: none;
-    padding-right: 0;
-  }
-
-  .avatar-form-group {
-    overflow: visible;
-    flex: none;
-    min-height: 0;
-  }
-
-  /* Increase color options touch targets on mobile */
-}
-
-/* Profile form structure - Flex layouts */
-.profile-tab-content,
-.profile-customization-container {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  height: auto;
-  overflow: hidden;
-}
-
-/* Guest blur overlay is contained below header (so X remains clickable on mobile) */
-.profile-tab-content {
-  position: relative;
-}
-
-/* Header above internal overlays so close button is always reachable */
-.profile-panel .panel-header {
-  position: relative;
-  z-index: var(--z-panel-menu);
-}
-
-form.profile-form {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  height: auto;
-  overflow: hidden;
-}
-
-.profile-form-header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-floating);
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  padding-bottom: var(--spacing-xs);
-  background: var(--glass-bg); /* ensure it covers content when sticky */
-  backdrop-filter: var(--glass-blur-compact);
-  -webkit-backdrop-filter: var(--glass-blur-compact);
-  border-bottom: 1px solid var(--glass-border);
-}
-
-.profile-form-middle {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  /* padding-right reserves space for scrollbar so content (including sticky header) doesn't get overlapped.
-     The sticky .profile-form-header + all following (niv, invader, stats...) now scroll as one block. */
-  padding-right: var(--spacing-xxs);
-}
-
-/* Sticky footer */
-.profile-sticky-footer {
-  position: sticky;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: var(--spacing-sm) 0;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur-compact);
-  -webkit-backdrop-filter: var(--glass-blur-compact);
-  z-index: var(--z-floating-3);
-  border-top: 1px solid var(--glass-border);
-  margin-top: auto;
-  width: 100%;
-  flex-shrink: 0;
-}
-
-/* Success state on Save (crisp fill, no glow) */

@@ -388,7 +388,7 @@ export function createCountryHighlight(
       tagAnchor = new THREE.Group();
       tagAnchor.name = "conquest-opponent-tag";
       const tagR = surfaceRadius(alt + 0.003);
-      llToXyz(anchorPoint.lat, anchorPoint.lng, tagR, tagAnchor.position);
+      tagAnchor.position.fromArray(llToXyz(anchorPoint.lat, anchorPoint.lng, tagR));
       const tagGeo = new THREE.PlaneGeometry(tagTex.w, tagTex.h);
       const tagMat = new THREE.MeshBasicMaterial({
         map: tagTex.texture,

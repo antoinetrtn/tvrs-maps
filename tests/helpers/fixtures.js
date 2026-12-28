@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 
-// Accueil invité tel quel : la carte « Pays du Monde » est la première du carrousel et celle affichée par défaut.
+// Accueil invité tel quel : la carte « Solo » est la première du carrousel et celle affichée par défaut.
 async function openGuestHome(page) {
   await page.addInitScript(() => {
     localStorage.setItem("tvrs-guest-mode", "true");
@@ -13,14 +13,13 @@ export const test = base.extend({
     await openGuestHome(page);
     await use(page);
   },
-  // Même accueil, en attendant la carte « Pays du Monde » (1re carte) : les scénarios solo partent de là.
-  // Conquête n'apparaît en 1re carte que si le mode est activé (Supabase + VITE_ENABLE_CONQUEST).
+  // Solo est toujours proposé en premier.
   guestPage: async ({ page }, use) => {
     await openGuestHome(page);
     await page.locator(".ui-card--mode-deck.is-top-card").waitFor();
     // Coordinate-based swipes need the interactive surface, not just the mounted deck.
     await expect(page.locator(".globe-start")).toBeHidden({ timeout: 45_000 });
-    await showMode(page, "countries");
+    await showMode(page, "solo");
     await use(page);
   },
 });

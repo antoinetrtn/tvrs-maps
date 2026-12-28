@@ -1,0 +1,35 @@
+.lab-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.lab-review {
+  font: var(--tvrs-size)/1.16 var(--tvrs-text);
+  color: var(--tvrs-ink);
+  width: min(94vw, 540px);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: var(--tvrs-edge);
+  display: grid;
+  gap: var(--spacing-ms);
+}
+.lab-details > div {
+  padding-block: var(--spacing-ms);
+  border-bottom: 1px solid var(--tvrs-line);
+  display: grid;
+  gap: var(--spacing-sm);
+}
+.lab-review .conquest-steal .conquest-steal-header .conquest-label {
+  font: 1rem/1.25 var(--tvrs-text);
+  letter-spacing: normal;
+}
+.lab-review .conquest-knowledge-options .ui-option-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.lab-review .conquest-knowledge-options .ui-option {
+  height: auto;
+  min-height: var(--tvrs-target);
+}

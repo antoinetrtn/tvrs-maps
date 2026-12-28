@@ -1,0 +1,402 @@
+@import "./glass.css";
+
+.maps-updated .card-actions .maps-navigation-icon {
+  margin-inline-start: 0.4em;
+  vertical-align: middle;
+}
+.maps-updated .mode-picker .tvrs-reel {
+  mask-image: linear-gradient(90deg, transparent, black 9% 91%, transparent);
+}
+.maps-updated .tvrs-reel::after {
+  mask-image: linear-gradient(90deg, black, transparent 11% 89%, black);
+}
+.maps-updated .tvrs-reel > button {
+  width: 25%;
+  opacity: 1;
+  pointer-events: auto;
+  font-size: clamp(14px, 3.9vw, 17px);
+}
+.maps-updated .tvrs-reel > button > svg {
+  max-width: 90%;
+}
+.maps-updated .mode-picker {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+}
+@media (min-width: 769px) {
+  .maps-updated .home-stage-container .tvrs-launch {
+    padding-inline: clamp(12px, 1.3vw, 20px);
+  }
+  .maps-updated .tvrs-reel > button {
+    font-size: clamp(14px, 1.25vw, 17px);
+  }
+}
+
+.maps-updated .maps-pin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-raised);
+  padding: 0;
+  min-height: 44px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.maps-pin .maps-combo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 3px;
+  color: var(--tvrs-brand);
+  background: var(--tvrs-ivory);
+  box-shadow: 2px 2px var(--tvrs-brand);
+  font: italic 17px/1.1 var(--tvrs-text);
+}
+.maps-pin .pin-copy {
+  max-width: min(42vw, 210px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.maps-steps {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+  justify-self: start;
+}
+.maps-steps > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 25px;
+  width: 25px;
+  color: var(--tvrs-brand);
+}
+.maps-steps > span svg {
+  grid-area: 1/1;
+  position: relative;
+}
+.maps-steps .star-paper {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.maps-steps .star-paper path {
+  fill: var(--tvrs-ivory);
+  stroke: var(--tvrs-brand);
+}
+.maps-steps [data-state="todo"] .star-paper path {
+  fill: var(--tvrs-print-ink);
+  stroke: var(--tvrs-ivory);
+}
+.maps-steps [data-state="todo"] {
+  color: var(--tvrs-ivory);
+  opacity: 0.66;
+}
+.maps-steps [data-state="current"] .star-paper path,
+.maps-combo[data-complete="true"] .maps-steps [data-state="yes"] .star-paper path {
+  fill: var(--stamp-paper);
+}
+.maps-steps [data-state="no"] .star-paper path {
+  fill: var(--tvrs-orange);
+}
+.maps-steps [data-state="no"]::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  border-top: 2px solid currentColor;
+  rotate: -45deg;
+}
+.maps-combo .maps-steps {
+  gap: 0;
+  flex-shrink: 0;
+}
+.maps-combo .maps-steps > span {
+  --tilt: -12deg;
+  width: 27px;
+  height: 27px;
+  rotate: var(--tilt);
+}
+.maps-combo .maps-steps > span + span {
+  margin-inline-start: -5px;
+}
+.maps-combo .maps-steps > span:nth-child(2) {
+  --tilt: -4deg;
+}
+.maps-combo .maps-steps > span:nth-child(3) {
+  --tilt: 5deg;
+}
+.maps-combo .maps-steps > span:nth-child(4) {
+  --tilt: 13deg;
+}
+.maps-combo .maps-steps [data-state="current"] {
+  translate: 0 -1px;
+  z-index: var(--z-raised);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .maps-combo .maps-steps [data-state="current"],
+  .maps-pin .maps-combo,
+  .quiz-tick {
+    animation: maps-claim var(--tvrs-reveal);
+  }
+  .quiz-flags button {
+    transition: transform var(--tvrs-reveal);
+  }
+}
+
+.maps-updated .maps-question {
+  width: 100%;
+  justify-self: stretch;
+  min-width: 0;
+  color: var(--tvrs-ivory);
+  text-align: left;
+}
+.combo-heading,
+.combo-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.combo-title {
+  align-items: baseline;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.combo-title em {
+  font: italic clamp(21px, 5.6vw, 27px)/1.1 var(--tvrs-text);
+}
+.combo-name {
+  font: italic clamp(18px, 4.8vw, 22px)/1.2 var(--tvrs-text);
+  overflow-wrap: anywhere;
+}
+.combo-title em + .combo-name {
+  font: normal clamp(15px, 4vw, 18px)/1.12 var(--tvrs-text);
+  opacity: 0.86;
+}
+.maps-question strong {
+  white-space: nowrap;
+  font: normal 14px/1 var(--tvrs-mono);
+}
+.maps-question .combo-next {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  margin-left: auto;
+  min-height: var(--tvrs-target);
+  min-width: var(--tvrs-target);
+  padding: 0;
+  border: 0;
+  gap: 5px;
+  background: none;
+  color: inherit;
+  font: italic clamp(15px, 4vw, 18px)/1 var(--tvrs-text);
+  cursor: pointer;
+}
+.maps-updated .tvrs-reel .maps-navigation-icon,
+.maps-question .combo-next .maps-navigation-icon {
+  color: inherit;
+}
+.maps-question .combo-next .maps-navigation-icon {
+  width: 18px;
+}
+.maps-question .quiz-fact {
+  text-align: left;
+  text-align-last: left;
+  font: normal clamp(16px, 4.2vw, 21px)/1.22 var(--tvrs-text);
+  margin: 0 0 6px;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.maps-updated .bottom-hud-islands:has(.maps-question) {
+  grid-template-rows: auto auto auto;
+  gap: 0;
+  align-content: end;
+}
+.maps-updated .bottom-hud-islands:has(.maps-question)::before {
+  background: color-mix(in srgb, var(--tvrs-print-ink) 76%, transparent);
+}
+.maps-updated .keyboard-mode:has(.maps-question) {
+  --feather: clamp(54px, 18%, 94px);
+}
+.maps-updated .bottom-hud-islands:has(.maps-question) .input-island {
+  padding-inline: 0;
+}
+.maps-updated .bottom-hud-islands:has(.maps-question) .input-field::placeholder {
+  opacity: 0.7;
+}
+/* Near matches share one line. The writing baseline stays fixed. */
+.bottom-hud-islands[data-compact-hints] .answer-reveal {
+  --list-limit: var(--tvrs-target);
+  grid-area: 1/1;
+}
+.bottom-hud-islands[data-compact-hints] .suggestions-list {
+  flex-direction: row;
+  gap: var(--spacing-ms);
+  overflow: visible;
+}
+.bottom-hud-islands[data-compact-hints]:has(.maps-question) .suggestions-list {
+  margin-left: 0;
+}
+.bottom-hud-islands[data-compact-hints] .suggestion-item {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0;
+  gap: 3px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.maps-updated .conquest-hud .bottom-hud-container {
+  pointer-events: none;
+  position: fixed;
+  z-index: var(--z-raised-2);
+}
+.quiz-options,
+.quiz-flags {
+  flex: 1;
+  align-self: center;
+  display: grid;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 3px 4px;
+}
+.quiz-flags {
+  grid-template-columns: repeat(var(--choices), minmax(0, 1fr));
+}
+.quiz-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.quiz-options:is([data-choices="2"], [data-choices="4"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 480px) {
+  .quiz-flags:is([data-choices="5"], [data-choices="6"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .quiz-flags:is([data-choices="5"], [data-choices="6"]) img {
+    max-height: 36px;
+  }
+}
+.maps-updated .hud-answer :is(.quiz-flags, .quiz-options) button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--tvrs-ivory) 50%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--tvrs-print-ink) 44%, transparent);
+  color: var(--tvrs-ivory);
+  padding: 3px;
+  text-decoration: none;
+  min-height: 44px;
+  font: normal clamp(16px, 4vw, 21px)/1.1 var(--tvrs-text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.maps-updated .hud-answer :is(.quiz-flags, .quiz-options) button[aria-pressed="true"] {
+  outline: 2px solid var(--tvrs-ivory);
+  outline-offset: 0;
+  background: var(--tvrs-ivory);
+  color: var(--tvrs-brand);
+  border-color: var(--tvrs-ivory);
+}
+.maps-updated .quiz-flags button[aria-pressed="true"] {
+  transform: translateY(-4px) rotate(-3deg);
+}
+.quiz-tick {
+  position: absolute;
+  right: -5px;
+  top: -8px;
+  background: var(--tvrs-ivory);
+  color: var(--tvrs-brand);
+  display: grid;
+  box-shadow: 1px 1px var(--tvrs-print-ink);
+}
+.quiz-flags img {
+  width: 100%;
+  max-width: 86px;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  display: block;
+}
+@media (max-width: 360px) {
+  .quiz-options:is([data-choices="5"], [data-choices="6"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .quiz-flags {
+    gap: 6px;
+  }
+  .combo-heading,
+  .combo-title {
+    column-gap: 5px;
+  }
+  .maps-question .combo-next {
+    gap: 3px;
+  }
+}
+@media (max-width: 360px), (max-height: 380px) {
+  .maps-question .combo-next span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .maps-question .combo-next .maps-navigation-icon {
+    width: 24px;
+  }
+}
+.maps-updated .hud-answer .quiz-shortcut {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  min-height: 0;
+}
+.maps-updated .hud-answer .quiz-shortcut input {
+  font-size: 16px;
+}
+.maps-updated .hud-answer :is(.quiz-flags, .quiz-options) small {
+  position: absolute;
+  bottom: -4px;
+  left: -3px;
+  background: var(--tvrs-print-ink);
+  color: var(--tvrs-ivory);
+  font: 12px/1.2 var(--tvrs-mono);
+  padding: 1px 3px;
+}
+.maps-updated .hud-answer .quiz-options button {
+  padding: 6px 4px;
+  text-wrap: balance;
+}
+@media (pointer: coarse) {
+  .maps-updated .hud-answer :is(.quiz-flags, .quiz-options) small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .maps-upgrade,
+  .maps-question p,
+  .combo-title em,
+  .quiz-flags,
+  .quiz-options,
+  .maps-question[data-complete="true"],
+  .bottom-hud-islands:has(.maps-question) .input-island {
+    animation: maps-raise var(--tvrs-reveal);
+  }
+  .maps-combo .maps-steps > span {
+    transition:
+      translate var(--tvrs-reveal),
+      rotate var(--tvrs-reveal);
+  }
+  .maps-combo .maps-steps [data-state="yes"] {
+    animation: maps-claim var(--tvrs-reveal);
+  }
+}

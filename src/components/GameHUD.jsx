@@ -90,7 +90,7 @@ function TopHudBar(p) {
         <MapsBack label={p.t("return_home")} onClick={p.onGoHome} onMouseDown={keepAnswerFocus} />
         {!isLearn && (
           <h1 className={p.isMobile ? "sr-only" : "match-target tvrs-title"}>
-            {p.t(`mode_${p.mode}_short`)}
+            {p.modeTitle ?? p.t(`mode_${p.mode}_short`)}
           </h1>
         )}
       </div>
@@ -139,18 +139,29 @@ function TopHudBar(p) {
   );
 }
 
-function HudNavButton({ direction, isFocusedCountry, mode, t, onNavigateFocus }) {
+function HudNavButton({
+  icon,
+  label,
+  disabled,
+  direction,
+  isFocusedCountry,
+  mode,
+  t,
+  onNavigateFocus,
+}) {
   if (!isFocusedCountry || mode === "learn") return null;
   const isNext = direction === "next";
   return (
     <IconButton
-      label={t(isNext ? "next" : "previous")}
+      label={label ?? t(isNext ? "next" : "previous")}
+      disabled={disabled}
       look="hud"
       className={isNext ? "next-btn" : "prev-btn"}
+      data-confirm={icon ? "" : undefined}
       onClick={() => onNavigateFocus(direction)}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <NavigationIcon name={isNext ? "forward" : "previous"} />
+      {icon ?? <NavigationIcon name={isNext ? "forward" : "previous"} />}
     </IconButton>
   );
 }
@@ -164,7 +175,7 @@ function getInputIslandClass(error, warning, success, rejected) {
   return c;
 }
 
-function BottomHudBar(p) {
+export function BottomHudBar(p) {
   if (p.hide) return null;
 
   // The keyboard may resize the layout viewport or only pan the visible area.
@@ -186,9 +197,11 @@ function BottomHudBar(p) {
       <MenuBar
         footer
         data-tvrs-flush=""
+        data-compact-hints={p.compactSuggestions || undefined}
         className="bottom-hud-islands"
         aria-label={p.t("quiz_answer")}
       >
+        {p.prompt}
         <div
           className="answer-reveal"
           style={{
@@ -208,41 +221,50 @@ function BottomHudBar(p) {
           )}
         </div>
 
-        <div className="hud-answer">
-          <HudNavButton
-            direction="prev"
-            isFocusedCountry={p.nav.isFocusedCountry}
-            mode={p.mode}
-            t={p.t}
-            onNavigateFocus={p.nav.onNavigateFocus}
-          />
-
-          <form
-            autoComplete="off"
-            data-form-type="other"
-            onSubmit={(e) => e.preventDefault()}
-            className={p.input.islandClass}
-          >
-            <TextField
-              variant="bare"
-              ref={p.input.ref}
-              {...ANSWER_INPUT_PROPS}
-              {...p.combobox.inputProps}
-              id="q-resp-field"
-              placeholder={shieldAutofillText(p.placeholderText)}
-              className="input-field"
-              aria-label={shieldAutofillText(p.t("quiz_answer"))}
+        {!p.promptOnly && (
+          <div className="hud-answer">
+            <HudNavButton
+              direction="prev"
+              label={p.nav.back}
+              isFocusedCountry={p.nav.isFocusedCountry && !p.nav.hideBack}
+              mode={p.mode}
+              t={p.t}
+              onNavigateFocus={p.nav.onNavigateFocus}
             />
-          </form>
 
-          <HudNavButton
-            direction="next"
-            isFocusedCountry={p.nav.isFocusedCountry}
-            mode={p.mode}
-            t={p.t}
-            onNavigateFocus={p.nav.onNavigateFocus}
-          />
-        </div>
+            {p.options}
+            {(!p.options || p.keepField) && (
+              <form
+                autoComplete="off"
+                data-form-type="other"
+                onSubmit={p.onSubmit ?? ((e) => e.preventDefault())}
+                className={p.input.islandClass}
+              >
+                <TextField
+                  variant="bare"
+                  ref={p.input.ref}
+                  {...ANSWER_INPUT_PROPS}
+                  {...p.combobox.inputProps}
+                  id="q-resp-field"
+                  placeholder={shieldAutofillText(p.placeholderText)}
+                  className="input-field"
+                  aria-label={p.inputLabel ?? shieldAutofillText(p.t("quiz_answer"))}
+                />
+              </form>
+            )}
+
+            <HudNavButton
+              direction="next"
+              label={p.nav.confirm}
+              icon={p.nav.icon}
+              disabled={p.nav.disabled}
+              isFocusedCountry={p.nav.isFocusedCountry}
+              mode={p.mode}
+              t={p.t}
+              onNavigateFocus={p.nav.onNavigateFocus}
+            />
+          </div>
+        )}
       </MenuBar>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -282,6 +304,10 @@ const GameHUD = ({
   onLearnSearchChange,
   onToggleLearnPanel,
   showLearnPanel,
+  modeTitle,
+  hideAnswer = false,
+  confirmAnswer,
+  countryPrompt,
   hideLearnInput = false,
   hideHudPlayStop = false,
   livesLeft = null,
@@ -322,7 +348,7 @@ const GameHUD = ({
   const t = useTranslation(lang);
   const requireSelection = mode !== "learn" && !selectedCountry;
 
-  const { inputProps, suggestions, activeIndex, isRejected, choose, statusText } =
+  const { inputProps, suggestions, activeIndex, isRejected, choose, statusText, submit } =
     useAnswerCombobox({
       mode,
       lang,
@@ -334,8 +360,15 @@ const GameHUD = ({
       onLearnSearchChange,
       t,
       requireSelection,
+      compactSuggestions: Boolean(confirmAnswer),
     });
 
+  const validate = confirmAnswer && inputProps.value.trim() && isFocusedCountry;
+  const navigate = (dir) => {
+    if (validate && dir === "next") {
+      submit();
+    } else onNavigateFocus(dir);
+  };
   const progressPercent = totalPossible ? Math.min((score / totalPossible) * 100, 100) : 0;
 
   const compact = viewport.width < 600;
@@ -357,6 +390,7 @@ const GameHUD = ({
   return (
     <>
       <TopHudBar
+        modeTitle={modeTitle}
         isMobile={isMobile}
         mode={mode}
         onGoHome={onGoHome}
@@ -380,13 +414,29 @@ const GameHUD = ({
       />
 
       <BottomHudBar
-        hide={hideLearnInput && mode === "learn"}
+        prompt={!inputProps.value && countryPrompt}
+        compactSuggestions={Boolean(confirmAnswer)}
+        onSubmit={validate ? submit : undefined}
+        hide={hideAnswer || (hideLearnInput && mode === "learn")}
         mode={mode}
         isKeyboardMode={isKeyboardMode}
         viewport={viewport}
-        combobox={{ suggestions, inputProps, activeIndex, choose, statusText }}
+        combobox={{
+          suggestions: confirmAnswer
+            ? suggestions.map((item) => ({ ...item, subtext: null }))
+            : suggestions,
+          inputProps,
+          activeIndex,
+          choose,
+          statusText,
+        }}
         t={t}
-        nav={{ isFocusedCountry, onNavigateFocus }}
+        nav={{
+          isFocusedCountry,
+          onNavigateFocus: navigate,
+          confirm: validate ? (lang === "en" ? "Confirm" : "Valider") : undefined,
+          icon: validate ? confirmAnswer : null,
+        }}
         input={{ ref: extInputRef, islandClass }}
         placeholderText={placeholderText}
       />

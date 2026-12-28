@@ -2,7 +2,7 @@ import React from "react";
 
 import Button from "./ui/Button";
 
-/** Sticky footer of the profile form: save button + (optional) sign-out link. */
+/** Footer of the profile form: save button + (optional) sign-out link. */
 export default function ProfileFooter({
   t,
   disabled,
@@ -17,13 +17,7 @@ export default function ProfileFooter({
 
   return (
     <div className="profile-sticky-footer">
-      <Button
-        type="submit"
-        variant="primary"
-        disabled={disabled}
-        look="form-submit"
-        className={`${saveSuccess ? "save-success-glow" : ""}`}
-      >
+      <Button type="submit" variant="primary" disabled={disabled} className="tvrs-inverse">
         {saveLabel}
       </Button>
 

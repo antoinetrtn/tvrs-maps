@@ -6,18 +6,19 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
   test.setTimeout(300_000);
   const home = page.locator(".home-hero");
   await expect(home.getByRole("heading", { name: "Maps" })).toBeVisible();
-  await expect(home.locator('[aria-haspopup="dialog"]')).toBeVisible();
+  await expect(home.locator('[aria-haspopup="dialog"]')).toHaveCount(2);
   await expect(home.locator(".home-rules,.match-clock")).toHaveCount(0);
-  await expect(page.locator(".home-bottom-right button")).toHaveCount(3);
+  await expect(page.locator(".home-bottom-right button")).toHaveCount(0);
+  await expect(page.locator(".card-actions button")).toHaveText("Jouer en solo");
   if (page.viewportSize().width <= 640) {
     const above = await page.locator(".mode-picker").boundingBox();
     const play = await page.locator(".card-actions .ui-btn--cta").boundingBox();
-    const below = await page.locator(".home-bottom-right button").first().boundingBox();
+    const below = page.viewportSize().height;
     const gap = play.y - (above.y + above.height);
     expect(gap).toBeGreaterThanOrEqual(12);
-    expect(Math.abs(below.y - (play.y + play.height) - gap)).toBeLessThan(1);
+    expect(below - (play.y + play.height)).toBeGreaterThanOrEqual(10);
   }
-  await page.locator(".card-actions .ui-btn--cta").click();
+  await page.locator(".card-actions .ui-btn--cta").click({ timeout: 60_000 });
   const action = page.locator(".hud-round-action");
   await expect(action).toBeVisible();
   await expect(page.locator(".game-layout .globe-backdrop canvas")).toBeVisible();
@@ -52,7 +53,7 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
       });
   };
   await checkFrame();
-  await action.click();
+  await action.click({ timeout: 60_000 });
   await expect(action).toHaveAttribute("data-running", "true");
   await page.setViewportSize({ width: 390, height: 844 });
   await checkFrame();

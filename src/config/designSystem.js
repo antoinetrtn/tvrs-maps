@@ -408,6 +408,10 @@ export const CONQUEST_CURSOR_STYLE = {
   sightline: "#ede6d6",
 };
 
+// Découpe « Recommencer » de tvrs.fr.
+export const COUNTRY_STAGES = ["#88ddeb", "#32b9fb", "#50efa6", "#ffe34a"];
+export const RESTART_STICKER = { paper: "#edff29", outline: "#131313" };
+
 // Planisphère, tirage fixe sur cobalt dans les deux thèmes.
 export const PRINT_INKS = {
   ink: "#0803de",

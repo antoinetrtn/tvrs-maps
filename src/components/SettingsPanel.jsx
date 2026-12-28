@@ -1,4 +1,5 @@
 import "./ui/ui.css";
+import "./AccountPanel.css";
 
 import React from "react";
 
@@ -25,6 +26,7 @@ const SettingsPanel = ({
   peacefulMode,
   setPeacefulMode,
   setHardcoreMode,
+  extra,
 }) => {
   const t = useTranslation(lang);
   const minutes = Math.round(gameDuration / 60);
@@ -40,9 +42,9 @@ const SettingsPanel = ({
       open={open}
       onClose={onClose}
       labelledBy="settings-panel-title"
-      className="settings-panel"
+      className="settings-panel account-panel"
     >
-      <div className="panel-header tvrs-panel-head">
+      <div className="panel-header tvrs-panel-head tvrs-register">
         <DialogTitle className="panel-title">{t("settings")}</DialogTitle>
         <PanelCloseButton label={t("close")} onClick={onClose} />
       </div>
@@ -75,7 +77,7 @@ const SettingsPanel = ({
         </SettingsSection>
 
         <SettingsSection title={t("settings_section_display")}>
-          <SettingsRow layout="stacked">
+          <SettingsRow label={lang === "fr" ? "Langue" : "Language"}>
             <OptionGroup
               label="Language / Langue"
               options={[
@@ -88,6 +90,7 @@ const SettingsPanel = ({
           </SettingsRow>
           <GlobeDisplaySettings t={t} />
         </SettingsSection>
+        {extra}
       </div>
     </Dialog>
   );

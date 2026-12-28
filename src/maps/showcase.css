@@ -1,0 +1,29 @@
+.maps-demo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: var(--z-raised);
+}
+.maps-demo > .upgrade-pill {
+  position: absolute;
+  translate: -50% calc(-100% - 13px);
+  white-space: nowrap;
+  width: max-content;
+}
+.maps-demo small {
+  font: 14px/1 var(--tvrs-mono);
+  color: var(--player-color, var(--tvrs-ivory));
+}
+.maps-demo::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  background: var(--player-color, var(--tvrs-ivory));
+  box-shadow: 1px 1px var(--tvrs-print-ink);
+}
+
+.maps-updated .home-stage-container .maps-bar.card-actions,
+.maps-updated .home-stage-container .maps-bar.mode-picker {
+  padding-inline: 0;
+}

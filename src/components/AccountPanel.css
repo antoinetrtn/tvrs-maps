@@ -1,0 +1,260 @@
+/* One Atelier sheet for game settings, player, awards and scores.
+   The header stays put. Only the body can scroll. */
+.sheet-panel.account-panel {
+  width: min(94vw, 520px);
+  overflow: hidden;
+  padding: 0 var(--tvrs-inset) var(--tvrs-inset);
+  --accent: var(--tvrs-blue);
+  --accent-contrast: var(--tvrs-reverse);
+  --text-main: var(--tvrs-ink);
+  --text-muted: var(--tvrs-muted);
+  --glass-border: var(--tvrs-line);
+  --action-ink: var(--tvrs-blue);
+}
+/* Anchor the tabs through loading, navigation and short lists. */
+.sheet-panel.account-panel.profile-panel {
+  --account-limit: min(clamp(660px, 95vw, 720px), var(--tvrs-limit));
+  max-height: var(--account-limit);
+  margin-top: calc((100dvh - var(--account-limit)) / 2);
+}
+.account-panel .panel-header.tvrs-panel-head {
+  display: flex;
+  align-items: center;
+  min-height: clamp(62px, 9dvh, 78px);
+  margin: 0;
+}
+.account-panel .panel-header .panel-title {
+  margin: 0;
+  font: italic clamp(25px, 6vw, 34px)/1 var(--tvrs-text);
+}
+.account-panel .panel-header button.ui-icon-btn--panel-close {
+  margin-right: -8px;
+  color: var(--tvrs-blue);
+}
+.account-panel .panel-body {
+  display: block;
+  min-height: 0;
+  /* Keep the kit's extended touch targets and focus rings inside the scroller. */
+  margin-inline: -5px;
+  padding-inline: 5px;
+  padding-block: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.account-panel .panel-body:focus-visible {
+  outline: 1px dashed var(--tvrs-blue);
+  outline-offset: -1px;
+}
+.account-panel .panel-header .tab-bar .tab-bar-track {
+  justify-content: flex-start;
+  align-items: center;
+  gap: clamp(8px, 3vw, 26px);
+}
+.account-panel .panel-header .tab-bar .tab-bar-track .tab-bar-tab {
+  flex: 0 0 auto;
+  padding: 0;
+  min-width: var(--tvrs-target);
+  font: normal clamp(17px, 5.2vw, 24px)/1 var(--tvrs-text);
+}
+.account-panel .panel-header .tab-bar .tab-bar-track .tab-bar-tab.active {
+  font-style: italic;
+  color: var(--tvrs-blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.account-panel .account-heading,
+.account-panel .ui-settings-title,
+.account-panel legend {
+  margin: 0;
+  padding: 0;
+  font: italic clamp(22px, 5vw, 26px)/1.12 var(--tvrs-text);
+  color: inherit;
+}
+.account-panel .account-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 22px 15px;
+}
+.account-panel .account-heading small,
+.account-identity em {
+  font: normal 15px/1.2 var(--tvrs-mono);
+}
+.account-panel .ui-settings-section {
+  padding: 20px 0 12px;
+}
+.account-panel .ui-settings-title {
+  margin-bottom: 13px;
+}
+.account-panel .ui-settings-rows {
+  gap: 8px;
+}
+.account-panel .ui-settings-section + .ui-settings-section,
+.account-panel .maps-extras {
+  border-top: 1px solid var(--tvrs-line);
+}
+.account-panel .maps-extras {
+  padding-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+  font: italic clamp(16px, 4vw, 19px)/1.1 var(--tvrs-text);
+}
+.account-panel .ui-slider-value {
+  color: var(--tvrs-blue);
+  font: normal 18px/1.1 var(--tvrs-mono);
+}
+.account-panel .tvrs-options .ui-option {
+  min-height: var(--tvrs-target);
+  font: inherit;
+}
+.account-panel .ui-slider-body .ui-icon-step {
+  min-width: var(--tvrs-target);
+  min-height: var(--tvrs-target);
+}
+.account-panel .account-identity {
+  display: flex;
+  align-items: center;
+  gap: clamp(15px, 4vw, 24px);
+  padding-block: clamp(24px, 4dvh, 40px);
+}
+.account-identity .profile-sticker,
+.profile-guest .profile-sticker {
+  width: clamp(64px, 18vw, 82px);
+  rotate: -7deg;
+}
+.account-identity .profile-sticker .maps-navigation-icon {
+  width: 50%;
+  height: 50%;
+  color: var(--tvrs-brand);
+  position: relative;
+}
+.account-identity strong,
+.account-identity input {
+  display: block;
+  font: italic clamp(30px, 8vw, 40px)/1.12 var(--tvrs-text);
+  color: inherit;
+}
+.account-identity p {
+  margin: 0.4em 0 0;
+  color: var(--tvrs-muted);
+  max-width: 32ch;
+  line-height: 1.28;
+}
+.account-identity small,
+.account-identity .ui-textfield__label {
+  color: var(--tvrs-muted);
+  font: normal 16px/1.2 var(--tvrs-text);
+}
+.account-panel .maps-standings:has(.lb-list) .account-identity {
+  border-bottom: 1px solid var(--tvrs-line);
+}
+.account-panel .lb-list,
+.account-panel
+  .leaderboard-panel
+  :is(.leaderboard-full-layout, .leaderboard-column, .personal-history-layout) {
+  height: auto;
+  overflow: visible;
+}
+.account-panel .lb-row {
+  border-top: 1px solid var(--tvrs-line);
+  padding: 14px 0;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.account-panel .lb-row:has(.lb-trend) {
+  grid-template-columns: 30px minmax(0, 1fr) auto auto;
+}
+.account-panel .lb-row .lb-rank {
+  background: none;
+  border: none;
+  color: inherit;
+  font: italic 24px/1 var(--tvrs-text);
+}
+.account-panel .lb-row .lb-name {
+  font: italic 21px/1.2 var(--tvrs-text);
+}
+.account-panel .lb-row .lb-stat {
+  font: 16px/1.2 var(--tvrs-mono);
+}
+.account-panel .lb-row .lb-meta {
+  color: var(--tvrs-muted);
+  font: normal 14px/1.35 var(--tvrs-mono);
+}
+.account-panel .lb-row .lb-you {
+  font: normal 14px/1.2 var(--tvrs-text);
+  padding: 1px 5px;
+}
+.account-panel .lb-row .lb-sub {
+  font: 15px/1.25 var(--tvrs-text);
+}
+.account-panel .lb-row .lb-stats {
+  align-items: end;
+}
+.account-panel .panel-body .tab-bar .tab-bar-track {
+  justify-content: flex-start;
+  gap: clamp(12px, 3vw, 24px);
+}
+.account-panel .panel-body .tab-bar .tab-bar-track .tab-bar-tab {
+  flex: 0 0 auto;
+  padding-inline: 0;
+  font: normal 17px/1 var(--tvrs-text);
+}
+.account-panel .panel-body .tab-bar .tab-bar-track .tab-bar-tab.active {
+  font-style: italic;
+}
+.account-panel .panel-body .tab-bar .tab-bar-track .tab-bar-tab svg {
+  display: none;
+}
+.account-panel .leaderboard-controls {
+  margin: 0;
+}
+.account-panel .leaderboard-tabs {
+  padding-top: 8px;
+  border-bottom: 1px solid var(--tvrs-line);
+}
+.account-panel .leaderboard-controls .tab-bar .tab-bar-track .tab-bar-tab {
+  font-size: 16px;
+}
+.account-panel .panel-body .leaderboard-controls .tab-bar-track {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.account-panel .evolution-chart-container {
+  border-inline: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+.account-panel .evolution-chart-container .chart-title {
+  color: inherit;
+  font: italic 19px/1.1 var(--tvrs-text);
+}
+.account-panel .chart-bar-tooltip {
+  background: var(--tvrs-paper);
+  border: var(--tvrs-rule);
+}
+.account-panel .chart-bar-label {
+  font: normal 13px/1 var(--tvrs-mono);
+}
+
+@media (max-width: 480px) {
+  .account-panel .leaderboard-controls .ranking-note {
+    display: block;
+    font: normal 14px/1.1 var(--tvrs-text);
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 360px) {
+  .account-panel .panel-body .leaderboard-controls .tab-bar-track {
+    column-gap: 0;
+  }
+}
+@media (max-height: 640px) {
+  .account-panel .account-identity {
+    padding-block: 14px;
+  }
+}

@@ -36,6 +36,12 @@ const HomeScreen = ({
   homeMode,
   setHomeMode,
   exiting = false,
+  renderTools,
+  profileTabs,
+  progressBadges,
+  badgeSummary,
+  settingsExtra,
+  children,
 }) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -85,55 +91,67 @@ const HomeScreen = ({
               </a>
             </h1>
           </div>
-          <IconButton
-            variant="ghost"
-            look="dock-settings"
-            className="tvrs-toggle"
-            label={t("settings")}
-            title={null}
-            aria-haspopup="dialog"
-            aria-expanded={settingsOpen}
-            onClick={() => setSettingsOpen(true)}
-          >
-            {t("settings")}
-          </IconButton>
-        </Navbar>
-        <div className="home-stage-container tvrs-fade">
-          <HomeScreenCategoryCarousel
-            onStartGame={onStartGame}
-            onOpenConquest={onOpenConquest}
-            lang={lang}
-            homeMode={homeMode}
-            setHomeMode={setHomeMode}
-            exiting={exiting}
-          />
-        </div>
-
-        <MenuBar
-          footer
-          data-tvrs-flush=""
-          className="home-bottom-right tvrs-tools"
-          aria-label={t("home")}
-        >
-          {[
-            ["learn", "mode_learn", () => onStartGame("learn", getHomeGeoMode(homeMode))],
-            ["podium", "leaderboard", setLeaderboardOpen],
-            ["profile", "profile", setProfileOpen],
-          ].map(([look, key, open]) => (
+          {renderTools ? (
+            renderTools({
+              settings: () => setSettingsOpen(true),
+              profile: () => setProfileOpen(true),
+              leaderboard: () => setLeaderboardOpen(true),
+            })
+          ) : (
             <IconButton
-              key={key}
               variant="ghost"
-              look={`dock-${look}`}
-              label={t(key)}
+              look="dock-settings"
+              className="tvrs-toggle"
+              label={t("settings")}
               title={null}
-              data-tooltip={t(key)}
-              onClick={() => open(true)}
+              aria-haspopup="dialog"
+              aria-expanded={settingsOpen}
+              onClick={() => setSettingsOpen(true)}
             >
-              <NavigationIcon name={look} />
-              <span className="home-dock-label">{t(key)}</span>
+              {t("settings")}
             </IconButton>
-          ))}
-        </MenuBar>
+          )}
+        </Navbar>
+        {children ?? (
+          <>
+            <div className="home-stage-container tvrs-fade">
+              <HomeScreenCategoryCarousel
+                onStartGame={onStartGame}
+                onOpenConquest={onOpenConquest}
+                lang={lang}
+                homeMode={homeMode}
+                setHomeMode={setHomeMode}
+                exiting={exiting}
+              />
+            </div>
+
+            <MenuBar
+              footer
+              data-tvrs-flush=""
+              className="home-bottom-right tvrs-tools"
+              aria-label={t("home")}
+            >
+              {[
+                ["learn", "mode_learn", () => onStartGame("learn", getHomeGeoMode(homeMode))],
+                ["podium", "leaderboard", setLeaderboardOpen],
+                ["profile", "profile", setProfileOpen],
+              ].map(([look, key, open]) => (
+                <IconButton
+                  key={key}
+                  variant="ghost"
+                  look={`dock-${look}`}
+                  label={t(key)}
+                  title={null}
+                  data-tooltip={t(key)}
+                  onClick={() => open(true)}
+                >
+                  <NavigationIcon name={look} />
+                  <span className="home-dock-label">{t(key)}</span>
+                </IconButton>
+              ))}
+            </MenuBar>
+          </>
+        )}
       </div>
 
       <div
@@ -151,6 +169,7 @@ const HomeScreen = ({
       {settingsMounted && (
         <React.Suspense fallback={null}>
           <SettingsPanel
+            extra={settingsExtra}
             open={settingsOpen}
             onClose={(e) => {
               e?.stopPropagation();
@@ -171,6 +190,10 @@ const HomeScreen = ({
       {profileMounted && (
         <React.Suspense fallback={null}>
           <ProfilePanel
+            tabs={profileTabs}
+            progressBadges={progressBadges}
+            localGameHistory={localGameHistory}
+            badgeSummary={badgeSummary}
             userProfile={userProfile}
             setUserProfile={setUserProfile}
             isOpen={profileOpen}

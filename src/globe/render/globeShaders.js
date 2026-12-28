@@ -384,8 +384,8 @@ ${SELECT_CITY_DEFS}
       // Conquête: translucent owner tint over the realistic palette (relief/forests stay visible).
       vec3 ownerHue = gl_FragColor.rgb / max(maxC, 0.001);
       float ownerLuma = dot(landSurface, vec3(0.299, 0.587, 0.114));
-      vec3 ownerTint = ownerHue * (0.30 + ownerLuma * 1.1);
-      landSurface = mix(landSurface, ownerTint, isConquestOwned * biomeAllowed * 0.5);
+      vec3 ownerTint = ownerHue * (0.18 + ownerLuma * 1.32);
+      landSurface = mix(landSurface, ownerTint, isConquestOwned * biomeAllowed * 0.72);
       // Found land (solo tone or Conquête player colour) follows the same reveal mask.
       landSurface = mix(DISC_DARK_LAND, landSurface, mix(1.0, landMask, isAwakenedCap));
       vec3 engrave = landSurface * (parallelLine * 0.04 + crossTick * 0.09) + vec3(rimSheen);
