@@ -11,8 +11,10 @@ import {
 } from "pixelarticons/react";
 import React, { useEffect, useMemo, useState } from "react";
 
+import { getHomeGeoMode } from "../components/homeModes";
 import { CONQUEST_PLAYER_COLORS, COUNTRY_STAGES } from "../config/designSystem";
 import { countryDataMap } from "../data/gameData";
+import { isHomeCardFlyActive } from "../globe/render/homeCardFly";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import DemoPin from "./DemoPin";
 import { geo } from "./modes";
@@ -73,13 +75,23 @@ function demoInks(mode, index) {
 export function useShowcase(globe, mode) {
   const reduced = usePrefersReducedMotion();
   const frames = sequence[mode];
-  const active = globe.isHomeScreen && globe.mode === geo(mode) && globe.countriesData?.length > 0;
+  const active =
+    globe.isHomeScreen &&
+    globe.mode === getHomeGeoMode(geo(mode)) &&
+    globe.countriesData?.length > 0;
   const [current, show] = useState(null);
   useEffect(() => {
     if (!active || !frames || reduced) return;
     let timer,
       index = 0;
     function advance() {
+      if (
+        !index &&
+        (isHomeCardFlyActive() || document.querySelector('.globe-start[data-ready="false"]'))
+      ) {
+        timer = setTimeout(advance, 180);
+        return;
+      }
       show({ mode, index });
       if (++index <= frames.length) timer = setTimeout(advance, 1450);
     }

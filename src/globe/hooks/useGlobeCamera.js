@@ -385,18 +385,15 @@ export function useGlobeCamera(props) {
     zoom:
       homeFrame?.zoom ?? (isKeyboardMode && !isHomeScreen && selectedCountry && mobile ? 1.1 : 1),
     x: panelLayoutWidth > 0 ? -panelLayoutWidth / 2 : 0,
-    y: isHomeScreen
-      ? (homeFrame?.y ??
-        -Math.round(
-          viewport.height *
-            (viewport.width <= BREAKPOINTS.mobile && viewport.height > 500 ? 0.126 : 0.06)
-        ))
-      : getKeyboardShift({
-          viewport,
-          isKeyboardMode,
-          isHomeScreen,
-          canvasHeight: globeHeight,
-        }),
+    y:
+      isHomeScreen && (worldHome || viewport.width <= BREAKPOINTS.mobile)
+        ? (homeFrame?.y ?? -Math.round(viewport.height * (viewport.height > 500 ? 0.126 : 0.06)))
+        : getKeyboardShift({
+            viewport,
+            isKeyboardMode,
+            isHomeScreen,
+            canvasHeight: globeHeight,
+          }),
   };
   const homeGlobeOffset = globeWidth > BREAKPOINTS.mobile ? Math.round(globeWidth * 0.14) : 0;
   const globeRenderWidth = globeWidth + homeGlobeOffset * 2;

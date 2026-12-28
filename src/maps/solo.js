@@ -14,7 +14,7 @@ const rotate = (items, n) => items.slice(n).concat(items.slice(0, n));
 
 export const nameOf = (id, lang = "fr") => countryDataMap[id]?.[`name_${lang}`] || id;
 
-function stepsFor(id, lang = "fr") {
+function stepsFor(id, lang, round) {
   const { iso2, capital, capital_fr } = countryDataMap[id];
   const steps = [
     { title: lang === "fr" ? "Pays" : "Country", answer: nameOf(id, lang), kind: "country" },
@@ -36,7 +36,8 @@ function stepsFor(id, lang = "fr") {
       options: rotate(pool, at % 4),
     });
   }
-  steps.push(...facts(countryDataMap[id], lang));
+  const pool = facts(countryDataMap[id], lang);
+  steps.push(pool[Math.max(0, round) % pool.length]);
   return steps.map((step, i) => ({ ...step, country_id: id, level: i + 1 }));
 }
 
@@ -56,10 +57,10 @@ export function describe(step, value) {
   return [value, step.unit].filter(Boolean).join(" ");
 }
 
-export function discover(id, lang) {
+export function discover(id, lang = "fr", round = 0) {
   return {
     id,
-    steps: stepsFor(id, lang),
+    steps: stepsFor(id, lang, round),
     attempts: [{ ok: true, points: 10, value: nameOf(id, lang) }],
   };
 }

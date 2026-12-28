@@ -14,7 +14,7 @@ let scene;
 function Home({ mode = "solo", lang = "fr", ready = true }) {
   const globe = {
     isHomeScreen: true,
-    mode: geo(mode),
+    mode: mode === "flight" ? "countries" : geo(mode),
     countriesData: ready ? [place] : [],
     activeDataMap: { 29: place, California: place },
     lang,
@@ -133,4 +133,18 @@ it("cadre le globe sur la zone réservée, même après redimensionnement", () =
   hook.rerender(390);
   act(() => resize());
   expect(hook.result.current).toEqual(fitHomeDial(700, 800, 80, 640, 2));
+});
+
+it("garde la première étape du Solo pour la fin du chargement", () => {
+  const view = render(
+    <>
+      <div className="globe-start" data-ready="false" />
+      <Home />
+    </>
+  );
+  tick(3000);
+  expect(view.container.querySelector(".maps-demo")).toBeNull();
+  view.container.querySelector(".globe-start").dataset.ready = "true";
+  tick(200);
+  expect(view.container.textContent).toBe("France+10");
 });

@@ -33,8 +33,9 @@
     gap: var(--spacing-md);
     padding: var(--tvrs-edge);
   }
-  .maps-updated:has(.home-screen-overlay) .globe-content-wrapper {
-    translate: clamp(-260px, -17vw, -165px) 0;
+  /* The canvas has 14% overscan per side. Keep the regional horizon inside it. */
+  .maps-updated .home-layout .globe-content-wrapper {
+    --globe-layout-x: max(-260px, -13.8vw);
   }
 }
 .maps-bonus.conquest-hud {
