@@ -11,8 +11,8 @@ export const modes = [
     "conquest",
     "Multi",
     "conquest",
-    "Dépasse ton rival en 15 min",
-    "Outscore your rival in 15 min",
+    "Marque plus de points que ton adversaire",
+    "Score more points than your opponent",
     "1 vs 1",
   ],
   [
