@@ -2,12 +2,19 @@
   position: fixed;
   left: 0;
   top: 0;
+  transform: translate3d(var(--pin-x), var(--pin-y), 0);
   pointer-events: none;
   z-index: var(--z-raised);
 }
 .maps-demo > .upgrade-pill {
   position: absolute;
-  translate: -50% calc(-100% - 13px);
+  /* Keep the point on the globe and shift only the label near the screen edges. */
+  translate: clamp(
+      var(--tvrs-edge) - var(--pin-x),
+      -50%,
+      100vw - var(--tvrs-edge) - var(--pin-x) - 100%
+    )
+    calc(-100% - 13px);
   white-space: nowrap;
   width: max-content;
 }
