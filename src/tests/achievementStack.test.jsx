@@ -31,6 +31,20 @@ describe("pile des succès", () => {
     expect(stack.children).toHaveLength(3);
   });
 
+  it("compacte le succès en partie et conserve son texte pour la lecture vocale", () => {
+    const props = {
+      achievements: [{ id: 8, title: "Oiseau de nuit", message: "Joue une partie de nuit." }],
+      onDismiss: vi.fn(),
+    };
+    const view = render(<AchievementStack {...props} roundViewport={{ top: 0 }} />);
+    expect(screen.getByText("Oiseau de nuit")).toBeTruthy();
+    expect(screen.getByText("Joue une partie de nuit.").classList.contains("sr-only")).toBe(true);
+    expect(view.container.querySelector("svg").getAttribute("width")).toBe("20");
+    view.rerender(<AchievementStack {...props} />);
+    expect(screen.getByText("Joue une partie de nuit.").classList.contains("sr-only")).toBe(false);
+    expect(view.container.querySelector("svg").getAttribute("width")).toBe("36");
+  });
+
   it.each([1, 2, 3])("affiche %i succès empilés avec un index de cascade", (n) => {
     vi.useFakeTimers();
     const onDismiss = vi.fn();

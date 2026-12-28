@@ -45,7 +45,7 @@ body:has(.maps-updated .conquest-hud) .ui-toast-viewport {
 }
 /* A compact lens over the map, sharing the same edge and contrast for
    invitations, live players and notifications. Keep the tap target outside. */
-body:has(.maps-updated) .ui-toast-viewport .ui-toast,
+body:has(.maps-updated) :is(.ui-toast-viewport, .achievement-stack[data-in-round="true"]) .ui-toast,
 .maps-updated .cq-hint .cq-hint__name,
 .maps-updated .upgrade-pill,
 .maps-updated .maps-pin .maps-combo {
@@ -103,7 +103,9 @@ body:has(.maps-updated) .ui-toast-viewport .ui-toast,
 .maps-updated .maps-pin .maps-combo {
   padding: 3px 12px 3px 5px;
 }
-body:has(.maps-updated) .ui-toast-viewport .ui-toast {
+body:has(.maps-updated)
+  :is(.ui-toast-viewport, .achievement-stack[data-in-round="true"])
+  .ui-toast {
   padding: 0 0 0 13px;
   gap: 7px;
   min-height: 32px;
@@ -121,20 +123,41 @@ body:has(.maps-updated) .ui-toast-viewport .ui-toast--success::before {
 body:has(.maps-updated) .ui-toast-viewport .ui-toast--error::before {
   background: var(--tvrs-orange);
 }
-body:has(.maps-updated) .ui-toast-viewport .ui-toast-close {
+body:has(.maps-updated)
+  :is(.ui-toast-viewport, .achievement-stack[data-in-round="true"])
+  .ui-toast-close {
   padding: 0;
   color: inherit;
   background: none;
   border: 0;
 }
-body:has(.maps-updated) .ui-toast-viewport .ui-toast-close::after {
+body:has(.maps-updated)
+  :is(.ui-toast-viewport, .achievement-stack[data-in-round="true"])
+  .ui-toast-close::after {
   content: "";
   position: absolute;
   width: var(--tvrs-target);
   height: var(--tvrs-target);
 }
+/* Keep the map clear while a new stamp is announced. */
+.maps-updated .achievement-stack[data-in-round="true"] {
+  width: max-content;
+  max-width: calc(100vw - 28px);
+}
+.maps-updated .achievement-stack[data-in-round="true"] .ui-toast-title {
+  color: inherit;
+  font: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body:has(.maps-updated .achievement-stack[data-in-round="true"]:not(:empty)) .ui-toast-viewport {
+  top: calc(var(--achievement-stack-h, var(--tvrs-height)) + var(--spacing-sm));
+}
 @media (prefers-reduced-transparency: reduce) {
-  body:has(.maps-updated) .ui-toast-viewport .ui-toast,
+  body:has(.maps-updated)
+    :is(.ui-toast-viewport, .achievement-stack[data-in-round="true"])
+    .ui-toast,
   .maps-updated .cq-hint .cq-hint__name,
   .maps-updated .upgrade-pill,
   .maps-updated .maps-pin .maps-combo {

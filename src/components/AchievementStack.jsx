@@ -6,7 +6,7 @@ import { Toast } from "./ui/Toast.jsx";
 const TOAST_MS = 4000;
 const STAGGER_MS = 240;
 
-const AchievementItem = ({ achievement, index, onDismiss }) => {
+const AchievementItem = ({ achievement, index, onDismiss, compact }) => {
   const { id, title, message, invaderId, color } = achievement;
   // Each card lives TOAST_MS after its own (staggered) appearance.
   const delayRef = useRef(index * STAGGER_MS);
@@ -16,12 +16,16 @@ const AchievementItem = ({ achievement, index, onDismiss }) => {
   }, [id, onDismiss]);
 
   return (
-    <li className="achievement-stack-item" style={{ "--i": index }}>
+    <li
+      className="achievement-stack-item"
+      title={compact ? message : undefined}
+      style={{ "--i": index }}
+    >
       <Toast
         tone="success"
         title={title}
-        message={message}
-        icon={<InvaderAvatar invaderId={invaderId} color={color} size={36} />}
+        message={compact && title && message ? <span className="sr-only">{message}</span> : message}
+        icon={<InvaderAvatar invaderId={invaderId} color={color} size={compact ? 20 : 36} />}
         onClose={() => onDismiss(id)}
       />
     </li>
@@ -67,7 +71,13 @@ const AchievementStack = ({ achievements, onDismiss, roundViewport = null }) => 
       style={roundViewport ? { "--round-offset": `${offset}px` } : undefined}
     >
       {visible.map((a, i) => (
-        <AchievementItem key={a.id} achievement={a} index={i} onDismiss={onDismiss} />
+        <AchievementItem
+          key={a.id}
+          achievement={a}
+          compact={Boolean(roundViewport)}
+          index={i}
+          onDismiss={onDismiss}
+        />
       ))}
     </ol>
   );
