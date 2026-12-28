@@ -1,4 +1,11 @@
-import { expect, test } from "./helpers/fixtures.js";
+import { expect, showMode, test } from "./helpers/fixtures.js";
+
+test("the Finistère demo stays fully visible on narrow screens", async ({ guestPage: page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await showMode(page, "departments");
+  const pill = page.locator(".maps-demo .upgrade-pill").filter({ hasText: "Finistère" });
+  await expect(pill).toBeInViewport({ ratio: 1, timeout: 15_000 });
+});
 
 test("the Maps header keeps game stats for the round and the keyboard clears the answer", async ({
   guestPage: page,

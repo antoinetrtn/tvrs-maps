@@ -48,7 +48,8 @@ it("décrit les quatre étapes du Solo puis rend la main sans changer la carte",
   tick(600);
   const pin = view.container.querySelector(".maps-demo");
   expect(pin.hidden).toBe(false);
-  expect(pin.style.transform).toContain("160px, 237px");
+  expect(pin.style.getPropertyValue("--pin-x")).toBe("160px");
+  expect(pin.style.getPropertyValue("--pin-y")).toBe("237px");
   expect(pin.textContent).toBe("France+10");
   const ink = scene.conquestOverlay.colors.France;
   eye.z = -1000;

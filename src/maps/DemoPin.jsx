@@ -23,8 +23,10 @@ export default function DemoPin({ entry, place, lang, tint }) {
       const x = pos.x + bounds.left,
         y = pos.y + bounds.top;
       node.hidden = y < 110 || y > window.innerHeight - 64 || x < 24 || x > window.innerWidth - 24;
-      if (!node.hidden)
-        node.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
+      if (!node.hidden) {
+        node.style.setProperty("--pin-x", `${Math.round(x)}px`);
+        node.style.setProperty("--pin-y", `${Math.round(y)}px`);
+      }
     }
     follow();
     return () => cancelAnimationFrame(frame);
