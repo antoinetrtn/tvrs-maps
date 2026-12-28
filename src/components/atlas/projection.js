@@ -193,7 +193,8 @@ export function paint(ctx, v, style, wave) {
   ctx.fillRect(0, 0, w, h);
   if (!poster && !wave) {
     ctx.beginPath();
-    ctx.rect(v.left, v.top, v.w, v.h);
+    const bounds = style.bounds ?? v;
+    ctx.rect(bounds.left, bounds.top, bounds.w, bounds.h);
     ctx.clip();
   }
   grid(ctx, v, point, poster, wave);

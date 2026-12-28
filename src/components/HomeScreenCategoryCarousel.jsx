@@ -57,8 +57,9 @@ const captions = {
   conquest: ["Conquête", "Conquest"],
 };
 
-function useGameModesList(onOpenConquest, homeMode) {
+function useGameModesList(onOpenConquest, homeMode, items) {
   const gameModesCarousel = useMemo(() => {
+    if (items) return items;
     const metadata = getGameModesMetadata({
       countriesCount: Object.keys(countryDataMap).length,
       capitalsCount: Object.keys(countryDataMap).filter((k) => countryDataMap[k]?.capital).length,
@@ -68,7 +69,7 @@ function useGameModesList(onOpenConquest, homeMode) {
       includeConquest: Boolean(onOpenConquest),
     });
     return metadata;
-  }, [onOpenConquest]);
+  }, [onOpenConquest, items]);
 
   const activeIndex = useMemo(() => {
     const idx = gameModesCarousel.findIndex((item) => item.key === homeMode);
@@ -199,11 +200,17 @@ const HomeScreenCategoryCarousel = ({
   homeMode,
   setHomeMode,
   exiting = false,
+  items,
+  children,
 }) => {
   const t = useTranslation(lang);
   const reducedMotion = usePrefersReducedMotion();
 
-  const { gameModesCarousel, activeIndex, totalModes } = useGameModesList(onOpenConquest, homeMode);
+  const { gameModesCarousel, activeIndex, totalModes } = useGameModesList(
+    onOpenConquest,
+    homeMode,
+    items
+  );
 
   const select = useCallback(
     (index) => {
@@ -238,6 +245,7 @@ const HomeScreenCategoryCarousel = ({
         onStartGame={onStartGame}
         onOpenConquest={onOpenConquest}
       >
+        {children}
         <MenuBar className="mode-picker" aria-label={t("game_modes")}>
           <DeckArrow side="left" label={t("previous")} onClick={goToPrev} disabled={exiting} />
           <div
@@ -258,8 +266,12 @@ const HomeScreenCategoryCarousel = ({
                   disabled={exiting}
                   onClick={() => select(index)}
                 >
-                  <ModeIllustration modeKey={item.key} />
-                  <span>{captions[item.key][lang === "fr" ? 0 : 1]}</span>
+                  {item.figure === "learn" ? (
+                    <NavigationIcon name="learn" />
+                  ) : (
+                    <ModeIllustration modeKey={item.figure ?? item.key} />
+                  )}
+                  <span>{item.caption ?? captions[item.key][lang === "fr" ? 0 : 1]}</span>
                 </Pressable>
               );
             })}

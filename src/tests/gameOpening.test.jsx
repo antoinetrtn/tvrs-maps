@@ -37,8 +37,8 @@ describe("game opening", () => {
     vi.useFakeTimers();
     localStorage.setItem("tvrs-guest-mode", "true");
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /Départements/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "France" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en France" }));
     expect(getTrainableKeys("departments")).toContain(screen.getByTestId("target").textContent);
   });
 

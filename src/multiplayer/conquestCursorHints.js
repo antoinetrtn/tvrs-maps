@@ -33,8 +33,9 @@ export function createHintPool(container) {
 
   return {
     /** Show / move the hint of one opponent. */
-    show(userId, { name, color, x, y, dir, leftSide }) {
+    show(userId, { name, color, x, y, dir, leftSide, opacity = 1 }) {
       const el = ensure(userId, name, color);
+      el.style.setProperty("--cursor-opacity", String(opacity));
       if (el.dataset.dir !== String(dir)) el.dataset.dir = String(dir);
       el.classList.toggle("is-left", leftSide);
       // Block centre sits on (x, y): the tag extends inward.

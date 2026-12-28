@@ -7,6 +7,7 @@ export function useHudAnswerHandler({
   selectedCountry,
   handleSearch,
   specificCountryGuess,
+  onWrong,
   handleInput,
   setPopupError,
 }) {
@@ -29,8 +30,9 @@ export function useHudAnswerHandler({
       }
 
       const res = specificCountryGuess(val);
+      if (res === "ERROR" && mode === "countries") onWrong?.(selectedCountry, val);
       return Boolean(res);
     },
-    [mode, selectedCountry, handleSearch, specificCountryGuess, handleInput, setPopupError]
+    [mode, selectedCountry, handleSearch, specificCountryGuess, handleInput, setPopupError, onWrong]
   );
 }

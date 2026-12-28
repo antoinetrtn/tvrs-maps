@@ -25,6 +25,7 @@ const TICK_MS = 250;
  * `onOverlayChange` so App can paint the shared globe.
  */
 const ConquestScreen = ({
+  hud,
   lang,
   conquest,
   onExit,
@@ -97,6 +98,7 @@ const ConquestScreen = ({
       )}
       {(phase === "countdown" || phase === "live") && (
         <ConquestHud
+          hud={hud}
           lang={lang}
           conquest={conquest}
           phase={phase}

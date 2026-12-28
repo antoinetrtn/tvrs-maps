@@ -76,7 +76,7 @@ function handleEnterKey({
   requireSelection,
 }) {
   if (import.meta.env.DEV && (currentValue === "WIN100" || currentValue === "LOSE100")) {
-    e.preventDefault();
+    e?.preventDefault();
     if (onEnter?.(currentValue)) {
       commitSuccess();
     }
@@ -87,7 +87,7 @@ function handleEnterKey({
     return;
   }
 
-  e.preventDefault();
+  e?.preventDefault();
 
   if (isOpen && activeIndex >= 0 && activeIndex < suggestions.length) {
     choose(activeIndex);
@@ -113,6 +113,7 @@ export default function useAnswerCombobox({
   onLearnSearchChange,
   t,
   requireSelection = false,
+  compactSuggestions = false,
 }) {
   const generatedId = useId();
   const listId = `answer-suggestions-${generatedId.replaceAll(":", "")}`;
@@ -147,8 +148,12 @@ export default function useAnswerCombobox({
     if (mode === "learn") {
       return getLearnSuggestions(currentValue, countryDataMap, { lang, limit: 5 });
     }
-    return getAnswerSuggestions(currentValue, index, { foundSet, limit: 5, lang });
-  }, [mode, currentValue, countryDataMap, lang, index, foundSet]);
+    return getAnswerSuggestions(currentValue, index, {
+      foundSet,
+      limit: compactSuggestions ? 2 : 5,
+      lang,
+    });
+  }, [mode, currentValue, countryDataMap, lang, index, foundSet, compactSuggestions]);
 
   const triggerReject = useCallback(
     (hintKey = "select_on_globe_hint") => {
@@ -249,6 +254,32 @@ export default function useAnswerCombobox({
     [mode, onLearnSearchChange]
   );
 
+  const submit = useCallback(
+    (e) =>
+      handleEnterKey({
+        e,
+        currentValue,
+        isOpen,
+        activeIndex,
+        suggestions,
+        choose,
+        triggerReject,
+        onEnter,
+        commitSuccess,
+        requireSelection,
+      }),
+    [
+      currentValue,
+      isOpen,
+      activeIndex,
+      suggestions,
+      choose,
+      triggerReject,
+      onEnter,
+      commitSuccess,
+      requireSelection,
+    ]
+  );
   const handleKeyDown = useCallback(
     (e) => {
       if (mode === "learn") {
@@ -298,33 +329,10 @@ export default function useAnswerCombobox({
         // Entrée qui valide une composition IME / touche morte : la valeur n'est
         // pas encore finale, on laisse le navigateur la terminer.
         if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229) return;
-        handleEnterKey({
-          e,
-          currentValue,
-          isOpen,
-          activeIndex,
-          suggestions,
-          choose,
-          triggerReject,
-          onEnter,
-          commitSuccess,
-          requireSelection,
-        });
+        submit(e);
       }
     },
-    [
-      mode,
-      suggestions,
-      choose,
-      onEnter,
-      currentValue,
-      onLearnSearchChange,
-      commitSuccess,
-      isOpen,
-      activeIndex,
-      triggerReject,
-      requireSelection,
-    ]
+    [mode, suggestions, choose, onEnter, currentValue, onLearnSearchChange, commitSuccess, submit]
   );
 
   const activeOptionId =
@@ -337,7 +345,13 @@ export default function useAnswerCombobox({
     onChange: handleChange,
     onKeyDown: handleKeyDown,
     role: "combobox",
-    "aria-expanded": Boolean(isOpen && suggestions.length > 0),
+    // On the compact quiz an exact answer is already visible in the field.
+    // Keep it available for submission and explicit arrow-key navigation.
+    "aria-expanded": Boolean(
+      isOpen &&
+      suggestions.length > 0 &&
+      !(compactSuggestions && suggestions[0].exact && activeIndex < 0)
+    ),
     "aria-controls": listId,
     "aria-autocomplete": "list",
     "aria-activedescendant": activeOptionId,
@@ -351,6 +365,7 @@ export default function useAnswerCombobox({
   };
 
   return {
+    submit,
     inputProps,
     listProps,
     suggestions,

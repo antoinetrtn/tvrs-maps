@@ -1,0 +1,47 @@
+.home-hero .maps-tools {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  font: italic clamp(18px, 1.65vw, 26px)/1 var(--tvrs-text);
+}
+.home-hero .maps-tools button {
+  text-underline-offset: 0.15em;
+}
+.home-hero .maps-tools .maps-star {
+  width: var(--tvrs-target);
+  height: var(--tvrs-target);
+  overflow: visible;
+}
+.profile-sticker {
+  width: var(--tvrs-target);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.profile-sticker svg {
+  grid-area: 1/1;
+}
+.profile-sticker .star-paper {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(2px 2px 0 var(--tvrs-print-ink));
+}
+.profile-sticker .invader-avatar {
+  position: relative;
+  width: 50%;
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .maps-star .profile-sticker {
+    transition: rotate var(--tvrs-reveal);
+  }
+  .maps-star:is(:focus-visible, :active) .profile-sticker {
+    rotate: -10deg;
+  }
+  @media (hover: hover) {
+    .maps-star:hover .profile-sticker {
+      rotate: -10deg;
+    }
+  }
+}

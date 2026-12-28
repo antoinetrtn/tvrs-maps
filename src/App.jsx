@@ -3,10 +3,8 @@ import "./App.css";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import AchievementStack from "./components/AchievementStack.jsx";
-import GameSessionView from "./components/GameSessionView.jsx";
 import GeoDataStatus from "./components/GeoDataStatus.jsx";
 import { getHomeGeoMode, getHomeGeoRequest } from "./components/homeModes";
-import HomeScreen from "./components/HomeScreen.jsx";
 import { ToastViewport } from "./components/ui/Toast.jsx";
 import { isValidLearnSubMode } from "./config/gameConfig";
 import {
@@ -38,6 +36,11 @@ import useSettledValue from "./hooks/useSettledValue";
 import { useTrainingRun } from "./hooks/useTrainingRun";
 import { useUserProfile } from "./hooks/useUserProfile";
 import { useViewport } from "./hooks/useViewport";
+import MapsFrame from "./maps/MapsFrame";
+import MapsHome from "./maps/MapsHome";
+import MapsSession from "./maps/MapsSession";
+import { geo } from "./maps/modes";
+import { RoundContext } from "./maps/round";
 import { useConquestLayer } from "./multiplayer/useConquestLayer.jsx";
 import {
   readInitialPeacefulMode,
@@ -51,6 +54,16 @@ const AuthModal = React.lazy(() => import("./components/AuthModal.jsx"));
 const ConfirmationModal = React.lazy(() => import("./components/ConfirmationModal.jsx"));
 
 function App() {
+  const profile = useUserProfile();
+  const id = profile.userProfile?.id;
+  return (
+    <MapsFrame key={id || "guest"} profileId={id}>
+      <Game profile={profile} />
+    </MapsFrame>
+  );
+}
+function Game({ profile }) {
+  const { begin, onWrong, mode: deckMode } = React.useContext(RoundContext);
   const [flight, setFlight] = useState(() => readFlightLink());
   const [currentScreen, setCurrentScreen] = useState(flight ? "flight" : "home");
   const { showHome, homeExiting } = useScreenExit(currentScreen, EXIT_MS);
@@ -63,14 +76,13 @@ function App() {
     updateGameRecord,
     lastScores,
     localGameHistory,
-  } = useUserProfile();
+  } = profile;
 
   const [mode, setMode] = useState(DEFAULT_MODE);
   const [gameDuration, setGameDuration] = useState(DEFAULT_GAME_DURATION_SEC);
   const [lang, setLang] = useState("fr");
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [homeMode, setHomeMode] = useState(DEFAULT_MODE);
-  // Globe layer for the home screen: follows the carousel only once it settles.
   const isHomeScreenActive = currentScreen === "home";
   const layerCommitMs = prefersReducedMotion() ? 0 : HOME_GLOBE_SETTLE_MS;
   const globeHomeMode = useSettledValue(homeMode, layerCommitMs, isHomeScreenActive);
@@ -229,6 +241,7 @@ function App() {
         });
         return;
       }
+      begin();
       const targetMode = selectedMode === "learn" ? (subMode ?? learnSubMode) : selectedMode;
       resetGame(pickStartTarget(targetMode, pool));
       setMode(selectedMode);
@@ -246,7 +259,7 @@ function App() {
       refocus();
       [50, 150, 300].forEach((ms) => setTimeout(refocus, ms));
     },
-    [resetGame, extInputRef, setTrainingPool, learnSubMode]
+    [resetGame, extInputRef, setTrainingPool, learnSubMode, begin]
   );
 
   useEffect(() => {
@@ -259,13 +272,13 @@ function App() {
     resetGame();
     clearTraining();
     setMode(DEFAULT_MODE);
-    setHomeMode(DEFAULT_MODE);
+    setHomeMode(geo(deckMode));
     setShowLearnPanel(false);
     setLearnSearchQuery("");
     setShowInfoModal(false);
     setShowResultsTable(false);
     setCurrentScreen("home");
-  }, [resetGame, clearTraining]);
+  }, [resetGame, clearTraining, deckMode]);
 
   const handleCustomConfirm = (message, action) =>
     setConfirmState({
@@ -305,6 +318,7 @@ function App() {
   }, [learnSubMode, mode, selectedCountry, activeDataMap, setSelectedCountry]);
 
   const handleHudEnter = useHudAnswerHandler({
+    onWrong,
     mode,
     selectedCountry,
     handleSearch,
@@ -418,22 +432,16 @@ function App() {
     >
       {panicActive && <div className="panic-vignette-overlay" aria-hidden="true" />}
       {showHome ? (
-        <HomeScreen
+        <MapsHome
           onStartGame={startGame}
 
-          lang={lang}
-          setLang={setLang}
-          gameDuration={gameDuration}
-          setGameDuration={setGameDuration}
-          hardcoreMode={hardcoreMode}
-          setHardcoreMode={setHardcoreMode}
+          {...{ lang, setLang }}
+          {...{ gameDuration, setGameDuration, hardcoreMode, setHardcoreMode }}
           peacefulMode={peacefulMode}
           setPeacefulMode={persistPeacefulMode}
           userProfile={userProfile}
           setUserProfile={setUserProfile}
-          localRecords={localRecords}
-          localGameHistory={localGameHistory}
-          session={session}
+          {...{ localRecords, localGameHistory, session }}
           onOpenAuth={() => setShowAuthModal(true)}
           homeMode={homeMode}
           setHomeMode={setHomeMode}
@@ -441,7 +449,8 @@ function App() {
           exiting={homeExiting}
         />
       ) : null}
-      <GameSessionView
+      <MapsSession
+        screen={currentScreen}
         {...cq.sessionView}
         onReplay={() => startGame(mode)}
         award={achievements[0]}

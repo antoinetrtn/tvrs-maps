@@ -1,0 +1,149 @@
+.maps-updated .home-screen-overlay {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.maps-viewfinder {
+  grid-area: 2/1;
+}
+.maps-updated .home-screen-overlay .home-stage-container {
+  grid-area: 3/1;
+}
+.maps-updated .home-stage-container .tvrs-launch {
+  padding-inline: var(--tvrs-edge);
+  padding-bottom: var(--tvrs-action-space);
+}
+@media (min-width: 769px) {
+  .maps-updated .home-screen-overlay {
+    grid-template-columns: minmax(0, 1fr) clamp(330px, 34vw, 520px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .maps-updated .home-screen-overlay .home-hero {
+    grid-area: 1/1/2/-1;
+  }
+  .maps-updated .home-screen-overlay .home-stage-container {
+    grid-area: 2/2;
+    align-self: center;
+  }
+  .maps-updated .home-stage-container.tvrs-fade::before {
+    display: none;
+  }
+  .maps-updated .home-stage-container .tvrs-launch {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto var(--tvrs-primary);
+    gap: var(--spacing-md);
+    padding: var(--tvrs-edge);
+  }
+  /* The canvas has 14% overscan per side. Keep the regional horizon inside it. */
+  .maps-updated .home-layout .globe-content-wrapper {
+    --globe-layout-x: max(-260px, -13.8vw);
+  }
+}
+.maps-bonus.conquest-hud {
+  position: fixed;
+  z-index: var(--z-conquest);
+}
+.maps-updated .conquest-hud .conquest-answer {
+  max-height: calc(100% - var(--tvrs-height) - 72px);
+  overflow: auto;
+}
+.maps-updated .conquest-steal.is-knowledge .conquest-steal-header .conquest-label {
+  font: 1rem/1.25 var(--tvrs-text);
+  letter-spacing: normal;
+}
+.maps-updated .conquest-knowledge-options .ui-option-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+  text-align: left;
+}
+.maps-updated .conquest-knowledge-options .ui-option {
+  height: auto;
+  min-height: var(--tvrs-target);
+}
+.maps-updated .duel-finish {
+  position: fixed;
+  top: calc(var(--safe-top) + 82px);
+  right: var(--tvrs-edge);
+  z-index: var(--z-conquest);
+}
+.maps-updated .print-nav {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.58fr);
+  font-size: clamp(16px, 4.7vw, 23px);
+  gap: 6px;
+}
+.maps-updated .print-key {
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+.maps-updated .maps-records {
+  text-align: left;
+  gap: 8px;
+  font-size: clamp(18px, 2.4dvh, 23px);
+  overscroll-behavior: contain;
+}
+@media (max-aspect-ratio: 6/5), (max-width: 480px) {
+  .maps-updated .maps-records {
+    max-height: 41dvh;
+  }
+}
+.maps-records small {
+  font: 13px/1.4 var(--tvrs-mono);
+  display: block;
+}
+.maps-record {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px minmax(0, 1fr) 106px;
+  gap: 10px;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  text-align: left;
+}
+.maps-record {
+  cursor: pointer;
+}
+.maps-record:focus-visible {
+  background: var(--line);
+}
+@media (hover: hover) {
+  .maps-record:hover {
+    background: var(--line);
+  }
+}
+.maps-marks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  text-align: center;
+  font-family: var(--tvrs-mono);
+}
+.maps-records .lab-details .lab-between:first-child {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.maps-records .lab-details .tvrs-meta,
+.maps-records .lab-details a {
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .maps-updated .print-nav .ui-btn--primary:is(:hover, :focus-visible) {
+    background: var(--tvrs-ivory);
+    color: var(--tvrs-brand);
+    text-decoration: underline;
+  }
+}
+.maps-updated .maps-records .lab-details {
+  background: none;
+  padding: 0;
+}
+.maps-updated .maps-records .lab-details > div {
+  border-color: var(--line);
+}
+.maps-updated .maps-records .lab-details p {
+  margin: 4px 0;
+}

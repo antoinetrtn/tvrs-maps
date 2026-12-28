@@ -16,7 +16,8 @@
         visibility:hidden;pointer-events:none;
       }
       @media (prefers-reduced-motion:no-preference) {
-        .globe-start[data-ready=false] img {animation:orbit-mark 2.4s steps(24) infinite}
+        .globe-start img {animation:orbit-mark 3s linear infinite}
+        .globe-start[data-ready=true] img {animation-play-state:paused}
       }
       @keyframes orbit-mark {to{transform:rotate(360deg)}}
     </style>

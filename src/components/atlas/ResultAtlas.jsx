@@ -11,7 +11,9 @@ import { getLevelAndProgress } from "../../utils/gamification";
 import { formatTime } from "../../utils/utils";
 import Logo from "../Logo";
 import Button from "../ui/Button";
+import { actions } from "./atlasActions";
 import { buildAtlas, choicesFor } from "./places";
+import { useAtlasTrail } from "./useAtlasTrail";
 import { usePrint } from "./usePrint";
 
 function useAtlas({ globe, activeDataMap, foundList, lang }, t) {
@@ -191,31 +193,6 @@ function useRun(atlas) {
   };
 }
 
-function actions(run, props, t) {
-  const { view, setView, quiz, missed, review, advance, retry } = run;
-  const {
-    lang,
-    globe: { mode },
-  } = props;
-  const fr = lang === "fr";
-  if (view === "score") {
-    const regional = mode === "departments" || mode === "us_states";
-    return [regional ? (fr ? "Détail" : "Details") : "Continents", () => setView("groups")];
-  }
-  if (view === "groups") {
-    if (!missed.length) return [t("play_again"), props.onReplay];
-    return [(fr ? "Revoir · " : "Review · ") + missed.length, () => review(missed)];
-  }
-  if (view === "finish") {
-    const perfect = quiz.solved.size === quiz.list.length;
-    if (perfect) return [t("play_again"), props.onReplay];
-    return [fr ? "Revoir les erreurs" : "Retry mistakes", retry];
-  }
-  const last = quiz.index + 1 === quiz.list.length;
-  const next = last ? t("back_to_results") : t("next");
-  return [quiz.answer ? next : fr ? "Passer" : "Skip", advance];
-}
-
 function useNavigation({ opening, onReady, run, exploring, setExploring }) {
   const { view, back, target, quiz } = run;
   const title = useRef(null),
@@ -227,7 +204,12 @@ function useNavigation({ opening, onReady, run, exploring, setExploring }) {
   }, [view, target, quiz?.answer, opening, exploring]);
   useEffect(() => {
     function key(e) {
-      if (e.key !== "Escape") return;
+      if (
+        e.defaultPrevented ||
+        document.querySelector("dialog[open]:not([inert])") ||
+        e.key !== "Escape"
+      )
+        return;
       if (opening) onReady();
       else if (exploring) setExploring(false);
       else if (view !== "score") back();
@@ -260,14 +242,17 @@ export default function ResultAtlas(props) {
     seen.current = true;
   }, [seen]);
   const run = useRun(atlas);
-  const { view, quiz, group, select, review, target, respond, back } = run;
+  const { view, quiz, group, select, review, target, respond } = run;
   const finish = view === "finish",
     score = view === "score",
     poster = score || finish;
+  const { progress } = props;
+  const detail = progress && view === "groups";
+  const focusItem = detail ? atlas.items.find((c) => c.key === progress.selected) : null;
   const { canvas, slot, pick } = usePrint({
     atlas,
     sceneRef,
-    target,
+    target: focusItem ?? target,
     group,
     solved: finish ? quiz.solved : null,
     poster,
@@ -276,7 +261,14 @@ export default function ResultAtlas(props) {
     reduced,
     exploring,
   });
-  const { title, next } = useNavigation({ opening, onReady, run, exploring, setExploring });
+  const trail = useAtlasTrail(run, progress);
+  const { title, next } = useNavigation({
+    opening,
+    onReady,
+    run: { ...run, back: trail.back },
+    exploring,
+    setExploring,
+  });
   useEffect(() => {
     if (!place) return;
     const timer = setTimeout(() => setPlace(null), 2200);
@@ -285,7 +277,7 @@ export default function ResultAtlas(props) {
   const fr = lang === "fr";
   const n = finish ? quiz.solved.size : foundList.length;
   const total = finish ? quiz.list.length : totalCountries;
-  const [action, proceed] = actions(run, props, t);
+  const [action, proceed] = actions(run, props, t, atlas);
   const { award, dismissAward } = props;
   useEffect(() => {
     if (!award || opening || exploring || !score) return;
@@ -306,6 +298,7 @@ export default function ResultAtlas(props) {
       className="end-screen-overlay print-atlas"
       style={{ "--print-coral": PRINT_INKS.coral }}
       data-view={view}
+      data-log={detail ? (focusItem ? "country" : "list") : undefined}
       data-opening={opening}
     >
       <canvas ref={canvas} aria-hidden="true" />
@@ -348,6 +341,8 @@ export default function ResultAtlas(props) {
                     : t(`mode_${mode}_short`).toLowerCase())}
               </small>
             </>
+          ) : detail ? (
+            progress.title
           ) : target ? (
             <Heading {...{ target, answer: quiz.answer, quiz, mode, lang, t }} />
           ) : mode === "us_states" || mode === "departments" ? (
@@ -366,6 +361,14 @@ export default function ResultAtlas(props) {
           aria-hidden="true"
           onPointerUp={(e) => {
             const item = pick(e);
+            if (progress && (score || detail) && item && progress.has(item.key)) {
+              trail.open(item.key);
+              return;
+            }
+            if (detail) {
+              if (focusItem) trail.back();
+              return;
+            }
             if (score) setPlace(item);
             if (view === "groups") select(atlas.groups.find((g) => g.key === item?.region) || null);
           }}
@@ -376,7 +379,20 @@ export default function ResultAtlas(props) {
             </span>
           )}
         </div>
-        {score && (
+        {score && progress && (
+          <div className="print-key">
+            {progress.summary}
+            <Button
+              variant="ghost"
+              disabled={!atlas.missed.length}
+              onClick={() => review(atlas.missed)}
+            >
+              <i />
+              {progress.missing.length} {fr ? "à réviser" : "to study"}
+            </Button>
+          </div>
+        )}
+        {score && !progress && (
           <div className="print-key">
             {award && !opening && (
               <small className="print-award" role="status">
@@ -396,7 +412,12 @@ export default function ResultAtlas(props) {
             )}
           </div>
         )}
-        {view === "groups" && <Details {...{ atlas, group, select, props, t }} />}
+        {detail
+          ? progress.list(
+              (ids) => review(atlas.items.filter((c) => ids.includes(c.key))),
+              trail.open
+            )
+          : view === "groups" && <Details {...{ atlas, group, select, props, t }} />}
         {target && (
           <Review
             key={target.key}
@@ -412,10 +433,20 @@ export default function ResultAtlas(props) {
           </div>
         )}
         <div className="print-nav">
-          <Button variant="ghost" onClick={score ? props.onReplay : back}>
-            {score ? t("play_again") : `← ${fr ? "Retour" : "Back"}`}
+          <Button variant="ghost" onClick={score ? props.onReplay : trail.back}>
+            {score
+              ? t("play_again")
+              : detail && focusItem
+                ? fr
+                  ? "← Liste"
+                  : "All countries"
+                : `← ${fr ? "Retour" : "Back"}`}
           </Button>
-          <Button variant="primary" ref={next} onClick={proceed}>
+          <Button
+            variant="primary"
+            ref={next}
+            onClick={progress && score ? () => trail.open(null) : proceed}
+          >
             {action} →
           </Button>
         </div>

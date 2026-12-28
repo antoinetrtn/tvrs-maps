@@ -198,7 +198,7 @@ function updateOpponentCursor(state, target, frameCtx) {
   const onScreen = isCursorOnScreen(beyond, _v.z, sx, sy, rect);
 
   const showCursor = !beyond;
-  anchor.visible = showCursor && onScreen;
+  anchor.visible = !state.glass && showCursor && onScreen;
   if (showCursor) {
     entry.placement = labelPlacement(sx, sy, entry.object.tagWidth(), rect, entry.placement);
     entry.object.update({ camera, t: now, placement: entry.placement, reduced });
@@ -206,7 +206,17 @@ function updateOpponentCursor(state, target, frameCtx) {
   }
 
   // Edge hint: cursor out of sight (behind the globe or off-screen).
-  if (onScreen) {
+  if (onScreen && state.glass) {
+    state.hints.show(userId, {
+      name: player.display_name,
+      color,
+      x: sx,
+      y: sy + CURSOR_PIN_HEIGHT_PX,
+      dir: "pin",
+      leftSide: sx > rect.width - 105,
+      opacity,
+    });
+  } else if (onScreen) {
     state.hints.hide(userId);
   } else {
     _v.copy(_pin).applyMatrix4(camera.matrixWorldInverse);
@@ -302,7 +312,7 @@ function updateHighlight(state, entry, ctx) {
   const country = resolve(target.country);
   const slot = country ? slots.get(target.userId) : null;
   const alt = country && country === selfCountry ? HIGHLIGHT_ALT_UNDER_SELF : HIGHLIGHT_ALT;
-  const name = target.player?.display_name || "";
+  const name = state.glass ? "" : target.player?.display_name || "";
   const key = country
     ? `${country}|${entry.color}|${slot?.slot}|${slot?.count}|${alt}|${name}`
     : "";
@@ -331,7 +341,7 @@ function updateHighlight(state, entry, ctx) {
     entry.link?.hide();
     return;
   }
-  entry.hl.handle.setOpacity(opacity);
+  entry.hl.handle.setOpacity(state.glass ? opacity * 0.35 : opacity);
   entry.hl.handle.setPixelUnit(unit);
 
   const a = entry.hl.anchorLL ? llToXyz(entry.hl.anchorLL.lat, entry.hl.anchorLL.lng, 1) : null;
@@ -370,6 +380,7 @@ function disposeEntry(entry) {
 /** Renders opponents' cursors in the globe scene (re-attaches after a renderer switch). */
 function useCursorRenderer({
   live,
+  glass,
   players,
   countriesData,
   selectedCountryId,
@@ -385,6 +396,7 @@ function useCursorRenderer({
       entries: new Map(),
       scene: null,
       last: 0,
+      glass,
       hints: createHintPool(hintsRef.current),
       featureData: null,
       features: new Map(),
@@ -439,7 +451,7 @@ function useCursorRenderer({
       detach();
       state.hints.dispose();
     };
-  }, [live, hintsRef, shieldFrameRef]);
+  }, [live, glass, hintsRef, shieldFrameRef]);
 }
 
 /**
@@ -448,7 +460,13 @@ function useCursorRenderer({
  * selected outlined and tinted in their colour, linked to the cursor. When the
  * cursor is out of sight a square hint points at it from the screen edge.
  */
-const ConquestCursorLayer = ({ conquest, countriesData, selectedCountryId, shieldFrameRef }) => {
+const ConquestCursorLayer = ({
+  glass = false,
+  conquest,
+  countriesData,
+  selectedCountryId,
+  shieldFrameRef,
+}) => {
   const live = conquest?.match?.status === "live";
   const hintsRef = useRef(null);
   useCursorSender({
@@ -458,6 +476,7 @@ const ConquestCursorLayer = ({ conquest, countriesData, selectedCountryId, shiel
     selectedCountryId,
   });
   useCursorRenderer({
+    glass,
     shieldFrameRef,
     live,
     players: conquest?.players,

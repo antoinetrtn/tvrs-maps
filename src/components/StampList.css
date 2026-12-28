@@ -1,0 +1,48 @@
+.maps-stamp {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) max-content;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--tvrs-line);
+  text-align: left;
+  color: inherit;
+  font: italic clamp(20px, 2.5vw, 24px)/1.1 var(--tvrs-text);
+}
+.maps-stamp small {
+  display: block;
+  font: 14px/1.35 var(--tvrs-mono);
+}
+.maps-stamp div small {
+  font: normal 16px/1.25 var(--tvrs-text);
+  margin-top: 3px;
+  color: var(--tvrs-muted);
+}
+.maps-stamp > span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 54px;
+  color: var(--tvrs-ivory);
+  background:
+    radial-gradient(color-mix(in srgb, currentColor 18%, transparent) 1px, transparent 1px) 0 0/4px
+      4px,
+    var(--tvrs-brand);
+  mask:
+    linear-gradient(currentColor 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat,
+    radial-gradient(circle at 3px 3px, transparent 2px, currentColor 2.2px) -3px -3px/6px 6px;
+  rotate: -5deg;
+}
+.maps-stamp > span svg {
+  outline: 1px solid currentColor;
+  outline-offset: 5px;
+}
+.maps-stamp[data-earned="false"] > span {
+  color: var(--tvrs-paper);
+  background: var(--tvrs-muted);
+  rotate: 0deg;
+}
+.maps-stamp[data-earned="true"] > small {
+  color: var(--tvrs-blue);
+  font-size: 22px;
+}

@@ -1,27 +1,16 @@
 import "./LeaderboardScreen.css";
 import "./ui/ui.css";
 
-import {
-  Clock,
-  Earth,
-  Flag,
-  Gamepad,
-  Globe,
-  Hash,
-  Heart,
-  MapPin,
-  TreePine,
-  Trophy,
-} from "pixelarticons/react";
+import { Clock, Flag, Gamepad, Heart, Trophy } from "pixelarticons/react";
 import React, { useEffect, useRef, useState } from "react";
 
-import { PLAY_MODES } from "../config/gameConfig";
 import { useTranslation } from "../config/i18n";
 import { isConquestEnabled } from "../multiplayer/conquestConfig";
 import ConquestLeaderboard from "../multiplayer/ConquestLeaderboard.jsx";
 import { getLeaderboard, getUserHistory, isSupabaseConfigured } from "../services/supabaseClient";
 import { formatTime } from "../utils/utils";
 import InvaderAvatar from "./InvaderAvatar";
+import LeaderboardModes from "./LeaderboardModes";
 import LeaderboardRow, { LeaderboardList } from "./LeaderboardRow";
 import Card from "./ui/Card";
 import Dialog, { DialogTitle } from "./ui/Dialog";
@@ -30,14 +19,6 @@ import ErrorState from "./ui/ErrorState";
 import LoadingState from "./ui/LoadingState";
 import PanelCloseButton from "./ui/PanelCloseButton";
 import TabBar from "./ui/TabBar";
-
-const MODE_ICONS = {
-  countries: <Globe width={16} height={16} aria-hidden="true" />,
-  capitals: <MapPin width={16} height={16} aria-hidden="true" />,
-  departments: <Hash width={14} height={14} aria-hidden="true" />,
-  us_states: <Earth width={16} height={16} aria-hidden="true" />,
-  rivers_mountains: <TreePine width={16} height={16} aria-hidden="true" />,
-};
 
 const formatDate = (isoString) => {
   if (!isoString) return "";
@@ -119,6 +100,7 @@ const LeaderboardScreen = ({
   onBack,
   lang = "fr",
   isOpen = false,
+  embedded = false,
 }) => {
   const t = useTranslation(lang);
   const [colMode, setColMode] = useState("countries");
@@ -162,6 +144,8 @@ const LeaderboardScreen = ({
       const key = getCacheKey("global", colMode);
       const cached = getCached(key);
       if (cached) {
+        setError(null);
+        setLoading(false);
         setScoresData(cached);
         return;
       }
@@ -270,7 +254,9 @@ const LeaderboardScreen = ({
             return (
               <div key={game.id || idx} className="chart-bar-wrapper">
                 <div className="chart-bar-tooltip">
-                  <span className="tooltip-score">{game.score} pts</span>
+                  <span className="tooltip-score">
+                    {game.score} {t(`mode_${colMode}`).toLowerCase()}
+                  </span>
                   <span className="tooltip-time">{formatTime(game.time_spent_seconds)}</span>
                   <span className="tooltip-date">{formatDate(game.created_at)}</span>
                 </div>
@@ -355,18 +341,8 @@ const LeaderboardScreen = ({
     );
   };
 
-  return (
-    <Dialog
-      variant="panel"
-      open={isOpen}
-      onClose={onBack}
-
-      className="leaderboard-panel"
-    >
-      <div className="panel-header tvrs-panel-head">
-        <DialogTitle className="panel-title">{t("global_leaderboard")}</DialogTitle>
-        <PanelCloseButton label={t("close")} onClick={onBack} />
-      </div>
+  const board = (
+    <>
       <TabBar
         level={1}
         className="leaderboard-tabs"
@@ -404,26 +380,7 @@ const LeaderboardScreen = ({
         <div key={activeTab} className="leaderboard-full-layout">
           <div className="leaderboard-column">
             <div className="leaderboard-controls">
-              {/* Game mode selector chips */}
-              <TabBar
-                level={2}
-                label={t("game_modes") || "Modes"}
-                options={PLAY_MODES.map((mKey) => {
-                  const full = t(`mode_${mKey}`);
-                  const shortKey = `mode_${mKey}_short`;
-                  const translatedShort = t(shortKey);
-                  const short =
-                    translatedShort && translatedShort !== shortKey ? translatedShort : full;
-                  return {
-                    value: mKey,
-                    label: short,
-                    title: full,
-                    icon: MODE_ICONS[mKey],
-                  };
-                })}
-                value={colMode}
-                onChange={setColMode}
-              />
+              <LeaderboardModes {...{ t, lang, embedded }} value={colMode} onChange={setColMode} />
             </div>
 
             {activeTab === "personal" && currentRecord.gamesPlayed > 0 && (
@@ -469,6 +426,17 @@ const LeaderboardScreen = ({
           </div>
         </div>
       )}
+    </>
+  );
+
+  if (embedded) return <div className="leaderboard-panel">{board}</div>;
+  return (
+    <Dialog variant="panel" open={isOpen} onClose={onBack} className="leaderboard-panel">
+      <div className="panel-header tvrs-panel-head">
+        <DialogTitle className="panel-title">{t("global_leaderboard")}</DialogTitle>
+        <PanelCloseButton label={t("close")} onClick={onBack} />
+      </div>
+      {board}
     </Dialog>
   );
 };

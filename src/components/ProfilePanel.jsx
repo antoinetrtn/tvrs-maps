@@ -1,7 +1,7 @@
 import "./ProfilePanel.css";
+import "./AccountPanel.css";
 
-import { Trophy, User } from "pixelarticons/react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 
 import { useTranslation } from "../config/i18n";
 import { CHALLENGES } from "../data/challenges";
@@ -17,6 +17,8 @@ import { ProfileTabContent, StatsTabContent } from "./ProfilePanelTabs";
 import Dialog from "./ui/Dialog";
 import PanelCloseButton from "./ui/PanelCloseButton";
 import TabBar from "./ui/TabBar";
+
+const LeaderboardScreen = React.lazy(() => import("./LeaderboardScreen"));
 
 // Dictionnaire associant 12 succès spécifiques aux 12 modèles d'envahisseurs et leurs couleurs fixes
 const CHALLENGE_AVATARS = {
@@ -107,22 +109,26 @@ function buildAllAvatars(unlockedBadges, lang) {
   );
 }
 
-const ProfilePanel = ({
+const OpenProfilePanel = ({
+  tabs,
+  badgeSummary,
+  progressBadges,
+  localGameHistory,
   userProfile,
   setUserProfile,
   onClose,
-  isOpen,
   lang = "fr",
   localRecords,
   session,
   onOpenAuth,
 }) => {
   const t = useTranslation(lang);
-  const [activeTab, setActiveTab] = useState("profile"); // "profile" | "stats"
+  const [activeTab, setActiveTab] = useState("profile");
+  const id = useId();
   const [usernameInput, setUsernameInput] = useState(userProfile.username || "");
   const [selectedAvatar, setSelectedAvatar] = useState(userProfile.avatarId || "invader_1");
   const [selectedColor, setSelectedColor] = useState(userProfile.avatarColor || "cyan");
-  const [challengesFilter, setChallengesFilter] = useState("all");
+  const [challengesFilter, setChallengesFilter] = useState(progressBadges?.length ? "solo" : "all");
   const [selectedChallengeId, setSelectedChallengeId] = useState(CHALLENGES[0].id);
 
   const [isSaving, setIsSaving] = useState(false);
@@ -151,7 +157,7 @@ const ProfilePanel = ({
 
     setIsSaving(true);
     try {
-      const isRemote = isSupabaseConfigured && session;
+      const isRemote = !userProfile.preview && isSupabaseConfigured && session;
       const result = isRemote
         ? await saveAuthenticatedProfile({
             session,
@@ -170,7 +176,7 @@ const ProfilePanel = ({
       }
 
       setUserProfile(result.profile);
-      if (result.persistLocally) {
+      if (result.persistLocally && !userProfile.preview) {
         localStorage.setItem("tvrs-user-profile", JSON.stringify(result.profile));
       }
       setSaveSuccess(true);
@@ -203,7 +209,7 @@ const ProfilePanel = ({
   };
 
   const { level, xpInLevel, xpNeededForNext, percent } = getLevelAndProgress(userProfile.xp || 0);
-  const best = bestScore();
+  const best = userProfile.preview ? 0 : bestScore();
   const unlockedBadges = [
     ...new Set([
       ...(userProfile.unlockedBadges || []),
@@ -223,17 +229,27 @@ const ProfilePanel = ({
   });
 
   const selectedChallengeObj =
-    CHALLENGES.find((ch) => ch.id === selectedChallengeId) || CHALLENGES[0];
-  const isSelectedChallengeUnlocked = unlockedBadges.includes(selectedChallengeId);
+    filteredChallenges.find((ch) => ch.id === selectedChallengeId) ??
+    filteredChallenges[0] ??
+    CHALLENGES[0];
+  const isSelectedChallengeUnlocked = unlockedBadges.includes(selectedChallengeObj.id);
 
   // Génération des 12 avatars basés sur les missions
   const allAvatars = buildAllAvatars(unlockedBadges, lang);
 
-  // Guard AFTER all hooks (useState/useEffect) and derived values.
-  // This ensures we fully unmount the panel subtree when closed (important on mobile/guest
-  // so that the blur overlay or other elements can't intercept the close button or block access).
-  // Visibility is also controlled via the "open" class for transitions when mounting.
-  if (!isOpen) return null;
+  const menu = [
+    { value: "profile", label: t("tab_profile") },
+    ...(tabs ?? [
+      { value: "stats", label: lang === "fr" ? "Succès" : "Badges" },
+      ...(!userProfile.preview
+        ? [{ value: "board", label: lang === "fr" ? "Classements" : "Rankings" }]
+        : []),
+    ]),
+  ];
+  const statsCount = (progressBadges ?? []).filter(({ count, goal }) => count >= goal).length;
+  const totalBadges = CHALLENGES.length + (progressBadges?.length ?? 0);
+  const earnedBadges =
+    CHALLENGES.filter(({ id }) => unlockedBadges.includes(id)).length + statsCount;
 
   return (
     <Dialog
@@ -241,31 +257,28 @@ const ProfilePanel = ({
       open
       onClose={onClose}
       label={t("tab_profile")}
-      className="profile-panel"
+      className="profile-panel maps-account account-panel"
     >
-      <div className="panel-header tvrs-panel-head">
+      <div className="panel-header tvrs-panel-head tvrs-register">
         <TabBar
           level={1}
           label={t("tab_profile")}
-          options={[
-            {
-              value: "profile",
-              label: t("tab_profile"),
-              icon: <User width={16} height={16} aria-hidden="true" />,
-            },
-            {
-              value: "stats",
-              label: t("tab_stats"),
-              icon: <Trophy width={16} height={16} aria-hidden="true" />,
-            },
-          ]}
+          options={menu}
+          idPrefix={id}
           value={activeTab}
           onChange={setActiveTab}
         />
         <PanelCloseButton label={t("close")} onClick={onClose} stopPropagation />
       </div>
 
-      <div className="panel-body scrollbar-styled">
+      <div
+        key={activeTab}
+        id={`${id}-panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`${id}-tab-${activeTab}`}
+        className="panel-body scrollbar-styled"
+        tabIndex={0}
+      >
         {activeTab === "profile" ? (
           <ProfileTabContent
             t={t}
@@ -276,7 +289,6 @@ const ProfilePanel = ({
             setUsernameInput={setUsernameInput}
             selectedAvatar={selectedAvatar}
             setSelectedAvatar={setSelectedAvatar}
-            selectedColor={selectedColor}
             setSelectedColor={setSelectedColor}
             level={level}
             xpInLevel={xpInLevel}
@@ -284,13 +296,24 @@ const ProfilePanel = ({
             percent={percent}
             userProfile={userProfile}
             totalGamesPlayed={totalGamesPlayed}
-            unlockedBadges={unlockedBadges}
+            badgeSummary={badgeSummary ?? `${earnedBadges} / ${totalBadges}`}
+            lang={lang}
             allAvatars={allAvatars}
             formError={formError}
             isSaving={isSaving}
             saveSuccess={saveSuccess}
             handleSignOutClick={handleSignOutClick}
           />
+        ) : tabs ? (
+          tabs.find((tab) => tab.value === activeTab)?.content
+        ) : activeTab === "board" && !userProfile.preview ? (
+          <React.Suspense fallback={<p role="status">{t("connecting")}</p>}>
+            <LeaderboardScreen
+              embedded
+              isOpen
+              {...{ lang, userProfile, session, localRecords, localGameHistory }}
+            />
+          </React.Suspense>
         ) : (
           <StatsTabContent
             lang={lang}
@@ -298,7 +321,8 @@ const ProfilePanel = ({
             setChallengesFilter={setChallengesFilter}
             filteredChallenges={filteredChallenges}
             unlockedBadges={unlockedBadges}
-            selectedChallengeId={selectedChallengeId}
+            progressBadges={progressBadges}
+            selectedChallengeId={selectedChallengeObj.id}
             setSelectedChallengeId={setSelectedChallengeId}
             selectedChallengeObj={selectedChallengeObj}
             isSelectedChallengeUnlocked={isSelectedChallengeUnlocked}
@@ -308,5 +332,10 @@ const ProfilePanel = ({
     </Dialog>
   );
 };
+
+// Reopening the header sticker should always start on the profile tab.
+function ProfilePanel({ isOpen, ...props }) {
+  return isOpen ? <OpenProfilePanel {...props} /> : null;
+}
 
 export default React.memo(ProfilePanel);

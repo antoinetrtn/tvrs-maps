@@ -1,85 +1,53 @@
-import { Lock, Trophy } from "pixelarticons/react";
+import { Lock } from "pixelarticons/react";
 import React from "react";
 
-import { AVATAR_COLORS } from "../config/designSystem";
-import { CHALLENGES } from "../data/challenges";
 import { isSupabaseConfigured } from "../services/supabaseClient";
+import { ProfileSticker } from "./AccountTools";
 import InvaderAvatar from "./InvaderAvatar";
 import ProfileFooter from "./ProfileFooter";
+import StampList from "./StampList";
 import Button from "./ui/Button";
-import Card from "./ui/Card";
 import Pressable from "./ui/Pressable";
 import TabBar from "./ui/TabBar";
 import TextField from "./ui/TextField";
 import XpBar from "./XpBar";
 
-const FILTER_LABELS_FR = {
-  all: "Tout",
-  general: "Général",
-  continents: "Continents",
-  scores: "Scores",
-  speed: "Vitesse",
-  relief: "Relief",
-};
-
-const FILTER_LABELS_EN = {
-  all: "All",
-  general: "General",
-  continents: "Continents",
-  scores: "Scores",
-  speed: "Speed",
-  relief: "Relief",
-};
-
-function getFilterLabel(cat, lang) {
-  const table = lang === "fr" ? FILTER_LABELS_FR : FILTER_LABELS_EN;
-  return Object.hasOwn(table, cat) ? table[cat] : cat;
-}
+const filters = [
+  ["all", "Tout", "All"],
+  ["general", "Général", "General"],
+  ["continents", "Continents", "Continents"],
+  ["scores", "Scores", "Scores"],
+  ["speed", "Vitesse", "Speed"],
+  ["relief", "Relief", "Terrain"],
+];
 
 function AvatarGrid({ allAvatars, selectedAvatar, setSelectedAvatar, setSelectedColor, disabled }) {
-  const pickAvatar = (item) => {
-    if (!item.isLocked) {
-      setSelectedAvatar(item.id);
-      setSelectedColor(item.color);
-    }
-  };
   return (
-    <div className="avatar-grid scrollbar-styled">
-      {allAvatars.map((item) => {
-        const isSelected = selectedAvatar === item.id;
-        const activeClass = isSelected ? "active" : "";
-        const lockedClass = item.isLocked ? "locked" : "";
-        return (
-          <Pressable
-            key={item.id}
-            type="button"
-            className={`avatar-option glass-panel ${activeClass} ${lockedClass}`}
-            onClick={() => pickAvatar(item)}
-            disabled={item.isLocked || disabled}
-            title={item.isLocked ? item.unlockDesc : item.label}
-          >
-            <div className="avatar-option-inner">
-              <InvaderAvatar
-                invaderId={item.id}
-                color={item.isLocked ? "gray" : item.color}
-                size={28}
-              />
-              {item.isLocked && (
-                <div className="avatar-lock-overlay">
-                  <Lock width={12} height={12} className="lock-icon" />
-                  <Trophy width={12} height={12} className="lock-lvl" />
-                </div>
-              )}
-            </div>
-          </Pressable>
-        );
-      })}
+    <div className="avatar-grid">
+      {allAvatars.map(({ id, color, isLocked, label, unlockDesc }) => (
+        <Pressable
+          key={id}
+          className={`avatar-option${isLocked ? " locked" : ""}`}
+          onClick={() => {
+            setSelectedAvatar(id);
+            setSelectedColor(color);
+          }}
+          disabled={isLocked || disabled}
+          aria-label={isLocked ? unlockDesc : label}
+          aria-pressed={selectedAvatar === id}
+          title={isLocked ? unlockDesc : label}
+        >
+          <InvaderAvatar invaderId={id} color="currentColor" size={25} />
+          {isLocked && <Lock width={12} height={12} aria-hidden="true" />}
+        </Pressable>
+      ))}
     </div>
   );
 }
 
 export function ProfileTabContent({
   t,
+  lang,
   session,
   onOpenAuth,
   handleSaveProfile,
@@ -87,7 +55,6 @@ export function ProfileTabContent({
   setUsernameInput,
   selectedAvatar,
   setSelectedAvatar,
-  selectedColor,
   setSelectedColor,
   level,
   xpInLevel,
@@ -95,119 +62,119 @@ export function ProfileTabContent({
   percent,
   userProfile,
   totalGamesPlayed,
-  unlockedBadges,
+  badgeSummary,
   allAvatars,
   formError,
   isSaving,
   saveSuccess,
   handleSignOutClick,
 }) {
-  const isGuestRestricted = isSupabaseConfigured && !session;
-  const handleUnlockClick = (e) => {
-    e.preventDefault();
-    if (onOpenAuth) {
-      onOpenAuth();
-    }
-  };
-
-  if (isGuestRestricted) {
+  const account = isSupabaseConfigured && !userProfile.preview;
+  const fr = lang === "fr";
+  if (account && !session) {
     return (
       <div className="profile-guest">
-        <InvaderAvatar invaderId={selectedAvatar} color={selectedColor} size={48} />
-        <p className="profile-blur-text">{t("auth_required")}</p>
-        <Button variant="primary" onClick={handleUnlockClick} look="profile-unlock">
+        <ProfileSticker avatarId={selectedAvatar} />
+        <p>{t("auth_required")}</p>
+        <Button variant="primary" onClick={onOpenAuth} className="tvrs-inverse">
           {t("auth_sign_in")}
         </Button>
       </div>
     );
   }
   return (
-    <div className="profile-tab-content px-band-in">
-      <div className="profile-customization-container">
-        <form onSubmit={handleSaveProfile} className="profile-form">
-          {/* Scrollable Middle Area - contains sticky header + content in ONE scroll block (no double scroll) */}
-          <div className="profile-form-middle scrollbar-styled">
-            {/* Sticky Top Header Area (nom/username sticky, like mobile no-double-scroll logic) */}
-            <div className="profile-form-header">
-              <TextField
-                id="profile-username-input"
-                label={t("username")}
-                type="text"
-                value={usernameInput}
-                onChange={(e) => setUsernameInput(e.target.value)}
-                placeholder="Pseudo..."
-                maxLength={20}
-                className="glass-panel"
-              />
-            </div>
-
-            {/* XP progression card */}
-            <Card look="xp" glass className="profile-xp">
-              <div className="xp-card-header">
-                <div className="xp-avatar-wrap">
-                  <InvaderAvatar invaderId={selectedAvatar} color={selectedColor} size={36} />
-                </div>
-                <div className="xp-level-info">
-                  <span className="xp-level-title">{t("level", { level })}</span>
-                  <span className="xp-total-count">
-                    {t("xp_label", { current: xpInLevel, next: xpNeededForNext })}
-                  </span>
-                </div>
-              </div>
-              <XpBar
-                percent={percent}
-                label={t("xp_label", { current: xpInLevel, next: xpNeededForNext })}
-              />
-            </Card>
-
-            {/* Quick Stats Grid */}
-            <div className="quick-stats-grid">
-              <Card look="stat" glass>
-                <span className="stat-label">{t("stats_total_xp")}</span>
-                <span className="stat-value">{userProfile.xp || 0}</span>
-              </Card>
-              <Card look="stat" glass>
-                <span className="stat-label">{t("stats_games_played")}</span>
-                <span className="stat-value">{totalGamesPlayed}</span>
-              </Card>
-              <Card look="stat" glass>
-                <span className="stat-label">{t("stats_badges_unlocked")}</span>
-                <span className="stat-value">
-                  {unlockedBadges.filter((b) => b.startsWith("ch_")).length} / {CHALLENGES.length}
-                </span>
-              </Card>
-            </div>
-
-            {/* Avatar Selector */}
-            <div className="form-group avatar-form-group">
-              <label>{t("select_avatar")}</label>
-              <AvatarGrid
-                allAvatars={allAvatars}
-                selectedAvatar={selectedAvatar}
-                setSelectedAvatar={setSelectedAvatar}
-                setSelectedColor={setSelectedColor}
-              />
-            </div>
-          </div>
-
-          {formError && <div className="form-feedback error">{formError}</div>}
-
-          <ProfileFooter
-            t={t}
-            disabled={isSaving}
-            isSaving={isSaving}
-            saveSuccess={saveSuccess}
-            showSignOut={isSupabaseConfigured && Boolean(session)}
-            onSignOut={handleSignOutClick}
-          />
-        </form>
+    <form onSubmit={handleSaveProfile} className="profile-form">
+      <div className="account-identity">
+        <ProfileSticker avatarId={selectedAvatar} />
+        <TextField
+          id="profile-username-input"
+          label={t("username")}
+          variant="bare"
+          value={usernameInput}
+          onChange={(e) => setUsernameInput(e.target.value)}
+          placeholder={t("username")}
+          maxLength={20}
+          autoComplete="nickname"
+        />
       </div>
+      {!userProfile.preview && (
+        <div className="profile-level">
+          <span>{t("level", { level })}</span>
+          <small>
+            {xpInLevel} / {xpNeededForNext} XP
+          </small>
+          <XpBar
+            percent={percent}
+            label={t("xp_label", { current: xpInLevel, next: xpNeededForNext })}
+          />
+        </div>
+      )}
+      <dl className="profile-records">
+        <div>
+          <dt>{fr ? "Parties" : "Games"}</dt>
+          <dd>{totalGamesPlayed}</dd>
+        </div>
+        <div>
+          <dt>{fr ? "Succès" : "Badges"}</dt>
+          <dd>{badgeSummary}</dd>
+        </div>
+        {!userProfile.preview && (
+          <div>
+            <dt>{t("stats_total_xp")}</dt>
+            <dd>{userProfile.xp || 0}</dd>
+          </div>
+        )}
+      </dl>
+      <fieldset className="avatar-form-group">
+        <legend>{t("select_avatar")}</legend>
+        <AvatarGrid
+          {...{ allAvatars, selectedAvatar, setSelectedAvatar, setSelectedColor }}
+          disabled={isSaving}
+        />
+      </fieldset>
+
+      {formError && (
+        <div role="alert" className="form-feedback error">
+          {formError}
+        </div>
+      )}
+      <ProfileFooter
+        t={t}
+        disabled={isSaving}
+        isSaving={isSaving}
+        saveSuccess={saveSuccess}
+        showSignOut={account && Boolean(session)}
+        onSignOut={handleSignOutClick}
+      />
+    </form>
+  );
+}
+
+function BadgeGrid({ challenges, fr, unlockedBadges, selected, onSelect }) {
+  return (
+    <div className="badges-grid">
+      {challenges.map((ch) => {
+        const isUnlocked = unlockedBadges.includes(ch.id);
+        return (
+          <Pressable
+            key={ch.id}
+            className={`badge-tile ${isUnlocked ? "unlocked" : "locked"}`}
+            aria-pressed={selected === ch.id}
+            aria-label={fr ? ch.titleFr : ch.titleEn}
+            onClick={() => onSelect(ch.id)}
+          >
+            <InvaderAvatar invaderId={ch.id} color="currentColor" size={24} />
+            {!isUnlocked && <Lock width={12} height={12} aria-hidden="true" />}
+          </Pressable>
+        );
+      })}
     </div>
   );
 }
 
 export function StatsTabContent({
   lang,
+  progressBadges,
   challengesFilter,
   setChallengesFilter,
   filteredChallenges,
@@ -217,89 +184,51 @@ export function StatsTabContent({
   selectedChallengeObj,
   isSelectedChallengeUnlocked,
 }) {
-  const challengeTitle =
-    lang === "fr" ? selectedChallengeObj.titleFr : selectedChallengeObj.titleEn;
-  const challengeDesc = lang === "fr" ? selectedChallengeObj.descFr : selectedChallengeObj.descEn;
-  const detailColor = isSelectedChallengeUnlocked
-    ? AVATAR_COLORS[selectedChallengeObj.color]
-    : "gray";
-  const detailAvatarColor = isSelectedChallengeUnlocked ? selectedChallengeObj.color : "gray";
-  const detailStatusClass = isSelectedChallengeUnlocked ? "unlocked" : "locked";
-  const detailStatusLabel = isSelectedChallengeUnlocked ? "Débloqué (Émote OK)" : "Verrouillé";
-
+  const fr = lang === "fr";
+  const challengeTitle = fr ? selectedChallengeObj.titleFr : selectedChallengeObj.titleEn;
+  const challengeDesc = fr ? selectedChallengeObj.descFr : selectedChallengeObj.descEn;
+  const selectedStatus = isSelectedChallengeUnlocked
+    ? fr
+      ? "Débloqué"
+      : "Unlocked"
+    : fr
+      ? "Verrouillé"
+      : "Locked";
+  const options = filters.map(([value, french, english]) => ({
+    value,
+    label: fr ? french : english,
+  }));
+  if (progressBadges?.length) options.unshift({ value: "solo", label: "Solo" });
   return (
-    <div className="stats-tab-content px-band-in">
-      {/* Scrollable Middle Area (Contains ONLY Achievements) */}
-      <div className="badges-gallery-section">
-        <TabBar
-          level={2}
-          label="Challenges & Émotes"
-          options={["all", "general", "continents", "scores", "speed", "relief"].map((cat) => ({
-            value: cat,
-            label: getFilterLabel(cat, lang),
-          }))}
-          value={challengesFilter}
-          onChange={setChallengesFilter}
-        />
-
-        <div className="badges-grid px-cascade scrollbar-styled">
-          {filteredChallenges.map((ch) => {
-            const isUnlocked = unlockedBadges.includes(ch.id);
-            const isSelected = selectedChallengeId === ch.id;
-            const unlockClass = isUnlocked ? "unlocked" : "locked";
-            const selectClass = isSelected ? "selected" : "";
-            return (
-              <Pressable
-                key={ch.id}
-                type="button"
-                className={`badge-tile glass-panel ${unlockClass} ${selectClass}`}
-                onClick={() => setSelectedChallengeId(ch.id)}
-                style={{
-                  "--badge-color-border": isUnlocked
-                    ? AVATAR_COLORS[ch.color]
-                    : "var(--glass-border)",
-                }}
-              >
-                <div className="badge-item-inner">
-                  <InvaderAvatar
-                    invaderId={ch.id}
-                    color={isUnlocked ? ch.color : "gray"}
-                    size={24}
-                  />
-                  {!isUnlocked && (
-                    <div className="badge-lock-badge">
-                      <Lock width={10} height={10} />
-                    </div>
-                  )}
-                </div>
-              </Pressable>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Sticky Bottom Area */}
-      <Card look="badge-detail" glass>
-        <div className="badge-detail-header">
-          <div
-            className="badge-detail-icon-glow"
-            style={{
-              "--badge-detail-color": detailColor,
-            }}
-          >
-            <InvaderAvatar
-              invaderId={selectedChallengeObj.id}
-              color={detailAvatarColor}
-              size={32}
-            />
+    <div className="stats-tab-content">
+      <TabBar
+        level={2}
+        label={fr ? "Catégories de succès" : "Achievement categories"}
+        options={options}
+        value={challengesFilter}
+        onChange={setChallengesFilter}
+      />
+      {challengesFilter === "solo" && progressBadges?.length ? (
+        <StampList badges={progressBadges} lang={lang} />
+      ) : (
+        <>
+          <div className="badge-detail" aria-live="polite">
+            <InvaderAvatar invaderId={selectedChallengeObj.id} color="var(--tvrs-blue)" size={36} />
+            <div>
+              <h3>{challengeTitle}</h3>
+              <p>{challengeDesc}</p>
+              <small>{selectedStatus}</small>
+            </div>
           </div>
-          <div className="badge-detail-title-block">
-            <h3 className="badge-detail-name text-natural-case">{challengeTitle}</h3>
-            <span className={`badge-detail-status ${detailStatusClass}`}>{detailStatusLabel}</span>
-          </div>
-        </div>
-        <p className="badge-detail-description">{challengeDesc}</p>
-      </Card>
+          <BadgeGrid
+            fr={fr}
+            challenges={filteredChallenges}
+            unlockedBadges={unlockedBadges}
+            selected={selectedChallengeId}
+            onSelect={setSelectedChallengeId}
+          />
+        </>
+      )}
     </div>
   );
 }

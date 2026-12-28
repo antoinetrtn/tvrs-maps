@@ -173,7 +173,7 @@ describe("gestion du profil", () => {
   });
   it("filtre les missions et indique la progression du défi choisi", () => {
     profile();
-    fireEvent.click(screen.getByRole("tab", { name: /Stats/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Succès/ }));
     fireEvent.click(document.querySelector(".badge-tile.unlocked"));
     expect(screen.getByText(/Débloqué/)).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Continents" }));

@@ -119,7 +119,16 @@ export function usePrint({
       }
       state.slot = slot.current;
       state.dest = viewFor(node, state.slot, focus);
-      state.style = { atlas, target, group, solved, poster, dots: state.dots, reveal: 1 };
+      state.style = {
+        atlas,
+        target,
+        group,
+        solved,
+        poster,
+        bounds: state.dest,
+        dots: state.dots,
+        reveal: 1,
+      };
     };
     layout();
     if (!state.ctx) return;
