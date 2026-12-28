@@ -21,9 +21,7 @@ const GameDataPanelRow = ({ row, isSelected, mode, onSelect, unrevealedLabel }) 
   if (row.sublabel) {
     displaySub = isRevealed ? row.sublabel : scrambleText(row.sublabel);
   }
-  // The flag is always visible (it already shows on the globe labels);
-  // only the name stays scrambled until the country is found.
-  const showFlag = Boolean(row.iso2);
+  const showFlag = isRevealed && Boolean(row.iso2);
   const isLearnSelected = mode === "learn" && isSelected;
 
   return (

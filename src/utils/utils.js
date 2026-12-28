@@ -116,7 +116,8 @@ function buildPanelRow(c, mergedMap, mode, lang, revealAll, region) {
     key: c.key,
     name: isCapitalsMode ? capital : countryName,
     sublabel: getPanelItemDetail(item, mode, countryName, capital, lang),
-    iso2: item.iso2,
+    // The country may be known while its flag is still a pending challenge.
+    iso2: revealAll ? item.iso2 : undefined,
     found: c.found,
     revealed: revealAll || c.found,
     region,

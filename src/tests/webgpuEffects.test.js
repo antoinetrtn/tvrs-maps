@@ -229,21 +229,13 @@ describe("WebGPU effect ports", () => {
     expect(nonZeroA).toBeGreaterThan(500);
   });
 
-  it("renders a minimized inline flag pill when a country is found in play mode", () => {
+  it("keeps the flag challenge secret even after the country is found", () => {
     const baseCtx = {
       UI_COLORS: {},
       REGION_COLORS_LABELS: {},
-      labelColors: {
-        foundText: "var(--text-primary)",
-        selectedText: "var(--text-primary)",
-        stalkFound: "var(--accent)",
-        stalkSelected: "var(--accent)",
-      },
       mode: "countries",
-      isLearnMode: false,
-      isRiversMountainsMode: false,
       isPanelOpen: false,
-      showFlag: true,
+      t: () => "???",
     };
 
     const selectedUnfoundEl = createGlobeLabelElement(
@@ -251,7 +243,8 @@ describe("WebGPU effect ports", () => {
       baseCtx
     );
     expect(selectedUnfoundEl.innerHTML).not.toContain("minimized-found-pill");
-    expect(selectedUnfoundEl.innerHTML).toContain("globe-label-flag prominent");
+    expect(selectedUnfoundEl.querySelector("img")).toBeNull();
+    expect(selectedUnfoundEl.querySelector(".upgrade-pill").textContent).toBe("???");
     expect(selectedUnfoundEl.querySelector(".globe-cross")).not.toBeNull();
 
     const foundEl = createGlobeLabelElement(
@@ -260,7 +253,7 @@ describe("WebGPU effect ports", () => {
     );
     expect(foundEl.innerHTML).toContain("minimized-found-pill");
     expect(foundEl.querySelector(".globe-cross")).toBeNull();
-    expect(foundEl.innerHTML).toContain("globe-label-flag compact minimized-found");
+    expect(foundEl.querySelector("img")).toBeNull();
     expect(foundEl.textContent.trim().length).toBe("France".length);
   });
 });

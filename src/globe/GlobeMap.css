@@ -58,6 +58,15 @@
   animation: label-appear 0.3s var(--ease-out) forwards;
 }
 
+.globe-target > .upgrade-pill {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  translate: -50% 0;
+  width: max-content;
+  pointer-events: none;
+}
+
 .globe-content-wrapper {
   --globe-layout-x: 0px;
   --globe-panel-shift: 0px;
