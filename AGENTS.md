@@ -52,7 +52,7 @@ Les pages intégrées au site principal chargent directement la charte commune.
   disponibles pour les affiches. Les couleurs de repérage des plans, les textures
   et la lumière de la 3D ont un sens propre.
 - Reprendre le lettrage C00 et les orchidées de `home/art/` sans les redessiner,
-  les étirer ou modifier le R. Dans Maison, la signature Arcades ouvre tvrs.fr.
+  les étirer ou modifier le R.
   Le bouton « Vue d’ensemble » réinitialise la caméra.
 - Garder les liens activables dès le premier toucher, le focus visible et
   les cibles principales de 44 px au minimum. Un état actif doit rester
@@ -69,6 +69,14 @@ ses liens, ses images et ses libellés. Ne pas ajouter de catalogue intermédiai
 ni de règles locales de taille ou de placement de la barre. Côté React,
 utiliser le même cadre et `alignReel` dans les composants de navigation.
 Vérifier le rendu avec deux destinations et avec une liste plus longue.
+
+Dans Maison, afficher le rideau bleu commun avant le sélecteur. Préparer
+chaque scène 3D jusqu’au premier rendu et réutiliser cette scène pour le
+zoom d’ouverture. Garder une sortie si WebGL ou une ressource échoue.
+Le sélecteur ne contient ni « À propos » ni menu secondaire. Arcades est
+l’unique lien de retour en tête. Dans une maquette, même en accès direct,
+il rejoint le sélecteur. Seul le logo du sélecteur mène à tvrs.fr.
+Tester le retour, le clavier et la réduction des animations à chaque changement.
 
 ## Composants CSS
 
