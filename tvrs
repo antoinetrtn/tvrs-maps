@@ -58,7 +58,7 @@ check() {
     tvrs-maps) npm run check ;;
     tvrs.fr)
       node outils/qualite/lint.mjs
-      node --test outils/accueil.test.mjs outils/atelier.test.mjs
+      node --test outils/accueil.test.mjs outils/atelier.test.mjs outils/qualite/earth.test.mjs
       node outils/publier.mjs ;;
     tvrs-home)
       node --test outils/maison.test.mjs

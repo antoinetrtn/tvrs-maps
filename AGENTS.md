@@ -58,6 +58,18 @@ Les pages intégrées au site principal chargent directement la charte commune.
   les cibles principales de 44 px au minimum. Un état actif doit rester
   identifiable sans la couleur. Respecter la réduction des animations.
 
+## Navigation du bas
+
+Pour tout accueil avec plusieurs destinations, reprendre la barre de
+`outils/modele.html` et le module `charte/launch.js`. Utiliser
+`bindLaunch` pour la sélection et la grande action, `bindPicker` pour une
+galerie seule. Garder les deux flèches dans la barre. Sur mobile, l’action
+occupe toute la largeur utile sous le sélecteur. Chaque projet fournit
+ses liens, ses images et ses libellés. Ne pas ajouter de catalogue intermédiaire
+ni de règles locales de taille ou de placement de la barre. Côté React,
+utiliser le même cadre et `alignReel` dans les composants de navigation.
+Vérifier le rendu avec deux destinations et avec une liste plus longue.
+
 ## Composants CSS
 
 Charger `charte/tvrs.css` avant la feuille locale. Les propriétés `--tvrs-*`

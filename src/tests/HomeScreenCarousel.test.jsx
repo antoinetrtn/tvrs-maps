@@ -19,6 +19,11 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     const prevButton = screen.getByRole("button", { name: "Précédent" });
     const nextButton = screen.getByRole("button", { name: "Suivant" });
 
+    const bar = prevButton.closest(".tvrs-launch");
+    const picker = prevButton.closest(".tvrs-picker");
+    expect(picker.querySelectorAll(".tvrs-arrow")).toHaveLength(2);
+    expect(picker.querySelectorAll('.tvrs-reel [aria-current="true"]')).toHaveLength(1);
+    expect(bar.querySelector(".tvrs-inverse")).toBeTruthy();
     expect(prevButton.tagName).toBe("BUTTON");
     expect(prevButton.getAttribute("type")).toBe("button");
     expect(prevButton.className).toContain("ui-icon-btn--ghost");

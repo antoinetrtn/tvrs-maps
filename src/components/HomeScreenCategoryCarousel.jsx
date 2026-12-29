@@ -246,7 +246,7 @@ const HomeScreenCategoryCarousel = ({
         onOpenConquest={onOpenConquest}
       >
         {children}
-        <MenuBar className="mode-picker" aria-label={t("game_modes")}>
+        <MenuBar className="mode-picker tvrs-picker" aria-label={t("game_modes")}>
           <DeckArrow side="left" label={t("previous")} onClick={goToPrev} disabled={exiting} />
           <div
             className="deck-stage deck-dots-row tvrs-reel"
