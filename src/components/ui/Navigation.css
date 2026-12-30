@@ -31,6 +31,20 @@
   text-underline-offset: 0.22em;
   gap: 0.18em;
 }
+@media (pointer: coarse) {
+  .maps-bar.home-hero .home-tvrs,
+  .maps-bar.home-hero button.ui-btn,
+  .maps-bar.maps-navbar button.tvrs-toggle,
+  .maps-bar.top-hud-bar button.hud-logo-clickable,
+  .maps-bar.learn-mode > button.ui-btn {
+    padding-inline: var(--tvrs-touch-space);
+    border-radius: var(--tvrs-touch-radius);
+  }
+  .maps-bar.home-hero .home-tvrs,
+  .maps-bar.top-hud-bar button.hud-logo-clickable {
+    margin-inline: calc(-1 * var(--tvrs-touch-space));
+  }
+}
 /* Le relief de la touche reste à l’intérieur de la barre. */
 .maps-bar :is(button.ui-btn, button.ui-icon-btn):active:not(:disabled),
 .tvrs-panel :is(button.ui-icon-btn, button.ui-btn, .ui-option, .tab-bar-tab):active:not(:disabled) {

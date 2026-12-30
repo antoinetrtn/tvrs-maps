@@ -42,6 +42,31 @@ function pulse(duration) {
 export const tick = () => pulse(1)
 export const selection = () => pulse(10)
 
+// Certains navigateurs n’appliquent :active qu’au relâchement. Suivre le
+// contact sans capturer le pointeur ni anticiper le clic ou la vibration.
+document.addEventListener('pointerdown', start => {
+  if (start.pointerType!=='touch' || !start.isPrimary) return
+  const control = start.target.closest('button,a[href]')
+  if (!control || control.matches(':disabled,[aria-disabled=true],[data-tvrs-sticker],.tvrs-grip')) return
+  const gesture = new AbortController()
+  const {signal} = gesture
+  control.dataset.tvrsHeld = ''
+  function release() {
+    delete control.dataset.tvrsHeld
+    gesture.abort()
+  }
+  function track(event) {
+    if (event.pointerId!==start.pointerId) return
+    if (event.type==='pointermove' && Math.hypot(event.clientX-start.clientX,event.clientY-start.clientY)<8) return
+    release()
+  }
+  for (const type of ['pointermove','pointerup','pointercancel','lostpointercapture']) {
+    window.addEventListener(type,track,{signal,capture:true,passive:true})
+  }
+  window.addEventListener('blur',release,{signal})
+  window.addEventListener('pagehide',release,{signal})
+}, {capture:true, passive:true})
+
 // Les glissements et les boutons dont le résultat est différé déclenchent
 // eux-mêmes le retour au moment du changement.
 document.addEventListener('click', event => {
