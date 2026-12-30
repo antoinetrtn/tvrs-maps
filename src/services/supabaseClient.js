@@ -134,6 +134,24 @@ export async function upsertProfile(
   }
 }
 
+// Une partie commencée avant un changement de pseudo ne doit pas l'annuler.
+export async function saveProgress(id, profile) {
+  const { username, avatarId, avatarColor, xp, level, unlockedBadges } = profile;
+  try {
+    const client = await getSupabase();
+    const updated = await client
+      .from("profiles")
+      .update({ xp, level, unlocked_badges: unlockedBadges, updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .select()
+      .maybeSingle();
+    if (updated.data || updated.error) return updated;
+    return upsertProfile(id, username, avatarId, avatarColor, xp, level, unlockedBadges);
+  } catch (error) {
+    return { data: null, error };
+  }
+}
+
 /**
  * Submits a score entry to the global leaderboard.
  */

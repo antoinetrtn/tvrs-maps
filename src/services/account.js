@@ -1,3 +1,4 @@
+import { playerRequest, readPlayer } from "./accountProfile";
 import { getSupabase } from "./supabaseClient";
 
 const home = "https://tvrs.fr";
@@ -18,9 +19,13 @@ async function status(client) {
   if (session && !session.user.is_anonymous) {
     account = await result(client.rpc("tvrs_me"));
     if (account) {
+      const [assurance, player] = await Promise.all([
+        result(client.auth.mfa.getAuthenticatorAssuranceLevel()),
+        readPlayer(client, account.id).catch(() => null),
+      ]);
+      account.player = player;
+      account.since = session.user.created_at;
       // Ne garder ni adresse ni jeton dans le rappel.
-
-      const assurance = await result(client.auth.mfa.getAuthenticatorAssuranceLevel());
       const oauth = assurance.currentAuthenticationMethods.some((item) => item.method === "oauth");
       localStorage.setItem("tvrs-last-used", oauth ? "google" : "email");
     }
@@ -53,6 +58,9 @@ async function request(origin, action, params) {
     case "exchange":
       await result(client.auth.exchangeCodeForSession(params.code));
       return true;
+    case "rename":
+    case "scores":
+      return playerRequest(client, action, params);
     case "status":
       return status(client);
     case "logout":
