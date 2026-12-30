@@ -21,7 +21,22 @@ export function getSupabase() {
   }
   if (!supabasePromise) {
     supabasePromise = import("@supabase/supabase-js")
-      .then(({ createClient }) => createClient(supabaseUrl, supabaseAnonKey))
+      .then(({ createClient }) =>
+        createClient(supabaseUrl, supabaseAnonKey, {
+          auth: {
+            flowType: globalThis.location?.hash?.includes("access_token=") ? "implicit" : "pkce",
+          },
+        })
+      )
+      .then((client) => {
+        client.auth.onAuthStateChange?.((_event, session) => {
+          if (!session || session.user.is_anonymous) return;
+          const method = session.user.app_metadata?.provider;
+          if (method === "google" || method === "email")
+            localStorage.setItem("tvrs-last-used", method);
+        });
+        return client;
+      })
       .catch((err) => {
         supabasePromise = null;
         throw err;

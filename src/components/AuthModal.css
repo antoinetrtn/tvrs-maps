@@ -5,23 +5,6 @@
   width: 100%;
 }
 
-.auth-btn-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-}
-
-/* TVRS Cyan Button -> changed to glass style */
-
-/* (former [data-theme="light"] overrides removed: they duplicated the base
-   declarations verbatim — theming now flows from the tokens on <html>) */
-
-/* Google Light/Gray Button */
-
-/* Guest Pink Button -> changed to glass style */
-
 .auth-modal-form {
   display: flex;
   flex-direction: column;
