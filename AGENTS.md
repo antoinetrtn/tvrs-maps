@@ -37,6 +37,10 @@ Les pages intégrées au site principal chargent directement la charte commune.
 
 ## Composer une page
 
+- Sur toutes les interfaces TVRS, laisser les angles libres autour des logos,
+  images, cartes, maquettes et panneaux. Ne pas ajouter de coins décoratifs
+  en L, de chevrons aux quatre angles ni de traits de coupe, quel que soit
+  le procédé utilisé. Conserver les filets gradués et les flèches de navigation.
 - Écrire le moins possible. Conserver uniquement les mots qui guident une
   action, distinguent les choix ou expliquent un état utile. Ne pas répéter
   le titre ni décrire ce que montre déjà l’image. Dans le sélecteur Maison,
@@ -97,8 +101,8 @@ Le sélecteur ne contient ni « À propos » ni menu secondaire. Arcades est
 l’unique lien de retour en tête. Dans une maquette, même en accès direct,
 il rejoint le sélecteur. Seul le logo du sélecteur mène à tvrs.fr.
 Tester le retour, le clavier et la réduction des animations à chaque changement.
-Utiliser la séquence des tracés d’Atelier pendant le chargement. Garder les
-maquettes sans coins décoratifs. Une commande de cadrage, de plan, de zoom ou
+Utiliser la séquence des tracés d’Atelier pendant le chargement.
+Une commande de cadrage, de plan, de zoom ou
 de visibilité du mobilier a une seule place, dans « Vues ». Aucun raccourci
 en tête ou dans « Outils ». Ne créer aucun menu pour un outil seul. Au repos,
 les actions du dock sont neutres. Réserver le fond plein aux états actifs.
