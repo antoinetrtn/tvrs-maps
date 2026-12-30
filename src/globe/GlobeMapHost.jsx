@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { showToast } from "../components/ui/Toast";
-import GlobeMap from "./GlobeMap.jsx";
 import { useGlobePrefs } from "./globePrefs";
 import {
   hasWebGPUSupport,
@@ -9,6 +8,10 @@ import {
   wantedGlobeRenderer,
 } from "./render/globeRendererFlag";
 import { getWebGPUHealth, probeWebGPUAdapter, subscribeWebGPUHealth } from "./render/webgpuHealth";
+
+// Garder le moteur 3D hors du démarrage du film TVRS. Le rideau reste
+// en place pendant la détection du moteur et jusqu’au premier rendu.
+const GlobeMap = React.lazy(() => import("./GlobeMap.jsx"));
 
 const RENDERER_LABEL = { webgl: "WebGL", webgpu: "WebGPU" };
 
@@ -61,7 +64,11 @@ const GlobeMapHost = (props) => {
   );
 
   if (probing) return null;
-  return <GlobeMap key={renderer} {...props} />;
+  return (
+    <React.Suspense fallback={null}>
+      <GlobeMap key={renderer} {...props} />
+    </React.Suspense>
+  );
 };
 
 export default GlobeMapHost;

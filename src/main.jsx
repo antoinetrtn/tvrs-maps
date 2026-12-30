@@ -32,6 +32,9 @@ if (import.meta.env.DEV && window.location.hash.startsWith("#/dev/components")) 
     console.error(err);
   }
 } else {
+  // Les ressources se téléchargent pendant le film. La préparation du globe
+  // démarre ensuite pour laisser le fil principal disponible pour le tracé.
+  await boot?.introduction;
   // Removing strict mode to prevent react-globe.gl from creating multiple instances in dev mode
   root.render(<App />);
 }

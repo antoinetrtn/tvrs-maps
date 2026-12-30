@@ -70,6 +70,12 @@ ni de règles locales de taille ou de placement de la barre. Côté React,
 utiliser le même cadre et `alignReel` dans les composants de navigation.
 Vérifier le rendu avec deux destinations et avec une liste plus longue.
 
+Pour toute ouverture, utiliser le film bleu de `charte/motion/intro.js` et
+`intro.css`. Charger `ouverture.js` sur les pages simples, ou `scene.js` avec
+`data-ready` pour attendre le premier rendu 3D. Ne pas créer de séquence locale.
+L’inventaire se trouve dans `outils/chargement.mjs`. Synchroniser les quatre
+applications avec `node outils/maison.mjs --sync`, puis vérifier avec `--check`.
+
 Dans Maison, afficher le rideau bleu commun avant le sélecteur. Préparer
 chaque scène 3D jusqu’au premier rendu et réutiliser cette scène pour le
 zoom d’ouverture. Garder une sortie si WebGL ou une ressource échoue.

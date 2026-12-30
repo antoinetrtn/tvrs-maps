@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="353" height="217" viewBox="-9 -6 353 217" role="img" aria-label="TVRS – Arcades · Compact">
+  <title>TVRS – Arcades · Compact</title>
+  <path fill="#000000" fill-rule="evenodd" d="M49.5 0 L49.5 18 C31 18 18 32 18 49 L18 143 L8 153 L0 153 L0 49 C0 22 22 0 49.5 0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M48.5 0 L48.5 18 C67 18 80 32 80 49 L80 153 L98 153 L98 49 C98 22 76 0 48.5 0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M129.5 0 L129.5 18 C111 18 98 32 98 49 L98 153 L80 153 L80 49 C80 22 102 0 129.5 0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M128.5 0 L128.5 18 C147 18 160 32 160 49 L160 153 L178 153 L178 49 C178 22 156 0 128.5 0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M209.5 0 L209.5 18 C191 18 178 32 178 49 L178 153 L160 153 L160 49 C160 22 182 0 209.5 0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M208.5 0 L208.5 18 C227 18 240 32 240 49 L240 153 L258 153 L258 49 C258 22 236 0 208.5 0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M289.5 0 L289.5 18 C271 18 258 32 258 49 L258 153 L240 153 L240 49 C240 22 262 0 289.5 0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M289 0 C316 0 338 22 338 49 V150 Q338 184 304 184 H33 L41 192 L28 205 L-3 174 L28 143 L41 156 L33 164 H304 Q320 164 320 150 V49 C320 32 306 18 289 18 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M24 52 H74 V72 H59 V153 H48 L39 144 V72 H24Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M103 52 H123 L129 111 L135 52 H155 L140 153 H118 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M184 153 V52 H209 Q234 52 234 81 Q234 99 222 105 Q233 115 234 153 H214 Q213 118 204 114 V153 Z M204 71 V94 H207 Q215 94 215 82 Q215 71 207 71 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M314 52 V72 H292 C281 72 281 82 292 88 C307 96 314 105 314 122 Q314 153 286 153 H264 V133 H287 C298 133 298 119 286 113 Q264 102 264 81 Q264 52 291 52 Z"/>
+</svg>
