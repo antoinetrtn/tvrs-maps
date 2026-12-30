@@ -42,10 +42,14 @@ export async function expectPanelClosed(page, panelSelector) {
 }
 
 /**
- * Passe à la carte voisine du carrousel : flèche sur desktop, swipe sur écran tactile
- * (les flèches y sont masquées par design, cf. HomeScreenCategoryCarousel.css).
+ * Passe au mode voisin avec le clavier sur le dock, la flèche ou le geste dans le carrousel.
  */
 export async function deckStep(page, dir = "right") {
+  const active = page.locator('.tvrs-dock .deck-dot[aria-current="true"]');
+  if (await active.isVisible()) {
+    await active.press(dir === "right" ? "ArrowDown" : "ArrowUp");
+    return;
+  }
   const arrow = page.locator(`.deck-click-zone.${dir} button`);
   if (await arrow.isVisible()) {
     await arrow.click({ force: true });
@@ -64,7 +68,9 @@ export async function deckStep(page, dir = "right") {
 export async function openLearnPanel(page) {
   const btn = page.getByRole("button", { name: "Tableau des données" });
   await page.waitForTimeout(400);
-  if (await btn.isVisible()) await btn.click();
+  if ((await btn.isVisible()) && !(await page.locator(".game-data-panel").isVisible())) {
+    await btn.click();
+  }
 }
 
 export { expect };

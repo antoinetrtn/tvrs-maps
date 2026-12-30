@@ -3,6 +3,9 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import GameHUD from "../components/GameHUD";
+import { dockViewport } from "./dockViewport";
+
+dockViewport(true);
 
 describe("answerCombobox (<GameHUD> integration)", () => {
   const mockCountryDataMap = {
@@ -123,6 +126,17 @@ describe("answerCombobox (<GameHUD> integration)", () => {
       expect(input.value).toBe("");
     }
   );
+
+  it("garde un alias exact cliquable en solo, même pour un pays déjà trouvé", () => {
+    const { input } = typeAndEnter(
+      { selectedCountry: "FRA", confirmAnswer: <span>✓</span>, foundList: ["USA"] },
+      "US"
+    );
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("option", { name: /États-Unis/ }));
+    expect(onEnterMock).toHaveBeenCalledExactlyOnceWith("États-Unis");
+    expect(input.value).toBe("");
+  });
 
   it("nom exact + Entrée sans sélection sur le globe => rien n'est validé", () => {
     const { input } = typeAndEnter({ selectedCountry: null }, "France");

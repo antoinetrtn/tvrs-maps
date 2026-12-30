@@ -7,6 +7,9 @@ import { countryDataMap } from "../data/gameData";
 import { advance, startCountry } from "../maps/play/progress";
 import { CountryAction } from "../maps/play/ProgressView";
 import Quiz, { Upgrade } from "../maps/play/Quiz";
+import { dockViewport } from "./dockViewport";
+
+dockViewport(false);
 
 const viewport = { width: 384, height: 420, top: 0 };
 const france = startCountry("France", "fr");
@@ -134,11 +137,12 @@ it("keeps country navigation until an answer is typed and hides the upgrade whil
   expect(onEnter).not.toHaveBeenCalled();
   fireEvent.change(field, { target: { value: "Belgique" } });
   expect(screen.queryByText("Monter France")).toBeNull();
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(screen.getByRole("option", { name: "Belgique", selected: false })).toBeTruthy();
   const confirm = screen.getByRole("button", { name: "Valider" });
   expect(fireEvent.mouseDown(confirm)).toBe(false);
   fireEvent.click(confirm);
   expect(onEnter).toHaveBeenCalledExactlyOnceWith("Belgique");
+  expect(screen.queryByRole("listbox")).toBeNull();
   view.rerender(
     <GameHUD
       {...props}

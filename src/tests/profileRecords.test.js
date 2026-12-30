@@ -10,6 +10,7 @@ import {
   updateLocalScoresAndHistory,
 } from "../hooks/userProfileSync";
 import {
+  saveProgress,
   submitLeaderboardScore,
   upsertProfile,
   upsertUserRecord,
@@ -17,6 +18,7 @@ import {
 
 vi.mock("../services/supabaseClient", () => ({
   upsertProfile: vi.fn(),
+  saveProgress: vi.fn(),
   upsertUserRecord: vi.fn(),
   submitLeaderboardScore: vi.fn(),
 }));
@@ -160,7 +162,7 @@ it("retains the latest three scores per mode and exactly one hundred recent game
 it.each([0, 5])(
   "publishes only positive scores and preserves the best-run flag for %i",
   async (finalScore) => {
-    upsertProfile.mockResolvedValue({ data: { username: "Alice_2" } });
+    saveProgress.mockResolvedValue({ data: { username: "Alice_2" } });
     await syncGameRecordToSupabase({
       activeUserId: "remote",
       gameMode: "world",

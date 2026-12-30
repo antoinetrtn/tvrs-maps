@@ -1,8 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { getSupabase } from "../services/supabaseClient";
+import { getSupabase, getUserHistory, getUserRecords } from "../services/supabaseClient";
 
-vi.mock("../services/supabaseClient", () => ({ getSupabase: vi.fn() }));
+vi.mock("../services/supabaseClient", () => ({
+  getSupabase: vi.fn(),
+  getUserRecords: vi.fn(),
+  getUserHistory: vi.fn(),
+}));
 
 const admin = "https://admin.tvrs.fr";
 const site = "https://tvrs.fr";
@@ -30,7 +34,14 @@ afterEach(() => {
 });
 
 it("ne communique que les droits propres à l’origine et à l’action demandées", async () => {
-  getSupabase.mockResolvedValue({ auth, rpc, functions: { invoke } });
+  const player = { username: "Alix", level: 3, xp: 650, unlocked_badges: ["first"] };
+  const query = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: player }),
+    upsert: vi.fn().mockResolvedValue({}),
+  };
+  getSupabase.mockResolvedValue({ auth, rpc, functions: { invoke }, from: () => query });
   history.replaceState(null, "", `/?google=${encodeURIComponent(site)}`);
   await import("../services/account");
   history.replaceState(null, "", "/");
@@ -81,8 +92,73 @@ it("ne communique que les droits propres à l’origine et à l’action demand�
   expect(rpc).toHaveBeenCalledWith("tvrs_pass", { app: "aura" });
   await ask(site, "login", { value: true });
   await ask(site, "signup", { value: false });
-  rpc.mockResolvedValueOnce({ data: { credits: 2 } });
-  await ask(site, "status", { value: { account: { credits: 2 }, last: "google" } });
+  const me = { id: "me", credits: 2 };
+  const asMe = () => rpc.mockResolvedValueOnce({ data: { ...me } });
+  asMe();
+  await ask(site, "status", {
+    value: {
+      account: { ...me, player: { username: "Alix", level: 3, xp: 650, badges: 1 } },
+      last: "google",
+    },
+  });
+  expect(query.eq).toHaveBeenCalledWith("id", "me");
+  asMe();
+  query.maybeSingle.mockResolvedValueOnce({ data: null });
+  await ask(site, "status", {
+    value: {
+      account: { ...me, player: { username: "", level: 1, xp: 0, badges: 0 } },
+      last: "google",
+    },
+  });
+  asMe();
+  query.maybeSingle.mockResolvedValueOnce({ error: new Error() });
+  await ask(site, "status", { value: { account: { ...me, player: null }, last: "google" } });
+  await ask("https://maison.tvrs.fr", "scores", { failed: true });
+  asMe();
+  await ask(site, "rename", { failed: true }, { id: "other", username: "No" });
+  asMe();
+  await ask(site, "rename", { value: { error: "invalid" } }, { id: "me", username: " " });
+  expect(query.upsert).not.toHaveBeenCalled();
+  localStorage.setItem("tvrs-user-profile", JSON.stringify({ ...me, xp: 650 }));
+  asMe();
+  await ask(
+    site,
+    "rename",
+    { value: { username: "Léa" } },
+    { id: "me", username: " Léa ", xp: 99 }
+  );
+  expect(query.upsert).toHaveBeenCalledWith({
+    id: "me",
+    username: "Léa",
+    updated_at: expect.any(String),
+  });
+  expect(JSON.parse(localStorage.getItem("tvrs-user-profile"))).toEqual({ ...me, xp: 650 });
+  expect(localStorage.getItem("tvrs-profile-changed")).toMatch(/^\d+$/);
+  asMe();
+  query.upsert.mockResolvedValueOnce({ error: { code: "23505" } });
+  await ask(site, "rename", { value: { error: "taken" } }, { id: "me", username: "Sam" });
+  getUserRecords.mockResolvedValue({
+    data: [{ game_mode: "countries", games_played: 5, max_score: 27, best_time_seconds: 61 }],
+  });
+  getUserHistory.mockResolvedValue({
+    data: [{ game_mode: "capitals", score: 8, time_spent_seconds: 20, created_at: "today" }],
+  });
+  asMe();
+  await ask(
+    site,
+    "scores",
+    {
+      value: {
+        records: [{ mode: "countries", score: 27, time: 61, games: 5 }],
+        recent: [{ mode: "capitals", score: 8, time: 20, date: "today" }],
+      },
+    },
+    { id: "me" }
+  );
+  expect(getUserHistory).toHaveBeenCalledWith("me", null, 5);
+  asMe();
+  getUserRecords.mockResolvedValueOnce({ error: new Error() });
+  await ask(site, "scores", { failed: true }, { id: "me" });
   await ask(admin, "list", { value: "pass" });
   await ask(admin, "delete", { value: { ok: true } });
   expect(invoke).toHaveBeenCalledTimes(1);

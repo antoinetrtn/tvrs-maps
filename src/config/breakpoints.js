@@ -12,6 +12,7 @@ export const BREAKPOINT_SCALE = Object.freeze({
   sm: 480,
   md: 640,
   lg: 768,
+  dock: 960,
   xl: 1024,
   xxl: 1280,
   wide: 1440,

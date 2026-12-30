@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 import { PerspectiveCamera, Scene } from "three";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { dismissToast, ToastViewport } from "../components/ui/Toast";
 import ConquestCursorLayer from "../multiplayer/ConquestCursorLayer";
@@ -9,6 +9,7 @@ import { conquestCursorStore, CURSOR_STALE_MS } from "../multiplayer/conquestCur
 import ConquestScreen from "../multiplayer/ConquestScreen";
 import { conquestText } from "../multiplayer/conquestText";
 import { markRulesSeen } from "../multiplayer/useConquestRulesAutoOpen";
+import { dockViewport } from "./dockViewport";
 
 const time = (ms) => new Date(Date.now() + ms).toISOString();
 const players = [
@@ -75,6 +76,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("conquest dock", () => {
+  dockViewport(true);
+  it("keeps live matches uninterrupted and offers rules and exit from the lobby", () => {
+    const { refresh, onExit } = round();
+    expect(screen.queryByRole("navigation", { name: "Maps" })).toBeNull();
+    const leave = vi.fn();
+    refresh({ match: null, leave });
+    const dock = screen.getByRole("navigation", { name: "Maps" });
+    expect(dock.contains(button(/Règles/))).toBe(true);
+    fireEvent.click(button("Retour"));
+    expect(leave).toHaveBeenCalledOnce();
+    expect(onExit).toHaveBeenCalledOnce();
+  });
+});
 it("claims, upgrades from the pill and sends the selected flag ISO without losing bonuses", async () => {
   const { conquest, refresh, onFocusCountry, onOverlayChange } = round();
   conquest.requestFortify.mockResolvedValue({

@@ -47,18 +47,26 @@ async function inspectPixels(page, screenshot) {
 
 async function checkVeil(page, selector, screenshot) {
   const bar = page.locator(selector);
-  await expect(bar).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const docked = await page.locator(".tvrs-dock").isVisible();
   const veil = await bar.evaluate((el) => {
     const layer = getComputedStyle(el, "::before");
     return {
       mask: layer.maskImage,
       blur: layer.backdropFilter,
+      localBlur: getComputedStyle(el).backdropFilter,
+      content: layer.content,
       rule: getComputedStyle(el, "::after").display,
     };
   });
-  expect(veil.mask).toContain("linear-gradient");
-  expect(veil.blur).toContain("blur(");
-  if (selector !== ".bottom-hud-islands") expect(veil.rule).toBe("none");
+  if (docked) {
+    expect(veil.content).toBe("none");
+    if (selector !== ".home-hero") expect(veil.localBlur).toBe("blur(4px)");
+  } else {
+    await expect(bar).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    expect(veil.mask).toContain("linear-gradient");
+    expect(veil.blur).toContain("blur(");
+    if (selector !== ".bottom-hud-islands") expect(veil.rule).toBe("none");
+  }
   // Measure the composited pixels, including anything painted behind the bar.
   const box = await bar.boundingBox();
   const mean = await page.evaluate(
@@ -143,7 +151,7 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
   await expect(page.locator(".globe-start")).toBeHidden({ timeout: 45000 });
   const home = await page.screenshot({ scale: "css", path: testInfo.outputPath("home-light.png") });
   await checkVeil(page, ".home-hero", home);
-  const card = await showMode(page, "countries");
+  const card = await showMode(page, "solo");
   await card.locator(".ui-btn--cta").click();
   const answer = page.locator("#q-resp-field");
   await expect(answer).toBeVisible();
@@ -185,7 +193,12 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
     await checkVeil(page, ".top-hud-bar", frame);
     await checkVeil(page, ".bottom-hud-islands", frame);
     for (const arrow of [".prev-btn", ".next-btn"]) {
-      await expect(page.locator(arrow + " svg")).toHaveCSS("color", "rgb(246, 243, 231)");
+      const ink = isMobile
+        ? "rgb(246, 243, 231)"
+        : await page
+            .locator(".maps-game-dock .tvrs-switch")
+            .evaluate((el) => getComputedStyle(el).color);
+      await expect(page.locator(arrow + " svg")).toHaveCSS("color", ink);
     }
   }
   await answer.click();

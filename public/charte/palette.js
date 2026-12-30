@@ -1,3 +1,4 @@
+import { sites } from './sites.js'
 import { selection, tick } from './haptics.js'
 import { normalize, search } from './recherche.js'
 
@@ -7,16 +8,6 @@ const t = (fr,en) => english ? en : fr
 const title = t('Rechercher','Search')
 const visible = el => el.getClientRects().length && !el.closest('[hidden],[inert],:disabled,[aria-disabled=true]') &&
   getComputedStyle(el).visibility!=='hidden'
-const sites = [
-  ['TVRS','https://tvrs.fr/','accueil'],
-  ['Maps','https://maps.tvrs.fr/','carte géographie quiz pays globe'],
-  ['Maison','https://home.tvrs.fr/','maquette 3D visite Sognolles Aix'],
-  ['Logos','https://branding.tvrs.fr/','atelier signatures orchidées'],
-  ['Earth','https://earth.tvrs.fr/','affiches panneaux campagne'],
-  ['Contact','https://contact.tvrs.fr/','vcard LinkedIn Antoine Trontin'],
-  ['Camera','https://camera.tvrs.fr/','photo pellicules']
-]
-
 // Reconstruire à l’ouverture pour respecter le choix courant, les traductions et les outils disponibles.
 function commands(bar) {
   const entries = []
@@ -41,7 +32,7 @@ function commands(bar) {
   }
   const tools = new Set([
     ...bar?.querySelectorAll(':scope > .tvrs-inverse, .tvrs-tools button, .tvrs-actions button') ?? [],
-    ...document.querySelectorAll('[data-palette],.tvrs-views button,.tvrs-header button,.home-hero button')
+    ...document.querySelectorAll('[data-palette],.tvrs-views button,.tvrs-header button,.home-hero button,.tvrs-dock-item')
   ])
   for (const el of tools) {
     if (visible(el) && !el.closest('.tvrs-reel')) control(el,options)
@@ -151,21 +142,27 @@ let planes=[], progress=0, frame, travel, bottom, destination, timer
 let pulling=false, returning, next, suppressClick=false
 let wheelEnd, lastWheel=-Infinity
 
-// Le haut de la feuille reste dans le même repère quand le clavier réduit
-// le viewport. Seule sa destination change, sans remonter le dialogue.
 function place(value) {
   const offset=bottom+(destination-bottom)*value
   panel.style.transform='translate3d(0,'+offset+'px,0)'
 }
-function fit() {
+// Le clavier borne les résultats, mais le fond descend jusqu’au bord de l’écran.
+function measurePanel() {
   const viewport=window.visualViewport
   const height=viewport?.height ?? innerHeight
   const top=viewport?.offsetTop ?? 0
   const sheet=mobile.matches
   const size=sheet ? Math.min(innerHeight*.68,height) : Math.max(0,Math.min(508,height-32))
-  bottom=top+height
+  const keyboard=sheet ? Math.max(0,innerHeight-top-height) : 0
+  bottom=top+height+keyboard
   destination=top+(height-size)*(sheet ? 1 : .5)
-  panel.style.height=size+'px'
+  panel.style.height=size+keyboard+'px'
+  panel.style.setProperty('--palette-keyboard',keyboard+'px')
+}
+function fit() {
+  // Le clavier peut se rétracter en plusieurs étapes sous le doigt.
+  if (returning?.active) return
+  measurePanel()
   place(progress)
 }
 function startPull(y) {
@@ -179,12 +176,15 @@ function startPull(y) {
   wash.style.opacity='0'
   if (reduced.matches) return
   const target=destination+32
+  const shrink=.16
   const layers=document.querySelectorAll('body > :is(header,main,nav,footer,#root,.tvrs-launch)')
   for (const layer of layers) {
     const rect=layer.getBoundingClientRect()
     if (!rect.height || rect.bottom<0 || rect.top>innerHeight) continue
-    const dy=(target-rect.top-rect.height/2)*.28
-    const pose=value=>({transform:'translate3d(0,'+dy*value+'px,0) scale('+(1-.16*value)+')'})
+    // À la réouverture du plan, son bord supérieur ne doit pas remonter.
+    const shift=(target-rect.top-rect.height/2)*.28
+    const dy=mobile.matches ? Math.min(shift,-rect.height*shrink/2) : shift
+    const pose=value=>({transform:'translate3d(0,'+dy*value+'px,0) scale('+(1-shrink*value)+')'})
     const motion=layer.animate([pose(0),pose(1)],{duration:1000,fill:'both',composite:'add'})
     motion.pause()
     planes.push({motion,pose})
@@ -281,7 +281,10 @@ function close(speed=0) {
 function grab() {
   clearTimeout(timer)
   const y=panel.getBoundingClientRect().top
-  const value=Math.max(0,Math.min(1,(bottom-y)/(bottom-destination)))
+  // Le clavier déplace la feuille sans changer le zoom de la page.
+  // Reprendre séparément les deux positions affichées pour éviter un saut.
+  const value=Number(getComputedStyle(wash).opacity)
+  if (value>0) destination=bottom-(bottom-y)/value
   dialog.classList.remove('settled')
   panel.style.transitionDuration=wash.style.transitionDuration='0ms'
   for (const {motion,pose} of planes) {
@@ -334,7 +337,10 @@ function endReturn(event,cancelled=false) {
     if (!cancelled && speed>-.45 && (drag.distance>=42 || flick)) {
       selection()
       close(Math.max(0,speed))
-    } else settleOpen(Math.max(0,-speed))
+    } else {
+      measurePanel()
+      settleOpen(Math.max(0,-speed))
+    }
   }
   returning=null
 }
@@ -422,7 +428,7 @@ function attach(bar) {
   // Verrouiller un seul axe. Un glissement horizontal reste entièrement au carrousel.
   let start, gesture, last, speed, suppress=false
   bar.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button!==0 || dialog.isConnected || start) return
+    if (!e.isPrimary || e.button!==0 || dialog.isConnected || start || e.target.closest('[data-dock-ready]')) return
     last=start=e
     speed=0
     suppress=false

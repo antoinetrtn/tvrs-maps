@@ -7,65 +7,82 @@ test("the Finistère demo stays fully visible on narrow screens", async ({ guest
   await expect(pill).toBeInViewport({ ratio: 1, timeout: 15_000 });
 });
 
-test("a globe tap keeps the flag secret until the quiz offers four choices", async ({
-  guestPage: page,
-  isMobile,
-}) => {
-  test.setTimeout(120_000);
-  await page.emulateMedia({ colorScheme: isMobile ? "dark" : "light", reducedMotion: "reduce" });
-  const flagRequests = [];
-  page.on("request", (req) => {
-    if (new URL(req.url()).pathname.startsWith("/flags/")) flagRequests.push(req.url());
-  });
-  await page.locator(".tvrs-launch > button.tvrs-inverse").click();
-  const target = page.locator(".globe-label-element .upgrade-pill");
-  await expect(target).toHaveText("???", { timeout: 30_000 });
-  await expect(target).toHaveCSS("pointer-events", "none");
+// Set reduced motion before guestPage loads. Otherwise the home demo can
+// request the French flag while the test is starting to watch game requests.
+const quizTest = test.extend({ reducedMotion: "reduce" });
+quizTest(
+  "a globe tap keeps the flag secret until the quiz offers four choices",
+  async ({ guestPage: page, isMobile }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme: isMobile ? "dark" : "light" });
+    const flagRequests = [];
+    page.on("request", (req) => {
+      if (new URL(req.url()).pathname.startsWith("/flags/")) flagRequests.push(req.url());
+    });
+    await page.locator(".tvrs-launch > button.tvrs-inverse").click();
+    const target = page.locator(".globe-label-element .upgrade-pill");
+    await expect(target).toHaveText("???", { timeout: 30_000 });
+    await expect(target).toHaveCSS("pointer-events", "none");
 
-  // Aim at a known point in France, then use a real pointer on the canvas.
-  const { x, y } = await page.evaluate(async () => {
-    const globe = window.__TVRS_GLOBE_EL__;
-    const lat = 46.4;
-    const lng = 2.4;
-    globe.pointOfView({ lat, lng, altitude: 0.63 }, 0);
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const rect = globe.renderer().domElement.getBoundingClientRect();
-    const pos = globe.getScreenCoords(lat, lng, 0.003);
-    return { x: rect.left + pos.x, y: rect.top + pos.y };
-  });
-  if (isMobile) await page.touchscreen.tap(x, y);
-  else await page.mouse.click(x, y);
-  await expect(target).toBeInViewport();
-  await expect(target).toHaveText("???");
-  const input = page.locator("#q-resp-field");
-  await input.fill("France");
-  await input.press("Enter");
-  await page.locator(".maps-upgrade").filter({ hasText: "France" }).click();
-  const capital = page.getByRole("combobox", { name: "Capitale" });
-  await expect(capital).toBeVisible();
-  expect(flagRequests).toEqual([]);
-  await capital.fill("Paris");
-  await capital.press("Enter");
-  await expect(page.locator(".quiz-flags img")).toHaveCount(4);
-  await expect(page.locator(".globe-label-element img")).toHaveCount(0);
-});
+    // Aim at a known point in France, then use a real pointer on the canvas.
+    const { x, y } = await page.evaluate(async () => {
+      const globe = window.__TVRS_GLOBE_EL__;
+      const lat = 46.4;
+      const lng = 2.4;
+      globe.pointOfView({ lat, lng, altitude: 0.63 }, 0);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const rect = globe.renderer().domElement.getBoundingClientRect();
+      const pos = globe.getScreenCoords(lat, lng, 0.003);
+      return { x: rect.left + pos.x, y: rect.top + pos.y };
+    });
+    if (isMobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await expect(target).toBeInViewport();
+    await expect(target).toHaveText("???");
+    const input = page.locator("#q-resp-field");
+    await input.fill("Franc");
+    const suggestion = page.getByRole("option", { name: "France" });
+    await expect(suggestion).toBeVisible();
+    await input.fill("France");
+    await expect(suggestion).toBeInViewport();
+    if (isMobile) await suggestion.tap();
+    else await input.press("Enter");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("");
+    await page.locator(".maps-upgrade").filter({ hasText: "France" }).click();
+    const capital = page.getByRole("combobox", { name: "Capitale" });
+    await expect(capital).toBeVisible();
+    expect(flagRequests).toEqual([]);
+    await capital.fill("Paris");
+    await capital.press("Enter");
+    await expect(page.locator(".quiz-flags img")).toHaveCount(4);
+    await expect(page.locator(".globe-label-element img")).toHaveCount(0);
+  }
+);
 
 test("the Maps header keeps game stats for the round and the keyboard clears the answer", async ({
   guestPage: page,
 }) => {
   test.setTimeout(300_000);
   const home = page.locator(".home-hero");
+  const docked = await page.locator(".tvrs-dock").isVisible();
   await expect(home.getByRole("heading", { name: "Maps" })).toBeVisible();
-  await expect(home.locator('[aria-haspopup="dialog"]')).toHaveCount(2);
+  const tools = page.locator(docked ? ".tvrs-dock .maps-tools" : ".home-hero .maps-tools");
+  await expect(tools.locator('[aria-haspopup="dialog"]')).toHaveCount(2);
   await expect(home.locator(".home-rules,.match-clock")).toHaveCount(0);
   await expect(page.locator(".home-bottom-right button")).toHaveCount(0);
   const launch = page.locator(".tvrs-launch > button.tvrs-inverse");
   await expect(launch).toHaveText("Jouer en solo");
   const play = await launch.boundingBox();
   const above = await page.locator(".mode-picker").boundingBox();
-  expect(play.height).toBeGreaterThanOrEqual(56);
-  expect(play.height).toBeLessThanOrEqual(68);
-  if (page.viewportSize().width <= 640) {
+  expect(play.height).toBeGreaterThanOrEqual(docked ? 44 : 56);
+  expect(play.height).toBeLessThanOrEqual(docked ? 50 : 68);
+  if (docked) {
+    expect(above.width).toBe(64);
+    expect(above.x).toBe(20);
+    expect(Math.abs(above.y * 2 + above.height - page.viewportSize().height)).toBeLessThan(2);
+    expect(play.x).toBeGreaterThan(page.viewportSize().width / 2);
+  } else if (page.viewportSize().width <= 640) {
     const below = page.viewportSize().height;
     const gap = play.y - (above.y + above.height);
     expect(gap).toBeGreaterThanOrEqual(12);
@@ -91,18 +108,23 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
             const footer = box(".bottom-hud-islands");
             const answer = box(".input-island");
             const vv = window.visualViewport;
+            const dock = document.querySelector(".maps-game-dock");
             return {
-              scoreCentred: Math.abs(stats.left + stats.right - innerWidth) < 2,
-              clearSides: left.right <= stats.left && stats.right <= right.left,
+              scorePositioned: dock
+                ? stats.left > innerWidth / 2
+                : Math.abs(stats.left + stats.right - innerWidth) < 2,
+              clearSides:
+                left.right <= stats.left &&
+                (dock ? right.right <= left.left : stats.right <= right.left),
               touchTarget: right.width >= 44 && right.height >= 44,
               answerCentred: Math.abs(answer.left + answer.right - innerWidth) < 2,
-              atKeyboard: Math.abs(footer.bottom - vv.offsetTop - vv.height) <= 1,
+              atKeyboard: Math.abs(footer.bottom + (dock ? 20 : 0) - vv.offsetTop - vv.height) <= 1,
             };
           }),
         { timeout: 60_000 }
       )
       .toEqual({
-        scoreCentred: true,
+        scorePositioned: true,
         clearSides: true,
         touchTarget: true,
         answerCentred: true,

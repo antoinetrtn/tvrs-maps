@@ -8,7 +8,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     // Verify Homepage title & top card
     await expect(page).toHaveTitle(/tvrs maps/i);
     const topCard = page.locator(".ui-card--mode-deck.is-top-card");
-    await expect(topCard).toHaveAttribute("data-mode", "countries");
+    await expect(topCard).toHaveAttribute("data-mode", "solo");
 
     // Launch Game
     await topCard.locator(".ui-btn--cta").click();
@@ -32,13 +32,14 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     // Stop round via HUD Stop button
     const stopBtn = page.locator(".hud-round-action[data-running=true]").first();
     await stopBtn.click();
+    await page.locator(".modal-actions .confirm").click();
 
     // Verify EndScreen modal
     const endScreen = page.locator(".end-screen-overlay");
     await expect(endScreen).toBeVisible();
 
     // Test minimize to explore globe chip
-    const exploreBtn = page.locator(".end-screen-actions .ui-btn--secondary");
+    const exploreBtn = endScreen.getByRole("button", { name: /globe/i });
     await exploreBtn.click();
 
     const restoreChip = page.locator(".end-screen-restore-chip");
@@ -49,7 +50,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await expect(endScreen).toHaveClass(/end-screen-overlay/);
 
     // Return to Home screen
-    const homeBtn = page.locator(".end-screen-actions .ui-btn--primary");
+    const homeBtn = endScreen.getByRole("button", { name: /^(Accueil|Home)$/ });
     await homeBtn.click();
 
     await expect(page.locator(".ui-card--mode-deck.is-top-card")).toBeVisible();
@@ -62,7 +63,8 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
 
     // Launch Learn mode from the dock
-    await page.locator(".ui-icon-btn--dock-learn").click();
+    await page.locator(".tvrs-dock").getByRole("button", { name: "Learn" }).click();
+    await page.locator(".ui-btn--cta").click();
 
     // Verify Learn Mode data panel & carousel
     const dataPanel = page.locator(".game-data-panel");
@@ -78,9 +80,15 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
       await page.waitForTimeout(100);
     }
 
-    // Search query input in Learn mode
-    const inputField = page.locator("#q-resp-field");
+    // Both the open panel and the compact HUD retain the search query.
+    const inputField = dataPanel.locator(".data-panel-search-input");
     await inputField.fill("France");
+    await expect(inputField).toHaveValue("France");
+    const toggle = page.getByRole("button", { name: "Tableau des données" });
+    await toggle.click();
+    await expect(dataPanel).toBeHidden();
+    await expect(page.locator("#q-resp-field")).toHaveValue("France");
+    await toggle.click();
     await expect(inputField).toHaveValue("France");
 
     // Return Home via logo
@@ -95,8 +103,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await page.setViewportSize({ width: 375, height: 812 });
 
     // Select Departments card via dots
-    const dots = page.locator(".deck-dots-row .deck-dot");
-    await dots.nth(3).click();
+    await page.locator(".deck-dots-row").getByRole("button", { name: "France" }).click();
     await page.waitForTimeout(200);
 
     const topCard = page.locator(".ui-card--mode-deck.is-top-card");
@@ -131,8 +138,7 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     await page.setViewportSize({ width: 667, height: 375 });
 
     // Select US States card via dots
-    const dots = page.locator(".deck-dots-row .deck-dot");
-    await dots.nth(4).click();
+    await page.locator(".deck-dots-row").getByRole("button", { name: "USA" }).click();
     await page.waitForTimeout(200);
 
     const topCard = page.locator(".ui-card--mode-deck.is-top-card");
@@ -150,12 +156,13 @@ test.describe("Tier 4: Real-World Scenarios (4 Tests)", () => {
     // Stop round via HUD stop button
     const stopBtn = page.locator(".hud-round-action[data-running=true]").first();
     await stopBtn.click();
+    await page.locator(".modal-actions .confirm").click();
 
     const endScreen = page.locator(".end-screen-overlay");
     await expect(endScreen).toBeVisible();
 
     // Return Home from EndScreen
-    const homeBtn = page.locator(".end-screen-actions .ui-btn--primary");
+    const homeBtn = endScreen.getByRole("button", { name: /^(Accueil|Home)$/ });
     await homeBtn.click();
 
     await expect(page.locator(".ui-card--mode-deck.is-top-card")).toBeVisible();

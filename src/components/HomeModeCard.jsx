@@ -37,7 +37,7 @@ export default function ModeCard({ modeItem, lang, t, onStartGame, onOpenConques
           t("play")
         )}
       </BarAction>
-      <p className="sr-only" id={`card-desc-${key}`}>
+      <p className="mode-description sr-only" id={`card-desc-${key}`}>
         {lang === "fr" ? modeItem.descFr : modeItem.descEn}
       </p>
     </Card>

@@ -700,6 +700,45 @@ button[data-tvrs-sticker]:focus-visible {
   }
 }
 
+/* Réserver la place du creux dès le repos. Les libellés de bord restent
+   sur le filet, les touches voisines gardent des cibles distinctes. */
+@media (pointer: coarse) {
+  :root {
+    --tvrs-touch-space: min(12px, var(--tvrs-margin) - 4px);
+    --tvrs-touch-radius: 8px;
+    --tvrs-pressed:
+      inset 0 0 0 1px rgb(80 89 98 / 14%),
+      inset 0 2px 3px rgb(8 14 21 / 21%),
+      inset 0 5px 9px rgb(8 14 21 / 12%),
+      inset 0 -1px 1px rgb(255 255 255 / 38%),
+      inset 0 -3px 6px rgb(255 255 255 / 10%);
+  }
+  .tvrs-header > a[href],
+  .tvrs-header > button:where(:first-child, :last-child):where(:not([data-tvrs-sticker], [aria-label]:has(> svg:only-child))) {
+    padding-inline: var(--tvrs-touch-space);
+    margin-inline: calc(-1 * var(--tvrs-touch-space));
+  }
+  .tvrs-panel-head .tvrs-close {
+    padding-inline: var(--tvrs-touch-space);
+    margin-inline-end: calc(-1 * var(--tvrs-touch-space));
+  }
+  .tvrs-views {
+    gap: 4px;
+    margin-inline-start: calc(var(--tvrs-edge) - var(--tvrs-touch-space));
+  }
+  .tvrs-views > button { padding-inline: var(--tvrs-touch-space) }
+  /* Répartir la place du triangle et son écart de chaque côté du choix inactif. */
+  .tvrs-views > button[aria-pressed=false] {
+    padding-inline: calc(var(--tvrs-touch-space) + .32em);
+  }
+  .tvrs-views > button[aria-pressed=false]::before { display: none }
+  :is(.tvrs-header, .tvrs-panel-head, .tvrs-views, .tvrs-reel, .tvrs-rail)
+    :is(a[href], button):where(:not([data-tvrs-sticker], .tvrs-inverse)),
+  .tvrs-picker .tvrs-arrow {
+    border-radius: var(--tvrs-touch-radius);
+  }
+}
+
 /* Un même relief dans les menus, les sélecteurs et les barres. Les zones
    tactiles et la transformation horizontale du carrousel restent fixes. */
 :is(.tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-tools, .tvrs-panel, .tvrs-reel, .tvrs-rail)
@@ -719,7 +758,7 @@ button[data-tvrs-sticker]:focus-visible {
       box-shadow: var(--tvrs-relief);
     }
   }
-  &:active:not(:disabled, [aria-disabled=true]) {
+  &:is(:active,[data-tvrs-held]):not(:disabled, [aria-disabled=true]) {
     --tvrs-relief: var(--tvrs-pressed);
     --tvrs-relief-duration: 45ms;
     box-shadow: var(--tvrs-relief);
@@ -740,7 +779,7 @@ button[data-tvrs-sticker]:focus-visible {
 }
 .tvrs-arrow { --tvrs-step: 3px }
 .tvrs-arrow[data-turn="-1"] { --tvrs-step: -3px }
-.tvrs-arrow:active > svg { stroke-width: 2.5 }
+.tvrs-arrow:is(:active,[data-tvrs-held]) > svg { stroke-width: 2.5 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.tvrs-arrow, .tvrs-inverse, .tvrs-tools > button) > :is(svg, [aria-hidden=true]),
   :is(.tvrs-toggle, .tvrs-close)::after {
@@ -760,10 +799,10 @@ button[data-tvrs-sticker]:focus-visible {
   .tvrs-inverse > span, .tvrs-reel > :is(a,button) > :is(img,span) {
     transition: translate 150ms var(--tvrs-ease);
   }
-  .tvrs-reel:not([data-moving]) > :is(a,button):not(:disabled):active > :is(img,span),
-  .tvrs-inverse:not(:disabled):active > span,
-  :is(.tvrs-arrow, .tvrs-inverse, .tvrs-tools > button):not(:disabled):active > :is(svg, [aria-hidden=true]),
-  :is(.tvrs-close, .tvrs-toggle):not(:disabled):active::after {
+  .tvrs-reel:not([data-moving]) > :is(a,button):not(:disabled):is(:active,[data-tvrs-held]) > :is(img,span),
+  .tvrs-inverse:not(:disabled):is(:active,[data-tvrs-held]) > span,
+  :is(.tvrs-arrow, .tvrs-inverse, .tvrs-tools > button):not(:disabled):is(:active,[data-tvrs-held]) > :is(svg, [aria-hidden=true]),
+  :is(.tvrs-close, .tvrs-toggle):not(:disabled):is(:active,[data-tvrs-held])::after {
     transition: none;
     translate: 0 1px;
   }
@@ -1026,6 +1065,13 @@ dialog.tvrs-palette[open] { display:block; outline:none }
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
   }
   dialog.tvrs-palette.settled::before { opacity:1; visibility:visible }
+  /* Prolonger le verre derrière le clavier sans agrandir la liste. */
+  .tvrs-palette .palette-panel::after {
+    content:""; position:absolute; inset:auto 0 0; pointer-events:none;
+    height:var(--palette-keyboard,0px);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    mask-image:linear-gradient(transparent,#000 24px);
+  }
 }
 @media (prefers-reduced-motion:no-preference) {
   dialog.tvrs-palette::before { transition:opacity 85ms ease-out, visibility 0s 85ms }
@@ -1075,7 +1121,7 @@ dialog.tvrs-palette[open] { display:block; outline:none }
 .tvrs-palette [aria-selected=true]::after { content:"↵"; margin-left:auto }
 @media (max-width:640px) {
   .tvrs-palette .palette-panel {
-    width:100%; padding-bottom:env(safe-area-inset-bottom);
+    width:100%; padding-bottom:calc(var(--palette-keyboard,0px) + env(safe-area-inset-bottom));
     border-inline:0; border-bottom:0;
   }
 }
@@ -1083,3 +1129,228 @@ dialog.tvrs-palette[open] { display:block; outline:none }
   .tvrs-palette .palette-wash { background:var(--tvrs-shade); backdrop-filter:none; -webkit-backdrop-filter:none }
   .tvrs-palette .palette-panel { background:var(--tvrs-paper) }
 }
+
+/* Le même contenu change d’axe. Les téléphones et les fenêtres basses
+   conservent la barre tactile et la poignée de recherche. */
+@media (width < 960px), (height < 540px), (orientation:portrait) and (not (pointer:fine)) {
+  .tvrs-desktop-only, .tvrs-dock:not(.tvrs-launch, [data-dock-responsive]) { display:none !important }
+}
+@media (min-width:960px) and (min-height:540px) and ((orientation: landscape) or (pointer: fine)) {
+  :root {
+    --tvrs-dock-left:max(20px,env(safe-area-inset-left));
+    --tvrs-dock-space:calc(var(--tvrs-dock-left) + 84px);
+    --tvrs-size:clamp(16px,1.1vw,18px);
+    --tvrs-height:52px;
+    --tvrs-primary:46px;
+    --tvrs-action-space:14px;
+    --tvrs-gap:clamp(12px,1.25vw,22px);
+    --tvrs-inset:20px;
+    --tvrs-glass:color-mix(in srgb,var(--tvrs-paper) 83%, transparent);
+    --tvrs-hairline:1px solid color-mix(in srgb,var(--tvrs-ink) 13%,transparent);
+    --tvrs-float:0 12px 32px rgb(9 17 36 / 10%),0 2px 6px rgb(9 17 36 / 6%),
+      inset 0 1px 0 rgb(255 255 255 / 22%);
+  }
+  .tvrs-panel.tvrs-dialog {
+    font-size:16px;
+    border-radius:20px;
+    border:var(--tvrs-hairline);
+    box-shadow:var(--tvrs-float);
+  }
+  .tvrs-mobile-only, .tvrs-dock .tvrs-picker > .tvrs-arrow,
+  .tvrs-launch:has(.tvrs-dock) > button.tvrs-grip,
+  .tvrs-dock > button.tvrs-grip { display:none !important }
+
+  .tvrs-dock:not([hidden]), .tvrs-apps, .tvrs-dock-tip {
+    box-sizing:border-box;
+    background:var(--tvrs-paper);
+    color:var(--tvrs-ink);
+    box-shadow:var(--tvrs-float);
+    border:var(--tvrs-hairline);
+    font:500 14px/1.2 var(--tvrs-text);
+    @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+      @media not (prefers-reduced-transparency:reduce) {
+        background:var(--tvrs-glass);
+        -webkit-backdrop-filter:blur(22px) saturate(135%);
+        backdrop-filter:blur(22px) saturate(135%);
+      }
+    }
+  }
+  .tvrs-dock:not([hidden]) {
+    position:fixed;
+    z-index:40;
+    inset:50% auto auto var(--tvrs-dock-left);
+    translate:0 -50%;
+    display:flex;
+    flex-flow:column nowrap;
+    align-items:center;
+    width:64px;
+    height:auto;
+    min-height:0;
+    max-height:calc(100dvh - 32px);
+    margin:0;
+    padding:9px;
+    border-radius:24px;
+    gap:6px;
+    overflow:hidden auto;
+    scrollbar-width:none;
+    scroll-padding-block:9px;
+    overscroll-behavior:contain;
+    touch-action:pan-y pinch-zoom;
+    pointer-events:auto;
+    user-select:none;
+  }
+  .tvrs-dock::-webkit-scrollbar { display:none }
+  .tvrs-dock .tvrs-picker:not([hidden]), .tvrs-dock .tvrs-dock-group:not([hidden]),
+  .tvrs-dock .tvrs-picker .tvrs-reel {
+    position:relative;
+    display:flex;
+    flex:none;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    width:44px;
+    height:auto;
+    margin:0;
+    padding:0;
+    overflow:visible;
+    mask-image:none;
+    cursor:auto;
+    touch-action:pan-y pinch-zoom;
+  }
+  /* Une longue série défile entre les commandes, qui restent accessibles. */
+  .tvrs-dock .tvrs-picker:not([hidden]) {
+    flex:0 1 auto;
+    min-height:44px;
+    width:60px;
+    overflow:hidden auto;
+    scrollbar-width:none;
+    overscroll-behavior:contain;
+  }
+  .tvrs-dock .tvrs-picker::-webkit-scrollbar { display:none }
+  .tvrs-dock .tvrs-reel::after, .tvrs-dock.tvrs-footer::before { display:none }
+  .tvrs-dock .tvrs-dock-group + .tvrs-dock-group,
+  .tvrs-dock > .tvrs-switch + :is(.tvrs-dock-group,.tvrs-picker) {
+    padding-top:6px;
+    border-top:var(--tvrs-hairline);
+  }
+  .tvrs-dock .tvrs-picker .tvrs-reel > :is(a,button):not([hidden]),
+  .tvrs-dock .tvrs-dock-item:not([hidden]), .tvrs-dock > .tvrs-inverse:not([hidden]) {
+    position:relative;
+    inset:auto;
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 44px;
+    width:44px;
+    height:44px;
+    min-height:44px;
+    padding:0;
+    margin:0;
+    border:0;
+    border-radius:14px;
+    opacity:1;
+    color:var(--tvrs-ink);
+    background:none;
+    text-decoration:none;
+    font:500 13px/1 var(--tvrs-text);
+    cursor:pointer;
+    pointer-events:auto;
+    touch-action:pan-y pinch-zoom;
+    transform:none;
+    translate:none;
+    animation:none;
+  }
+  .tvrs-dock :is(.tvrs-dock-item,.tvrs-reel > :is(a,button)) > :is(img,svg) {
+    display:block;
+    width:23px;
+    height:23px;
+    flex:none;
+    object-fit:contain;
+  }
+  .tvrs-dock .tvrs-reel > :is(a,button) > :is(img,svg) { width:32px }
+  .tvrs-dock :is(.tvrs-reel > a,.tvrs-reel > button,.tvrs-dock-item,.tvrs-inverse) > span:not([aria-hidden=true]) {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    white-space:nowrap;
+    clip-path:inset(50%);
+  }
+  .tvrs-dock > .tvrs-inverse:not([hidden]) {
+    background:var(--tvrs-blue);
+    color:var(--tvrs-reverse);
+    font-size:0;
+  }
+  .tvrs-dock.tvrs-launch > .tvrs-inverse:not([hidden]) svg { width:19px; height:19px }
+  .tvrs-dock > .tvrs-inverse:not(:has(svg))::before { content:"↗" / ""; font:24px/1 var(--tvrs-text) }
+  .tvrs-dock > .tvrs-inverse[download]:not(:has(svg))::before { content:"↓" / "" }
+  .tvrs-dock .tvrs-switch::before {
+    content:""; width:32px; height:24px; background:currentColor;
+    mask:url("./motion/tvrs.svg") center/contain no-repeat;
+  }
+  .tvrs-dock .tvrs-picker .tvrs-reel > :is(a,button)[aria-current=true],
+  .tvrs-dock .tvrs-dock-item:is(.tvrs-dock-active,[aria-current=true],[aria-pressed=true],[aria-expanded=true]) {
+    color:var(--tvrs-blue);
+    background:color-mix(in srgb,var(--tvrs-blue) 10%,transparent);
+  }
+  .tvrs-dock :is(.tvrs-reel > [aria-current=true],.tvrs-dock-active,.tvrs-dock-item[aria-current=true],.tvrs-dock-item[aria-pressed=true])::after {
+    content:""; position:absolute; left:-6px; top:14px;
+    width:3px; height:16px; border-radius:3px; background:var(--tvrs-blue);
+    pointer-events:none;
+  }
+  .tvrs-dock :is(a,button):focus-visible, .tvrs-apps a:focus-visible {
+    outline:2px solid currentColor; outline-offset:-2px;
+  }
+  .tvrs-dock :is(button:disabled,[aria-disabled=true]) { cursor:default; opacity:.5 }
+  .tvrs-dock-tip {
+    position:fixed; z-index:100; translate:0 -50%; border-radius:12px;
+    padding:8px 12px; max-width:280px; pointer-events:none; visibility:hidden;
+    opacity:0; transform:translateX(-6px);
+  }
+  .tvrs-dock-tip[data-show] { opacity:1; transform:none; visibility:visible }
+  .tvrs-apps {
+    position:fixed; inset:50% auto auto var(--tvrs-dock-space);
+    z-index:100; translate:0 -50%; margin:0; padding:8px;
+    width:200px; border-radius:20px; max-height:calc(100dvh - 32px);
+    overflow:auto; overscroll-behavior:contain;
+  }
+  .tvrs-apps > a {
+    display:flex; align-items:center; justify-content:space-between;
+    font:500 15px var(--tvrs-text); min-height:44px; padding:0 14px;
+    border-radius:12px; color:inherit; text-decoration:none;
+  }
+  .tvrs-apps > a::after { content:"↗" / ""; color:var(--tvrs-muted) }
+  .tvrs-apps > a[aria-current=page] { color:var(--tvrs-blue); background:var(--tvrs-wash) }
+  .tvrs-apps > a[aria-current=page]::after { content:"●" / ""; color:inherit; font-size:9px }
+  @media (hover:hover) and (pointer:fine) {
+    .tvrs-apps > a:hover, .tvrs-dock .tvrs-dock-item:not(:disabled):hover,
+    .tvrs-dock .tvrs-picker .tvrs-reel > :is(a,button):not(:disabled):hover {
+      background:color-mix(in srgb,var(--tvrs-blue) 9%,transparent);
+      color:var(--tvrs-blue);
+    }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .tvrs-dock:not([hidden]) { animation:tvrs-dock-in 380ms var(--tvrs-ease) backwards }
+    .tvrs-dock-tip, .tvrs-apps > a {
+      transition:opacity 140ms, transform 140ms var(--tvrs-ease), background-color 140ms;
+    }
+    .tvrs-apps { animation:tvrs-dock-in 230ms var(--tvrs-ease) backwards }
+    .tvrs-dock :is(a,button) > :is(img,svg,canvas), .tvrs-dock :is(a,button)::before {
+      transition:scale 180ms cubic-bezier(.2,.8,.25,1.35), transform 160ms var(--tvrs-ease);
+    }
+    @media (hover:hover) and (pointer:fine) {
+      .tvrs-dock :is(a,button):is(:has(+ :hover),:hover + *) > :is(img,svg,canvas),
+      .tvrs-dock :is(a,button):is(:has(+ :hover),:hover + *)::before { scale:1.05 }
+      .tvrs-dock :is(a,button):not(:disabled):hover > :is(img,svg,canvas),
+      .tvrs-dock :is(a,button):not(:disabled):hover::before { scale:1.16 }
+    }
+    .tvrs-dock :is(a,button):not(:disabled):active > :is(img,svg,canvas),
+    .tvrs-dock :is(a,button):not(:disabled):active::before { scale:.92 }
+  }
+}
+@keyframes tvrs-dock-in {
+  from { opacity:0; transform:translateX(-10px) scale(.98) }
+}
+.tvrs-apps[popover]:not(:popover-open) { display:none }
+.tvrs-apps:popover-open { display:block }

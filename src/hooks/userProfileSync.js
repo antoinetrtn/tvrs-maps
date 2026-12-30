@@ -1,4 +1,5 @@
 import {
+  saveProgress,
   submitLeaderboardScore,
   upsertProfile,
   upsertUserRecord,
@@ -188,14 +189,9 @@ export async function syncGameRecordToSupabase({
   nextGamesPlayed,
   isNewBestRun,
 }) {
-  const { data: upsertedProfileData, error: profileErr } = await upsertProfile(
+  const { data: upsertedProfileData, error: profileErr } = await saveProgress(
     activeUserId,
-    updatedProfile.username,
-    updatedProfile.avatarId,
-    updatedProfile.avatarColor,
-    updatedProfile.xp,
-    updatedProfile.level,
-    updatedProfile.unlockedBadges
+    updatedProfile
   );
   if (profileErr) {
     console.error("Error syncing profile update to Supabase:", profileErr);

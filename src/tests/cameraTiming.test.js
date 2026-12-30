@@ -10,10 +10,18 @@ describe("cameraTiming", () => {
       gameStart: 950,
       customPov: 500,
       select: 360,
+      afterAnswerDesktop: 180,
       selectHome: 650,
       nudgeMobile: 340,
       nudgeDesktop: 180,
     });
+  });
+
+  it("shortens the automatic move after a correct answer on desktop", () => {
+    expect(selectCameraDuration({ afterAnswer: true, isMobile: false })).toBe(
+      CAMERA_MS.afterAnswerDesktop
+    );
+    expect(selectCameraDuration({ afterAnswer: true, isMobile: true })).toBe(CAMERA_MS.select);
   });
 
   it("returns ms when reduced motion is false", () => {

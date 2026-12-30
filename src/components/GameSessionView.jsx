@@ -1,6 +1,7 @@
 import React from "react";
 
 import GlobeMap from "../globe/GlobeMapHost.jsx";
+import useDesktopDock from "../hooks/useDesktopDock";
 import GameHUD from "./GameHUD.jsx";
 
 const EndScreen = React.lazy(() => import("./EndScreen.jsx"));
@@ -22,6 +23,7 @@ const GameSessionView = ({
   closePanel,
   panelProps,
 }) => {
+  const dock = useDesktopDock();
   const sceneRef = React.useRef(null);
   const seen = React.useRef(false);
   const [exploring, setExploring] = React.useState(false);
@@ -49,6 +51,7 @@ const GameSessionView = ({
           ) : (
             <ResultAtlas
               {...endScreenProps}
+              dock={dock}
               award={award}
               dismissAward={dismissAward}
               sceneRef={sceneRef}

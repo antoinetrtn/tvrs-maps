@@ -2,7 +2,12 @@ import "./ConquestScreen.css";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
+import IconButton from "../components/ui/IconButton";
+import MapsDock from "../components/ui/MapsDock";
+import { MapsBack } from "../components/ui/Navigation";
+import NavigationIcon from "../components/ui/NavigationIcon";
 import { countryDataMap } from "../data/gameData";
+import useDesktopDock from "../hooks/useDesktopDock";
 import useMountedOnce from "../hooks/useMountedOnce";
 import ConquestHud from "./ConquestHud.jsx";
 import ConquestLobby from "./ConquestLobby.jsx";
@@ -13,6 +18,8 @@ import {
   shieldedCountryIds,
   stealLockouts,
 } from "./conquestLogic";
+import { getConquestRulesText } from "./conquestRulesText";
+import { conquestText } from "./conquestText";
 import { useConquestRulesAutoOpen } from "./useConquestRulesAutoOpen";
 
 const ConquestEnd = React.lazy(() => import("./ConquestEnd.jsx"));
@@ -90,11 +97,38 @@ const ConquestScreen = ({
 
   const target = phase === "countdown" ? match?.started_at : match?.ends_at;
   const clockMs = target ? remainingMs(target, now, clockOffset) : 0;
+  const lobby = phase === "idle" || phase === "lobby";
+  const dock = useDesktopDock() && (lobby || phase === "finished");
+  const t = conquestText(lang);
+  const rules = getConquestRulesText(lang).open;
 
   return (
     <div className="conquest-overlay">
-      {(phase === "idle" || phase === "lobby") && (
-        <ConquestLobby lang={lang} conquest={conquest} onBack={exit} onRules={openRules} />
+      {dock && (
+        <MapsDock className="maps-game-dock" aria-label="Maps">
+          <MapsBack dock label={phase === "lobby" ? t.leave : t.back} onClick={exit} />
+          {lobby && (
+            <IconButton
+              className="tvrs-dock-item"
+              variant="ghost"
+              title={null}
+              label={rules}
+              data-tip={rules}
+              onClick={openRules}
+            >
+              <NavigationIcon name="learn" />
+            </IconButton>
+          )}
+        </MapsDock>
+      )}
+      {lobby && (
+        <ConquestLobby
+          dock={dock}
+          lang={lang}
+          conquest={conquest}
+          onBack={exit}
+          onRules={dock ? undefined : openRules}
+        />
       )}
       {(phase === "countdown" || phase === "live") && (
         <ConquestHud
@@ -112,7 +146,7 @@ const ConquestScreen = ({
       )}
       {phase === "finished" && (
         <React.Suspense fallback={null}>
-          <ConquestEnd lang={lang} conquest={conquest} onExit={exit} />
+          <ConquestEnd dock={dock} lang={lang} conquest={conquest} onExit={exit} />
         </React.Suspense>
       )}
       {rulesMounted && (

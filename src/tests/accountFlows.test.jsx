@@ -133,7 +133,7 @@ describe("gestion du profil", () => {
     expect(onOpenAuth).toHaveBeenCalledOnce();
   });
   it("ne remplace pas le profil en cas de conflit ou d'erreur d'enregistrement", async () => {
-    const { setUserProfile } = profile();
+    const { setUserProfile, onClose } = profile();
     api.isUsernameTaken.mockResolvedValueOnce(true).mockResolvedValue(false);
     api.upsertProfile.mockRejectedValue(new Error("Hors ligne"));
     change(/Pseudo/, "Léa");
@@ -144,9 +144,10 @@ describe("gestion du profil", () => {
     await click("Enregistrer");
     expect(screen.getByText("Hors ligne")).toBeTruthy();
     expect(setUserProfile).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
   it("enregistre l'avatar débloqué en conservant progression et badges", async () => {
-    const { setUserProfile, userProfile } = profile();
+    const { setUserProfile, userProfile, onClose } = profile();
     api.upsertProfile.mockResolvedValue({});
     const avatars = document.querySelectorAll(".avatar-option");
     expect(avatars[2].disabled).toBe(true);
@@ -167,9 +168,7 @@ describe("gestion du profil", () => {
       avatarId: "invader_2",
       avatarColor: "purple",
     });
-    expect(button(/Profil enregistré/)).toBeTruthy();
-    waitMs(2000);
-    expect(button("Enregistrer")).toBeTruthy();
+    expect(onClose).toHaveBeenCalledOnce();
   });
   it("filtre les missions et indique la progression du défi choisi", () => {
     profile();

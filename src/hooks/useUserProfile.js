@@ -111,6 +111,27 @@ export function useUserProfile() {
     return [];
   });
 
+  // L’événement signale une modification. La seule source du nom est le profil distant.
+  useEffect(() => {
+    const id = session?.user?.id;
+    if (!id) return undefined;
+    let active = true;
+    async function syncName(event) {
+      if (event.key !== "tvrs-profile-changed") return;
+      const { data } = await getProfile(id);
+      if (active && data?.username) {
+        setUserProfile((current) =>
+          current.id === id ? { ...current, username: data.username } : current
+        );
+      }
+    }
+    window.addEventListener("storage", syncName);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", syncName);
+    };
+  }, [session]);
+
   // Listen to Supabase Auth State changes
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined;

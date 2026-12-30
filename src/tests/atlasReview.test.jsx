@@ -56,6 +56,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("regroupe les commandes du bilan dans le dock et garde l'action de révision visible", () => {
+  installPaper();
+  const { props } = openAtlas({ dock: true, onRestart: vi.fn() });
+  const nav = screen.getByRole("navigation", { name: "Maps" });
+  expect(nav.contains(button(/Rejouer/))).toBe(true);
+  expect(nav.contains(button(/2 à revoir/))).toBe(false);
+  click(/Rejouer/);
+  expect(props.onReplay).toHaveBeenCalledOnce();
+  click(/Explorer le globe/);
+  expect(props.setExploring).toHaveBeenCalledWith(true);
+  click(/^Accueil$/);
+  expect(props.onRestart).toHaveBeenCalledOnce();
+});
 it("ne repropose que les erreurs et accepte la touche correspondant au bon choix", () => {
   const { props } = openAtlas();
   click(/2 à revoir/);

@@ -25,6 +25,7 @@ export const translations = {
     mode_rivers_mountains: "Reliefs & Fleuves",
     mode_rivers_mountains_short: "Reliefs",
     game_modes: "Modes de jeu",
+    immersive: "Mode immersif",
     mode_learn: "Apprendre",
     mode_rules: "Règles",
     // Home Screen Controls
@@ -171,7 +172,6 @@ export const translations = {
     username_taken: "Ce pseudo est déjà pris",
     username_invalid: "Pseudo invalide (3-20 caractères alphanumériques)",
     saving: "Enregistrement...",
-    profile_saved: "Profil enregistré !",
 
     // Auth & Accounts
     auth_modal_title: "Connexion",
@@ -247,6 +247,7 @@ export const translations = {
     mode_rivers_mountains: "Rivers & Peaks",
     mode_rivers_mountains_short: "Peaks",
     game_modes: "Game modes",
+    immersive: "Immersive mode",
     mode_learn: "Learn",
     mode_rules: "Rules",
     // Home Screen Controls
@@ -399,7 +400,6 @@ export const translations = {
     username_taken: "Username is already taken",
     username_invalid: "Invalid username (3-20 alphanumeric chars)",
     saving: "Saving...",
-    profile_saved: "Profile saved!",
 
     // Auth & Accounts
     auth_modal_title: "Sign in",

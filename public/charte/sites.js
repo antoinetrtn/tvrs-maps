@@ -1,0 +1,9 @@
+export const sites = [
+  ["TVRS", "https://tvrs.fr/", "accueil"],
+  ["Maps", "https://maps.tvrs.fr/", "carte géographie quiz pays globe"],
+  ["Maison", "https://home.tvrs.fr/", "maquette 3D visite Sognolles Aix"],
+  ["Logos", "https://branding.tvrs.fr/", "atelier signatures orchidées"],
+  ["Earth", "https://earth.tvrs.fr/", "affiches panneaux campagne"],
+  ["Contact", "https://contact.tvrs.fr/", "vcard LinkedIn Antoine Trontin"],
+  ["Camera", "https://camera.tvrs.fr/", "photo pellicules"],
+];

@@ -20,15 +20,14 @@ test("Maps keeps the shared title and reading faces through nested labels", asyn
   await page.emulateMedia({ colorScheme: isMobile ? "dark" : "light" });
   const title = page.locator(".home-hero-title span");
   const launch = page.locator(".tvrs-launch > .tvrs-inverse span").first();
-  const mode = page.locator('.tvrs-reel [aria-current="true"] span');
+  const mode = page.locator(
+    isMobile ? '.tvrs-reel [aria-current="true"] span' : '.tvrs-dock [aria-current="true"]'
+  );
   await expect(title).toHaveCSS("font-family", /Crimson Pro/);
   await expect(launch).toHaveCSS("font-family", /Crimson Pro/);
   await expect(launch).toHaveCSS("font-weight", "400");
   await expect(mode).toHaveCSS("font-family", /Archivo/);
-  await page
-    .locator(".home-hero .maps-tools")
-    .getByRole("button", { name: "Réglages" })
-    .press("Enter");
+  await page.locator(".maps-tools").getByRole("button", { name: "Réglages" }).press("Enter");
   const sheet = page.locator(".settings-panel.open");
   await expect(sheet).toBeVisible();
   await expect(sheet.locator(".panel-title")).toHaveCSS("font-family", /Crimson Pro/);

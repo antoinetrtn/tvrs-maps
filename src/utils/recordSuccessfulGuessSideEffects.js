@@ -1,6 +1,6 @@
 import { AVATAR_COLORS, getThemeRegionColorLabel } from "../config/designSystem";
 import { CHALLENGES } from "../data/challenges";
-import { isSupabaseConfigured, upsertProfile } from "../services/supabaseClient";
+import { isSupabaseConfigured, saveProgress } from "../services/supabaseClient";
 import { checkChallengesRealTime } from "../utils/achievementEvaluator";
 import { getLevelAndProgress } from "../utils/gamification";
 
@@ -120,15 +120,9 @@ function applyUnlockedChallenges({
 
   if (isSupabaseConfigured) {
     const activeUserId = session?.user?.id || userProfile.id;
-    upsertProfile(
-      activeUserId,
-      updatedProfile.username,
-      updatedProfile.avatarId,
-      updatedProfile.avatarColor,
-      updatedProfile.xp,
-      updatedProfile.level,
-      updatedProfile.unlockedBadges
-    ).catch((err) => console.error("Error syncing real-time challenge:", err));
+    saveProgress(activeUserId, updatedProfile).catch((err) =>
+      console.error("Error syncing real-time challenge:", err)
+    );
   }
 }
 

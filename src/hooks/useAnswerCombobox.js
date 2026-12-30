@@ -345,13 +345,7 @@ export default function useAnswerCombobox({
     onChange: handleChange,
     onKeyDown: handleKeyDown,
     role: "combobox",
-    // On the compact quiz an exact answer is already visible in the field.
-    // Keep it available for submission and explicit arrow-key navigation.
-    "aria-expanded": Boolean(
-      isOpen &&
-      suggestions.length > 0 &&
-      !(compactSuggestions && suggestions[0].exact && activeIndex < 0)
-    ),
+    "aria-expanded": isOpen && suggestions.length > 0,
     "aria-controls": listId,
     "aria-autocomplete": "list",
     "aria-activedescendant": activeOptionId,
