@@ -2,6 +2,17 @@ import { expect, test } from "./helpers/fixtures.js";
 
 test.use({ reducedMotion: "reduce" });
 
+// The globe is exercised in roundFrame.spec.js. This spec checks the real
+// home, settings and local fonts without waiting on the WebGL renderer.
+test.beforeEach(async ({ page }) => {
+  await page.route(/\/GlobeMap(?:\.jsx|-[\w-]+\.js)(?:\?.*)?$/, (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: 'document.querySelector(".globe-start").dataset.ready = "true"; export default () => null;',
+    })
+  );
+});
+
 test("Maps keeps the shared title and reading faces through nested labels", async ({
   guestPage: page,
   isMobile,
@@ -19,7 +30,7 @@ test("Maps keeps the shared title and reading faces through nested labels", asyn
     .getByRole("button", { name: "Réglages" })
     .press("Enter");
   const sheet = page.locator(".settings-panel.open");
-  await expect(sheet).toBeVisible({ timeout: 30_000 });
+  await expect(sheet).toBeVisible();
   await expect(sheet.locator(".panel-title")).toHaveCSS("font-family", /Crimson Pro/);
   await expect(sheet.locator(".ui-settings-label").first()).toHaveCSS("font-family", /Archivo/);
   await expect(sheet.locator(".ui-option-label").first()).toHaveCSS("font-family", /Archivo/);
