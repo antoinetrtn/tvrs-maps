@@ -7,21 +7,16 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <title>TVRS / Maps</title>
-    <link rel="preload" as="image" href="/charte/tvrs-cercle.png" fetchpriority="high" />
     <link rel="preload" as="image" href="/textures/world-landcover-1440.png" />
     <style>
       .globe-start {z-index:var(--z-vignette,9990)}
-      .globe-start img {width:1.04em;height:1.04em;object-fit:contain}
       body:has(.geo-status-wrapper.is-blocking) .globe-start {
         visibility:hidden;pointer-events:none;
       }
-      @media (prefers-reduced-motion:no-preference) {
-        .globe-start img {animation:orbit-mark 3s linear infinite}
-        .globe-start[data-ready=true] img {animation-play-state:paused}
-      }
-      @keyframes orbit-mark {to{transform:rotate(360deg)}}
     </style>
     <link rel="stylesheet" href="/charte/tvrs.css" />
+    <link rel="stylesheet" href="/charte/motion/intro.css" />
+    <script type="module" src="/charte/motion/scene.js"></script>
     <link
       rel="preload"
       as="fetch"
@@ -64,9 +59,12 @@
 
   </head>
   <body>
-    <div class="globe-start tvrs-loading" data-ready="false" aria-hidden="true">
-      <span class="press"><img src="/charte/tvrs-cercle.png" alt="">Maps</span>
-      <span class="meter"></span>
+    <div class="globe-start tvrs-loading" data-tvrs-scene data-ready="false" aria-hidden="true">
+      <span class="press" aria-hidden="true">
+        <img class="tvrs-film" src="/charte/motion/tvrs.svg" alt="" />
+        <canvas class="tvrs-film" hidden></canvas>
+      </span>
+      <span class="meter" aria-hidden="true"><i></i></span>
     </div>
     <div id="root"></div>
     <script type="module" src="/charte/traces.js"></script>

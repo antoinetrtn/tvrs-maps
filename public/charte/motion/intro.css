@@ -1,0 +1,30 @@
+/* Le format de la planche est indépendant de la signature en cours. */
+.tvrs-loading .tvrs-film {
+  width: min(65vw,62vh,460px);
+  height: min(44vw,42vh,310px);
+  object-fit: contain;
+}
+
+dialog.tvrs-loading[open]{
+ margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;
+ position:fixed;inset:0;overflow:hidden
+}
+dialog.tvrs-loading::backdrop{background:transparent}
+dialog.tvrs-loading button{
+ display:grid;place-items:center;align-content:center;gap:clamp(18px,3.5vmin,32px);
+ padding:0;border:0;background:transparent;width:100%;height:100%;color:inherit;touch-action:manipulation
+}
+dialog.tvrs-loading button:active{opacity:1}
+/* Le bouton occupe tout l’écran. Le repère clavier reste sous le signe. */
+dialog.tvrs-loading button:focus-visible{outline-color:transparent}
+dialog.tvrs-loading button:focus-visible .meter{height:3px;background-color:rgb(255 255 255 / 45%)}
+
+.tvrs-loading[data-ready] .press { padding:0 }
+.tvrs-loading[data-ready] .press:has(canvas:not([hidden])) img { display:none }
+@media (prefers-reduced-motion:no-preference) {
+  .tvrs-loading[data-ready] .press img { visibility:hidden }
+  .tvrs-loading[data-ready] .press canvas { animation:tvrs-ink-in 340ms var(--tvrs-ease) backwards }
+  .tvrs-loading[data-ready=false] .press { animation:none }
+}
+.tvrs-loading[data-ready] .meter::before { content:none }
+.tvrs-loading[data-ready] .meter i { transform:scaleX(0) }

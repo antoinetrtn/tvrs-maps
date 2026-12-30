@@ -118,7 +118,12 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
     ).toHaveClass(/sr-only/);
     await expect(page.locator(".geo-status-wrapper")).toHaveCount(0);
     await expect(print.locator(".meter")).toBeVisible();
-    await expect(print.locator(".press")).toHaveText("Maps");
+    await expect(print).toHaveCSS("background-color", "rgb(8, 3, 222)");
+    await expect(print.locator(".meter > i")).toBeVisible();
+    const reduced = await page.evaluate(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    await expect(print.locator(reduced ? "img.tvrs-film" : "canvas.tvrs-film")).toBeVisible();
     await print.locator("img").evaluate((img) => img.decode());
     expect(
       await print.evaluate((el) => {
