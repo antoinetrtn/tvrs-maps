@@ -10,7 +10,8 @@
 .maps-navbar {
   z-index: var(--z-hud-top);
 }
-.maps-bar:where(:not(.tvrs-tools)) :is(button.ui-btn, button.ui-icon-btn) {
+.maps-bar:where(:not(.tvrs-tools))
+  :is(button.ui-btn, button.ui-icon-btn):where(:not(.tvrs-inverse)) {
   min-height: var(--tvrs-target);
   min-width: var(--tvrs-target);
   width: auto;

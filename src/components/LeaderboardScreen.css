@@ -1,5 +1,5 @@
 .sheet-panel.leaderboard-panel {
-  height: min(800px, var(--tvrs-limit));
+  --section-height: 800px;
   overflow: hidden;
 }
 .leaderboard-panel .leaderboard-full-layout {

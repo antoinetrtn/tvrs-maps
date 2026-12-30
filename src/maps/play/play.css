@@ -4,35 +4,6 @@
   margin-inline-start: 0.4em;
   vertical-align: middle;
 }
-.maps-updated .mode-picker .tvrs-reel {
-  mask-image: linear-gradient(90deg, transparent, black 9% 91%, transparent);
-}
-.maps-updated .tvrs-reel::after {
-  mask-image: linear-gradient(90deg, black, transparent 11% 89%, black);
-}
-.maps-updated .tvrs-reel > button {
-  width: 25%;
-  opacity: 1;
-  pointer-events: auto;
-  font-size: clamp(14px, 3.9vw, 17px);
-}
-.maps-updated .tvrs-reel > button > svg {
-  max-width: 90%;
-}
-.maps-updated .mode-picker {
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  width: calc(100% + 16px);
-  margin-inline: -8px;
-}
-@media (min-width: 769px) {
-  .maps-updated .home-stage-container .tvrs-launch {
-    padding-inline: clamp(12px, 1.3vw, 20px);
-  }
-  .maps-updated .tvrs-reel > button {
-    font-size: clamp(14px, 1.25vw, 17px);
-  }
-}
-
 .maps-updated .maps-pin {
   position: fixed;
   top: 0;

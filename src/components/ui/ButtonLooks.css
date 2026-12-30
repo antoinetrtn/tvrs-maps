@@ -209,11 +209,13 @@
   display: none;
 }
 
+.ui-btn--flight.ui-btn--primary {
+  font: italic 1.25em/1.1 var(--tvrs-text);
+}
 .card-actions .ui-btn.ui-btn--cta,
 .ui-btn--flight.ui-btn--primary {
   background: var(--tvrs-blue);
   color: var(--tvrs-reverse);
-  font: italic 1.25em/1.1 var(--tvrs-text);
   border: none;
   text-decoration: none;
   padding-inline: var(--spacing-lg);
@@ -271,21 +273,4 @@
     width: auto;
     min-height: var(--tvrs-target);
   }
-}
-
-.maps-updated .card-actions .ui-btn.ui-btn--cta {
-  justify-self: stretch;
-  height: var(--tvrs-primary);
-  gap: 0.42em;
-  font-size: clamp(21px, 2vw, 34px);
-  line-height: 1;
-  font-style: italic;
-  text-decoration: none;
-}
-.maps-updated .card-actions .tvrs-inverse > svg {
-  width: 0.65em;
-  height: 0.65em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.55;
 }

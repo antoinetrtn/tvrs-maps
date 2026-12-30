@@ -257,7 +257,7 @@ const OpenProfilePanel = ({
       open
       onClose={onClose}
       label={t("tab_profile")}
-      className="profile-panel maps-account account-panel"
+      className="profile-panel maps-account account-panel tvrs-sections"
     >
       <div className="panel-header tvrs-panel-head tvrs-register">
         <TabBar

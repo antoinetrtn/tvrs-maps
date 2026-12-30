@@ -1,18 +1,6 @@
-@media (width < 641px) {
-  /* The tools below Play already include half the rail inset and the safe area. */
-  .home-stage-container .tvrs-launch {
-    padding-bottom: calc(var(--tvrs-action-space) - (var(--tvrs-height) - var(--tvrs-control)) / 2);
-  }
-}
-.maps-bar.mode-picker,
-.maps-bar.card-actions {
+.maps-bar.mode-picker {
   padding-inline: 0;
   min-width: 0;
-}
-.maps-bar.mode-picker {
-  grid-template-columns: var(--tvrs-target) minmax(0, 1fr) var(--tvrs-target);
-  width: min(100%, 638px);
-  margin: auto;
 }
 .mode-picker .deck-click-zone {
   display: grid;
@@ -24,9 +12,4 @@
 }
 .mode-picker .deck-stage {
   cursor: grab;
-}
-.maps-bar.card-actions {
-  grid-template-columns: 1fr;
-  align-items: stretch;
-  grid-template-rows: minmax(var(--tvrs-primary), auto);
 }

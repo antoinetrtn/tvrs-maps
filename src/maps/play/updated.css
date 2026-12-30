@@ -8,36 +8,6 @@
 .maps-updated .home-screen-overlay .home-stage-container {
   grid-area: 3/1;
 }
-.maps-updated .home-stage-container .tvrs-launch {
-  padding-inline: var(--tvrs-edge);
-  padding-bottom: var(--tvrs-action-space);
-}
-@media (min-width: 769px) {
-  .maps-updated .home-screen-overlay {
-    grid-template-columns: minmax(0, 1fr) clamp(330px, 34vw, 520px);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .maps-updated .home-screen-overlay .home-hero {
-    grid-area: 1/1/2/-1;
-  }
-  .maps-updated .home-screen-overlay .home-stage-container {
-    grid-area: 2/2;
-    align-self: center;
-  }
-  .maps-updated .home-stage-container.tvrs-fade::before {
-    display: none;
-  }
-  .maps-updated .home-stage-container .tvrs-launch {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto var(--tvrs-primary);
-    gap: var(--spacing-md);
-    padding: var(--tvrs-edge);
-  }
-  /* The canvas has 14% overscan per side. Keep the regional horizon inside it. */
-  .maps-updated .home-layout .globe-content-wrapper {
-    --globe-layout-x: max(-260px, -13.8vw);
-  }
-}
 .maps-bonus.conquest-hud {
   position: fixed;
   z-index: var(--z-conquest);

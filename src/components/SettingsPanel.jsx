@@ -42,14 +42,14 @@ const SettingsPanel = ({
       open={open}
       onClose={onClose}
       labelledBy="settings-panel-title"
-      className="settings-panel account-panel"
+      className="settings-panel account-panel tvrs-sections"
     >
       <div className="panel-header tvrs-panel-head tvrs-register">
         <DialogTitle className="panel-title">{t("settings")}</DialogTitle>
         <PanelCloseButton label={t("close")} onClick={onClose} />
       </div>
 
-      <div className="panel-body scrollbar-styled">
+      <div className="panel-body tvrs-scroll scrollbar-styled">
         <SettingsSection title={t("settings_section_game")}>
           <SettingsRow layout="stacked">
             <Slider

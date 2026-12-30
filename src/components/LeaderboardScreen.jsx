@@ -431,7 +431,12 @@ const LeaderboardScreen = ({
 
   if (embedded) return <div className="leaderboard-panel">{board}</div>;
   return (
-    <Dialog variant="panel" open={isOpen} onClose={onBack} className="leaderboard-panel">
+    <Dialog
+      variant="panel"
+      open={isOpen}
+      onClose={onBack}
+      className="leaderboard-panel tvrs-sections"
+    >
       <div className="panel-header tvrs-panel-head">
         <DialogTitle className="panel-title">{t("global_leaderboard")}</DialogTitle>
         <PanelCloseButton label={t("close")} onClick={onBack} />
