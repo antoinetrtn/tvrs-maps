@@ -361,18 +361,6 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   width: auto;
   height: clamp(29px, calc(var(--tvrs-height) - 24px), 36px);
 }
-/* Quatre traits de coupe pour le champ d'une épreuve. */
-.tvrs-proof {
-  color: var(--tvrs-line);
-  background:
-    var(--tvrs-stroke) left top, var(--tvrs-stroke) left top,
-    var(--tvrs-stroke) right top, var(--tvrs-stroke) right top,
-    var(--tvrs-stroke) left bottom, var(--tvrs-stroke) left bottom,
-    var(--tvrs-stroke) right bottom, var(--tvrs-stroke) right bottom;
-  background-size: 1px 12px, 12px 1px;
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
 .tvrs-toggle::after {
   content: "+" / "";
   font: 1em var(--tvrs-mono);
