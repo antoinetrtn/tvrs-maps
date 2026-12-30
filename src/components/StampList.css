@@ -7,7 +7,7 @@
   border-top: 1px solid var(--tvrs-line);
   text-align: left;
   color: inherit;
-  font: italic clamp(20px, 2.5vw, 24px)/1.1 var(--tvrs-text);
+  font: 500 clamp(18px, 2vw, 21px)/1.2 var(--tvrs-text);
 }
 .maps-stamp small {
   display: block;

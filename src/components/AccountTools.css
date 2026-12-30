@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: clamp(12px, 2vw, 26px);
-  font: italic clamp(18px, 1.65vw, 26px)/1 var(--tvrs-text);
+  font: italic var(--tvrs-title-weight) clamp(18px, 1.65vw, 26px)/1.1 var(--tvrs-serif);
 }
 .home-hero .maps-tools button {
   text-underline-offset: 0.15em;

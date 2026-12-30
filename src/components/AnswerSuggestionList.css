@@ -102,7 +102,7 @@
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font: italic 0.92rem/1 var(--tvrs-text);
+  font: 0.92rem/1.15 var(--tvrs-text);
 }
 .bottom-hud-islands .sug-found-badge {
   color: inherit;

@@ -1,4 +1,71 @@
 /* Atelier · source dans tvrs.fr/charte. Aucun prérequis JS ou framework. */
+/* La chasse d’Archivo est fixée sur la face. Elle survit aux raccourcis font
+   des composants. Le latin étendu se charge pour les noms qui le demandent. */
+@font-face {
+  font-family: "Archivo";
+  src: url("./fonts/archivo-latin-standard-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 88%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("./fonts/archivo-latin-ext-standard-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 88%;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("./fonts/archivo-latin-standard-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 88%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("./fonts/archivo-latin-ext-standard-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 88%;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./fonts/crimson-pro-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./fonts/crimson-pro-latin-ext-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./fonts/crimson-pro-latin-wght-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./fonts/crimson-pro-latin-ext-wght-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113;
+}
+
 :root {
   color-scheme: light;
   --tvrs-print-ink: #101010;
@@ -31,7 +98,12 @@
     inset 0 -1px 1px rgb(255 255 255 / 45%),
     inset -1px -3px 6px rgb(255 255 255 / 10%);
   --tvrs-rule: 1px solid var(--tvrs-ink);
-  --tvrs-text: "Times New Roman", Times, serif;
+  --tvrs-text: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --tvrs-serif: "Crimson Pro", "Times New Roman", Times, serif;
+  --tvrs-display-weight: 350;
+  --tvrs-display-tracking: -.045em;
+  --tvrs-title-weight: 400;
+  --tvrs-title-tracking: -.025em;
   --tvrs-mono: "Courier New", Courier, monospace;
   --tvrs-size: clamp(17px, 1.65vw, 28px);
   --tvrs-margin: clamp(14px, 3vw, 60px);
@@ -98,8 +170,8 @@
   align-items: center;
   gap: .12em;
   padding-right: .12em;
-  font: italic clamp(44px, 9vmin, 82px)/1 var(--tvrs-text);
-  letter-spacing: -.055em;
+  font: italic var(--tvrs-display-weight) clamp(44px, 9vmin, 82px)/1 var(--tvrs-serif);
+  letter-spacing: var(--tvrs-display-tracking);
 }
 
 /* Le filet reste dans son cadre, même pendant la préparation de la scène. */
@@ -172,10 +244,17 @@
   outline-offset: -3px;
 }
 :where(.tvrs-ui, .tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-panel-head) :is(a, button):active { opacity: .68 }
+/* Noms et titres de premier plan, puis navigation. La lecture, les champs
+   et les commandes secondaires gardent la voix d’Archivo. */
+.tvrs-display {
+  margin: 0;
+  font: var(--tvrs-display-weight) clamp(2rem, 5vw, 5.5rem)/1 var(--tvrs-serif);
+  letter-spacing: var(--tvrs-display-tracking);
+}
 .tvrs-title {
   margin: 0;
-  font: italic 1.25em/1.1 var(--tvrs-text);
-  letter-spacing: -.05em;
+  font: italic var(--tvrs-title-weight) 1.25em/1.1 var(--tvrs-serif);
+  letter-spacing: var(--tvrs-title-tracking);
 }
 .tvrs-meta {
   font: clamp(.8125rem, 1vw, 1.0625rem)/1.2 var(--tvrs-mono);
@@ -308,6 +387,11 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   gap: var(--tvrs-gap);
   font: var(--tvrs-size)/1.15 var(--tvrs-text);
 }
+.tvrs-menu, .tvrs-toggle, .tvrs-inverse, button[data-tvrs-sticker] {
+  font-family: var(--tvrs-serif);
+  font-weight: var(--tvrs-title-weight);
+  letter-spacing: var(--tvrs-title-tracking);
+}
 .tvrs-options > :is(a, button):is([aria-pressed=true], [aria-checked=true], [aria-current=true], [aria-selected=true]) {
   color: var(--tvrs-ink);
   text-decoration: none;
@@ -356,7 +440,6 @@ button[data-tvrs-sticker]:where(:not(.tvrs-inverse)) {
   white-space: nowrap;
   font-style: italic;
   text-decoration: none;
-  letter-spacing: -.025em;
 }
 button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::before,
 button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::after {
@@ -438,7 +521,10 @@ button[data-tvrs-sticker]:focus-visible {
   padding-bottom: 0;
   touch-action: pan-y pinch-zoom;
 }
-.tvrs-caption em { font-size: clamp(21px, 2.4vw, 48px); letter-spacing: -.04em }
+.tvrs-caption em {
+  font: italic var(--tvrs-title-weight) clamp(21px, 2.4vw, 48px)/1.1 var(--tvrs-serif);
+  letter-spacing: var(--tvrs-title-tracking);
+}
 .tvrs-rail {
   display: flex;
   overflow-x: auto;
@@ -519,6 +605,7 @@ button[data-tvrs-sticker]:focus-visible {
   padding: var(--tvrs-inset);
   font: clamp(17px, 1.4vw, 21px)/1.35 var(--tvrs-text);
 }
+.tvrs-dialog > .tvrs-inverse { font-size: 1.15em }
 /* La géométrie d’un menu dépend de la fenêtre, jamais de l’onglet actif.
    Les dialogues à onglets ARIA héritent aussi de cette règle sans classe. */
 :where(.tvrs-sections, .tvrs-panel:has([role=tablist])) {
@@ -575,7 +662,7 @@ button[data-tvrs-sticker]:focus-visible {
 /* Même corps de légende que les vignettes de la galerie. */
 .tvrs-rail button span, .tvrs-rail button[aria-controls]::after,
 .tvrs-tools > button {
-  font: normal .75rem/1.1 var(--tvrs-mono);
+  font: 500 .75rem/1.1 var(--tvrs-text);
   letter-spacing: 0;
 }
 .tvrs-tools > button {
@@ -774,8 +861,8 @@ button[data-tvrs-sticker]:focus-visible {
   border-radius: 3px;
   text-decoration: none;
   white-space: nowrap;
-  font: normal clamp(14px, 4vw, 19px)/1 var(--tvrs-text);
-  letter-spacing: -.035em;
+  font: 450 clamp(14px, 4vw, 18px)/1.1 var(--tvrs-text);
+  letter-spacing: 0;
   color: var(--tvrs-muted);
   touch-action: pan-y pinch-zoom;
   transform: translateX(calc(-50% + 100% * var(--slot) + clamp(-100%, var(--drag-x, 0px), 100%) - 16px * var(--wallet-scroll, 0)));
@@ -874,8 +961,8 @@ button[data-tvrs-sticker]:focus-visible {
   height: var(--tvrs-primary);
   text-decoration: none;
   gap: .42em;
-  font: italic clamp(21px,2vw,34px)/1 var(--tvrs-text);
-  letter-spacing: -.04em;
+  font: italic var(--tvrs-title-weight) clamp(21px,2vw,34px)/1 var(--tvrs-serif);
+  letter-spacing: var(--tvrs-title-tracking);
 }
 .tvrs-launch > :is(a,button).tvrs-inverse svg { width: .65em; height: .65em; fill: none; stroke: currentColor; stroke-width: 1.55 }
 @media (max-height:500px) and (min-width:650px) {

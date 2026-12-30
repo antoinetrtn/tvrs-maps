@@ -303,7 +303,7 @@ export default function ResultAtlas(props) {
     >
       <canvas ref={canvas} aria-hidden="true" />
       {opening && (
-        <div className="print-caption" role="status">
+        <div className="print-caption tvrs-display" role="status">
           {reason(props, t)}
         </div>
       )}
@@ -329,7 +329,7 @@ export default function ResultAtlas(props) {
         )}
       </div>
       <div className="print-layout" inert={opening ? true : undefined}>
-        <h1 tabIndex={-1} ref={title} className="print-title">
+        <h1 tabIndex={-1} ref={title} className="print-title tvrs-display">
           {poster ? (
             <>
               {n}

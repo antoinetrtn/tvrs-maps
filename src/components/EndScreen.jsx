@@ -145,7 +145,7 @@ const EndScreen = ({
               year: "numeric",
             })}
           </p>
-          <h1>{getTitle()}</h1>
+          <h1 className="tvrs-display">{getTitle()}</h1>
           {isTraining && <p className="training-end-note">{t("training_end_note")}</p>}
           <div className="journal-stamps">
             <div className="passport-stamp score-stamp" aria-label={t("stamp_explored")}>

@@ -65,7 +65,7 @@ body:has(.maps-updated) :is(.ui-toast-viewport, .achievement-stack[data-in-round
     inset 0 1px color-mix(in srgb, var(--tvrs-ivory) 18%, transparent),
     0 1px color-mix(in srgb, var(--tvrs-print-ink) 25%, transparent);
   color: var(--tvrs-ivory);
-  font: italic 16px/1.12 var(--tvrs-text);
+  font: 16px/1.2 var(--tvrs-text);
   padding: 6px 12px;
 }
 .maps-updated .bottom-hud-islands .maps-upgrade {
