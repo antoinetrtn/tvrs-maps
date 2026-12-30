@@ -194,23 +194,8 @@
   dialog.tvrs-loading[open] canvas {
     animation: tvrs-ink-in 340ms var(--tvrs-ease) backwards;
   }
-  .tvrs-loading[data-ready=true],
-  dialog.tvrs-loading.eject {
-    animation: tvrs-unveil 440ms var(--tvrs-ease) both;
-  }
-  .tvrs-loading[data-ready=true] > *,
-  dialog.tvrs-loading.eject button {
-    animation: tvrs-ink-out 230ms ease-in both;
-  }
   @keyframes tvrs-ink-in {
     from { opacity: 0; transform: translateY(8px) scale(.96) }
-  }
-  @keyframes tvrs-ink-out {
-    to { opacity: 0; transform: translateY(-14px) scale(.97) }
-  }
-  @keyframes tvrs-unveil {
-    from, 18% { visibility: visible; clip-path: inset(0) }
-    to { visibility: hidden; clip-path: inset(0 0 100%) }
   }
 }
 
@@ -967,4 +952,126 @@ button[data-tvrs-sticker]:focus-visible {
   position: static;
   flex: none;
   transform: none;
+}
+
+/* Le trait seul est visible. La zone de prise reste tactile. */
+:where(.tvrs-launch:has(> .tvrs-grip)) { position:relative }
+.tvrs-launch:has(> .tvrs-grip) { touch-action:pinch-zoom }
+.tvrs-launch > button.tvrs-grip {
+  position:absolute; z-index:1; top:-14px; left:50%; transform:translateX(-50%);
+  display:grid; place-items:center; width:76px; height:44px; margin:0;
+  padding:0; border:0; background:none; box-shadow:none; cursor:grab;
+  color:var(--tvrs-ink); touch-action:none;
+}
+.tvrs-launch > .tvrs-grip::before {
+  content:""; width:26px; height:2px; border-radius:2px;
+  background:currentColor; opacity:.14;
+}
+@media (hover:hover) {
+  .tvrs-launch > .tvrs-grip:hover::before { opacity:.28; width:32px }
+}
+.tvrs-launch > .tvrs-grip:active::before { opacity:.32; width:32px }
+.tvrs-launch > .tvrs-grip:focus-visible::before { color:var(--tvrs-blue); opacity:1 }
+@media (max-width:640px) {
+  .tvrs-launch:has(> .tvrs-grip) { padding-top:18px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tvrs-grip::before { transition:width var(--tvrs-reveal),opacity var(--tvrs-reveal) }
+}
+
+/* Voile progressif inspiré de la recherche Maps. La saisie et les résultats restent nets. */
+html:has(.tvrs-palette:modal) { overflow:hidden }
+dialog.tvrs-palette {
+  --progress:1;
+  position:fixed; z-index:10000; inset:var(--visible-top,0px) 0 auto;
+  width:100%; max-width:none; height:var(--visible-height,100dvh); max-height:none;
+  padding:16px; margin:0; border:0; overflow:hidden; background:transparent;
+  font:20px/1.1 var(--tvrs-text); color:var(--tvrs-ink); text-align:left;
+  isolation:isolate; overscroll-behavior:contain;
+}
+dialog.tvrs-palette[open] { display:grid; place-items:center }
+.tvrs-palette::backdrop { background:transparent }
+.tvrs-palette::before, .tvrs-palette::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  opacity:var(--progress); pointer-events:none;
+}
+.tvrs-palette::before {
+  background:color-mix(in srgb,var(--tvrs-ink) 17%,transparent);
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+}
+.tvrs-palette::after {
+  background:linear-gradient(transparent,var(--tvrs-wash));
+  -webkit-backdrop-filter:blur(13px); backdrop-filter:blur(13px);
+  mask-image:linear-gradient(transparent,#000 64%);
+}
+.tvrs-palette, .tvrs-palette * { box-sizing:border-box }
+.tvrs-palette .palette-panel {
+  width:min(100%,560px); min-width:0; height:min(508px,100%);
+  display:flex; flex-direction:column; overflow:hidden;
+  background:color-mix(in srgb,var(--tvrs-paper) 94%,transparent);
+  border:1px solid color-mix(in srgb,var(--tvrs-ink) 15%,transparent);
+  box-shadow:0 20px 90px -24px #0005,inset 0 2px var(--tvrs-blue);
+  transform:translateY(calc((1 - var(--progress)) * 100%));
+}
+.tvrs-palette .palette-head {
+  display:flex; align-items:center; flex:none; gap:8px;
+  margin:0 18px; border-bottom:1px solid var(--tvrs-line);
+}
+.tvrs-palette .palette-head input {
+  flex:1; min-width:0; height:auto; border:none; background:none; border-radius:0;
+  font:italic var(--tvrs-title-weight) clamp(28px,4vw,38px)/1.1 var(--tvrs-serif);
+  padding:16px 0; letter-spacing:-.045em; color:inherit; caret-color:var(--tvrs-blue);
+  outline:none;
+}
+.tvrs-palette .palette-head:focus-within { border-color:var(--tvrs-blue) }
+.tvrs-palette .palette-head input::placeholder { color:var(--tvrs-muted) }
+.tvrs-palette .palette-head button {
+  display:grid; place-items:center; width:44px; height:44px; min-height:44px;
+  border:0; background:none; color:var(--tvrs-blue); cursor:pointer;
+  font:26px/1 var(--tvrs-text); padding:0; margin-right:-10px; text-decoration:none;
+}
+#palette-list {
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  padding:8px; scroll-padding:8px; touch-action:pan-y;
+}
+.tvrs-palette .palette-group, .tvrs-palette .palette-empty {
+  font:13px/1.2 var(--tvrs-mono); color:var(--tvrs-muted); padding:12px 10px 6px;
+}
+.tvrs-palette .palette-empty { padding-inline:18px }
+.tvrs-palette [role=option] {
+  display:flex; align-items:center; gap:12px; min-height:46px; padding:8px 10px;
+  font:var(--tvrs-title-weight) 21px/1.12 var(--tvrs-serif); letter-spacing:var(--tvrs-title-tracking); cursor:pointer;
+}
+.tvrs-palette [role=option] span { overflow-wrap:anywhere }
+.tvrs-palette [role=option] i {
+  flex:none; width:36px; height:24px; background:currentColor;
+}
+.tvrs-palette [role=option][aria-current=true]:not([aria-selected=true]) i { color:var(--tvrs-blue) }
+.tvrs-palette [role=option] img {
+  flex:none; display:block; object-fit:contain; width:36px; height:26px;
+  padding:2px; background:var(--tvrs-stock);
+}
+.tvrs-palette [aria-current=true]::after { content:"✓"; margin-left:auto }
+.tvrs-palette [aria-selected=true] { background:var(--tvrs-blue); color:var(--tvrs-reverse) }
+.tvrs-palette [aria-selected=true]::after { content:"↵"; margin-left:auto }
+@media (max-width:640px) {
+  dialog.tvrs-palette[open] { padding:0; align-items:end }
+  .tvrs-palette .palette-panel {
+    width:100%; height:min(68dvh,100%); padding-bottom:env(safe-area-inset-bottom);
+    border-inline:0; border-bottom:0;
+  }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .tvrs-palette::before { background:var(--tvrs-shade); backdrop-filter:none; -webkit-backdrop-filter:none }
+  .tvrs-palette::after { display:none }
+  .tvrs-palette .palette-panel { background:var(--tvrs-paper) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tvrs-palette:modal #palette-list { animation:palette-results 390ms var(--tvrs-ease) }
+  @keyframes palette-results { from { opacity:.5; translate:0 18px } }
+
+}
+@media (prefers-reduced-motion:reduce) {
+  .tvrs-palette .palette-panel { transform:none }
+  .tvrs-palette[inert] { opacity:0 }
 }
