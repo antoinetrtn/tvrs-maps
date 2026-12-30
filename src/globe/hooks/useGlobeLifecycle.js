@@ -94,20 +94,36 @@ function useGlobeHorizonCulling(globeEl, dialRef) {
   }, [globeEl, dialRef]);
 }
 
-/** Pause globe.gl's render loop while the tab is hidden (and horizon-cull). */
+// Keep the last rendered frame for the palette's parallax instead of drawing
+// the whole globe beneath each frame of the gesture.
+const globeCovered = () =>
+  document.hidden || Boolean(document.querySelector("dialog.tvrs-palette[open]"));
+
 export function useGlobeVisibilityPause(globeEl, dialRef) {
   useGlobeHorizonCulling(globeEl, dialRef);
   useEffect(() => {
+    let paused = false;
     const handleVisibility = () => {
       const globe = globeEl.current;
       if (!globe) return;
+      const covered = globeCovered();
+      if (covered === paused) return;
       try {
-        if (document.hidden) globe.pauseAnimation?.();
+        if (covered) globe.pauseAnimation?.();
         else globe.resumeAnimation?.();
+        paused = covered;
       } catch {}
     };
+    // The shared palette mounts directly under body. Ignore changes inside
+    // React and inside the result list.
+    const observer = new MutationObserver(handleVisibility);
+    observer.observe(document.body, { childList: true });
     document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
+    handleVisibility();
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      observer.disconnect();
+    };
   }, [globeEl]);
 }
 
@@ -131,7 +147,7 @@ export function useGlobeContextLoss(globeEl) {
     };
     const onRestored = () => {
       try {
-        globeEl.current?.resumeAnimation?.();
+        if (!globeCovered()) globeEl.current?.resumeAnimation?.();
       } catch {}
     };
     canvas.addEventListener("webglcontextlost", onLost);

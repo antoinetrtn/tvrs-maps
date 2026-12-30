@@ -112,11 +112,7 @@
   text-wrap: balance;
 }
 .flight-start {
-  padding-block: var(--spacing-sm) max(var(--spacing-sm), var(--safe-bottom));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-md);
+  grid-template-rows: auto;
   font-size: clamp(15px, 1.25vw, 20px);
 }
 .flight-start p,
@@ -161,22 +157,12 @@
     grid-template-columns: 1fr minmax(0, 2.6fr) 1fr;
     gap: 5px;
   }
-  .flight-start {
-    flex-direction: column;
-    text-align: center;
-    gap: 4px;
-  }
-
   .flight-footer {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 4px;
   }
 }
 @media (max-height: 500px) {
-  .flight-start {
-    flex-direction: row;
-  }
-
   .flight-start h2 {
     display: none;
   }
