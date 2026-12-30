@@ -100,7 +100,10 @@ it("claims, upgrades from the pill and sends the selected flag ISO without losin
   type(country, "P");
   expect(screen.queryByText("Monter France")).toBeNull();
   fireEvent.click(button("Effacer"));
-  fireEvent.click(button("Monter France"));
+  // Let the fortify response commit and the quiz attach its keyboard listener.
+  await act(async () => {
+    fireEvent.click(button("Monter France"));
+  });
   const flag = await screen.findByRole("button", { name: "Drapeau 6" });
   expect(conquest.requestFortify).toHaveBeenCalledExactlyOnceWith("France");
   expect(screen.getByLabelText("13 pts, 1 pays, +3")).toBeTruthy();

@@ -178,7 +178,11 @@ describe("Bilan Solo", () => {
   it("révise les erreurs de capitale, de drapeau et de culture sans changer le score initial", async () => {
     render(<Report rows={[mistakes]} />);
     await list();
-    click(/Réviser mes erreurs/);
+    // Wait for the real lazy modules before querying their accessible controls.
+    await act(async () => {
+      click(/Réviser mes erreurs/);
+      await import("../maps/Review");
+    });
     await screen.findByRole("dialog", { name: /Révision · 1\/3/ });
     fireEvent.change(screen.getByRole("textbox"), { target: { value: " pÁris " } });
     click("Valider");
@@ -193,7 +197,10 @@ describe("Bilan Solo", () => {
     click("Valider");
     expect(screen.getByText("À retenir")).toBeTruthy();
     expect(dialog.querySelector("img").getAttribute("src")).toBe("/flags/fr.svg");
-    click("Question suivante");
+    await act(async () => {
+      click("Question suivante");
+      await import("../multiplayer/knowledge/ConquestKnowledgeAnswer.jsx");
+    });
     fireEvent.click(await screen.findByRole("radio", { name: "Monet" }));
     click("Valider");
     expect(screen.getByText(france.steps[3].prompt)).toBeTruthy();
