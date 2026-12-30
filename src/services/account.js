@@ -1,0 +1,79 @@
+import { getSupabase } from "./supabaseClient";
+
+const home = "https://tvrs.fr";
+const admin = "https://admin.tvrs.fr";
+const camera = "https://camera.tvrs.fr";
+const houses = ["https://home.tvrs.fr", "https://maison.tvrs.fr"];
+const origins = new Set([home, "https://www.tvrs.fr", admin, camera, ...houses]);
+
+async function result(request) {
+  const { data, error } = await request;
+  if (error) throw error;
+  return data;
+}
+
+async function status(client) {
+  const { session } = await result(client.auth.getSession());
+  let account = null;
+  if (session && !session.user.is_anonymous) {
+    account = await result(client.rpc("tvrs_me"));
+    if (account) {
+      // Ne garder ni adresse ni jeton dans le rappel.
+
+      const assurance = await result(client.auth.mfa.getAuthenticatorAssuranceLevel());
+      const oauth = assurance.currentAuthenticationMethods.some((item) => item.method === "oauth");
+      localStorage.setItem("tvrs-last-used", oauth ? "google" : "email");
+    }
+  }
+  return { account, last: localStorage.getItem("tvrs-last-used") };
+}
+
+async function request(origin, action, params) {
+  const client = await getSupabase();
+  if (houses.includes(origin) || origin === camera) {
+    if (action !== "pass") throw Error();
+    return result(client.rpc("tvrs_pass", { app: origin === camera ? "aura" : "maison" }));
+  }
+  switch (action) {
+    case "status":
+      return status(client);
+    case "logout":
+      return result(client.auth.signOut({ scope: "local" }));
+    case "login":
+    case "signup": {
+      const method = action === "login" ? "signInWithPassword" : "signUp";
+      const { session } = await result(
+        client.auth[method]({ email: params.email, password: params.password })
+      );
+      return Boolean(session);
+    }
+    default:
+      if (origin !== admin) throw Error();
+      if (action === "delete")
+        return result(client.functions.invoke("tvrs-delete", { body: params }));
+      if (!["list", "save", "revoke"].includes(action)) throw Error();
+      return result(client.rpc("tvrs_admin", { op: action, args: params }));
+  }
+}
+
+window.addEventListener("message", async ({ origin, source, data }) => {
+  if (source !== window.parent || !origins.has(origin) || data?.type !== "tvrs:request") return;
+  const reply = { type: "tvrs:reply", id: data.id };
+  try {
+    const value = await request(origin, data.action, data.params);
+    source.postMessage({ ...reply, value }, origin);
+  } catch {
+    source.postMessage({ ...reply, failed: true }, origin);
+  }
+});
+
+const destination = new URLSearchParams(location.search).get("google");
+if (window === window.top && origins.has(destination)) {
+  sessionStorage.setItem("tvrs-return", destination);
+  const client = await getSupabase();
+  const response = await client.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${location.origin}/` },
+  });
+  if (response.error) location.replace(`${destination}/?connexion=erreur`);
+}

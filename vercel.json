@@ -1,8 +1,15 @@
 {
-  "git": {
-    "deploymentEnabled": {
-      "**": false,
-      "main": true
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
+  "headers": [
+    {
+      "source": "/compte.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors https://tvrs.fr https://www.tvrs.fr https://admin.tvrs.fr https://home.tvrs.fr https://maison.tvrs.fr https://camera.tvrs.fr"
+        },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
     }
-  }
+  ]
 }
