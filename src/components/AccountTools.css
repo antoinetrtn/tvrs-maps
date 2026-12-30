@@ -7,6 +7,11 @@
 .home-hero .maps-tools button {
   text-underline-offset: 0.15em;
 }
+@media (pointer: coarse) {
+  .home-hero .maps-tools {
+    gap: var(--spacing-xs);
+  }
+}
 .home-hero .maps-tools .maps-star {
   width: var(--tvrs-target);
   height: var(--tvrs-target);

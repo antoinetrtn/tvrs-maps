@@ -693,6 +693,45 @@ button[data-tvrs-sticker]:focus-visible {
   }
 }
 
+/* Réserver la place du creux dès le repos. Les libellés de bord restent
+   sur le filet, les touches voisines gardent des cibles distinctes. */
+@media (pointer: coarse) {
+  :root {
+    --tvrs-touch-space: min(12px, var(--tvrs-margin) - 4px);
+    --tvrs-touch-radius: 8px;
+    --tvrs-pressed:
+      inset 0 0 0 1px rgb(80 89 98 / 14%),
+      inset 0 2px 3px rgb(8 14 21 / 21%),
+      inset 0 5px 9px rgb(8 14 21 / 12%),
+      inset 0 -1px 1px rgb(255 255 255 / 38%),
+      inset 0 -3px 6px rgb(255 255 255 / 10%);
+  }
+  .tvrs-header > a[href],
+  .tvrs-header > button:where(:first-child, :last-child):where(:not([data-tvrs-sticker], [aria-label]:has(> svg:only-child))) {
+    padding-inline: var(--tvrs-touch-space);
+    margin-inline: calc(-1 * var(--tvrs-touch-space));
+  }
+  .tvrs-panel-head .tvrs-close {
+    padding-inline: var(--tvrs-touch-space);
+    margin-inline-end: calc(-1 * var(--tvrs-touch-space));
+  }
+  .tvrs-views {
+    gap: 4px;
+    margin-inline-start: calc(var(--tvrs-edge) - var(--tvrs-touch-space));
+  }
+  .tvrs-views > button { padding-inline: var(--tvrs-touch-space) }
+  /* Répartir la place du triangle et son écart de chaque côté du choix inactif. */
+  .tvrs-views > button[aria-pressed=false] {
+    padding-inline: calc(var(--tvrs-touch-space) + .32em);
+  }
+  .tvrs-views > button[aria-pressed=false]::before { display: none }
+  :is(.tvrs-header, .tvrs-panel-head, .tvrs-views, .tvrs-reel, .tvrs-rail)
+    :is(a[href], button):where(:not([data-tvrs-sticker], .tvrs-inverse)),
+  .tvrs-picker .tvrs-arrow {
+    border-radius: var(--tvrs-touch-radius);
+  }
+}
+
 /* Un même relief dans les menus, les sélecteurs et les barres. Les zones
    tactiles et la transformation horizontale du carrousel restent fixes. */
 :is(.tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-tools, .tvrs-panel, .tvrs-reel, .tvrs-rail)
