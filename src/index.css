@@ -143,14 +143,12 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: var(--font-main);
   -webkit-tap-highlight-color: transparent;
 }
 
-input,
-button,
-textarea,
-select {
+/* Inherit the active Atelier role through nested labels, including native controls. */
+:where(input, button, textarea, select) {
+  font-family: inherit;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -259,13 +257,6 @@ body {
 
 /* Shared button primitives (ui/Button, ui/IconButton)
    live in components/ui/Button.css, loaded right after this file from main.jsx. */
-
-.data-panel-region-name,
-.history-title {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
 
 .data-panel-row-name {
   font-family: var(--font-main);

@@ -36,7 +36,7 @@
   justify-self: end;
   width: 5.4em;
   gap: 0.24em;
-  font: italic clamp(17px, 1.4vw, 21px) / 1 var(--tvrs-text);
+  font: italic var(--tvrs-title-weight) clamp(17px, 1.4vw, 21px) / 1 var(--tvrs-serif);
   text-decoration: none;
   --action-ink: var(--tvrs-ivory);
   --action-hover-ink: var(--tvrs-stock);
@@ -313,7 +313,7 @@
   text-decoration: none;
 }
 .top-hud-bar.maps-bar button.hud-logo-clickable {
-  font: italic clamp(18px, 5vw, 26px)/1 var(--tvrs-text);
+  font: italic var(--tvrs-title-weight) clamp(18px, 5vw, 26px)/1 var(--tvrs-serif);
 }
 .top-hud-bar .hud-logo-clickable .ui-btn__icon {
   width: clamp(25px, 7vw, 34px);
@@ -357,7 +357,7 @@
   box-shadow: inset 0 -1px currentColor;
 }
 .bottom-hud-islands .hud-answer .input-field {
-  font: italic clamp(21px, 5.9vw, 30px)/1.1 var(--tvrs-text);
+  font: clamp(19px, 5.2vw, 26px)/1.2 var(--tvrs-text);
   text-align: left;
 }
 .bottom-hud-islands .input-field::placeholder {

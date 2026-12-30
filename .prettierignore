@@ -6,3 +6,6 @@ supabase
 *.md
 package-lock.json
 public/charte/
+
+# Manifeste généré et vérifié octet par octet par tvrs.fr/outils/maison.mjs
+outils/film.json

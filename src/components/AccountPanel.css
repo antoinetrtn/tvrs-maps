@@ -23,7 +23,7 @@
 }
 .account-panel .panel-header .panel-title {
   margin: 0;
-  font: italic clamp(25px, 6vw, 34px)/1 var(--tvrs-text);
+  font-size: clamp(27px, 6vw, 34px);
 }
 .account-panel .panel-header button.ui-icon-btn--panel-close {
   margin-right: -8px;
@@ -52,7 +52,8 @@
   flex: 0 0 auto;
   padding: 0;
   min-width: var(--tvrs-target);
-  font: normal clamp(17px, 5.2vw, 24px)/1 var(--tvrs-text);
+  font: var(--tvrs-title-weight) clamp(18px, 5.2vw, 24px)/1.1 var(--tvrs-serif);
+  letter-spacing: var(--tvrs-title-tracking);
 }
 .account-panel .panel-header .tab-bar .tab-bar-track .tab-bar-tab.active {
   font-style: italic;
@@ -65,7 +66,8 @@
 .account-panel legend {
   margin: 0;
   padding: 0;
-  font: italic clamp(22px, 5vw, 26px)/1.12 var(--tvrs-text);
+  font: italic var(--tvrs-title-weight) clamp(22px, 5vw, 26px)/1.12 var(--tvrs-serif);
+  letter-spacing: var(--tvrs-title-tracking);
   color: inherit;
 }
 .account-panel .account-heading {
@@ -85,7 +87,7 @@
   margin-bottom: 13px;
 }
 .account-panel .ui-settings-rows {
-  gap: 8px;
+  gap: var(--spacing-ms);
 }
 .account-panel .ui-settings-section + .ui-settings-section,
 .account-panel .maps-extras {
@@ -98,7 +100,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 10px;
-  font: italic clamp(16px, 4vw, 19px)/1.1 var(--tvrs-text);
+  font: clamp(16px, 4vw, 19px)/1.25 var(--tvrs-text);
 }
 .account-panel .ui-slider-value {
   color: var(--tvrs-blue);
@@ -132,7 +134,8 @@
 .account-identity strong,
 .account-identity input {
   display: block;
-  font: italic clamp(30px, 8vw, 40px)/1.12 var(--tvrs-text);
+  font: italic var(--tvrs-display-weight) clamp(30px, 8vw, 40px)/1.12 var(--tvrs-serif);
+  letter-spacing: var(--tvrs-display-tracking);
   color: inherit;
 }
 .account-identity p {
@@ -169,17 +172,17 @@
   background: none;
   border: none;
   color: inherit;
-  font: italic 24px/1 var(--tvrs-text);
+  font: 17px/1 var(--tvrs-mono);
 }
 .account-panel .lb-row .lb-name {
-  font: italic 21px/1.2 var(--tvrs-text);
+  font: 500 18px/1.25 var(--tvrs-text);
 }
 .account-panel .lb-row .lb-stat {
   font: 16px/1.2 var(--tvrs-mono);
 }
 .account-panel .lb-row .lb-meta {
   color: var(--tvrs-muted);
-  font: normal 14px/1.35 var(--tvrs-mono);
+  font: 14px/1.35 var(--tvrs-text);
 }
 .account-panel .lb-row .lb-you {
   font: normal 14px/1.2 var(--tvrs-text);
@@ -201,7 +204,8 @@
   font: normal 17px/1 var(--tvrs-text);
 }
 .account-panel .panel-body .tab-bar .tab-bar-track .tab-bar-tab.active {
-  font-style: italic;
+  font-style: normal;
+  font-weight: 500;
 }
 .account-panel .panel-body .tab-bar .tab-bar-track .tab-bar-tab svg {
   display: none;
@@ -228,7 +232,7 @@
 }
 .account-panel .evolution-chart-container .chart-title {
   color: inherit;
-  font: italic 19px/1.1 var(--tvrs-text);
+  font: italic var(--tvrs-title-weight) 21px/1.15 var(--tvrs-serif);
 }
 .account-panel .chart-bar-tooltip {
   background: var(--tvrs-paper);

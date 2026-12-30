@@ -37,6 +37,10 @@ Les pages intégrées au site principal chargent directement la charte commune.
 
 ## Composer une page
 
+- Écrire le moins possible. Conserver uniquement les mots qui guident une
+  action, distinguent les choix ou expliquent un état utile. Ne pas répéter
+  le titre ni décrire ce que montre déjà l’image. Dans le sélecteur Maison,
+  aucun sous-titre sous le nom. Réserver les précisions aux options.
 - Donner la place centrale à une seule chose. Sur l’accueil, c’est la composition.
   Dans Logos, c’est le dessin. Dans Maison, c’est la maquette manipulable.
   Placer les commandes en bordure, alignées sur des filets gradués aux quarts.
@@ -44,9 +48,12 @@ Les pages intégrées au site principal chargent directement la charte commune.
   les liens secondaires soulignés. Une petite pastille métallisée peut signaler
   une collection. Limiter le flou progressif au bord du cadre et au voile des
   dialogues. Garder les textes et les repères nets.
-- Garder le contraste entre Times pour les mots et Courier pour les mesures,
-  références et compteurs. Titres italiques à approche serrée, liens soulignés,
-  commandes nommées en français. Préserver les accents et les unités.
+- Composer le texte et les commandes en Archivo légèrement condensée
+  (`--tvrs-text`). Réserver Crimson Pro (`--tvrs-serif`) aux grands noms en
+  350, aux titres, menus et actions principales en 400. Courier reste dédié
+  aux références, mesures et compteurs. Utiliser les classes de la charte
+  et ses fontes locales. Garder les liens soulignés, les commandes en français,
+  les accents et les unités.
 - Utiliser le papier clair, l’encre sombre et le bleu du bestiaire pour les
   commandes. Le bleu web, l’ivoire, le rose et l’orange des compositions restent
   disponibles pour les affiches. Les couleurs de repérage des plans, les textures
@@ -75,6 +82,9 @@ Pour toute ouverture, utiliser le film bleu de `charte/motion/intro.js` et
 `data-ready` pour attendre le premier rendu 3D. Ne pas créer de séquence locale.
 L’inventaire se trouve dans `outils/chargement.mjs`. Synchroniser les quatre
 applications avec `node outils/maison.mjs --sync`, puis vérifier avec `--check`.
+Maison et Maps contrôlent aussi les empreintes des fichiers et les points
+d’entrée dans `./tvrs check`. Ne pas modifier le manifeste à la main. Le test
+quotidien compare chaque domaine public à la charte. Juju reste privé.
 
 Dans Maison, afficher le rideau bleu commun avant le sélecteur. Préparer
 chaque scène 3D jusqu’au premier rendu et réutiliser cette scène pour le
@@ -115,7 +125,9 @@ dimensions, aux points de rupture et aux comportements propres à la page.
 | `tvrs-options` | Choix textuels comme Tramé et Couleur. Indiquer l’état par aria-pressed, aria-checked, aria-selected ou aria-current. |
 | `tvrs-tools` | Barre de commandes illustrées avec libellés, empilés sur mobile. |
 | `tvrs-toggle` | Bouton d’ouverture avec signe + ou − piloté par aria-expanded. |
-| `tvrs-title` | Titre éditorial en italique. |
+| `tvrs-display` | Nom ou grand titre de premier plan en Crimson Pro 350. |
+| `tvrs-title` | Titre d’écran ou de dialogue en Crimson Pro italique 400. |
+| `tvrs-menu` | Entrée de menu ou groupe de destinations en Crimson Pro 400. |
 | `<tvrs-trace motif="F23">` | Entourer l’image d’Arcades pour rejouer son tracé avec `charte/traces.js`. C00, F13 et F14 suivent le même principe. Garder le lien et le texte alternatif de l’image. |
 | `tvrs-meta` | Références, mesures et légendes en chasse fixe. |
 | `tvrs-actions` | Groupe de boutons ou liens. Utiliser aria-pressed ou aria-current avec la valeur true pour la sélection en bleu inversé. |

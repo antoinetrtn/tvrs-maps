@@ -22,6 +22,7 @@
   backdrop-filter: none;
 }
 .print-nav .ui-btn--primary {
+  font: italic var(--tvrs-title-weight) 1.14em/1.1 var(--tvrs-serif);
   background: var(--tvrs-ivory);
   color: var(--tvrs-brand);
   text-decoration: none;
@@ -56,7 +57,7 @@
   padding-inline: 0;
 }
 .print-stats .ui-btn {
-  font: italic 18px var(--tvrs-text);
+  font: 18px var(--tvrs-text);
 }
 @media (max-height: 460px) {
   .print-nav .ui-btn--primary {

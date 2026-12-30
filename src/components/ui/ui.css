@@ -308,7 +308,7 @@
 }
 
 .ui-toast-title {
-  font-family: var(--font-display);
+  font-family: var(--font-main);
   font-weight: 600;
   color: var(--text-main);
   line-height: 1.2;
@@ -332,7 +332,7 @@
 }
 
 .ui-toast-action {
-  font-family: var(--font-display);
+  font-family: var(--font-main);
   color: var(--accent);
   box-shadow: 2px 2px 0 var(--ui-ink);
 }

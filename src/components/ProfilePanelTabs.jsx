@@ -215,7 +215,7 @@ export function StatsTabContent({
           <div className="badge-detail" aria-live="polite">
             <InvaderAvatar invaderId={selectedChallengeObj.id} color="var(--tvrs-blue)" size={36} />
             <div>
-              <h3>{challengeTitle}</h3>
+              <h3 className="tvrs-title">{challengeTitle}</h3>
               <p>{challengeDesc}</p>
               <small>{selectedStatus}</small>
             </div>
