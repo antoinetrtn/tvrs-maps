@@ -139,7 +139,7 @@ function render() {
 }
 function choose(index) {
   const entry=results[index]
-  if (!entry || !dialog.matches(':modal')) return
+  if (!entry || panel.inert || !dialog.matches(':modal')) return
   close()
   selection()
   entry.run(normalize(input.value))
@@ -148,7 +148,8 @@ const panel=dialog.querySelector('.palette-panel')
 const wash=dialog.querySelector('.palette-wash')
 const mobile=matchMedia('(max-width:640px)')
 let planes=[], progress=0, frame, travel, bottom, destination, timer
-let pulling=false
+let pulling=false, returning, next, suppressClick=false
+let wheelEnd, lastWheel=-Infinity
 
 // Le haut de la feuille reste dans le même repère quand le clavier réduit
 // le viewport. Seule sa destination change, sans remonter le dialogue.
@@ -196,6 +197,13 @@ function pull(value) {
   wash.style.opacity=value
   for (const {motion} of planes) motion.currentTime=value*1000
 }
+function queuePull(value) {
+  next=value
+  if (!frame) frame=requestAnimationFrame(()=>{
+    frame=0
+    pull(next)
+  })
+}
 function settle(to,speed=0) {
   cancelAnimationFrame(frame)
   frame=0
@@ -216,6 +224,8 @@ function settle(to,speed=0) {
   return duration
 }
 function prepare(bar,y=innerHeight) {
+  lastWheel=-Infinity
+  suppressClick=false
   origin=document.activeElement
   entries=commands(bar)
   input.value=''
@@ -226,10 +236,13 @@ function prepare(bar,y=innerHeight) {
   panel.inert=true
   dialog.showModal()
 }
-function open(bar,speed=0) {
-  if (!dialog.isConnected) prepare(bar)
+function settleOpen(speed=0) {
   const duration=settle(1,speed)
   timer=setTimeout(()=>dialog.classList.add('settled'),duration)
+}
+function open(bar,speed=0) {
+  if (!dialog.isConnected) prepare(bar)
+  settleOpen(speed)
   panel.inert=false
   input.focus({preventScroll:true})
   if (document.activeElement!==input) requestAnimationFrame(()=>{
@@ -246,14 +259,128 @@ function dismiss() {
   dialog.remove()
   if (origin?.isConnected && document.activeElement!==origin) origin.focus({preventScroll:true})
 }
-function close() {
+function close(speed=0) {
+  const slide=pulling || returning?.active
+  clearTimeout(wheelEnd)
+  returning=null
+  clearTimeout(timer)
+  dialog.classList.remove('settled')
   window.visualViewport?.removeEventListener('resize',fit)
   window.visualViewport?.removeEventListener('scroll',fit)
-  const duration=settle(0)
-  if (pulling && duration) timer=setTimeout(dismiss,duration)
+  if (slide) {
+    panel.inert=true
+    bottom=Math.max(bottom,innerHeight)
+  }
+  const duration=settle(0,speed)
+  if (slide && duration) timer=setTimeout(dismiss,duration)
   else dismiss()
   pulling=false
 }
+// Reprendre la position affichée, même si le doigt revient avant la fin
+// de l’ouverture. Les animations de fond retrouvent leur course complète.
+function grab() {
+  clearTimeout(timer)
+  const y=panel.getBoundingClientRect().top
+  const value=Math.max(0,Math.min(1,(bottom-y)/(bottom-destination)))
+  dialog.classList.remove('settled')
+  panel.style.transitionDuration=wash.style.transitionDuration='0ms'
+  for (const {motion,pose} of planes) {
+    motion.pause()
+    motion.effect.setKeyframes([pose(0),pose(1)])
+    motion.effect.updateTiming({duration:1000,easing:'linear'})
+  }
+  pull(value)
+  return value
+}
+function beginReturn(point,time) {
+  if (panel.inert || pulling || !dialog.open) return
+  clearTimeout(wheelEnd)
+  suppressClick=false
+  returning={x:point.clientX,y:point.clientY,last:point.clientY,time,speed:0}
+}
+function moveReturn(point,event) {
+  const drag=returning
+  if (!drag) return
+  const y=point.clientY, dx=Math.abs(point.clientX-drag.x)
+  if (!drag.active) {
+    // Laisser le défilement natif aller jusqu’en butée. Seule la distance
+    // parcourue après la butée compte pour fermer le panneau.
+    if (list.scrollTop>0 || y<drag.y) {
+      beginReturn(point,event.timeStamp)
+      return
+    }
+    const dy=y-drag.y
+    if (Math.max(dx,dy)<8) return
+    if (dy<dx*1.25) { returning=null; return }
+    drag.active=true
+    suppressClick=true
+    drag.from=reduced.matches ? 1 : grab()
+    if (event.pointerId!=null) dialog.setPointerCapture(event.pointerId)
+  }
+  if (event.cancelable) event.preventDefault()
+  const elapsed=event.timeStamp-drag.time
+  if (elapsed>0) drag.speed=Math.max(-2,Math.min(2,(y-drag.last)/elapsed))
+  drag.time=event.timeStamp
+  drag.last=y
+  drag.distance=Math.max(0,y-drag.y)
+  if (!reduced.matches) queuePull(Math.max(0,drag.from-drag.distance/(bottom-destination)))
+}
+function endReturn(event,cancelled=false) {
+  const drag=returning
+  if (drag?.active) {
+    if (!cancelled && event.type==='touchend' && event.cancelable) event.preventDefault()
+    const speed=event.timeStamp-drag.time<90 ? drag.speed : 0
+    const flick=drag.distance>=18 && speed>.55
+    if (!cancelled && speed>-.45 && (drag.distance>=42 || flick)) {
+      selection()
+      close(Math.max(0,speed))
+    } else settleOpen(Math.max(0,-speed))
+  }
+  returning=null
+}
+// Sur écran tactile, les événements pointer sont annulés dès que la liste
+// défile. Les événements touch permettent de reprendre le même geste en haut.
+dialog.addEventListener('touchstart',e=>{
+  if (e.touches.length===1) beginReturn(e.touches[0],e.timeStamp)
+  else endReturn(e,true)
+},{passive:true})
+dialog.addEventListener('touchmove',e=>{
+  if (e.touches.length===1) moveReturn(e.touches[0],e)
+},{passive:false})
+dialog.addEventListener('touchend',e=>endReturn(e))
+dialog.addEventListener('touchcancel',e=>endReturn(e,true))
+dialog.addEventListener('pointerdown',e=>{
+  if (e.pointerType!=='touch' && e.button===0 && e.isPrimary) beginReturn(e,e.timeStamp)
+})
+dialog.addEventListener('pointermove',e=>{
+  if (e.pointerType!=='touch' && e.isPrimary && e.buttons===1) moveReturn(e,e)
+})
+for (const type of ['pointerup','pointercancel']) dialog.addEventListener(type,e=>{
+  if (e.pointerType!=='touch' && e.isPrimary) endReturn(e,type==='pointercancel')
+})
+// Au pavé tactile, ne pas confondre l’inertie d’une liste qui remonte
+// avec un nouveau geste de fermeture commencé en haut.
+dialog.addEventListener('wheel',e=>{
+  if (e.ctrlKey || Math.abs(e.deltaX)>=Math.abs(e.deltaY) || panel.inert) return
+  const fresh=e.timeStamp-lastWheel>260
+  lastWheel=e.timeStamp
+  if (returning?.wheel==null) {
+    if (returning || !fresh || list.scrollTop>0 || e.deltaY>0) return
+    beginReturn({clientX:0,clientY:0},e.timeStamp)
+    returning.wheel=0
+  }
+  const unit=e.deltaMode===1 ? 16 : e.deltaMode===2 ? panel.clientHeight : 1
+  returning.wheel=Math.max(0,returning.wheel-e.deltaY*unit)
+  moveReturn({clientX:0,clientY:returning.wheel},e)
+  clearTimeout(wheelEnd)
+  wheelEnd=setTimeout(()=>endReturn(e),75)
+},{passive:false})
+dialog.addEventListener('click',e=>{
+  if (suppressClick && e.detail) {
+    e.preventDefault()
+    e.stopImmediatePropagation()
+  }
+},true)
 dialog.oncancel=e=>{ e.preventDefault(); close() }
 dialog.onclick=e=>{ if (e.target===dialog || e.target.closest('button')) close() }
 list.onmousedown=e=>e.preventDefault()
@@ -293,7 +420,7 @@ function attach(bar) {
   grip.onclick=()=>{ if (!dialog.isConnected) open(bar) }
 
   // Verrouiller un seul axe. Un glissement horizontal reste entièrement au carrousel.
-  let start, gesture, last, speed, next, suppress=false
+  let start, gesture, last, speed, suppress=false
   bar.addEventListener('pointerdown',e=>{
     if (!e.isPrimary || e.button!==0 || dialog.isConnected || start) return
     last=start=e
@@ -329,11 +456,7 @@ function attach(bar) {
     last=e
     const ratio=Math.max(0,dy/travel)
     // Amortir les derniers pixels sans butée lorsque le doigt dépasse le champ.
-    next=ratio<.84 ? ratio : 1-.16/(1+(ratio-.84)/.16)
-    if (!frame) frame=requestAnimationFrame(()=>{
-      frame=0
-      pull(next)
-    })
+    queuePull(ratio<.84 ? ratio : 1-.16/(1+(ratio-.84)/.16))
   }
   function end(e) {
     if (start?.pointerId!==e.pointerId) return
