@@ -104,10 +104,18 @@ function render() {
     row.setAttribute('aria-selected','false')
     const image=entry.source?.querySelector('img')
     if (image) {
-      const icon=new Image()
-      icon.alt=''
-      icon.src=image.src
-      row.append(icon)
+      const mask=entry.source.style.getPropertyValue('--signature')
+      if (mask) {
+        const icon=document.createElement('i')
+        icon.style.mask='url("'+image.src+'") center/contain no-repeat'
+        icon.setAttribute('aria-hidden','true')
+        row.append(icon)
+      } else {
+        const icon=new Image()
+        icon.alt=''
+        icon.src=image.src
+        row.append(icon)
+      }
     }
     const label=document.createElement('span')
     label.textContent=entry.label
@@ -136,6 +144,49 @@ function fit() {
   dialog.style.setProperty('--visible-height',(viewport?.height ?? innerHeight)+'px')
   dialog.style.setProperty('--visible-top',(viewport?.offsetTop ?? 0)+'px')
 }
+// Les éléments convergent vers le champ avec le même avancement que le voile.
+// Animer séparément les plans évite de transformer le dialogue ou de déplacer
+// le repère des éléments fixes de la page entière.
+let layers=[], progress=0, frame
+function startPull() {
+  cancelAnimationFrame(frame)
+  if (reduced.matches || layers.length) return
+  const target=innerHeight*(innerWidth<=640 ? .36 : .46)
+  const planes=document.querySelectorAll('body > :is(header,main,nav,footer,#root,.tvrs-launch)')
+  for (const layer of planes) {
+    const rect=layer.getBoundingClientRect()
+    if (!rect.height || rect.bottom<0 || rect.top>innerHeight) continue
+    const center=rect.top+rect.height/2
+    const y=(target-center)*.28
+    const animation=layer.animate([
+      {scale:'1',translate:'0 0'},
+      {scale:'.84',translate:'0 '+y+'px'}
+    ],{duration:1000,fill:'both',composite:'add'})
+    animation.pause()
+    layers.push(animation)
+  }
+}
+function pull(value) {
+  progress=value
+  if (dialog.isConnected) dialog.style.setProperty('--progress',value)
+  for (const layer of layers) layer.currentTime=value*1000
+}
+function settle(to) {
+  cancelAnimationFrame(frame)
+  const from=progress
+  const start=performance.now()
+  function step(now) {
+    const t=reduced.matches || to===from ? 1 : Math.min(1,Math.max(0,(now-start)/(to ? 335 : 270)))
+    pull(to+(from-to)*(1-t)**3)
+    if (t<1) frame=requestAnimationFrame(step)
+    else if (!to) {
+      for (const layer of layers) layer.cancel()
+      layers=[]
+      if (dialog.inert) dialog.remove()
+    }
+  }
+  step(start)
+}
 function prepare(bar) {
   origin=document.activeElement
   entries=commands(bar)
@@ -143,14 +194,14 @@ function prepare(bar) {
   document.body.append(dialog)
   fit()
   render()
+  startPull()
 }
 function open(bar) {
   if (!dialog.isConnected) prepare(bar)
   // Sortir de l’aperçu avant de donner le focus au champ dans la couche modale.
   if (dialog.open) dialog.close()
   dialog.inert=false
-  dialog.style.setProperty('--from',dialog.style.getPropertyValue('--progress') || '0.92')
-  dialog.style.removeProperty('--progress')
+  settle(1)
   dialog.showModal()
   input.focus({preventScroll:true})
   if (document.activeElement!==input) requestAnimationFrame(()=>{
@@ -161,10 +212,11 @@ function open(bar) {
   selection()
 }
 function close() {
-  if (dialog.matches(':modal')) dialog.close()
-  dialog.style.removeProperty('--progress')
-  dialog.remove()
-  dialog.removeAttribute('open')
+  if (dialog.matches(':modal')) {
+    dialog.close()
+    dialog.remove()
+  }
+  settle(0)
   window.visualViewport?.removeEventListener('resize',fit)
   window.visualViewport?.removeEventListener('scroll',fit)
   if (origin?.isConnected && document.activeElement!==origin) origin.focus({preventScroll:true})
@@ -241,8 +293,7 @@ function attach(bar) {
     }
     if (!dialog.isConnected) return
     const progress=Math.max(0,Math.min(1,dy/145))
-    dialog.style.setProperty('--progress',progress)
-    if (!reduced.matches) bar.style.translate='0 '+(-progress*24)+'px'
+    pull(progress)
   }
   function end(e) {
     if (start?.pointerId!==e.pointerId) return
@@ -251,7 +302,6 @@ function attach(bar) {
     start=null
     if (!pulling) return
     pulling=false
-    bar.style.removeProperty('translate')
     if (e.type==='pointerup' && dy>=42) open(bar)
     else if (dialog.isConnected) close()
   }
