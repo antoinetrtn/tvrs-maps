@@ -39,7 +39,7 @@ it("enchaîne la capitale et le drapeau sans avancer avant validation, puis repr
   fireEvent.change(capital, { target: { value: "Parsi" } });
   expect(screen.getByRole("option", { name: "Paris" })).toBeTruthy();
   fireEvent.change(capital, { target: { value: "Paris" } });
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(screen.getByRole("option", { name: "Paris", selected: false })).toBeTruthy();
   fireEvent.keyDown(capital, { key: "ArrowDown" });
   expect(screen.getByRole("option", { name: "Paris" }).getAttribute("aria-selected")).toBe("true");
   fireEvent.keyDown(capital, { key: "Enter" });

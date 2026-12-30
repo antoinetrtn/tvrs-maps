@@ -172,7 +172,6 @@ export const translations = {
     username_taken: "Ce pseudo est déjà pris",
     username_invalid: "Pseudo invalide (3-20 caractères alphanumériques)",
     saving: "Enregistrement...",
-    profile_saved: "Profil enregistré !",
 
     // Auth & Accounts
     auth_modal_title: "Connexion",
@@ -401,7 +400,6 @@ export const translations = {
     username_taken: "Username is already taken",
     username_invalid: "Invalid username (3-20 alphanumeric chars)",
     saving: "Saving...",
-    profile_saved: "Profile saved!",
 
     // Auth & Accounts
     auth_modal_title: "Sign in",

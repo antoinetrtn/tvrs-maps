@@ -117,21 +117,6 @@ function checkSpecificCountryMatch({ mapped, lang, mode, normalizedInput }) {
   );
 }
 
-function handleGuessErrorFeedback({
-  selectedCountry,
-  registerMistake,
-  triggerGlobeFeedback,
-  setPopupError,
-}) {
-  registerMistake();
-  triggerGlobeFeedback(selectedCountry, { isError: true, isSuccess: false });
-  setPopupError(true);
-  setTimeout(() => {
-    triggerGlobeFeedback(selectedCountry, { isError: false, isSuccess: false });
-    setPopupError(false);
-  }, FEEDBACK_TIMING.flashMs);
-}
-
 export function useGameSession({
   mode,
   allCountryKeys,
@@ -176,23 +161,37 @@ export function useGameSession({
 
   const globeFeedbackRef = useRef({ isError: false, isSuccess: false });
 
-  const triggerGlobeFeedback = useCallback(
-    (admin, { isError = false, isSuccess = false } = {}) => {
-      globeFeedbackRef.current = { isError, isSuccess };
-      globeFeedbackApplierRef?.current?.(admin, { isError, isSuccess });
-    },
-    [globeFeedbackApplierRef]
-  );
+  const feedbackTimer = useRef(null);
+  useEffect(() => () => clearTimeout(feedbackTimer.current), []);
 
-  const setPopupSuccess = useCallback((val) => {
-    if (!val) globeFeedbackRef.current.isSuccess = false;
-    setFeedback(val ? "success" : null);
-  }, []);
   const setPopupError = useCallback((val) => {
     if (!val) globeFeedbackRef.current.isError = false;
     setFeedback(val ? "error" : null);
   }, []);
-  const setPopupWarning = useCallback((val) => setFeedback(val ? "warning" : null), []);
+
+  const flashGuess = useCallback(
+    (admin, kind) => {
+      clearTimeout(feedbackTimer.current);
+      const isError = kind === "error";
+      const isSuccess = kind === "success";
+      setFeedback(kind);
+      // The success reveal belongs to the answered polygon. The selection has
+      // already moved on when the animation loop next reads this ref.
+      globeFeedbackRef.current = { isError, isSuccess: false };
+      globeFeedbackApplierRef?.current?.(admin, { isError, isSuccess });
+      feedbackTimer.current = setTimeout(
+        () => {
+          setFeedback(null);
+          if (isError) {
+            globeFeedbackRef.current.isError = false;
+            globeFeedbackApplierRef?.current?.(admin, { isError: false, isSuccess: false });
+          }
+        },
+        isSuccess ? FEEDBACK_TIMING.successFlashMs : FEEDBACK_TIMING.flashMs
+      );
+    },
+    [globeFeedbackApplierRef]
+  );
 
   const [isNewPB, setIsNewPB] = useState(false);
   const [xpResult, setXpResult] = useState(null);
@@ -204,11 +203,6 @@ export function useGameSession({
   const guessesThisGameRef = useRef([]);
   const lastGuessTimeRef = useRef(0);
   const lightningCountRef = useRef(0);
-  const successPendingRef = useRef(new Set());
-  // Saisie validée pendant le flash de réussite (successFlashMs) : la sélection
-  // pointe encore le pays tout juste trouvé, donc on garde la réponse et on la
-  // rejoue sur le pays suivant dès l'auto-avance, au lieu de l'avaler (bug Entrée).
-  const queuedGuessRef = useRef(null);
 
   const navigationTrailRef = useRef([]);
   const navigationTrailIndexRef = useRef(-1);
@@ -297,7 +291,6 @@ export function useGameSession({
 
       setSelectedCountry(nextCountry);
       setPopupError(false);
-      setPopupWarning(false);
       focusExternalInput(extInputRef);
     },
     [
@@ -312,7 +305,6 @@ export function useGameSession({
       setSelectedCountry,
       extInputRef,
       setPopupError,
-      setPopupWarning,
     ]
   );
 
@@ -392,7 +384,8 @@ export function useGameSession({
       setShowEndScreen(false);
       setSelectedCountry(firstTarget);
       resetNavigationTrail(firstTarget);
-      setFeedback(null);
+      clearTimeout(feedbackTimer.current);
+      setPopupError(false);
       setIsNewPB(false);
       setXpResult(null);
       conqueredRegionsThisGameRef.current = [];
@@ -402,78 +395,54 @@ export function useGameSession({
       guessesThisGameRef.current = [];
       lastGuessTimeRef.current = Date.now();
       lightningCountRef.current = 0;
-      successPendingRef.current.clear();
-      queuedGuessRef.current = null;
       setMistakes(0);
     },
-    [resetNavigationTrail, gameDuration, setSelectedCountry]
+    [resetNavigationTrail, gameDuration, setSelectedCountry, setPopupError]
   );
 
   const handleSuccessfulGuess = useCallback(
     (guessedKey) => {
       const newFound = [...foundList, guessedKey];
-      successPendingRef.current.add(guessedKey);
-      triggerGlobeFeedback(guessedKey, { isError: false, isSuccess: true });
-      setPopupError(false);
-      setPopupWarning(false);
-      setPopupSuccess(true);
-      if (selectedCountry !== guessedKey) {
-        setSelectedCountry(guessedKey);
-        requestAnimationFrame(() => {
-          triggerGlobeFeedback(guessedKey, { isError: false, isSuccess: true });
-        });
+      const nextCountry = getClosestUnfound(guessedKey, newFound);
+      setFoundList(newFound);
+      setSelectedCountry(nextCountry);
+      navigationTrailRef.current = nextCountry ? [guessedKey, nextCountry] : [guessedKey];
+      navigationTrailIndexRef.current = nextCountry ? 1 : 0;
+      flashGuess(guessedKey, "success");
+      if (
+        effectiveKeyboardMode &&
+        extInputRef?.current &&
+        document.activeElement !== extInputRef.current
+      ) {
+        extInputRef.current.focus({ preventScroll: true });
       }
 
-      requestAnimationFrame(() => {
-        recordSuccessfulGuessSideEffects({
-          guessedKey,
-          foundList,
-          newFound,
-          activeDataMap,
-          refs: {
-            lastGuessTimeRef,
-            guessesThisGameRef,
-            speedGuessCount3sRef,
-            speedGuessCount1sRef,
-            guessTimestampsRef,
-            lightningCountRef,
-            conqueredRegionsThisGameRef,
-          },
-          mode,
-          gameDuration,
-          timeLeft,
-          t,
-          lang,
-          userProfile,
-          localRecords,
-          session,
-          setUserProfile,
-          addAchievementToQueue,
-        });
+      // Include the last answer's achievements before the end-of-game effect.
+      recordSuccessfulGuessSideEffects({
+        guessedKey,
+        foundList,
+        newFound,
+        activeDataMap,
+        refs: {
+          lastGuessTimeRef,
+          guessesThisGameRef,
+          speedGuessCount3sRef,
+          speedGuessCount1sRef,
+          guessTimestampsRef,
+          lightningCountRef,
+          conqueredRegionsThisGameRef,
+        },
+        mode,
+        gameDuration,
+        timeLeft,
+        t,
+        lang,
+        userProfile,
+        localRecords,
+        session,
+        setUserProfile,
+        addAchievementToQueue,
       });
-
-      setTimeout(() => {
-        successPendingRef.current.delete(guessedKey);
-        triggerGlobeFeedback(guessedKey, { isError: false, isSuccess: false });
-        setFoundList(newFound);
-        setPopupSuccess(false);
-        setSelectedCountry((prev) => {
-          if (prev === guessedKey) {
-            const nextCountry = getClosestUnfound(guessedKey, newFound);
-            navigationTrailRef.current = nextCountry ? [guessedKey, nextCountry] : [guessedKey];
-            navigationTrailIndexRef.current = nextCountry ? 1 : 0;
-            if (
-              extInputRef?.current &&
-              effectiveKeyboardMode &&
-              document.activeElement !== extInputRef.current
-            ) {
-              extInputRef.current.focus();
-            }
-            return nextCountry || null;
-          }
-          return prev;
-        });
-      }, FEEDBACK_TIMING.successFlashMs);
     },
     [
       foundList,
@@ -492,9 +461,7 @@ export function useGameSession({
       setSelectedCountry,
       extInputRef,
       addAchievementToQueue,
-      setPopupSuccess,
-      triggerGlobeFeedback,
-      selectedCountry,
+      flashGuess,
     ]
   );
 
@@ -524,7 +491,7 @@ export function useGameSession({
         return "ERROR";
       }
 
-      if (foundList.includes(matchFound) || successPendingRef.current.has(matchFound)) {
+      if (foundList.includes(matchFound)) {
         return "ALREADY_FOUND";
       }
       handleSuccessfulGuess(matchFound);
@@ -556,24 +523,14 @@ export function useGameSession({
       const normalizedInput = normalizeString(inputVal);
       const isSuccessVal = checkSpecificCountryMatch({ mapped, lang, mode, normalizedInput });
 
-      if (!isSuccessVal && successPendingRef.current.has(selectedCountry)) {
-        queuedGuessRef.current = { from: selectedCountry, value: inputVal };
-        return "QUEUED";
-      }
-
       if (!isSuccessVal) {
-        handleGuessErrorFeedback({
-          selectedCountry,
-          registerMistake,
-          triggerGlobeFeedback,
-          setPopupError,
-        });
+        registerMistake();
+        flashGuess(selectedCountry, "error");
         return "ERROR";
       }
 
-      if (foundList.includes(selectedCountry) || successPendingRef.current.has(selectedCountry)) {
-        setPopupWarning(true);
-        setTimeout(() => setPopupWarning(false), FEEDBACK_TIMING.flashMs);
+      if (foundList.includes(selectedCountry)) {
+        flashGuess(selectedCountry, "warning");
         return "ALREADY_FOUND";
       }
 
@@ -588,19 +545,10 @@ export function useGameSession({
       mode,
       selectedCountry,
       handleSuccessfulGuess,
-      setPopupError,
-      setPopupWarning,
-      triggerGlobeFeedback,
+      flashGuess,
       registerMistake,
     ]
   );
-
-  useEffect(() => {
-    const queued = queuedGuessRef.current;
-    if (!queued || !selectedCountry || selectedCountry === queued.from) return;
-    queuedGuessRef.current = null;
-    specificCountryGuess(queued.value);
-  }, [selectedCountry, specificCountryGuess]);
 
   const handleSearch = useCallback(
     (inputVal) => {
@@ -709,8 +657,6 @@ export function useGameSession({
     popupError,
     popupWarning,
     setPopupError,
-    setPopupWarning,
-    setPopupSuccess,
     isNewPB,
     setIsNewPB,
     xpResult,

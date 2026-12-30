@@ -66,7 +66,6 @@ export function ProfileTabContent({
   allAvatars,
   formError,
   isSaving,
-  saveSuccess,
   handleSignOutClick,
 }) {
   const account = isSupabaseConfigured && !userProfile.preview;
@@ -142,7 +141,6 @@ export function ProfileTabContent({
         t={t}
         disabled={isSaving}
         isSaving={isSaving}
-        saveSuccess={saveSuccess}
         showSignOut={account && Boolean(session)}
         onSignOut={handleSignOutClick}
       />

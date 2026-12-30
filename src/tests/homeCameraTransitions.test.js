@@ -266,6 +266,27 @@ describe("home card camera fly duration and interruption", () => {
     expect(globeEl.current.pointOfView().lat).toBeCloseTo(46.2, 1);
   });
 
+  it("uses the shorter desktop move only when leaving the country just found", () => {
+    const props = {
+      globeEl: createMockGlobe(),
+      viewport,
+      isHomeScreen: false,
+      selectedCountry: "France",
+      gameDataMap: { France: { lat: 46, lng: 2 }, Belgium: { lat: 51, lng: 4 } },
+    };
+    const { rerender } = renderHook(() => useGlobeCamera(props));
+    props.justFound = "France";
+    props.selectedCountry = "Belgium";
+    rerender();
+    expect(globalThis.__TVRS_CAMERA_TEST__).toMatchObject({
+      target: { lng: 4 },
+      durationMs: CAMERA_MS.afterAnswerDesktop,
+    });
+    props.selectedCountry = "France";
+    rerender();
+    expect(globalThis.__TVRS_CAMERA_TEST__.durationMs).toBe(CAMERA_MS.select);
+  });
+
   it("lets a new answer interrupt the approach and replays even with the same target", () => {
     const globeEl = createMockGlobe();
     const props = {

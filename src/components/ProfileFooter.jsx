@@ -3,17 +3,8 @@ import React from "react";
 import Button from "./ui/Button";
 
 /** Footer of the profile form: save button + (optional) sign-out link. */
-export default function ProfileFooter({
-  t,
-  disabled,
-  isSaving,
-  saveSuccess,
-  showSignOut,
-  onSignOut,
-}) {
-  let saveLabel = t("save_profile");
-  if (saveSuccess) saveLabel = `✓ ${t("profile_saved")}`;
-  else if (isSaving) saveLabel = t("saving");
+export default function ProfileFooter({ t, disabled, isSaving, showSignOut, onSignOut }) {
+  const saveLabel = isSaving ? t("saving") : t("save_profile");
 
   return (
     <div className="profile-sticky-footer">

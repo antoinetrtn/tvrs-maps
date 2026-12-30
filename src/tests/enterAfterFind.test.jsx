@@ -10,7 +10,7 @@ const DATA = {
   Belgium: { lat: 50.6, lng: 4.6, region: "Europe", name_fr: "Belgique", name_en: "Belgium" },
 };
 
-function useHarness() {
+function useHarness(overrides = {}) {
   const [selectedCountry, setSelectedCountry] = useState("France");
   const session = useGameSession({
     mode: "countries",
@@ -31,6 +31,7 @@ function useHarness() {
     extInputRef: { current: null },
     effectiveKeyboardMode: false,
     globeFeedbackApplierRef: { current: null },
+    ...overrides,
   });
   return { ...session, selectedCountry };
 }
@@ -39,45 +40,63 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe("Entrée juste après avoir trouvé un pays", () => {
-  it("rejoue sur le pays suivant une réponse validée pendant le flash de réussite", () => {
+  it("compte la réponse et sélectionne la suivante sans attendre le flash", () => {
     const { result } = renderHook(() => useHarness());
 
-    let res;
     act(() => {
-      res = result.current.specificCountryGuess("France");
-    });
-    expect(res).toBe("SUCCESS");
-
-    // Le joueur enchaîne avant l'auto-avance : la sélection pointe encore la France.
-    act(() => {
-      res = result.current.specificCountryGuess("Belgique");
-    });
-    expect(res).toBe("QUEUED");
-    expect(result.current.mistakes).toBe(0);
-
-    act(() => {
-      vi.advanceTimersByTime(FEEDBACK_TIMING.successFlashMs + 50);
-    });
-    act(() => {
-      vi.advanceTimersByTime(FEEDBACK_TIMING.successFlashMs + 50);
-    });
-
-    expect(result.current.foundList).toEqual(["France", "Belgium"]);
-    expect(result.current.mistakes).toBe(0);
-  });
-
-  it("une mauvaise réponse en file reste une erreur sur le pays suivant", () => {
-    const { result } = renderHook(() => useHarness());
-    act(() => {
-      result.current.specificCountryGuess("France");
-    });
-    act(() => {
-      result.current.specificCountryGuess("Zzz");
-    });
-    act(() => {
-      vi.advanceTimersByTime(FEEDBACK_TIMING.successFlashMs + 50);
+      expect(result.current.specificCountryGuess("France")).toBe("SUCCESS");
     });
     expect(result.current.foundList).toEqual(["France"]);
+    expect(result.current.selectedCountry).toBe("Belgium");
+    expect(result.current.popupSuccess).toBe(true);
+    expect(result.current.globeFeedbackRef.current.isSuccess).toBe(false);
+
+    act(() => {
+      expect(result.current.specificCountryGuess("Belgique")).toBe("SUCCESS");
+    });
+    expect(result.current.foundList).toEqual(["France", "Belgium"]);
+    expect(result.current.selectedCountry).toBeNull();
+    expect(result.current.mistakes).toBe(0);
+    act(() => vi.advanceTimersByTime(FEEDBACK_TIMING.successFlashMs));
+    expect(result.current.popupSuccess).toBe(false);
+    expect(result.current.foundList).toEqual(["France", "Belgium"]);
+  });
+
+  it("termine la partie avec le score et la région de la dernière réponse", async () => {
+    const updateGameRecord = vi.fn();
+    const apply = vi.fn();
+    const { result } = renderHook(() =>
+      useHarness({
+        totalPossible: 2,
+        updateGameRecord,
+        globeFeedbackApplierRef: { current: apply },
+      })
+    );
+    act(() => result.current.specificCountryGuess("France"));
+    expect(apply).toHaveBeenCalledExactlyOnceWith("France", { isSuccess: true, isError: false });
+    await act(async () => {
+      result.current.specificCountryGuess("Belgique");
+    });
+    expect(result.current.showEndScreen).toBe(true);
+    expect(updateGameRecord).toHaveBeenCalledExactlyOnceWith(
+      "countries",
+      2,
+      0,
+      2,
+      300,
+      ["Europe"],
+      false
+    );
+  });
+
+  it("le flash précédent ne masque pas une erreur sur le pays suivant", () => {
+    const { result } = renderHook(() => useHarness());
+    act(() => result.current.specificCountryGuess("France"));
+    act(() => result.current.specificCountryGuess("Zzz"));
     expect(result.current.mistakes).toBe(1);
+    act(() => vi.advanceTimersByTime(FEEDBACK_TIMING.successFlashMs));
+    expect(result.current.popupError).toBe(true);
+    expect(result.current.foundList).toEqual(["France"]);
+    expect(result.current.selectedCountry).toBe("Belgium");
   });
 });

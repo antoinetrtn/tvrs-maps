@@ -213,6 +213,7 @@ const GlobeMap = (props) => {
     isHomeScreen,
     printing: props.printing,
     matchOpening: props.matchOpening,
+    justFound: props.justFound,
     isKeyboardMode: props.printing ? false : isKeyboardMode,
     isEndScreen,
     learnSubMode,
@@ -268,7 +269,8 @@ const GlobeMap = (props) => {
   useGlobeShaderWarmup(
     globeEl,
     `${mode}|${learnSubMode}|${isHomeScreen}|${isEndScreen}|${selectedCountry}|${isError}|${isSuccess}`,
-    { holdFrames: !isHomeScreen }
+    // Keep drawing during the automatic move to the next answer.
+    { holdFrames: !isHomeScreen && !props.justFound }
   );
 
   // Life: pixel boats between found coastal countries (lazy, world modes only).

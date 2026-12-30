@@ -132,7 +132,6 @@ const OpenProfilePanel = ({
   const [selectedChallengeId, setSelectedChallengeId] = useState(CHALLENGES[0].id);
 
   const [isSaving, setIsSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
   const [formError, setFormError] = useState(null);
 
   // Sync inputs with userProfile updates
@@ -147,7 +146,6 @@ const OpenProfilePanel = ({
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setFormError(null);
-    setSaveSuccess(false);
 
     const cleanUsername = usernameInput.trim();
     if (!cleanUsername) {
@@ -171,7 +169,6 @@ const OpenProfilePanel = ({
 
       if (result.error) {
         setFormError(result.error);
-        setIsSaving(false);
         return;
       }
 
@@ -179,8 +176,7 @@ const OpenProfilePanel = ({
       if (result.persistLocally && !userProfile.preview) {
         localStorage.setItem("tvrs-user-profile", JSON.stringify(result.profile));
       }
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 2000);
+      onClose();
     } catch (err) {
       setFormError(err.message || t("save_error"));
     } finally {
@@ -301,7 +297,6 @@ const OpenProfilePanel = ({
             allAvatars={allAvatars}
             formError={formError}
             isSaving={isSaving}
-            saveSuccess={saveSuccess}
             handleSignOutClick={handleSignOutClick}
           />
         ) : tabs ? (
