@@ -1,7 +1,7 @@
 /* Le format de la planche est indépendant de la signature en cours. */
 .tvrs-loading .tvrs-film {
-  width: min(65vw,62vh,460px);
-  height: min(44vw,42vh,310px);
+  width: min(54.6vw,52vh,386px);
+  height: min(37vw,35.3vh,260px);
   object-fit: contain;
 }
 
@@ -26,5 +26,12 @@ dialog.tvrs-loading button:focus-visible .meter{height:3px;background-color:rgb(
   .tvrs-loading[data-ready] .press canvas { animation:tvrs-ink-in 340ms var(--tvrs-ease) backwards }
   .tvrs-loading[data-ready=false] .press { animation:none }
 }
-.tvrs-loading[data-ready] .meter::before { content:none }
-.tvrs-loading[data-ready] .meter i { transform:scaleX(0) }
+/* Une période vaut exactement la largeur du filet. La jonction reste
+   invisible, quelle que soit la durée du chargement. */
+@media (prefers-reduced-motion:no-preference) {
+  .tvrs-loading .meter > i {
+    width: 200%;
+    background: linear-gradient(90deg, transparent, currentColor 20% 39%, transparent 64%) 0 0 / 50% 100% repeat-x;
+    transition: background-color 120ms linear;
+  }
+}
