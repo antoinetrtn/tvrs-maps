@@ -127,6 +127,9 @@
   --tvrs-control: max(var(--tvrs-target), calc(var(--tvrs-height) - 12px));
   --tvrs-gap: clamp(13px, 2vw, 45px);
   --tvrs-inset: clamp(14px, 2.4vw, 28px);
+  /* Une ligne entre deux marges identiques à celles du panneau, puis le filet. */
+  --tvrs-head-height: calc(2 * var(--tvrs-inset) + var(--tvrs-size) + 1px);
+  --tvrs-close-offset: calc((var(--tvrs-size) - var(--tvrs-target)) / 2);
   --tvrs-width: min(94vw, 460px);
   --tvrs-limit: calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
@@ -578,6 +581,10 @@ button[data-tvrs-sticker]:focus-visible {
   padding: var(--tvrs-inset);
   font: clamp(17px, 1.4vw, 21px)/1.35 var(--tvrs-text);
 }
+/* L’en-tête porte déjà la marge haute, y compris dans un formulaire. */
+.tvrs-dialog:has(> .tvrs-panel-head:first-child, > form:first-child > .tvrs-panel-head:first-child) {
+  padding-block-start: 0;
+}
 .tvrs-dialog > .tvrs-inverse { font-size: 1.15em }
 /* La géométrie d’un menu dépend de la fenêtre, jamais de l’onglet actif.
    Les dialogues à onglets ARIA héritent aussi de cette règle sans classe. */
@@ -604,11 +611,11 @@ button[data-tvrs-sticker]:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: .5em;
-  min-height: 56px;
+  min-height: var(--tvrs-head-height);
   border-bottom: var(--tvrs-rule);
   font: var(--tvrs-size)/1.15 var(--tvrs-text);
 }
-.tvrs-panel-head .tvrs-title { text-wrap: balance }
+.tvrs-panel-head .tvrs-title { text-wrap: balance; overflow-wrap: anywhere }
 .tvrs-panel-head .tvrs-close {
   flex: none;
   white-space: nowrap;
@@ -1024,29 +1031,30 @@ dialog.tvrs-palette[open] { display:block; outline:none }
 }
 .tvrs-palette .palette-head {
   display:flex; align-items:center; flex:none; gap:8px;
-  margin:0 18px; border-bottom:1px solid var(--tvrs-line);
+  min-height:var(--tvrs-head-height);
+  margin:0 var(--tvrs-inset); border-bottom:1px solid var(--tvrs-line);
 }
 .tvrs-palette .palette-head input {
   flex:1; min-width:0; height:auto; border:none; background:none; border-radius:0;
   font:italic var(--tvrs-title-weight) clamp(28px,4vw,38px)/1.1 var(--tvrs-serif);
-  padding:16px 0; letter-spacing:-.045em; color:inherit; caret-color:var(--tvrs-blue);
+  padding:0; min-height:var(--tvrs-target); letter-spacing:-.045em; color:inherit; caret-color:var(--tvrs-blue);
   outline:none;
 }
 .tvrs-palette .palette-head:focus-within { border-color:var(--tvrs-blue) }
 .tvrs-palette .palette-head input::placeholder { color:var(--tvrs-muted) }
 .tvrs-palette .palette-head button {
-  display:grid; place-items:center; width:44px; height:44px; min-height:44px;
+  display:grid; place-items:center; flex:none; width:var(--tvrs-target); height:var(--tvrs-target);
   border:0; background:none; color:var(--tvrs-blue); cursor:pointer;
-  font:26px/1 var(--tvrs-text); padding:0; margin-right:-10px; text-decoration:none;
+  font:26px/1 var(--tvrs-text); padding:0; margin-inline-end:var(--tvrs-close-offset); text-decoration:none;
 }
 #palette-list {
   overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
-  padding:8px; scroll-padding:8px; touch-action:pan-y;
+  padding:8px calc(var(--tvrs-inset) - 10px); scroll-padding:8px; touch-action:pan-y;
 }
 .tvrs-palette .palette-group, .tvrs-palette .palette-empty {
   font:13px/1.2 var(--tvrs-mono); color:var(--tvrs-muted); padding:12px 10px 6px;
 }
-.tvrs-palette .palette-empty { padding-inline:18px }
+.tvrs-palette .palette-empty { padding-inline:var(--tvrs-inset) }
 .tvrs-palette [role=option] {
   display:flex; align-items:center; gap:12px; min-height:46px; padding:8px 10px;
   font:var(--tvrs-title-weight) 21px/1.12 var(--tvrs-serif); letter-spacing:var(--tvrs-title-tracking); cursor:pointer;

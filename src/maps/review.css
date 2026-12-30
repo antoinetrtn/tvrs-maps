@@ -10,7 +10,6 @@
   width: min(94vw, 540px);
   max-height: 92dvh;
   overflow: auto;
-  padding: var(--tvrs-edge);
   display: grid;
   gap: var(--spacing-ms);
 }

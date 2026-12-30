@@ -3,7 +3,6 @@
 .sheet-panel.account-panel {
   width: min(94vw, 520px);
   overflow: hidden;
-  padding: 0 var(--tvrs-inset) var(--tvrs-inset);
   --accent: var(--tvrs-blue);
   --accent-contrast: var(--tvrs-reverse);
   --text-main: var(--tvrs-ink);
@@ -16,18 +15,11 @@
   --section-height: clamp(660px, 95vw, 720px);
 }
 .account-panel .panel-header.tvrs-panel-head {
-  display: flex;
-  align-items: center;
-  min-height: clamp(62px, 9dvh, 78px);
   margin: 0;
 }
 .account-panel .panel-header .panel-title {
   margin: 0;
   font-size: clamp(27px, 6vw, 34px);
-}
-.account-panel .panel-header button.ui-icon-btn--panel-close {
-  margin-right: -8px;
-  color: var(--tvrs-blue);
 }
 .account-panel .panel-body {
   display: block;
