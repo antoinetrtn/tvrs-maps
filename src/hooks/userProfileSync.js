@@ -1,4 +1,5 @@
 import {
+  saveProgress,
   submitLeaderboardScore,
   upsertProfile,
   upsertUserRecord,
@@ -7,7 +8,13 @@ import { getLevelAndProgress } from "../utils/gamification";
 import { generateUUID } from "../utils/utils";
 
 /** Pure Supabase/localStorage sync helpers for useUserProfile. */
-export { readCachedLocalProfile } from "../services/profileCache";
+export function readCachedLocalProfile() {
+  try {
+    const cached = localStorage.getItem("tvrs-user-profile");
+    if (cached) return JSON.parse(cached);
+  } catch {}
+  return {};
+}
 
 export const DEFAULT_RECORD = { maxScore: 0, bestTime: null, gamesPlayed: 0 };
 
@@ -182,15 +189,9 @@ export async function syncGameRecordToSupabase({
   nextGamesPlayed,
   isNewBestRun,
 }) {
-  const { data: upsertedProfileData, error: profileErr } = await upsertProfile(
+  const { data: upsertedProfileData, error: profileErr } = await saveProgress(
     activeUserId,
-    updatedProfile.username,
-    updatedProfile.avatarId,
-    updatedProfile.avatarColor,
-    updatedProfile.xp,
-    updatedProfile.level,
-    updatedProfile.unlockedBadges,
-    { progressOnly: true }
+    updatedProfile
   );
   if (profileErr) {
     console.error("Error syncing profile update to Supabase:", profileErr);

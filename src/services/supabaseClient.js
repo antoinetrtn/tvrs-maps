@@ -95,8 +95,7 @@ export async function upsertProfile(
   avatarColor,
   xp = 0,
   level = 1,
-  unlockedBadges = [],
-  { progressOnly = false } = {}
+  unlockedBadges = []
 ) {
   if (!isSupabaseConfigured) return { data: null, error: new Error("Service non configuré") };
   try {
@@ -113,16 +112,6 @@ export async function upsertProfile(
       updated_at: new Date().toISOString(),
     };
 
-    // Une partie commencée avant un changement de pseudo ne doit pas l'annuler.
-    if (progressOnly) {
-      const updated = await supabase
-        .from("profiles")
-        .update({ xp, level, unlocked_badges: unlockedBadges, updated_at: payload.updated_at })
-        .eq("id", profileId)
-        .select()
-        .maybeSingle();
-      if (updated.data || updated.error) return updated;
-    }
     let { data, error } = await supabase.from("profiles").upsert(payload).select().single();
 
     // If username collision occurs (code 23505), append random suffix and retry
@@ -142,6 +131,24 @@ export async function upsertProfile(
     return { data, error };
   } catch (err) {
     return { data: null, error: err.message };
+  }
+}
+
+// Une partie commencée avant un changement de pseudo ne doit pas l'annuler.
+export async function saveProgress(id, profile) {
+  const { username, avatarId, avatarColor, xp, level, unlockedBadges } = profile;
+  try {
+    const client = await getSupabase();
+    const updated = await client
+      .from("profiles")
+      .update({ xp, level, unlocked_badges: unlockedBadges, updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .select()
+      .maybeSingle();
+    if (updated.data || updated.error) return updated;
+    return upsertProfile(id, username, avatarId, avatarColor, xp, level, unlockedBadges);
+  } catch (error) {
+    return { data: null, error };
   }
 }
 

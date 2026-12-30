@@ -9,6 +9,7 @@ vi.mock("../services/supabaseClient", () => ({
   getSupabase: vi.fn(),
   getUserRecords: vi.fn(),
   upsertProfile: vi.fn(),
+  saveProgress: vi.fn(),
   upsertUserRecord: vi.fn(),
   submitLeaderboardScore: vi.fn(),
   isSupabaseConfigured: true,
@@ -28,6 +29,7 @@ beforeEach(() => {
   db.getProfile.mockResolvedValue({ data: null });
   db.getUserRecords.mockResolvedValue({ data: [] });
   db.upsertProfile.mockResolvedValue({});
+  db.saveProgress.mockResolvedValue({});
   db.upsertUserRecord.mockResolvedValue({});
   db.submitLeaderboardScore.mockResolvedValue({});
 });
@@ -128,12 +130,12 @@ it("synchronise le pseudo TVRS de la session active sans écraser sa progression
   await waitFor(() => expect(db.getUserRecords).toHaveBeenCalled());
   act(() => onAuth.mock.calls[0][0]("SIGNED_IN", { user: { id: "cloud" } }));
   await waitFor(() => expect(result.current.userProfile.id).toBe("cloud"));
-  function change(id, username) {
-    localStorage.setItem("tvrs-user-profile", JSON.stringify({ id, username, xp: 9999 }));
-    act(() => window.dispatchEvent(new StorageEvent("storage", { key: "tvrs-user-profile" })));
-  }
-  change("other", "Bob");
-  expect(result.current.userProfile.username).not.toBe("Bob");
-  change("cloud", "Léa");
+  db.getProfile.mockResolvedValue({ data: { id: "cloud", username: "Léa", xp: 9999 } });
+  await act(async () => {
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "tvrs-profile-changed", newValue: "Bob" })
+    );
+  });
+  expect(db.getProfile).toHaveBeenLastCalledWith("cloud");
   expect(result.current.userProfile).toMatchObject({ username: "Léa", xp: 0 });
 });

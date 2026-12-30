@@ -221,8 +221,13 @@ it("préserve le nouveau pseudo pendant une partie lancée sur un autre appareil
     maybeSingle: vi.fn().mockReturnThis(),
   };
   from.mockReturnValueOnce(profile);
-  const result = await api.upsertProfile("p", "Ancien", "owl", "blue", 30, 3, [], {
-    progressOnly: true,
+  const result = await api.saveProgress("p", {
+    username: "Ancien",
+    avatarId: "owl",
+    avatarColor: "blue",
+    xp: 30,
+    level: 3,
+    unlockedBadges: [],
   });
   expect(result.data.username).toBe("Nouveau");
   expect(profile.update).toHaveBeenCalledWith({

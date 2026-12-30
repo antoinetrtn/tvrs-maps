@@ -111,21 +111,25 @@ export function useUserProfile() {
     return [];
   });
 
-  // Le pont TVRS et les autres onglets Maps partagent le même cache.
+  // L’événement signale une modification. La seule source du nom est le profil distant.
   useEffect(() => {
-    function syncName(event) {
-      if (event.key !== "tvrs-user-profile" || !session?.user?.id) return;
-      const cached = readCachedLocalProfile();
-      if (cached?.id === session.user.id && cached.username) {
+    const id = session?.user?.id;
+    if (!id) return undefined;
+    let active = true;
+    async function syncName(event) {
+      if (event.key !== "tvrs-profile-changed") return;
+      const { data } = await getProfile(id);
+      if (active && data?.username) {
         setUserProfile((current) =>
-          current.id === cached.id && current.username !== cached.username
-            ? { ...current, username: cached.username }
-            : current
+          current.id === id ? { ...current, username: data.username } : current
         );
       }
     }
     window.addEventListener("storage", syncName);
-    return () => window.removeEventListener("storage", syncName);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", syncName);
+    };
   }, [session]);
 
   // Listen to Supabase Auth State changes

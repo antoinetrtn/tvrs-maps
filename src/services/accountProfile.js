@@ -1,4 +1,3 @@
-import { readCachedLocalProfile } from "./profileCache";
 import { getUserHistory, getUserRecords } from "./supabaseClient";
 
 // Seuls les champs de jeu utiles à la fiche TVRS quittent le domaine Maps.
@@ -28,10 +27,8 @@ async function changeName(client, id, input) {
   if (error?.code === "23505") return { error: "taken" };
   if (error) throw error;
   try {
-    const cached = readCachedLocalProfile();
-    if (cached?.id === id) {
-      localStorage.setItem("tvrs-user-profile", JSON.stringify({ ...cached, username }));
-    }
+    // Aucun contenu du formulaire dans le stockage partagé entre onglets.
+    localStorage.setItem("tvrs-profile-changed", String(Date.now()));
   } catch {
     /* Le profil distant est déjà enregistré. */
   }

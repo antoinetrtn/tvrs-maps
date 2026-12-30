@@ -132,11 +132,8 @@ it("ne communique que les droits propres à l’origine et à l’action demand�
     username: "Léa",
     updated_at: expect.any(String),
   });
-  expect(JSON.parse(localStorage.getItem("tvrs-user-profile"))).toEqual({
-    ...me,
-    xp: 650,
-    username: "Léa",
-  });
+  expect(JSON.parse(localStorage.getItem("tvrs-user-profile"))).toEqual({ ...me, xp: 650 });
+  expect(localStorage.getItem("tvrs-profile-changed")).toMatch(/^\d+$/);
   asMe();
   query.upsert.mockResolvedValueOnce({ error: { code: "23505" } });
   await ask(site, "rename", { value: { error: "taken" } }, { id: "me", username: "Sam" });
