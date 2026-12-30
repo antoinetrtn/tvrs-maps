@@ -20,14 +20,13 @@ test("les graduations accompagnent le geste et le viseur apparaît seulement en 
       () =>
         dial.evaluate((el) => {
           const rect = el.getBoundingClientRect();
-          const header = document.querySelector(".home-hero").getBoundingClientRect();
-          const deck = document.querySelector(".home-stage-container").getBoundingClientRect();
+          const frame = document.querySelector("[data-globe-frame]").getBoundingClientRect();
           return (
-            rect.width > Math.min(innerWidth, deck.top - header.bottom) * 0.75 &&
-            rect.left >= 0 &&
-            rect.right <= innerWidth &&
-            rect.top >= header.bottom &&
-            rect.bottom <= deck.top
+            rect.width > Math.min(frame.width, frame.height) * 0.75 &&
+            rect.left >= frame.left &&
+            rect.right <= frame.right &&
+            rect.top >= frame.top &&
+            rect.bottom <= frame.bottom
           );
         }),
       { timeout: 30_000 }

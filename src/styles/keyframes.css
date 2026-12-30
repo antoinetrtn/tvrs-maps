@@ -409,3 +409,10 @@
     opacity: 1;
   }
 }
+
+@keyframes maps-panel {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}

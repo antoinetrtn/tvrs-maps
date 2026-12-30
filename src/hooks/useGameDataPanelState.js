@@ -26,7 +26,7 @@ export function useGameDataPanelState({
   const isPanelOpen = useMemo(() => {
     if (currentScreen !== "game") return false;
     if (mode === "learn") {
-      return isMobileViewport ? showLearnPanel : true;
+      return showLearnPanel ?? !isMobileViewport;
     }
     return showInfoModal || showResultsTable;
   }, [currentScreen, mode, isMobileViewport, showLearnPanel, showInfoModal, showResultsTable]);

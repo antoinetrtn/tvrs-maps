@@ -9,9 +9,9 @@ import { useTranslation } from "../../config/i18n";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import { getLevelAndProgress } from "../../utils/gamification";
 import { formatTime } from "../../utils/utils";
-import Logo from "../Logo";
 import Button from "../ui/Button";
 import { actions } from "./atlasActions";
+import AtlasHeader from "./AtlasHeader";
 import { buildAtlas, choicesFor } from "./places";
 import { useAtlasTrail } from "./useAtlasTrail";
 import { usePrint } from "./usePrint";
@@ -284,6 +284,14 @@ export default function ResultAtlas(props) {
     const id = setTimeout(() => dismissAward(award.id), 3400);
     return () => clearTimeout(id);
   }, [award, dismissAward, opening, exploring, score]);
+  const onBack = score ? props.onReplay : trail.back;
+  const backLabel = score
+    ? t("play_again")
+    : detail && focusItem
+      ? fr
+        ? "← Liste"
+        : "All countries"
+      : `← ${fr ? "Retour" : "Back"}`;
   const stamp = formatTime(Math.max(0, props.gameDuration - props.timeLeft));
   if (exploring)
     return (
@@ -307,27 +315,13 @@ export default function ResultAtlas(props) {
           {reason(props, t)}
         </div>
       )}
-      <div className="print-head end-screen-actions">
-        <Button
-          className="print-brand"
-          aria-label={t("home")}
-          variant="primary"
-          onClick={props.onRestart}
-        >
-          <Logo size="small" />
-          Maps
-        </Button>
-        <small>{stamp}</small>
-        {opening ? (
-          <Button variant="ghost" onClick={onReady}>
-            {fr ? "Passer" : "Skip"}
-          </Button>
-        ) : (
-          <Button variant="secondary" title={t("explore_globe")} onClick={() => setExploring(true)}>
-            Globe ↗
-          </Button>
-        )}
-      </div>
+      <AtlasHeader
+        {...{ stamp, opening, onReady, fr, t, score, backLabel }}
+        dock={props.dock}
+        onRestart={props.onRestart}
+        onExplore={() => setExploring(true)}
+        onBack={onBack}
+      />
       <div className="print-layout" inert={opening ? true : undefined}>
         <h1 tabIndex={-1} ref={title} className="print-title tvrs-display">
           {poster ? (
@@ -433,15 +427,11 @@ export default function ResultAtlas(props) {
           </div>
         )}
         <div className="print-nav">
-          <Button variant="ghost" onClick={score ? props.onReplay : trail.back}>
-            {score
-              ? t("play_again")
-              : detail && focusItem
-                ? fr
-                  ? "← Liste"
-                  : "All countries"
-                : `← ${fr ? "Retour" : "Back"}`}
-          </Button>
+          {!props.dock && (
+            <Button variant="ghost" onClick={onBack}>
+              {backLabel}
+            </Button>
+          )}
           <Button
             variant="primary"
             ref={next}

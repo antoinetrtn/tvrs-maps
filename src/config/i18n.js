@@ -25,6 +25,7 @@ export const translations = {
     mode_rivers_mountains: "Reliefs & Fleuves",
     mode_rivers_mountains_short: "Reliefs",
     game_modes: "Modes de jeu",
+    immersive: "Mode immersif",
     mode_learn: "Apprendre",
     mode_rules: "Règles",
     // Home Screen Controls
@@ -247,6 +248,7 @@ export const translations = {
     mode_rivers_mountains: "Rivers & Peaks",
     mode_rivers_mountains_short: "Peaks",
     game_modes: "Game modes",
+    immersive: "Immersive mode",
     mode_learn: "Learn",
     mode_rules: "Rules",
     // Home Screen Controls

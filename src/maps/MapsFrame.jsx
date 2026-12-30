@@ -1,6 +1,7 @@
 import "./play/updated.css";
 import "./play/play.css";
 import "./play/finish.css";
+import "./desktop.css";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 

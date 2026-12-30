@@ -15,7 +15,7 @@ Le cadre et les interactions sont communs. Chaque expérience garde son sujet,
 sa signature et ses outils. Étendre un composant dans `antoinetrtn/tvrs.fr`
 avant de créer une variante locale. Ne pas redéfinir les variables `--tvrs-*`.
 
-L’accueil de tvrs.fr est une exception demandée. Garder le pied de page commun
+L’accueil de tvrs.fr est une exception demandée. Garder la navigation commune
 et le dé en haut à droite, sans bandeau supérieur, index ni encart d’aide.
 Cette exception ne s’applique ni à l’Atelier ni aux autres expériences.
 
@@ -69,7 +69,18 @@ Les pages intégrées au site principal chargent directement la charte commune.
   les cibles principales de 44 px au minimum. Un état actif doit rester
   identifiable sans la couleur. Respecter la réduction des animations.
 
-## Navigation du bas
+## Dock et barre mobile
+
+À partir de 960 × 540 px, placer les commandes à gauche dans `tvrs-dock`.
+En portrait tactile, conserver la barre du bas.
+La sélection reste visible lors du redimensionnement. `bindLaunch` active le
+dock sur les barres qui portent cette classe. Ailleurs, appeler `bindDock`
+de `charte/dock.js` et, en React, rendre sa fonction de nettoyage au démontage.
+Pour déplacer une commande sur écran large, utiliser `moveToDock`.
+Donner aux boutons `tvrs-dock-item` une icône et un nom accessible. Préserver
+les cibles pendant le survol et tester le retour à la barre mobile. Les
+expériences publiques du sélecteur et de la palette viennent de `charte/sites.js`.
+
 
 Pour tout accueil avec plusieurs destinations, reprendre la barre de
 `outils/modele.html` et le module `charte/launch.js`. Utiliser

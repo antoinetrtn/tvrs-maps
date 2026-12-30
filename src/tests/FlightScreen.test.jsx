@@ -46,7 +46,7 @@ describe("Flight screen", () => {
     fireEvent.click(screen.getByText(new RegExp(start)));
     expect(screen.getByRole("heading").textContent).toBe(city);
     expect(container.textContent).not.toMatch(/Portugal|Indice|Hint|km|distance/i);
-    fireEvent.click(screen.getByText(new RegExp(skip)));
+    fireEvent.click(screen.getByRole("button", { name: skip }));
     expect(screen.getByRole("heading").textContent).toBe(next);
     expect(container.textContent).not.toMatch(/Cuba|Indice|Hint|km|distance/i);
     fireEvent.keyDown(window, { key: "Escape" });

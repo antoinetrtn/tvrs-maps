@@ -3,6 +3,9 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import GameHUD from "../components/GameHUD";
+import { dockViewport } from "./dockViewport";
+
+dockViewport(true);
 
 describe("answerCombobox (<GameHUD> integration)", () => {
   const mockCountryDataMap = {

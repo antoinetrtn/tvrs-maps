@@ -139,3 +139,7 @@
     background: none;
   }
 }
+
+.tvrs-dock .ui-btn.tvrs-dock-item {
+  padding: 0;
+}

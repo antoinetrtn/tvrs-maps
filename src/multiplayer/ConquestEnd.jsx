@@ -118,7 +118,7 @@ const EndBoard = ({ standings, userId, t }) => {
   );
 };
 
-const ConquestEnd = ({ lang, conquest, onExit }) => {
+const ConquestEnd = ({ dock, lang, conquest, onExit }) => {
   const t = conquestText(lang);
   const { players, claims, bonuses, userId, match } = conquest;
   const result = match?.result || null;
@@ -155,9 +155,11 @@ const ConquestEnd = ({ lang, conquest, onExit }) => {
           {state === "join" ? t.rematchJoin : t.rematch}
         </Button>
       )}
-      <Button variant="secondary" block onClick={onExit} aria-label={t.back} title={t.back}>
-        {t.back}
-      </Button>
+      {!dock && (
+        <Button variant="secondary" block onClick={onExit} aria-label={t.back} title={t.back}>
+          {t.back}
+        </Button>
+      )}
       <p className="conquest-hint">{t.rematchHint}</p>
     </div>
   );

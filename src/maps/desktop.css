@@ -1,0 +1,239 @@
+/* Le globe garde son cadrage pendant les survols et l'ouverture des panneaux. */
+@media (min-width: 960px) and (min-height: 540px) and ((orientation: landscape) or (pointer: fine)) {
+  .maps-updated .home-screen-overlay {
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .maps-updated .maps-viewfinder {
+    grid-area: 1/1;
+    margin-inline: var(--tvrs-dock-space);
+  }
+  .maps-updated .home-screen-overlay .home-hero {
+    align-self: start;
+    width: fit-content;
+    padding: var(--spacing-sm) var(--tvrs-dock-left);
+    min-height: 0;
+  }
+  .maps-updated .home-hero .home-hero-title {
+    font-size: 23px;
+  }
+  .maps-updated .home-hero .tvrs-cercle {
+    height: 29px;
+  }
+  @media (max-height: 640px) {
+    .maps-updated .home-screen-overlay .home-hero {
+      padding-left: var(--tvrs-dock-space);
+    }
+  }
+  .maps-updated .home-screen-overlay .maps-launch {
+    grid-area: 1/1;
+    justify-self: end;
+    background: none;
+    margin: var(--tvrs-dock-left);
+  }
+  .maps-launch .tvrs-launch.card-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    width: clamp(216px, 17vw, 260px);
+    padding: 0;
+    gap: 10px;
+    background: none;
+  }
+  .maps-launch .tvrs-launch > button.tvrs-inverse {
+    padding: 0 16px;
+    font-size: 20px;
+    min-height: var(--tvrs-target);
+    height: 46px;
+  }
+  .maps-launch .mode-description {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    margin: 0;
+    overflow: visible;
+    white-space: normal;
+    text-align: center;
+    color: var(--tvrs-ivory);
+    font: 15px/1.26 var(--tvrs-text);
+    text-wrap: balance;
+    pointer-events: none;
+  }
+  /* A transform on the launch wrapper would re-anchor the fixed dock. */
+  .maps-updated .home-screen-overlay.is-exiting .maps-launch {
+    animation: ui-fade-in var(--dur-screen-exit) ease-in reverse forwards;
+  }
+  .maps-launch .tvrs-dock .deck-stage {
+    cursor: auto;
+  }
+  .maps-updated .tvrs-dock .tvrs-dock-item svg[viewBox="0 0 72 56"] {
+    width: 31px;
+    height: 26px;
+    stroke-width: 2;
+  }
+  .maps-launch .tvrs-dock .profile-sticker {
+    width: 33px;
+  }
+  .maps-updated .tvrs-dock .maps-navigation-icon {
+    color: inherit;
+    margin: 0;
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Keep the same F14 as the header, including in the round and flight. */
+  .maps-game-dock .hud-logo-clickable .ui-btn__icon {
+    width: 27px;
+    height: 27px;
+    mask: url(/charte/tvrs-cercle.png) center/contain no-repeat;
+    background: currentColor;
+  }
+  .maps-game-dock .hud-logo-clickable svg {
+    visibility: hidden;
+  }
+  .maps-game-dock .hud-round-action[data-running="true"] .maps-navigation-icon {
+    color: var(--maps-heart);
+  }
+  .maps-game-dock.tvrs-dock {
+    z-index: var(--z-hud-top);
+  }
+  .maps-updated .maps-bar.top-hud-bar {
+    top: max(var(--safe-top), 12px);
+    inset-inline: auto var(--tvrs-dock-left);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 14px;
+    min-height: var(--tvrs-target);
+    width: max-content;
+  }
+  .maps-updated .maps-bar.top-hud-bar .match-target {
+    font-size: 21px;
+  }
+  .maps-updated .top-hud-bar .hud-time {
+    --stat-gap: 16px;
+    font-size: 16px;
+  }
+  .maps-updated .top-hud-bar .hud-progress-line {
+    inset-inline: 14px;
+    display: block;
+    background: none;
+  }
+  .maps-updated .top-hud-bar .hud-progress-line::before {
+    background: var(--tvrs-ivory);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .maps-updated .top-hud-bar .hud-progress:hover .hud-count {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .maps-updated .print-atlas.end-screen-overlay {
+    grid-template-rows: minmax(0, 1fr);
+    --edge: var(--tvrs-dock-space);
+    padding-top: var(--tvrs-dock-left);
+    font-size: 17px;
+  }
+  .maps-updated .print-atlas .print-time {
+    position: absolute;
+    top: var(--tvrs-dock-left);
+    right: var(--tvrs-dock-left);
+    font-size: 15px;
+  }
+  .maps-updated .print-atlas .print-nav {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(320px, 100%);
+    font-size: 18px;
+  }
+  .maps-updated .print-atlas .print-key {
+    font-size: 20px;
+  }
+  .maps-updated .conquest-hud .conquest-hud-top {
+    top: 10px;
+    inset-inline: auto var(--tvrs-dock-left);
+    width: min(42vw, 540px);
+    padding-inline: 16px;
+  }
+  .maps-updated .conquest-hud .conquest-hud-top::before,
+  .maps-updated .conquest-hud .conquest-hud-top::after {
+    content: none;
+  }
+  .maps-updated .conquest-hud .conquest-feed {
+    top: 72px;
+  }
+  /* Local glass over the stars. Avoid three full-width blur passes. */
+  .maps-updated .maps-bar:is(.home-hero, .top-hud-bar, .bottom-hud-islands)::before,
+  .maps-updated .maps-bar.bottom-hud-islands::after,
+  .maps-updated .bottom-hud-container::before {
+    content: none;
+  }
+  .maps-updated .maps-bar:is(.top-hud-bar, .bottom-hud-islands) {
+    background: color-mix(in srgb, var(--black) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tvrs-ivory) 22%, transparent);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(4px);
+  }
+  .maps-updated .bottom-hud-container:not(.keyboard-mode) {
+    padding-bottom: max(var(--safe-bottom), var(--tvrs-dock-left));
+  }
+  .maps-updated .maps-bar.bottom-hud-islands {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(520px, 100% - 32px);
+    gap: 0;
+    padding: 6px 12px 10px;
+    min-height: 0;
+  }
+  .maps-updated .maps-bar.bottom-hud-islands:has(.maps-question) {
+    width: min(600px, 100% - 32px);
+  }
+  .maps-updated .bottom-hud-islands .hud-answer .input-field {
+    font-size: 18px;
+  }
+  .maps-updated .bottom-hud-islands .suggestions-list {
+    margin-inline: 8px;
+  }
+  .maps-updated .bottom-hud-islands .maps-question .quiz-fact,
+  .maps-updated .bottom-hud-islands .hud-answer :is(.quiz-flags, .quiz-options) button {
+    font-size: 17px;
+  }
+  .maps-updated .bottom-hud-islands .combo-title em {
+    font-size: 21px;
+  }
+  .maps-updated .game-data-panel.side {
+    top: calc(var(--safe-top) + 72px);
+  }
+  .maps-updated .data-panel-open:has(.game-data-panel.side) .bottom-hud-container {
+    width: calc(100% - min(380px, 34vw) - 32px);
+  }
+
+  .maps-updated .sheet-panel.tvrs-dialog:is(.settings-panel, .profile-panel) {
+    margin-left: var(--tvrs-dock-space);
+    width: min(440px, 100% - var(--tvrs-dock-space) - 20px);
+    max-height: calc(100dvh - 40px);
+  }
+  .maps-updated .account-panel .panel-header .panel-title {
+    font-size: 26px;
+  }
+  .maps-updated .account-panel .panel-header.tvrs-panel-head {
+    min-height: 56px;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .maps-updated .maps-bar:is(.top-hud-bar, .bottom-hud-islands) {
+      background: var(--black);
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .maps-updated .sheet-panel.tvrs-dialog:is(.settings-panel, .profile-panel) {
+      animation: maps-panel var(--dur-sheet-out) var(--ease-in) reverse both;
+    }
+    .maps-updated .sheet-panel.tvrs-dialog:is(.settings-panel, .profile-panel).open {
+      animation: maps-panel var(--dur-settle) var(--ease-out);
+    }
+    .maps-updated .top-hud-bar .hud-progress-line::before {
+      transition: width var(--tvrs-reveal);
+    }
+  }
+}

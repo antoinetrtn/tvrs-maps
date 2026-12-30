@@ -10,11 +10,14 @@ import React, {
 } from "react";
 
 import Button from "../components/ui/Button";
+import IconButton from "../components/ui/IconButton";
+import MapsDock from "../components/ui/MapsDock";
 import { MapsBack, MatchClock, Navbar } from "../components/ui/Navigation";
 import NavigationIcon from "../components/ui/NavigationIcon";
 import TextField from "../components/ui/TextField";
 import { CAMERA_MS, cameraDuration } from "../globe/hooks/cameraTiming";
 import { printSky } from "../globe/render/printSky";
+import useDesktopDock from "../hooks/useDesktopDock";
 import { prefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { triggerSelectionHaptic } from "../utils/haptics";
 import { createBlueGlobe } from "./blueGlobe";
@@ -115,7 +118,7 @@ function Sight({ ring, count }) {
   );
 }
 
-function FlightFooter({ view, lang, onSkip, pause }) {
+function FlightFooter({ view, lang, onSkip, pause, dock }) {
   const fr = lang === "fr";
   const last = view.justHit && view.hits.at(-1);
   const instruction = fr ? `Garde la mire fixe ${pause}` : `Hold steady for ${pause}`;
@@ -128,9 +131,11 @@ function FlightFooter({ view, lang, onSkip, pause }) {
       <div className="flight-readout" role="status">
         {view.missed ? (fr ? "Hors cible" : "Off target") : last ? `✓ ${last[lang]}` : instruction}
       </div>
-      <Button look="flight" variant="ghost" onClick={onSkip}>
-        {fr ? "Passer" : "Skip"} <NavigationIcon name="next" />
-      </Button>
+      {!dock && (
+        <Button look="flight" variant="ghost" onClick={onSkip}>
+          {fr ? "Passer" : "Skip"} <NavigationIcon name="next" />
+        </Button>
+      )}
     </footer>
   );
 }
@@ -229,6 +234,7 @@ function useSteering({ run, active, canvas, onExit, move }) {
     p.y = e.clientY;
   };
   const onKey = useEffectEvent((e) => {
+    if (document.querySelector(".tvrs-apps")?.getClientRects().length) return;
     if (e.key === "Escape") onExit();
     if (!active || e.altKey || e.ctrlKey || e.metaKey || !Object.hasOwn(ARROWS, e.key)) return;
     e.preventDefault();
@@ -255,6 +261,7 @@ function useSteering({ run, active, canvas, onExit, move }) {
 
 export default function FlightScreen({ initial, lang, onExit, viewport }) {
   const fr = lang === "fr";
+  const dock = useDesktopDock();
   const [challenge, setChallenge] = useState(initial);
   const [view, setView] = useState(null);
   const run = useRef(null);
@@ -299,10 +306,34 @@ export default function FlightScreen({ initial, lang, onExit, viewport }) {
     run.current?.skip(now);
     sync(now);
   };
+  const back = (
+    <MapsBack dock={dock} label={fr ? "Retour à Maps" : "Back to Maps"} onClick={onExit} />
+  );
   return (
     <section className="flight-screen" aria-label={title}>
+      {dock && (
+        <MapsDock
+          className="maps-game-dock"
+          aria-label={title}
+          immersive={fr ? "Mode immersif" : "Immersive mode"}
+        >
+          {back}
+          {active && (
+            <IconButton
+              variant="ghost"
+              className="tvrs-dock-item"
+              label={fr ? "Passer" : "Skip"}
+              data-tip={fr ? "Passer" : "Skip"}
+              title={null}
+              onClick={skip}
+            >
+              <NavigationIcon name="forward" />
+            </IconButton>
+          )}
+        </MapsDock>
+      )}
       <Navbar className="flight-heading">
-        <MapsBack label={fr ? "Retour à Maps" : "Back to Maps"} onClick={onExit} />
+        {!dock && back}
         <h1 className="match-target tvrs-title" aria-live="polite">
           {active ? view.target[lang] : title}
         </h1>
@@ -343,12 +374,12 @@ export default function FlightScreen({ initial, lang, onExit, viewport }) {
           />
         )}
       </div>
-      {active && <FlightFooter view={view} lang={lang} onSkip={skip} pause={pause} />}
+      {active && <FlightFooter view={view} lang={lang} onSkip={skip} pause={pause} dock={dock} />}
       {!view && (
         <footer className="flight-start tvrs-bar tvrs-footer tvrs-launch">
           <div>
             <h2 className="tvrs-title">
-              {fr ? "Combien de villes en une minute ?" : "How many cities in one minute?"}
+              {fr ? "Combien de villes en une minute ?" : "How many cities in one minute?"}
             </h2>
             <p>
               {fr

@@ -1,3 +1,4 @@
+import { sites } from './sites.js'
 import { selection, tick } from './haptics.js'
 import { normalize, search } from './recherche.js'
 
@@ -7,16 +8,6 @@ const t = (fr,en) => english ? en : fr
 const title = t('Rechercher','Search')
 const visible = el => el.getClientRects().length && !el.closest('[hidden],[inert],:disabled,[aria-disabled=true]') &&
   getComputedStyle(el).visibility!=='hidden'
-const sites = [
-  ['TVRS','https://tvrs.fr/','accueil'],
-  ['Maps','https://maps.tvrs.fr/','carte géographie quiz pays globe'],
-  ['Maison','https://home.tvrs.fr/','maquette 3D visite Sognolles Aix'],
-  ['Logos','https://branding.tvrs.fr/','atelier signatures orchidées'],
-  ['Earth','https://earth.tvrs.fr/','affiches panneaux campagne'],
-  ['Contact','https://contact.tvrs.fr/','vcard LinkedIn Antoine Trontin'],
-  ['Camera','https://camera.tvrs.fr/','photo pellicules']
-]
-
 // Reconstruire à l’ouverture pour respecter le choix courant, les traductions et les outils disponibles.
 function commands(bar) {
   const entries = []
@@ -41,7 +32,7 @@ function commands(bar) {
   }
   const tools = new Set([
     ...bar?.querySelectorAll(':scope > .tvrs-inverse, .tvrs-tools button, .tvrs-actions button') ?? [],
-    ...document.querySelectorAll('[data-palette],.tvrs-views button,.tvrs-header button,.home-hero button')
+    ...document.querySelectorAll('[data-palette],.tvrs-views button,.tvrs-header button,.home-hero button,.tvrs-dock-item')
   ])
   for (const el of tools) {
     if (visible(el) && !el.closest('.tvrs-reel')) control(el,options)
@@ -437,7 +428,7 @@ function attach(bar) {
   // Verrouiller un seul axe. Un glissement horizontal reste entièrement au carrousel.
   let start, gesture, last, speed, suppress=false
   bar.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button!==0 || dialog.isConnected || start) return
+    if (!e.isPrimary || e.button!==0 || dialog.isConnected || start || e.target.closest('[data-dock-ready]')) return
     last=start=e
     speed=0
     suppress=false
