@@ -31,7 +31,7 @@ async function status(client) {
 async function request(origin, action, params) {
   const client = await getSupabase();
   if (houses.includes(origin) || origin === camera) {
-    if (action !== "pass") throw Error();
+    if (action !== "pass") throw new Error("Action refusée");
     return result(client.rpc("tvrs_pass", { app: origin === camera ? "aura" : "maison" }));
   }
   switch (action) {
@@ -48,10 +48,10 @@ async function request(origin, action, params) {
       return Boolean(session);
     }
     default:
-      if (origin !== admin) throw Error();
+      if (origin !== admin) throw new Error("Action refusée");
       if (action === "delete")
         return result(client.functions.invoke("tvrs-delete", { body: params }));
-      if (!["list", "save", "revoke"].includes(action)) throw Error();
+      if (!["list", "save", "revoke"].includes(action)) throw new Error("Action refusée");
       return result(client.rpc("tvrs_admin", { op: action, args: params }));
   }
 }
@@ -68,7 +68,7 @@ window.addEventListener("message", async ({ origin, source, data }) => {
 });
 
 const destination = new URLSearchParams(location.search).get("google");
-if (window === window.top && origins.has(destination)) {
+if (window === window.top && [home, admin, "https://www.tvrs.fr"].includes(destination)) {
   sessionStorage.setItem("tvrs-return", destination);
   const client = await getSupabase();
   const response = await client.auth.signInWithOAuth({
