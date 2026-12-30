@@ -124,6 +124,17 @@ describe("answerCombobox (<GameHUD> integration)", () => {
     }
   );
 
+  it("garde un alias exact cliquable en solo, même pour un pays déjà trouvé", () => {
+    const { input } = typeAndEnter(
+      { selectedCountry: "FRA", confirmAnswer: <span>✓</span>, foundList: ["USA"] },
+      "US"
+    );
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("option", { name: /États-Unis/ }));
+    expect(onEnterMock).toHaveBeenCalledExactlyOnceWith("États-Unis");
+    expect(input.value).toBe("");
+  });
+
   it("nom exact + Entrée sans sélection sur le globe => rien n'est validé", () => {
     const { input } = typeAndEnter({ selectedCountry: null }, "France");
     fireEvent.keyDown(input, { key: "Enter" });

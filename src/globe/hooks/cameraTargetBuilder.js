@@ -311,6 +311,7 @@ export function handleSelectedCountryCamera({
       const duration = selectCameraDuration({
         isHomeScreen,
         onlyViewportNudge,
+        afterAnswer: hasPreviousSelection && previousSelectedCountry === props.justFound,
         isMobile: Boolean(perfProfile?.isMobile),
       });
       animateGlobePov(globeEl.current, target, camMs(duration));

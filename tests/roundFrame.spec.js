@@ -38,8 +38,15 @@ test("a globe tap keeps the flag secret until the quiz offers four choices", asy
   await expect(target).toBeInViewport();
   await expect(target).toHaveText("???");
   const input = page.locator("#q-resp-field");
+  await input.fill("Franc");
+  const suggestion = page.getByRole("option", { name: "France" });
+  await expect(suggestion).toBeVisible();
   await input.fill("France");
-  await input.press("Enter");
+  await expect(suggestion).toBeInViewport();
+  if (isMobile) await suggestion.tap();
+  else await input.press("Enter");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
   await page.locator(".maps-upgrade").filter({ hasText: "France" }).click();
   const capital = page.getByRole("combobox", { name: "Capitale" });
   await expect(capital).toBeVisible();
