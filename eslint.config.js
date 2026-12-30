@@ -17,6 +17,10 @@ export default [
   },
   js.configs.recommended,
   {
+    files: ["public/charte/**/*.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ["src/**/*.{js,jsx}"],
     languageOptions: {
       ecmaVersion: "latest",

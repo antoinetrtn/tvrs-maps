@@ -345,7 +345,7 @@ export default function FlightScreen({ initial, lang, onExit, viewport }) {
       </div>
       {active && <FlightFooter view={view} lang={lang} onSkip={skip} pause={pause} />}
       {!view && (
-        <footer className="flight-start tvrs-bar tvrs-footer">
+        <footer className="flight-start tvrs-bar tvrs-footer tvrs-launch">
           <div>
             <h2 className="tvrs-title">
               {fr ? "Combien de villes en une minute ?" : "How many cities in one minute?"}
@@ -363,6 +363,7 @@ export default function FlightScreen({ initial, lang, onExit, viewport }) {
           </div>
           <Button
             look="flight"
+            className="tvrs-inverse"
             icon={<NavigationIcon name="play" />}
             variant="primary"
             onClick={() => begin(challenge)}

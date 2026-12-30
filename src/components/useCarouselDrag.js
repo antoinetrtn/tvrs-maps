@@ -28,6 +28,7 @@ export default function useCarouselDrag({
       cleanup.current?.();
       const stage = stageRef.current;
       const start = e.clientX;
+      const startY = e.clientY;
       const id = e.pointerId;
       clearTimeout(release.current);
       block.current = false;
@@ -35,6 +36,7 @@ export default function useCarouselDrag({
       function move(event) {
         if (event.pointerId !== id) return;
         const dx = event.clientX - start;
+        if (Math.abs(event.clientY - startY) > Math.abs(dx)) return;
         if (Math.abs(dx) < 12 && !block.current) return;
         block.current = true;
         if (!reducedMotion) {
@@ -50,7 +52,12 @@ export default function useCarouselDrag({
           block.current = false;
         }, 100);
         const dx = event.clientX - start;
-        if (event.type !== "pointerup" || Math.abs(dx) < 24) return;
+        if (
+          event.type !== "pointerup" ||
+          Math.abs(dx) < 24 ||
+          Math.abs(event.clientY - startY) > Math.abs(dx) / 2
+        )
+          return;
         block.current = true;
         const current = latest.current;
         if (current.exiting || !current.totalModes) return;
