@@ -194,23 +194,8 @@
   dialog.tvrs-loading[open] canvas {
     animation: tvrs-ink-in 340ms var(--tvrs-ease) backwards;
   }
-  .tvrs-loading[data-ready=true],
-  dialog.tvrs-loading.eject {
-    animation: tvrs-unveil 440ms var(--tvrs-ease) both;
-  }
-  .tvrs-loading[data-ready=true] > *,
-  dialog.tvrs-loading.eject button {
-    animation: tvrs-ink-out 230ms ease-in both;
-  }
   @keyframes tvrs-ink-in {
     from { opacity: 0; transform: translateY(8px) scale(.96) }
-  }
-  @keyframes tvrs-ink-out {
-    to { opacity: 0; transform: translateY(-14px) scale(.97) }
-  }
-  @keyframes tvrs-unveil {
-    from, 18% { visibility: visible; clip-path: inset(0) }
-    to { visibility: hidden; clip-path: inset(0 0 100%) }
   }
 }
 

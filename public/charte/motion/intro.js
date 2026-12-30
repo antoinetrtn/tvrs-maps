@@ -34,5 +34,36 @@ export function introduction(panel) {
   ]).then(decoded=>{
     if (decoded) frame = requestAnimationFrame(step)
   })
-  return {finished, stop, complete}
+  // Un seul signal de fin, partagé par les lecteurs et les dialogues.
+  // Deux peintures séparent la préparation de la scène et le début du départ.
+  let done, leaving = false, paint, safety
+  const revealed = new Promise(resolve=>{ done = resolve })
+  function dispose() {
+    if (!done) return
+    stop()
+    cancelAnimationFrame(paint)
+    clearTimeout(safety)
+    complete()
+    delete panel.dataset.reveal
+    done()
+    done = null
+  }
+  function exit() {
+    if (leaving || !done) return revealed
+    leaving = true
+    stop()
+    panel.dataset.reveal = 'preparing'
+    // Secours pour un document suspendu. La durée du mouvement appartient au CSS.
+    safety = setTimeout(dispose,5000)
+    paint = requestAnimationFrame(()=>{
+      paint = requestAnimationFrame(()=>{
+        panel.dataset.reveal = 'running'
+        const curtain = panel.getAnimations().find(a=>a.animationName==='tvrs-unveil')
+        if (curtain) curtain.finished.then(dispose,dispose)
+        else dispose()
+      })
+    })
+    return revealed
+  }
+  return {finished, revealed, exit, dispose}
 }

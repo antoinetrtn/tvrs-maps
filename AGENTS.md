@@ -80,6 +80,10 @@ Vérifier le rendu avec deux destinations et avec une liste plus longue.
 Pour toute ouverture, utiliser le film bleu de `charte/motion/intro.js` et
 `intro.css`. Charger `ouverture.js` sur les pages simples, ou `scene.js` avec
 `data-ready` pour attendre le premier rendu 3D. Ne pas créer de séquence locale.
+Laisser le rideau et sa signature sortir ensemble. Pour retirer le chargeur
+d’une scène, passer `data-ready` à `true`, puis attendre `panel.tvrsExit`.
+Aucune durée de retrait locale. Tester la sortie à mi-parcours, y compris
+après une préparation lente, et la réduction des animations.
 L’inventaire se trouve dans `outils/chargement.mjs`. Synchroniser les quatre
 applications avec `node outils/maison.mjs --sync`, puis vérifier avec `--check`.
 Maison et Maps contrôlent aussi les empreintes des fichiers et les points

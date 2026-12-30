@@ -22,7 +22,7 @@ dialog.tvrs-loading button:focus-visible .meter{height:3px;background-color:rgb(
 .tvrs-loading[data-ready] .press { padding:0 }
 .tvrs-loading[data-ready] .press:has(canvas:not([hidden])) img { display:none }
 @media (prefers-reduced-motion:no-preference) {
-  .tvrs-loading[data-ready] .press img { visibility:hidden }
+  .tvrs-loading[data-ready=false] .press img { visibility:hidden }
   .tvrs-loading[data-ready] .press canvas { animation:tvrs-ink-in 340ms var(--tvrs-ease) backwards }
   .tvrs-loading[data-ready=false] .press { animation:none }
 }
@@ -33,5 +33,45 @@ dialog.tvrs-loading button:focus-visible .meter{height:3px;background-color:rgb(
     width: 200%;
     background: linear-gradient(90deg, transparent, currentColor 20% 39%, transparent 64%) 0 0 / 50% 100% repeat-x;
     transition: background-color 120ms linear;
+  }
+}
+
+/* Même rideau pour un dialogue et une scène. Garder le bleu et la dernière
+   signature ensemble jusqu’à ce que le navigateur ait peint la page dessous. */
+.tvrs-loading[data-ready=true][data-reveal] {
+  visibility: visible;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tvrs-loading[data-reveal] { will-change: transform }
+  .tvrs-loading .meter { position: relative }
+  .tvrs-loading .meter::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    transform-origin: left;
+    transform: scaleX(var(--loaded,0));
+    transition: transform 260ms var(--tvrs-ease);
+  }
+  .tvrs-loading[data-reveal=running] .meter::before {
+    transform: scaleX(1);
+    transition-duration: 165ms;
+  }
+  .tvrs-loading[data-reveal=running] {
+    animation: tvrs-unveil 720ms cubic-bezier(.72,0,.18,1) both;
+  }
+  .tvrs-loading[data-reveal=running] :is(canvas.tvrs-film,.press img.tvrs-film,.meter) {
+    animation: tvrs-signature-out 540ms cubic-bezier(.53,0,.4,1) both;
+  }
+  /* Le bord inférieur dévoile l’application sans repeindre de masque
+     plein écran. Le signe accompagne le départ du bleu. */
+  @keyframes tvrs-unveil {
+    from { transform: translate3d(0,0,0) }
+    to { transform: translate3d(0,-101%,0) }
+  }
+  @keyframes tvrs-signature-out {
+    0%, 28% { opacity: 1; transform: translateY(0) scale(1) }
+    100% { opacity: 0; transform: translateY(6vh) scale(.93) }
   }
 }
