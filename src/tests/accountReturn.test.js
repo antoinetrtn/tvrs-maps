@@ -13,3 +13,20 @@ it("refuse un retour hors TVRS même en présence d'un code", async () => {
   history.replaceState(null, "", "/");
   sessionStorage.removeItem("tvrs-return");
 });
+
+it("rend la main à TVRS après l’échange de code", async () => {
+  const replace = vi.fn();
+  const target = "https://tvrs.fr";
+  sessionStorage.setItem("tvrs-return", target);
+  vi.stubGlobal("location", { search: "?code=ok", hash: "", replace });
+  getSupabase.mockResolvedValue({
+    auth: { getSession: async () => ({ data: { session: { user: {} } } }) },
+  });
+  try {
+    await finishLogin();
+    expect(replace).toHaveBeenCalledWith(`${target}/?connexion=ok`);
+    expect(sessionStorage.getItem("tvrs-return")).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
