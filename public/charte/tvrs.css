@@ -982,36 +982,45 @@ button[data-tvrs-sticker]:focus-visible {
 /* Voile progressif inspiré de la recherche Maps. La saisie et les résultats restent nets. */
 html:has(.tvrs-palette:modal) { overflow:hidden }
 dialog.tvrs-palette {
-  --progress:1;
-  position:fixed; z-index:10000; inset:var(--visible-top,0px) 0 auto;
-  width:100%; max-width:none; height:var(--visible-height,100dvh); max-height:none;
-  padding:16px; margin:0; border:0; overflow:hidden; background:transparent;
+  position:fixed; z-index:10000; inset:0;
+  width:100%; max-width:none; height:100%; max-height:none;
+  padding:0; margin:0; border:0; overflow:clip; background:transparent;
   font:20px/1.1 var(--tvrs-text); color:var(--tvrs-ink); text-align:left;
   isolation:isolate; overscroll-behavior:contain;
 }
-dialog.tvrs-palette[open] { display:grid; place-items:center }
+dialog.tvrs-palette[open] { display:block; outline:none }
 .tvrs-palette::backdrop { background:transparent }
-.tvrs-palette::before, .tvrs-palette::after {
-  content:""; position:absolute; inset:0; z-index:-1;
-  opacity:var(--progress); pointer-events:none;
-}
-.tvrs-palette::before {
-  background:color-mix(in srgb,var(--tvrs-ink) 17%,transparent);
-  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
-}
-.tvrs-palette::after {
-  background:linear-gradient(transparent,var(--tvrs-wash));
-  -webkit-backdrop-filter:blur(13px); backdrop-filter:blur(13px);
-  mask-image:linear-gradient(transparent,#000 64%);
+.tvrs-palette .palette-wash {
+  position:absolute; inset:0; pointer-events:none; will-change:opacity;
+  background:linear-gradient(color-mix(in srgb,var(--tvrs-ink) 14%,transparent),var(--tvrs-wash));
+  transition:opacity 0ms cubic-bezier(.2,.72,.24,1);
 }
 .tvrs-palette, .tvrs-palette * { box-sizing:border-box }
 .tvrs-palette .palette-panel {
-  width:min(100%,560px); min-width:0; height:min(508px,100%);
-  display:flex; flex-direction:column; overflow:hidden;
+  position:absolute; inset:0 0 auto; margin-inline:auto;
+  width:min(100% - 32px,560px); min-width:0; will-change:transform;
+  display:flex; flex-direction:column;
   background:color-mix(in srgb,var(--tvrs-paper) 94%,transparent);
   border:1px solid color-mix(in srgb,var(--tvrs-ink) 15%,transparent);
   box-shadow:0 20px 90px -24px #0005,inset 0 2px var(--tvrs-blue);
-  transform:translateY(calc((1 - var(--progress)) * 100%));
+  transition:transform 0ms cubic-bezier(.2,.72,.24,1);
+}
+/* Pendant le geste, seul le bord mobile échantillonne le fond.
+   Le flou plein écran prend le relais quand les plans sont immobiles. */
+@media not (prefers-reduced-transparency:reduce) {
+  .tvrs-palette .palette-panel::before {
+    content:""; position:absolute; inset:auto 0 100%; height:56px; pointer-events:none;
+    -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
+    mask-image:linear-gradient(transparent,#000);
+  }
+  dialog.tvrs-palette.settled::before {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  dialog.tvrs-palette.settled::before { animation:palette-focus 160ms ease-out }
+  @keyframes palette-focus { from { opacity:0 } }
 }
 .tvrs-palette .palette-head {
   display:flex; align-items:center; flex:none; gap:8px;
@@ -1055,23 +1064,12 @@ dialog.tvrs-palette[open] { display:grid; place-items:center }
 .tvrs-palette [aria-selected=true] { background:var(--tvrs-blue); color:var(--tvrs-reverse) }
 .tvrs-palette [aria-selected=true]::after { content:"↵"; margin-left:auto }
 @media (max-width:640px) {
-  dialog.tvrs-palette[open] { padding:0; align-items:end }
   .tvrs-palette .palette-panel {
-    width:100%; height:min(68dvh,100%); padding-bottom:env(safe-area-inset-bottom);
+    width:100%; padding-bottom:env(safe-area-inset-bottom);
     border-inline:0; border-bottom:0;
   }
 }
 @media (prefers-reduced-transparency:reduce) {
-  .tvrs-palette::before { background:var(--tvrs-shade); backdrop-filter:none; -webkit-backdrop-filter:none }
-  .tvrs-palette::after { display:none }
+  .tvrs-palette .palette-wash { background:var(--tvrs-shade); backdrop-filter:none; -webkit-backdrop-filter:none }
   .tvrs-palette .palette-panel { background:var(--tvrs-paper) }
-}
-@media (prefers-reduced-motion:no-preference) {
-  .tvrs-palette:modal #palette-list { animation:palette-results 390ms var(--tvrs-ease) }
-  @keyframes palette-results { from { opacity:.5; translate:0 18px } }
-
-}
-@media (prefers-reduced-motion:reduce) {
-  .tvrs-palette .palette-panel { transform:none }
-  .tvrs-palette[inert] { opacity:0 }
 }
