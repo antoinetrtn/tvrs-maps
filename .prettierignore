@@ -7,5 +7,5 @@ supabase
 package-lock.json
 public/charte/
 
-# Manifeste généré et vérifié octet par octet par tvrs.fr/outils/maison.mjs
+# Manifeste généré par tvrs.fr avec public/charte/
 outils/film.json
