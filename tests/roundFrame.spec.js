@@ -130,3 +130,29 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
   await page.setViewportSize({ width: 844, height: 390 });
   await checkFrame();
 });
+
+test("profile sections scroll inside a stable frame", async ({ guestPage: page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator(".maps-tools .maps-star").click();
+  const panel = page.locator(".sheet-panel.profile-panel.open");
+  await expect(panel).toBeVisible();
+  const header = panel.locator(".panel-header");
+  const tabs = header.getByRole("tab");
+  const bounds = () =>
+    panel.evaluate((node) => [
+      node.offsetTop,
+      node.offsetHeight,
+      node.querySelector(".panel-header").offsetHeight,
+      node.querySelector('[role="tabpanel"]').offsetHeight,
+    ]);
+  const reference = await bounds();
+  expect(await tabs.count()).toBeGreaterThan(1);
+  for (const tab of await tabs.all()) {
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    expect(await bounds()).toEqual(reference);
+    const body = panel.locator(':scope > [role="tabpanel"]');
+    await expect(body).toHaveCSS("overflow-y", "auto");
+    await expect(body).toHaveJSProperty("scrollTop", 0);
+  }
+});

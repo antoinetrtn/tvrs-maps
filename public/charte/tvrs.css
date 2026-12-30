@@ -519,6 +519,25 @@ button[data-tvrs-sticker]:focus-visible {
   padding: var(--tvrs-inset);
   font: clamp(17px, 1.4vw, 21px)/1.35 var(--tvrs-text);
 }
+/* La géométrie d’un menu dépend de la fenêtre, jamais de l’onglet actif.
+   Les dialogues à onglets ARIA héritent aussi de cette règle sans classe. */
+:where(.tvrs-sections, .tvrs-panel:has([role=tablist])) {
+  block-size: min(var(--section-height, 42rem), var(--tvrs-limit));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.tvrs-sections:not(dialog, [hidden]), dialog.tvrs-sections[open] {
+  display: flex;
+  flex-direction: column;
+}
+.tvrs-sections > :is(.tvrs-scroll, [role=tabpanel]) {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.tvrs-sections > :is([role=tablist], .tvrs-options, .tvrs-bar) { flex: none }
 .tvrs-panel-head {
   display: flex;
   flex: none;

@@ -12,10 +12,8 @@
   --action-ink: var(--tvrs-blue);
 }
 /* Anchor the tabs through loading, navigation and short lists. */
-.sheet-panel.account-panel.profile-panel {
-  --account-limit: min(clamp(660px, 95vw, 720px), var(--tvrs-limit));
-  max-height: var(--account-limit);
-  margin-top: calc((100dvh - var(--account-limit)) / 2);
+.sheet-panel.account-panel.tvrs-sections {
+  --section-height: clamp(660px, 95vw, 720px);
 }
 .account-panel .panel-header.tvrs-panel-head {
   display: flex;

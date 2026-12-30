@@ -77,6 +77,17 @@ Le sélecteur ne contient ni « À propos » ni menu secondaire. Arcades est
 l’unique lien de retour en tête. Dans une maquette, même en accès direct,
 il rejoint le sélecteur. Seul le logo du sélecteur mène à tvrs.fr.
 Tester le retour, le clavier et la réduction des animations à chaque changement.
+Utiliser la séquence des tracés d’Atelier pendant le chargement. Garder les
+maquettes sans coins décoratifs. Une commande de cadrage, de plan, de zoom ou
+de visibilité du mobilier a une seule place, dans « Vues ». Aucun raccourci
+en tête ou dans « Outils ». Ne créer aucun menu pour un outil seul. Au repos,
+les actions du dock sont neutres. Réserver le fond plein aux états actifs.
+
+Pour les menus et dialogues à sections, employer `tvrs-sections` et un corps
+`tvrs-scroll` ou `role="tabpanel"`. La hauteur peut dépendre de la fenêtre,
+jamais de la liste affichée. Tester les onglets les plus courts et les plus
+longs. Vérifier la hauteur du panneau, les positions de son titre et de sa
+navigation, le cadrage du sujet et l’accès au dernier élément par défilement.
 
 ## Composants CSS
 
@@ -105,6 +116,7 @@ dimensions, aux points de rupture et aux comportements propres à la page.
 | `tvrs-inverse` | Action principale rectangulaire sur fond bleu. |
 | `data-tvrs-sticker` | Petite pastille de collection sur un bouton secondaire sans `tvrs-inverse`. Laisser sa cible fixe. |
 | `tvrs-panel` | Dialogue, panneau ou menu sur papier avec filet et voile pour les dialogues. |
+| `tvrs-sections`, `tvrs-scroll` | Cadre de hauteur stable et contenu défilant. Ajuster `--section-height` sur le cadre si nécessaire. |
 | `tvrs-dialog` | Avec `tvrs-panel` sur un dialogue natif ou accessible en React. Utiliser `tvrs-scrim` pour un voile non natif. |
 | `tvrs-panel-head` | Titre `tvrs-title` et bouton `tvrs-close` libellé « Fermer ». |
 

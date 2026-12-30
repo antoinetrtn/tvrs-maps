@@ -107,12 +107,14 @@
   padding-right: 0;
 }
 
+.sheet-panel.tvrs-dialog:not(.tvrs-sections):not(:has([role="tablist"])) {
+  height: fit-content;
+}
 /* Les panneaux restent montés pendant leur fermeture. */
 .sheet-panel.tvrs-dialog {
   position: fixed;
   inset: 0;
   margin: auto;
-  height: fit-content;
   isolation: isolate;
   z-index: var(--z-sheet);
   display: flex;
