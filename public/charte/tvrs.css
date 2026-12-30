@@ -1019,6 +1019,13 @@ dialog.tvrs-palette[open] { display:block; outline:none }
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
   }
   dialog.tvrs-palette.settled::before { opacity:1; visibility:visible }
+  /* Prolonger le verre derrière le clavier sans agrandir la liste. */
+  .tvrs-palette .palette-panel::after {
+    content:""; position:absolute; inset:auto 0 0; pointer-events:none;
+    height:var(--palette-keyboard,0px);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    mask-image:linear-gradient(transparent,#000 24px);
+  }
 }
 @media (prefers-reduced-motion:no-preference) {
   dialog.tvrs-palette::before { transition:opacity 85ms ease-out, visibility 0s 85ms }
@@ -1067,7 +1074,7 @@ dialog.tvrs-palette[open] { display:block; outline:none }
 .tvrs-palette [aria-selected=true]::after { content:"↵"; margin-left:auto }
 @media (max-width:640px) {
   .tvrs-palette .palette-panel {
-    width:100%; padding-bottom:env(safe-area-inset-bottom);
+    width:100%; padding-bottom:calc(var(--palette-keyboard,0px) + env(safe-area-inset-bottom));
     border-inline:0; border-bottom:0;
   }
 }
