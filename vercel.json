@@ -1,5 +1,22 @@
 {
   "git": { "deploymentEnabled": { "**": false, "main": true } },
+  "redirects": [
+    {
+      "source": "/connexion/tvrs",
+      "destination": "https://tvrs.fr/?connexion=google",
+      "permanent": false
+    },
+    {
+      "source": "/connexion/admin",
+      "destination": "https://admin.tvrs.fr/?connexion=google",
+      "permanent": false
+    },
+    {
+      "source": "/connexion/www",
+      "destination": "https://www.tvrs.fr/?connexion=google",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/compte.html",
