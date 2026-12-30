@@ -1,5 +1,5 @@
 // Le serveur conserve la clé Auth Admin. Postgres décide sur la session de l'appelant.
-import { createClient } from "npm:@supabase/supabase-js@2.110.0";
+import { createClient } from "@supabase/supabase-js";
 const headers = {
   "Access-Control-Allow-Origin": "https://maps.tvrs.fr",
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
