@@ -255,7 +255,7 @@ const ConquestLobby = ({ lang, conquest, onBack, onRules }) => {
     >
       <header className="conquest-header">
         <div className="conquest-header-row">
-          <h2 className="conquest-title">{t.title}</h2>
+          <h2 className="tvrs-title conquest-title">{t.title}</h2>
           <div className="conquest-header-actions">
             {onBack && <PanelCloseButton label={t.close} onClick={onBack} />}
           </div>

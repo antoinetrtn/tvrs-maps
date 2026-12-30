@@ -29,7 +29,7 @@ const EndHeader = ({ winner, userId, t, result, elo, onExit }) => {
   return (
     <header className="conquest-header">
       <div className="conquest-header-row">
-        <h2 className="conquest-title conquest-title--winner" aria-label={headlineFull}>
+        <h2 className="tvrs-title conquest-title conquest-title--winner" aria-label={headlineFull}>
           {winner && <Trophy width={20} height={20} aria-hidden="true" />}
           <span>{headline}</span>
         </h2>

@@ -45,13 +45,12 @@
 }
 
 .conquest-ready-cta-main {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
+  font: italic var(--tvrs-title-weight) var(--font-size-xl)/1.1 var(--tvrs-serif);
 }
 
 .conquest-ready-cta-sub {
-  font-size: var(--font-size-2xs);
-  letter-spacing: 0.12em;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
   color: var(--text-muted);
 }
 

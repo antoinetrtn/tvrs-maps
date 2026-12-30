@@ -22,7 +22,7 @@
 
 .training-review-title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-main);
   font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--text-main);

@@ -142,8 +142,7 @@
   padding: var(--spacing-sm) var(--spacing-lg);
   overflow: hidden;
   box-shadow: 4px 4px 0 var(--black);
-  font-family: var(--font-display);
-  letter-spacing: 0.08em;
+  font-family: var(--font-main);
 }
 
 .ui-btn--ready-cta::before {
@@ -210,7 +209,7 @@
 }
 
 .ui-btn--flight.ui-btn--primary {
-  font: italic 1.25em/1.1 var(--tvrs-text);
+  font: italic var(--tvrs-title-weight) 1.25em/1.1 var(--tvrs-serif);
 }
 .card-actions .ui-btn.ui-btn--cta,
 .ui-btn--flight.ui-btn--primary {

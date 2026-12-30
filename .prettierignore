@@ -6,3 +6,6 @@ supabase
 *.md
 package-lock.json
 public/charte/
+
+# Manifeste généré par tvrs.fr avec public/charte/
+outils/film.json

@@ -23,7 +23,7 @@
   color: var(--tvrs-brand);
   background: var(--tvrs-ivory);
   box-shadow: 2px 2px var(--tvrs-brand);
-  font: italic 17px/1.1 var(--tvrs-text);
+  font: 17px/1.15 var(--tvrs-text);
 }
 .maps-pin .pin-copy {
   max-width: min(42vw, 210px);
@@ -138,10 +138,10 @@
   row-gap: 2px;
 }
 .combo-title em {
-  font: italic clamp(21px, 5.6vw, 27px)/1.1 var(--tvrs-text);
+  font: italic var(--tvrs-title-weight) clamp(21px, 5.6vw, 27px)/1.1 var(--tvrs-serif);
 }
 .combo-name {
-  font: italic clamp(18px, 4.8vw, 22px)/1.2 var(--tvrs-text);
+  font: italic var(--tvrs-title-weight) clamp(18px, 4.8vw, 22px)/1.2 var(--tvrs-serif);
   overflow-wrap: anywhere;
 }
 .combo-title em + .combo-name {
@@ -165,7 +165,7 @@
   gap: 5px;
   background: none;
   color: inherit;
-  font: italic clamp(15px, 4vw, 18px)/1 var(--tvrs-text);
+  font: clamp(15px, 4vw, 18px)/1.1 var(--tvrs-text);
   cursor: pointer;
 }
 .maps-updated .tvrs-reel .maps-navigation-icon,
