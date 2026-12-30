@@ -17,6 +17,17 @@
   --tvrs-muted: color-mix(in srgb, var(--tvrs-ink) 72%, var(--tvrs-paper));
   --tvrs-line: color-mix(in srgb, var(--tvrs-ink) 42%, var(--tvrs-paper));
   --tvrs-hover: color-mix(in srgb, var(--tvrs-blue) 82%, var(--tvrs-ink));
+  /* La lumière vient du haut. Tous les reflets restent dans la touche. */
+  --tvrs-raised:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    inset 0 5px 6px -4px rgb(255 255 255 / 17%),
+    inset 0 -2px 0 -1px rgb(12 17 26 / 26%),
+    inset 0 -6px 7px -5px rgb(12 17 26 / 16%);
+  --tvrs-pressed:
+    inset 0 1px 0 rgb(12 17 26 / 25%),
+    inset 0 5px 7px -3px rgb(12 17 26 / 20%),
+    inset 0 -2px 0 -1px rgb(255 255 255 / 25%),
+    inset 0 -5px 6px -4px rgb(255 255 255 / 10%);
   --tvrs-rule: 1px solid var(--tvrs-ink);
   --tvrs-text: "Times New Roman", Times, serif;
   --tvrs-mono: "Courier New", Courier, monospace;
@@ -327,7 +338,6 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
 }
 .tvrs-inverse,
 .tvrs-actions :where(a, button):is([aria-current=true], [aria-pressed=true], [aria-selected=true], [aria-checked=true]) {
-  --tvrs-outline-offset: -3px;
   color: var(--tvrs-reverse);
   background: var(--tvrs-blue);
   text-decoration: none;
@@ -474,8 +484,6 @@ button[data-tvrs-sticker]:focus-visible {
 .tvrs-rail button:active {
   opacity: 1;
   border-color: var(--tvrs-blue);
-  outline: 1px solid var(--tvrs-blue);
-  outline-offset: -3px;
 }
 .tvrs-rail button:focus-visible { outline: 2px dashed var(--tvrs-blue); outline-offset: -3px }
 @media (hover: hover) and (pointer: fine) {
@@ -617,10 +625,32 @@ button[data-tvrs-sticker]:focus-visible {
   .tvrs-tools > button { font-size: .6875rem }
 }
 
-/* Retours de l’Atelier. Le cadre et les zones tactiles restent fixes. */
-:is(.tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-tools, .tvrs-panel) :is(a[href], button),
+/* Un même relief dans les menus, les sélecteurs et les barres. Les zones
+   tactiles et la transformation horizontale du carrousel restent fixes. */
+:is(.tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-tools, .tvrs-panel, .tvrs-reel, .tvrs-rail)
+  :is(a[href], button):where(:not([data-tvrs-sticker])),
 :is(.tvrs-inverse, .tvrs-arrow) {
   -webkit-tap-highlight-color: transparent;
+  --tvrs-relief: none;
+  &:focus-visible {
+    outline: 2px dashed currentColor;
+    outline-offset: -3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled, [aria-disabled=true]) {
+      --tvrs-relief: var(--tvrs-raised);
+      box-shadow: var(--tvrs-relief);
+    }
+  }
+  &:active:not(:disabled, [aria-disabled=true]) {
+    --tvrs-relief: var(--tvrs-pressed);
+    box-shadow: var(--tvrs-relief);
+    opacity: 1;
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
 }
 :is(.tvrs-header, .tvrs-footer, .tvrs-panel-head, .tvrs-options) :is(a[href], button):focus-visible {
   text-decoration-thickness: 2px;
@@ -629,18 +659,6 @@ button[data-tvrs-sticker]:focus-visible {
   :is(.tvrs-header, .tvrs-footer, .tvrs-panel-head, .tvrs-options) :is(a[href], button):not(:disabled):hover {
     text-decoration-thickness: 2px;
   }
-}
-:is(.tvrs-bar, .tvrs-options, .tvrs-actions, .tvrs-tools, .tvrs-panel)
-  :is(a[href], button):not(:disabled, [aria-disabled=true]):active,
-.tvrs-inverse:not(:disabled, [aria-disabled=true]):active {
-  opacity: 1;
-  outline: 1px solid currentColor;
-  outline-offset: -3px;
-}
-/* Filet extérieur sur le texte nu, intérieur sur les aplats de couleur. */
-:is(.tvrs-header, .tvrs-footer, .tvrs-panel-head, .tvrs-options, .tvrs-panel)
-  :is(a[href], button):not(.tvrs-arrow, .tvrs-tools > button):is(:active, :focus-visible) {
-  outline-offset: var(--tvrs-outline-offset, 1px);
 }
 .tvrs-arrow { --tvrs-step: 3px }
 .tvrs-arrow[data-turn="-1"] { --tvrs-step: -3px }
@@ -737,6 +755,7 @@ button[data-tvrs-sticker]:focus-visible {
   padding: 2px 0;
   background: none;
   border: none;
+  border-radius: 3px;
   text-decoration: none;
   white-space: nowrap;
   font: normal clamp(14px, 4vw, 19px)/1 var(--tvrs-text);
@@ -781,7 +800,8 @@ button[data-tvrs-sticker]:focus-visible {
 .tvrs-reel > :is(a,button):focus-visible { outline-offset: -3px }
 @media (prefers-reduced-motion:no-preference) {
   .tvrs-reel:not([data-moving]) > :is(a,button):not([data-wrap]) {
-    transition: transform 320ms var(--tvrs-ease), opacity var(--tvrs-reveal), color var(--tvrs-reveal);
+    transition: transform 320ms var(--tvrs-ease), opacity var(--tvrs-reveal), color var(--tvrs-reveal),
+      box-shadow var(--tvrs-tick) var(--tvrs-ease);
   }
   .tvrs-reel > [data-wrap]:not([data-away]) { animation: tvrs-roll-in var(--tvrs-reveal) }
   @keyframes tvrs-roll-in {
@@ -830,8 +850,8 @@ button[data-tvrs-sticker]:focus-visible {
   }
 }
 
-.tvrs-launch, .tvrs-launch :is(button,a) { touch-action: pan-y pinch-zoom }
-.tvrs-launch :is(a,button).tvrs-inverse {
+.tvrs-launch, :where(.tvrs-launch) :is(button,a) { touch-action: pan-y pinch-zoom }
+.tvrs-launch > :is(a,button).tvrs-inverse {
   justify-self: stretch;
   height: var(--tvrs-primary);
   text-decoration: none;
@@ -839,9 +859,9 @@ button[data-tvrs-sticker]:focus-visible {
   font: italic clamp(21px,2vw,34px)/1 var(--tvrs-text);
   letter-spacing: -.04em;
 }
-.tvrs-launch :is(a,button).tvrs-inverse svg { width: .65em; height: .65em; fill: none; stroke: currentColor; stroke-width: 1.55 }
+.tvrs-launch > :is(a,button).tvrs-inverse svg { width: .65em; height: .65em; fill: none; stroke: currentColor; stroke-width: 1.55 }
 @media (max-height:500px) and (min-width:650px) {
-  .tvrs-launch :is(a,button).tvrs-inverse { font-size: clamp(17px,2.7vw,22px) }
+  .tvrs-launch > :is(a,button).tvrs-inverse { font-size: clamp(17px,2.7vw,22px) }
 }
 /* Les liens d’origine restent accessibles avant le chargement du module. */
 .tvrs-launch .tvrs-picker:not(:has([data-turn])) { display: block }

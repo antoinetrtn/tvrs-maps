@@ -19,7 +19,7 @@
   padding: 0;
   border: none;
   background: var(--action-fill, none);
-  box-shadow: none;
+  box-shadow: var(--tvrs-relief, none);
   color: var(--action-ink, var(--tvrs-blue));
   font: inherit;
   text-decoration: underline;
@@ -31,7 +31,7 @@
   text-underline-offset: 0.22em;
   gap: 0.18em;
 }
-/* Le filet d'appui est commun à l'Atelier. Ne pas déplacer la cible du pointeur. */
+/* Le relief de la touche reste à l’intérieur de la barre. */
 .maps-bar :is(button.ui-btn, button.ui-icon-btn):active:not(:disabled),
 .tvrs-panel :is(button.ui-icon-btn, button.ui-btn, .ui-option, .tab-bar-tab):active:not(:disabled) {
   animation: none;
@@ -41,7 +41,7 @@
   .maps-bar:where(:not(.tvrs-tools)) :is(button.ui-btn, button.ui-icon-btn):hover:not(:disabled) {
     background: var(--action-hover, none);
     color: var(--action-hover-ink, var(--tvrs-ink));
-    box-shadow: none;
+    box-shadow: var(--tvrs-relief, none);
     transform: none;
   }
 }
