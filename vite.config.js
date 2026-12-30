@@ -50,6 +50,7 @@ export default defineConfig({
     // app chunk small, and allow that isolated vendor chunk without warnings.
     chunkSizeWarningLimit: 1200,
     rolldownOptions: {
+      input: { main: fromRoot("./index.html"), compte: fromRoot("./compte.html") },
       output: {
         // Vite 8 / Rolldown: `manualChunks` wraps a single dynamic group with
         // `includeDependenciesRecursively: true`, so whichever group is seen

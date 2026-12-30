@@ -174,7 +174,7 @@ export const translations = {
     profile_saved: "Profil enregistré !",
 
     // Auth & Accounts
-    auth_modal_title: "Authentification",
+    auth_modal_title: "Connexion",
     auth_tvrs_account: "Compte TVRS",
     auth_guest: "Continuer en invité",
     auth_guest_short: "Invité",
@@ -402,7 +402,7 @@ export const translations = {
     profile_saved: "Profile saved!",
 
     // Auth & Accounts
-    auth_modal_title: "Auth",
+    auth_modal_title: "Sign in",
     auth_tvrs_account: "TVRS Account",
     auth_guest: "Continue as guest",
     auth_guest_short: "Guest",

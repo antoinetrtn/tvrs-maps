@@ -1,6 +1,6 @@
 import "./AuthModal.css";
 
-import { ArrowLeft, Earth, Gamepad, User } from "pixelarticons/react";
+import { ArrowLeft } from "pixelarticons/react";
 import React, { useEffect, useRef, useState } from "react";
 
 import { useTranslation } from "../config/i18n";
@@ -124,7 +124,7 @@ const AuthModal = ({ isOpen, onClose, onGuest, lang = "fr" }) => {
     setSuccessMsg(null);
 
     const cleanEmail = email.trim();
-    const cleanPassword = password.trim();
+    const cleanPassword = password;
 
     if (!cleanEmail || !cleanPassword) {
       setErrorMsg("Veuillez remplir tous les champs");
@@ -226,29 +226,27 @@ const AuthModal = ({ isOpen, onClose, onGuest, lang = "fr" }) => {
 
   // Render helpers extracted to keep main return and control-flow depth low
   // (lint ratchet: max depth ≤5). Each step is a self-contained block.
+  const last = localStorage.getItem("tvrs-last-used");
+  const hint = lang === "en" ? "Last used" : "Dernière connexion";
   const renderInitialFlow = () => (
     <div className="auth-modal-initial-flow">
-      <Button variant="secondary" size="lg" block onClick={() => setStep("email")} look="row">
-        <User width={16} height={16} className="auth-btn-icon" aria-hidden="true" />
-        <span>{t("auth_tvrs_account")}</span>
-      </Button>
-
-      <Button variant="secondary" size="lg" block onClick={handleGoogleSignIn} look="row">
-        <Earth width={16} height={16} className="auth-btn-icon" aria-hidden="true" />
+      <Button variant="primary" size="lg" block onClick={handleGoogleSignIn}>
         <span>{t("auth_google")}</span>
+        {last === "google" && <small className="tvrs-meta">{hint}</small>}
       </Button>
-
       <Button
         variant="secondary"
         size="lg"
         block
-        onClick={onGuest}
+        onClick={() => setStep("email")}
         look="row"
-        aria-label={t("auth_guest")}
-        title={t("auth_guest")}
+        aria-label={t("auth_tvrs_account")}
       >
-        <Gamepad width={16} height={16} className="auth-btn-icon" aria-hidden="true" />
-        <span>{t("auth_guest_short")}</span>
+        <span>{lang === "en" ? "Email and password" : "E-mail et mot de passe"}</span>
+        {last === "email" && <small className="tvrs-meta">{hint}</small>}
+      </Button>
+      <Button variant="ghost" size="lg" block onClick={onGuest} aria-label={t("auth_guest")}>
+        {t("auth_guest")}
       </Button>
     </div>
   );
