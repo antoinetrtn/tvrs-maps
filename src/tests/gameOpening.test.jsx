@@ -7,6 +7,7 @@ import { CONQUEST_FOCUS_HOLD_MS } from "../multiplayer/conquestFocus";
 import { useConquestLayer } from "../multiplayer/useConquestLayer";
 import { useConquestMatch } from "../multiplayer/useConquestMatch";
 import { getTrainableKeys } from "../utils/trainingPool";
+import { dockViewport } from "./dockViewport";
 
 vi.mock("../hooks/useGeoResource", () => ({
   useGeoResource: () => ({ status: "ready", data: [] }),
@@ -33,6 +34,18 @@ afterEach(() => {
 });
 
 describe("game opening", () => {
+  dockViewport(true);
+
+  it("uses the keyboard to pick a game directly from the desktop dock", () => {
+    localStorage.setItem("tvrs-guest-mode", "true");
+    render(<App />);
+    const solo = screen.getByRole("button", { name: "Solo" });
+    expect(solo.closest(".tvrs-dock")).toBeTruthy();
+    solo.focus();
+    fireEvent.keyDown(solo, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Multi" }));
+    expect(screen.getByRole("button", { name: "Jouer à plusieurs" })).toBeTruthy();
+  });
   it("uses the chosen layer when Play is pressed before the carousel settles", () => {
     vi.useFakeTimers();
     localStorage.setItem("tvrs-guest-mode", "true");

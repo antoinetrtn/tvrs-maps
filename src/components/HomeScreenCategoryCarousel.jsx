@@ -14,6 +14,7 @@ import ModeCard from "./HomeModeCard";
 import { ModeIllustration } from "./ModeIllustration";
 import { alignReel } from "./ui/alignReel";
 import IconButton from "./ui/IconButton";
+import MapsDock from "./ui/MapsDock";
 import { MenuBar } from "./ui/Navigation";
 import NavigationIcon from "./ui/NavigationIcon";
 import Pressable from "./ui/Pressable";
@@ -95,15 +96,18 @@ function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
     const handleKeyDown = (e) => {
       if (
         exiting ||
+        e.defaultPrevented ||
+        e.target.closest?.("dialog, .tvrs-apps") ||
         document.querySelector(".sheet-panel.open") ||
         e.target.tagName === "INPUT" ||
         e.target.tagName === "TEXTAREA"
       )
         return;
-      if (e.key === "ArrowRight") {
+      const vertical = e.target.closest?.(".tvrs-dock .deck-stage");
+      if (e.key === "ArrowRight" || (vertical && e.key === "ArrowDown")) {
         e.preventDefault();
         goToNext();
-      } else if (e.key === "ArrowLeft") {
+      } else if (e.key === "ArrowLeft" || (vertical && e.key === "ArrowUp")) {
         e.preventDefault();
         goToPrev();
       }
@@ -150,6 +154,10 @@ function useModeWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion) {
 
     const onWheel = (event) => {
       if (event.ctrlKey || (!desktop?.matches && !event.deltaX)) {
+        return;
+      }
+      const dock = event.target.closest?.(".tvrs-dock");
+      if (dock && (dock.scrollHeight > dock.clientHeight || !event.target.closest(".deck-stage"))) {
         return;
       }
       event.preventDefault();
@@ -201,10 +209,13 @@ const HomeScreenCategoryCarousel = ({
   setHomeMode,
   exiting = false,
   items,
+  dockTools,
   children,
 }) => {
   const t = useTranslation(lang);
   const reducedMotion = usePrefersReducedMotion();
+  const dock = Boolean(dockTools);
+  const Picker = dock ? MapsDock : MenuBar;
 
   const { gameModesCarousel, activeIndex, totalModes } = useGameModesList(
     onOpenConquest,
@@ -228,8 +239,13 @@ const HomeScreenCategoryCarousel = ({
     exiting,
   });
   useLayoutEffect(() => {
+    if (dock) {
+      const rail = stageRef.current;
+      if (rail.contains(document.activeElement)) rail.children[activeIndex].focus();
+      return;
+    }
     alignReel(stageRef.current, activeIndex);
-  }, [stageRef, activeIndex, totalModes]);
+  }, [stageRef, activeIndex, totalModes, dock]);
   const deckRef = useRef(null);
   useModeWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion);
   useCarouselKeyboardNav(goToNext, goToPrev, exiting);
@@ -246,22 +262,28 @@ const HomeScreenCategoryCarousel = ({
         onOpenConquest={onOpenConquest}
       >
         {children}
-        <MenuBar className="mode-picker tvrs-picker" aria-label={t("game_modes")}>
-          <DeckArrow side="left" label={t("previous")} onClick={goToPrev} disabled={exiting} />
+        <Picker
+          className={dock ? "mode-picker" : "mode-picker tvrs-picker"}
+          aria-label={t("game_modes")}
+        >
+          {!dock && (
+            <DeckArrow side="left" label={t("previous")} onClick={goToPrev} disabled={exiting} />
+          )}
           <div
-            className="deck-stage deck-dots-row tvrs-reel"
+            className={`deck-stage deck-dots-row ${dock ? "tvrs-dock-group" : "tvrs-reel"}`}
             ref={stageRef}
-            onPointerDown={handlePointerDown}
-            onClickCapture={guardClick}
+            onPointerDown={dock ? undefined : handlePointerDown}
+            onClickCapture={dock ? undefined : guardClick}
           >
             {gameModesCarousel.map((item, index) => {
               const title = titleOf(item, lang);
               return (
                 <Pressable
                   key={item.key}
-                  className={`deck-dot ${index === activeIndex ? "active" : ""}`}
+                  className={`deck-dot ${dock ? "tvrs-dock-item" : ""} ${index === activeIndex ? "active" : ""}`}
                   aria-current={index === activeIndex ? "true" : undefined}
-                  title={title}
+                  title={dock ? undefined : title}
+                  data-tip={dock ? title : undefined}
                   aria-label={title}
                   disabled={exiting}
                   onClick={() => select(index)}
@@ -271,22 +293,26 @@ const HomeScreenCategoryCarousel = ({
                   ) : (
                     <ModeIllustration modeKey={item.figure ?? item.key} />
                   )}
-                  <span>{item.caption ?? captions[item.key][lang === "fr" ? 0 : 1]}</span>
+                  {!dock && (
+                    <span>{item.caption ?? captions[item.key][lang === "fr" ? 0 : 1]}</span>
+                  )}
                 </Pressable>
               );
             })}
           </div>
-          <DeckArrow
-            side="right"
-            label={t("next")}
-            onClick={goToNext}
-            disabled={exiting}
-            detail={titleOf(nextMode, lang)}
-          />
+          {dockTools || (
+            <DeckArrow
+              side="right"
+              label={t("next")}
+              onClick={goToNext}
+              disabled={exiting}
+              detail={titleOf(nextMode, lang)}
+            />
+          )}
           <h2 className="card-title sr-only" aria-live="polite">
             {titleOf(gameModesCarousel[activeIndex], lang)}
           </h2>
-        </MenuBar>
+        </Picker>
       </ModeCard>
     </div>
   );

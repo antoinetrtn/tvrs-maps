@@ -7,6 +7,7 @@ import HomeScreen from "../components/HomeScreen";
 import { HARDCORE_LIVES } from "../config/gameConstants";
 import { useTranslation } from "../config/i18n";
 import { useGameSessionProps } from "../hooks/useGameSessionProps";
+import { dockViewport } from "./dockViewport";
 
 function Round({ lang = "fr", ...overrides }) {
   const { hudProps } = useGameSessionProps({
@@ -32,7 +33,8 @@ function Round({ lang = "fr", ...overrides }) {
   return <GameHUD {...hudProps} />;
 }
 
-describe("Maps match controls", () => {
+describe("Maps match controls on mobile", () => {
+  dockViewport(false);
   it("groups round controls above the globe and reserves the footer for answers", () => {
     const setShowInfoModal = vi.fn();
     const goHome = vi.fn();
@@ -164,5 +166,37 @@ describe("Maps match controls", () => {
       expect(within(header).getByRole("button", { name: "Réglages" })).toBeTruthy();
       expect(header.textContent).not.toMatch(/6:00|1:00|1v1|Vies restantes/);
     }
+  });
+});
+
+describe("Maps match controls on desktop", () => {
+  dockViewport(true);
+
+  it("uses the dock for navigation and preserves focus on the answer", () => {
+    const navigateFocus = vi.fn();
+    const setIsPlaying = vi.fn();
+    const goHome = vi.fn();
+    const view = render(
+      <Round viewport={{ width: 1366, height: 768 }} {...{ navigateFocus, setIsPlaying, goHome }} />
+    );
+    const dock = within(screen.getByRole("navigation", { name: "Maps" }));
+    const input = screen.getByRole("combobox");
+    act(() => input.focus());
+    const next = dock.getByRole("button", { name: "Suivant" });
+    expect(fireEvent.mouseDown(next)).toBe(false);
+    fireEvent.click(next);
+    expect(navigateFocus).toHaveBeenCalledWith("next");
+    expect(document.activeElement).toBe(input);
+    fireEvent.click(dock.getByRole("button", { name: "Lancer le chrono" }));
+    expect(setIsPlaying).toHaveBeenCalledWith(true);
+    const immersive = dock.getByRole("button", { name: "Mode immersif", pressed: false });
+    fireEvent.click(immersive);
+    expect(dock.queryByRole("button", { name: "Suivant" })).toBeNull();
+    fireEvent.click(immersive);
+    fireEvent.click(dock.getByRole("button", { name: /Retour/ }));
+    expect(goHome).toHaveBeenCalledOnce();
+    expect(within(screen.getByRole("banner")).getByRole("timer").textContent).toBe("1:31");
+    view.unmount();
+    expect(document.querySelector(".tvrs-apps, .tvrs-dock-tip")).toBeNull();
   });
 });

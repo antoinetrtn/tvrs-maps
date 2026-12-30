@@ -6,6 +6,8 @@ const drawings = {
   forward: <path d="M1 12H23M15 4L23 12L15 20" />,
   back: <path d="M15 5l-7 7 7 7" strokeWidth="2.6" />,
   next: <path d="M9 5l7 7-7 7" strokeWidth="2.6" />,
+  fold: <path d="M3 4v16M20 6l-6 6 6 6M13 6l-6 6 6 6" />,
+  unfold: <path d="M3 4v16M7 6l6 6-6 6M14 6l6 6-6 6" />,
   stop: <path d="M5 5h14v14H5Z" fill="currentColor" />,
   clock: (
     <>

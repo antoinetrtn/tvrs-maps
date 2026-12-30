@@ -7,6 +7,7 @@ import AccountSticker from "./AccountSticker";
 import InvaderAvatar from "./InvaderAvatar";
 import IconButton from "./ui/IconButton";
 import { BarAction } from "./ui/Navigation";
+import NavigationIcon from "./ui/NavigationIcon";
 
 export function ProfileSticker({ avatarId }) {
   return (
@@ -17,17 +18,33 @@ export function ProfileSticker({ avatarId }) {
   );
 }
 
-export default function AccountTools({ actions, lang, userProfile }) {
+export default function AccountTools({ actions, lang, userProfile, dock }) {
   const t = useTranslation(lang);
   return (
-    <div className="lab-tools maps-tools">
-      <BarAction aria-haspopup="dialog" onClick={actions.settings}>
-        {t("settings")}
-      </BarAction>
+    <div className={dock ? "tvrs-dock-group maps-tools" : "lab-tools maps-tools"}>
+      {dock ? (
+        <IconButton
+          variant="ghost"
+          className="tvrs-dock-item"
+          label={t("settings")}
+          data-tip={t("settings")}
+          title={null}
+          aria-haspopup="dialog"
+          onClick={actions.settings}
+        >
+          <NavigationIcon name="settings" />
+        </IconButton>
+      ) : (
+        <BarAction aria-haspopup="dialog" onClick={actions.settings}>
+          {t("settings")}
+        </BarAction>
+      )}
       <IconButton
-        className="maps-star"
+        className={dock ? "maps-star tvrs-dock-item" : "maps-star"}
         variant="ghost"
         label={t("profile")}
+        title={dock ? null : undefined}
+        data-tip={dock ? t("profile") : undefined}
         aria-haspopup="dialog"
         onClick={actions.profile}
       >

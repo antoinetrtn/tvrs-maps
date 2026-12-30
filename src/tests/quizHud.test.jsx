@@ -7,6 +7,9 @@ import { countryDataMap } from "../data/gameData";
 import { advance, startCountry } from "../maps/play/progress";
 import { CountryAction } from "../maps/play/ProgressView";
 import Quiz, { Upgrade } from "../maps/play/Quiz";
+import { dockViewport } from "./dockViewport";
+
+dockViewport(false);
 
 const viewport = { width: 384, height: 420, top: 0 };
 const france = startCountry("France", "fr");

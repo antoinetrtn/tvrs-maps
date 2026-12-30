@@ -242,7 +242,7 @@ export const ReadyButton = ({ t, ready, busy, onToggle, emphasized = true }) => 
   </Button>
 );
 
-const ConquestLobby = ({ lang, conquest, onBack, onRules }) => {
+const ConquestLobby = ({ dock, lang, conquest, onBack, onRules }) => {
   const t = conquestText(lang);
   const { match, players, userId, online, busy, error } = conquest;
   const isHost = match?.host_id === userId;
@@ -289,15 +289,17 @@ const ConquestLobby = ({ lang, conquest, onBack, onRules }) => {
         </>
       )}
       {error && <ErrorState title={error} hint={match ? undefined : t.joinErrorHint} />}
-      <Button
-        variant="secondary"
-        block
-        onClick={onBack}
-        aria-label={match ? t.leave : t.back}
-        title={match ? t.leave : t.back}
-      >
-        {match ? t.leave : t.back}
-      </Button>
+      {!dock && (
+        <Button
+          variant="secondary"
+          block
+          onClick={onBack}
+          aria-label={match ? t.leave : t.back}
+          title={match ? t.leave : t.back}
+        >
+          {match ? t.leave : t.back}
+        </Button>
+      )}
     </div>
   );
 };

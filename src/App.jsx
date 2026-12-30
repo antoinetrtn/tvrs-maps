@@ -250,7 +250,8 @@ function Game({ profile }) {
         setLearnSubMode(subMode);
       }
       setLearnSearchQuery("");
-      setShowLearnPanel(false);
+      // Start with the table open on a wide viewport and folded on mobile.
+      setShowLearnPanel(null);
       setShowInfoModal(false);
       setShowResultsTable(false);
       setCurrentScreen("game");

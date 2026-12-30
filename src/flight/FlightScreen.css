@@ -185,3 +185,58 @@
 .flight-result .flight-earned {
   color: var(--maps-positive);
 }
+
+@media (min-width: 960px) and (min-height: 540px) and ((orientation: landscape) or (pointer: fine)) {
+  .flight-screen .flight-heading,
+  .flight-screen .flight-footer,
+  .flight-screen .flight-start {
+    position: absolute;
+    inset-inline: auto var(--tvrs-dock-left);
+    display: flex;
+    width: fit-content;
+    min-height: var(--tvrs-target);
+    gap: 16px;
+    padding: 10px 14px;
+    background: var(--tvrs-paper);
+    border: 1px solid var(--tvrs-line);
+  }
+  .flight-screen .flight-heading {
+    top: var(--tvrs-dock-left);
+  }
+  .flight-screen .flight-heading::after,
+  .flight-screen .tvrs-bar::before {
+    content: none;
+  }
+  .flight-screen .flight-heading .match-target {
+    font-size: 23px;
+  }
+  .flight-screen .flight-start,
+  .flight-screen .flight-footer {
+    bottom: var(--tvrs-dock-left);
+  }
+  .flight-screen .flight-start {
+    flex-direction: column;
+    text-align: left;
+    width: 260px;
+    align-items: stretch;
+    font-size: 15px;
+    gap: 10px;
+  }
+  .flight-screen .flight-start :is(.tvrs-title, button.tvrs-inverse),
+  .flight-screen .match-clock {
+    font-size: 20px;
+  }
+  .flight-screen .flight-start button.tvrs-inverse {
+    height: var(--tvrs-target);
+  }
+  .flight-screen .flight-readout {
+    font-size: 16px;
+  }
+  .flight-screen .flight-clock {
+    inset-inline: 0;
+    height: 2px;
+  }
+  .flight-screen .flight-world {
+    width: min(100cqw - 2 * var(--tvrs-dock-space), 98cqh);
+  }
+}

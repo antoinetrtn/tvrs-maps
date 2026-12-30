@@ -37,6 +37,7 @@ const HomeScreen = ({
   setHomeMode,
   exiting = false,
   renderTools,
+  dock = false,
   profileTabs,
   progressBadges,
   badgeSummary,
@@ -68,6 +69,12 @@ const HomeScreen = ({
     setLeaderboardOpen(false);
     onOpenAuth?.();
   }, [onOpenAuth]);
+  const tools = renderTools?.({
+    settings: () => setSettingsOpen(true),
+    profile: () => setProfileOpen(true),
+    leaderboard: () => setLeaderboardOpen(true),
+  });
+  const stage = typeof children === "function" ? children(dock && tools) : children;
   return (
     <>
       <ModeShutter screen="home" />
@@ -91,12 +98,8 @@ const HomeScreen = ({
               </a>
             </h1>
           </div>
-          {renderTools ? (
-            renderTools({
-              settings: () => setSettingsOpen(true),
-              profile: () => setProfileOpen(true),
-              leaderboard: () => setLeaderboardOpen(true),
-            })
+          {tools ? (
+            !dock && tools
           ) : (
             <IconButton
               variant="ghost"
@@ -112,7 +115,7 @@ const HomeScreen = ({
             </IconButton>
           )}
         </Navbar>
-        {children ?? (
+        {stage ?? (
           <>
             <div className="home-stage-container tvrs-fade">
               <HomeScreenCategoryCarousel

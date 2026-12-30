@@ -35,18 +35,19 @@ export const BarAction = React.forwardRef(function BarAction(props, ref) {
   return <Button ref={ref} variant="ghost" {...props} />;
 });
 
-export function MapsBack({ label, onClick, onMouseDown }) {
+export function MapsBack({ label, onClick, onMouseDown, dock }) {
   return (
     <BarAction
-      className="hud-logo-clickable tvrs-arrow"
+      className={dock ? "hud-logo-clickable tvrs-dock-item" : "hud-logo-clickable tvrs-arrow"}
       data-turn="-1"
       aria-label={label}
-      title={label}
+      title={dock ? undefined : label}
+      data-tip={dock ? label : undefined}
       onClick={onClick}
       onMouseDown={onMouseDown}
       icon={<NavigationIcon name="back" />}
     >
-      <span>Maps</span>
+      {!dock && <span>Maps</span>}
     </BarAction>
   );
 }
