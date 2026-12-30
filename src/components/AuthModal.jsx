@@ -230,7 +230,13 @@ const AuthModal = ({ isOpen, onClose, onGuest, lang = "fr" }) => {
   const hint = lang === "en" ? "Last used" : "Dernière connexion";
   const renderInitialFlow = () => (
     <div className="auth-modal-initial-flow">
-      <Button variant="primary" size="lg" block onClick={handleGoogleSignIn}>
+      <Button
+        variant="primary"
+        size="lg"
+        block
+        icon={<img src="/google.svg" width="20" height="20" alt="" />}
+        onClick={handleGoogleSignIn}
+      >
         <span>{t("auth_google")}</span>
         {last === "google" && <small className="tvrs-meta">{hint}</small>}
       </Button>

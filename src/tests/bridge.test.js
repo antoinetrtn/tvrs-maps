@@ -18,7 +18,8 @@ const auth = {
   signInWithPassword: vi.fn(async () => ({ data: { session: {} } })),
   signUp: vi.fn(async () => ({ data: { session: null } })),
   signOut: vi.fn(async () => ({})),
-  signInWithOAuth: vi.fn(async () => ({ data: {} })),
+  signInWithOAuth: vi.fn(async () => ({ data: { url: "supabase" } })),
+  exchangeCodeForSession: vi.fn(async () => ({ data: { session: "private" } })),
 };
 const invoke = vi.fn(async () => ({ data: { ok: true } }));
 
@@ -39,18 +40,18 @@ it("ne communique que les droits propres à l’origine et à l’action demand�
   });
   expect(sessionStorage.getItem("tvrs-return")).toBe(site);
   const post = vi.spyOn(window, "postMessage").mockImplementation(() => {});
-  function send(origin, action) {
+  function send(origin, action, params) {
     window.dispatchEvent(
       new MessageEvent("message", {
         source: window,
         origin,
-        data: { type: "tvrs:request", action, id: "t", params: {} },
+        data: { type: "tvrs:request", action, id: "t", params },
       })
     );
   }
-  async function ask(origin, action, reply) {
+  async function ask(origin, action, reply, params = {}) {
     post.mockClear();
-    send(origin, action);
+    send(origin, action, params);
     await vi.waitFor(
       () => expect(post).toHaveBeenCalledWith({ type: "tvrs:reply", id: "t", ...reply }, origin),
       { interval: 1 }
@@ -58,6 +59,20 @@ it("ne communique que les droits propres à l’origine et à l’action demand�
   }
   send("https://tvrs.fr.example.invalid", "delete");
   expect(post).not.toHaveBeenCalled();
+  for (const [origin, route] of [
+    [site, "tvrs"],
+    [admin, "admin"],
+    ["https://www.tvrs.fr", "www"],
+  ]) {
+    await ask(origin, "google", { value: "supabase" });
+    expect(auth.signInWithOAuth).toHaveBeenLastCalledWith({
+      provider: "google",
+      options: { skipBrowserRedirect: true, redirectTo: `${originMaps}/connexion/${route}` },
+    });
+  }
+  await ask("https://camera.tvrs.fr", "google", { failed: true });
+  await ask(site, "exchange", { value: true }, { code: "fixture" });
+  expect(auth.exchangeCodeForSession).toHaveBeenCalledWith("fixture");
   await ask(site, "list", { failed: true });
   await ask("https://maison.tvrs.fr", "status", { failed: true });
   await ask("https://home.tvrs.fr", "pass", { value: "pass" });

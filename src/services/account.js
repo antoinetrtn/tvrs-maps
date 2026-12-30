@@ -35,6 +35,24 @@ async function request(origin, action, params) {
     return result(client.rpc("tvrs_pass", { app: origin === camera ? "aura" : "maison" }));
   }
   switch (action) {
+    // Le navigateur part directement chez le fournisseur. Les trois chemins
+    // de retour redirigent en HTTP, sans jamais démarrer le jeu Maps.
+    case "google": {
+      const route = origin === admin ? "admin" : origin === home ? "tvrs" : "www";
+      const { url } = await result(
+        client.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: `${location.origin}/connexion/${route}`,
+            skipBrowserRedirect: true,
+          },
+        })
+      );
+      return url;
+    }
+    case "exchange":
+      await result(client.auth.exchangeCodeForSession(params.code));
+      return true;
     case "status":
       return status(client);
     case "logout":
