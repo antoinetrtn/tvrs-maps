@@ -54,6 +54,7 @@ guard() {
 
 check() {
   guard
+  if [[ "$project" != tvrs.fr ]]; then node outils/verifier-film.mjs; fi
   case "$project" in
     tvrs-maps) npm run check ;;
     tvrs.fr)

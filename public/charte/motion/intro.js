@@ -10,7 +10,7 @@ export function introduction(panel) {
   const reel = sequence(canvas, {
     F13: art+'F13.png', F14: art+'F14.png', F23: art+'F23.svg', C00: art+'tvrs.svg'
   })
-  const progress = meter(panel)
+  const complete = meter(panel)
   const duration = 1700
   let frame, start, timeout, finish
   const finished = new Promise(resolve=>{ finish = resolve })
@@ -23,7 +23,6 @@ export function introduction(panel) {
     start ??= now
     const elapsed = now-start
     if (reel.draw(elapsed)) canvas.hidden = false
-    progress(elapsed/duration,false)
     if (elapsed < duration) frame = requestAnimationFrame(step)
     else stop()
   }
@@ -35,5 +34,5 @@ export function introduction(panel) {
   ]).then(decoded=>{
     if (decoded) frame = requestAnimationFrame(step)
   })
-  return {finished, stop, complete:()=>progress(1,true)}
+  return {finished, stop, complete}
 }

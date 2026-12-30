@@ -37,6 +37,10 @@ Les pages intégrées au site principal chargent directement la charte commune.
 
 ## Composer une page
 
+- Écrire le moins possible. Conserver uniquement les mots qui guident une
+  action, distinguent les choix ou expliquent un état utile. Ne pas répéter
+  le titre ni décrire ce que montre déjà l’image. Dans le sélecteur Maison,
+  aucun sous-titre sous le nom. Réserver les précisions aux options.
 - Donner la place centrale à une seule chose. Sur l’accueil, c’est la composition.
   Dans Logos, c’est le dessin. Dans Maison, c’est la maquette manipulable.
   Placer les commandes en bordure, alignées sur des filets gradués aux quarts.
@@ -75,6 +79,9 @@ Pour toute ouverture, utiliser le film bleu de `charte/motion/intro.js` et
 `data-ready` pour attendre le premier rendu 3D. Ne pas créer de séquence locale.
 L’inventaire se trouve dans `outils/chargement.mjs`. Synchroniser les quatre
 applications avec `node outils/maison.mjs --sync`, puis vérifier avec `--check`.
+Maison et Maps contrôlent aussi les empreintes des fichiers et les points
+d’entrée dans `./tvrs check`. Ne pas modifier le manifeste à la main. Le test
+quotidien compare chaque domaine public à la charte. Juju reste privé.
 
 Dans Maison, afficher le rideau bleu commun avant le sélecteur. Préparer
 chaque scène 3D jusqu’au premier rendu et réutiliser cette scène pour le
