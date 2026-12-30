@@ -17,7 +17,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ["public/charte/**/*.js"],
+    files: ["public/charte/{haptics,palette,recherche}.js"],
     languageOptions: { globals: globals.browser },
   },
   {

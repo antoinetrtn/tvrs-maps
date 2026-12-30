@@ -7,16 +7,12 @@ export function chargerScene(panel) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   if (!panel || panel.dataset.ready !== 'false' || reduced.matches) return
   const reel = introduction(panel)
-  function finish() {
-    reel.stop()
-    reel.complete()
-  }
-  reduced.addEventListener('change',finish,{once:true})
+  panel.tvrsExit = reel.revealed
+  reduced.addEventListener('change',reel.dispose,{once:true})
   const observer = new MutationObserver(()=>{
     if (panel.dataset.ready!=='true') return
     observer.disconnect()
-    reduced.removeEventListener('change',finish)
-    finish()
+    void reel.exit().then(()=>reduced.removeEventListener('change',reel.dispose))
   })
   observer.observe(panel,{attributes:true,attributeFilter:['data-ready']})
   return reel.finished
