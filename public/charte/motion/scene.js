@@ -12,7 +12,7 @@ export function chargerScene(panel) {
   const observer = new MutationObserver(()=>{
     if (panel.dataset.ready!=='true') return
     observer.disconnect()
-    reel.exit().then(()=>reduced.removeEventListener('change',reel.dispose))
+    void reel.exit().then(()=>reduced.removeEventListener('change',reel.dispose))
   })
   observer.observe(panel,{attributes:true,attributeFilter:['data-ready']})
   return reel.finished

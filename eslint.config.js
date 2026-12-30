@@ -17,6 +17,10 @@ export default [
   },
   js.configs.recommended,
   {
+    files: ["public/charte/{haptics,palette,recherche}.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ["src/**/*.{js,jsx}"],
     languageOptions: {
       ecmaVersion: "latest",
