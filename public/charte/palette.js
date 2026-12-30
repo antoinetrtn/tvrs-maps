@@ -1,4 +1,4 @@
-import { selection } from './haptics.js'
+import { selection, tick } from './haptics.js'
 import { normalize, search } from './recherche.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -81,7 +81,10 @@ function highlight(index,scroll=true) {
   const row=rows[active]
   row.setAttribute('aria-selected','true')
   input.setAttribute('aria-activedescendant',row.id)
-  if (scroll) row.scrollIntoView({block:'nearest'})
+  if (scroll) {
+    row.scrollIntoView({block:'nearest'})
+    if (results.length>1) tick()
+  }
 }
 function render() {
   results=search(entries,input.value)
@@ -182,7 +185,10 @@ function settle(to) {
     else if (!to) {
       for (const layer of layers) layer.cancel()
       layers=[]
-      if (dialog.inert) dialog.remove()
+      if (dialog.inert) {
+        dialog.remove()
+        dialog.removeAttribute('open')
+      }
     }
   }
   step(start)
