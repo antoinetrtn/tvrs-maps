@@ -7,13 +7,7 @@ import { getLevelAndProgress } from "../utils/gamification";
 import { generateUUID } from "../utils/utils";
 
 /** Pure Supabase/localStorage sync helpers for useUserProfile. */
-export function readCachedLocalProfile() {
-  try {
-    const cached = localStorage.getItem("tvrs-user-profile");
-    if (cached) return JSON.parse(cached);
-  } catch {}
-  return {};
-}
+export { readCachedLocalProfile } from "../services/profileCache";
 
 export const DEFAULT_RECORD = { maxScore: 0, bestTime: null, gamesPlayed: 0 };
 
@@ -195,7 +189,8 @@ export async function syncGameRecordToSupabase({
     updatedProfile.avatarColor,
     updatedProfile.xp,
     updatedProfile.level,
-    updatedProfile.unlockedBadges
+    updatedProfile.unlockedBadges,
+    { progressOnly: true }
   );
   if (profileErr) {
     console.error("Error syncing profile update to Supabase:", profileErr);

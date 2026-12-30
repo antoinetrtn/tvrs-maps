@@ -111,6 +111,23 @@ export function useUserProfile() {
     return [];
   });
 
+  // Le pont TVRS et les autres onglets Maps partagent le même cache.
+  useEffect(() => {
+    function syncName(event) {
+      if (event.key !== "tvrs-user-profile" || !session?.user?.id) return;
+      const cached = readCachedLocalProfile();
+      if (cached?.id === session.user.id && cached.username) {
+        setUserProfile((current) =>
+          current.id === cached.id && current.username !== cached.username
+            ? { ...current, username: cached.username }
+            : current
+        );
+      }
+    }
+    window.addEventListener("storage", syncName);
+    return () => window.removeEventListener("storage", syncName);
+  }, [session]);
+
   // Listen to Supabase Auth State changes
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined;

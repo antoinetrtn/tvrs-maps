@@ -95,7 +95,8 @@ export async function upsertProfile(
   avatarColor,
   xp = 0,
   level = 1,
-  unlockedBadges = []
+  unlockedBadges = [],
+  { progressOnly = false } = {}
 ) {
   if (!isSupabaseConfigured) return { data: null, error: new Error("Service non configuré") };
   try {
@@ -112,6 +113,16 @@ export async function upsertProfile(
       updated_at: new Date().toISOString(),
     };
 
+    // Une partie commencée avant un changement de pseudo ne doit pas l'annuler.
+    if (progressOnly) {
+      const updated = await supabase
+        .from("profiles")
+        .update({ xp, level, unlocked_badges: unlockedBadges, updated_at: payload.updated_at })
+        .eq("id", profileId)
+        .select()
+        .maybeSingle();
+      if (updated.data || updated.error) return updated;
+    }
     let { data, error } = await supabase.from("profiles").upsert(payload).select().single();
 
     // If username collision occurs (code 23505), append random suffix and retry

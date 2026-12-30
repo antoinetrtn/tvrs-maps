@@ -127,7 +127,8 @@ function applyUnlockedChallenges({
       updatedProfile.avatarColor,
       updatedProfile.xp,
       updatedProfile.level,
-      updatedProfile.unlockedBadges
+      updatedProfile.unlockedBadges,
+      { progressOnly: true }
     ).catch((err) => console.error("Error syncing real-time challenge:", err));
   }
 }

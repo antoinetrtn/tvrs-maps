@@ -122,3 +122,18 @@ it("discards a delayed profile response after unmount", async () => {
   expect(db.getUserRecords).not.toHaveBeenCalled();
   expect(onAuth).not.toHaveBeenCalled();
 });
+
+it("synchronise le pseudo TVRS de la session active sans écraser sa progression", async () => {
+  const { result } = renderHook(() => useUserProfile());
+  await waitFor(() => expect(db.getUserRecords).toHaveBeenCalled());
+  act(() => onAuth.mock.calls[0][0]("SIGNED_IN", { user: { id: "cloud" } }));
+  await waitFor(() => expect(result.current.userProfile.id).toBe("cloud"));
+  function change(id, username) {
+    localStorage.setItem("tvrs-user-profile", JSON.stringify({ id, username, xp: 9999 }));
+    act(() => window.dispatchEvent(new StorageEvent("storage", { key: "tvrs-user-profile" })));
+  }
+  change("other", "Bob");
+  expect(result.current.userProfile.username).not.toBe("Bob");
+  change("cloud", "Léa");
+  expect(result.current.userProfile).toMatchObject({ username: "Léa", xp: 0 });
+});

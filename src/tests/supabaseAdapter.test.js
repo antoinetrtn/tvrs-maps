@@ -213,3 +213,23 @@ it("routes authentication through the SDK and keeps provider failures available 
     expect((await call(email, "fixture")).error).toBe(err);
   }
 });
+
+it("préserve le nouveau pseudo pendant une partie lancée sur un autre appareil", async () => {
+  const profile = {
+    ...query({ username: "Nouveau" }),
+    update: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockReturnThis(),
+  };
+  from.mockReturnValueOnce(profile);
+  const result = await api.upsertProfile("p", "Ancien", "owl", "blue", 30, 3, [], {
+    progressOnly: true,
+  });
+  expect(result.data.username).toBe("Nouveau");
+  expect(profile.update).toHaveBeenCalledWith({
+    xp: 30,
+    level: 3,
+    unlocked_badges: [],
+    updated_at: expect.any(String),
+  });
+  expect(profile.upsert).not.toHaveBeenCalled();
+});
