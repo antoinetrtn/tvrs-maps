@@ -56,14 +56,16 @@ function commands(bar) {
 }
 
 const dialog = document.createElement('dialog')
+dialog.autofocus = true
 dialog.className = 'tvrs-palette'
 dialog.setAttribute('aria-label',title)
 dialog.innerHTML = `
+  <div class="palette-wash" aria-hidden="true"></div>
   <div class="palette-panel">
     <div class="palette-head">
       <input type="text" role="combobox" aria-label="${title}" placeholder="${title}…"
         autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="go"
-        aria-autocomplete="list" aria-expanded="true" aria-controls="palette-list" autofocus>
+        aria-autocomplete="list" aria-expanded="true" aria-controls="palette-list">
       <button type="button" aria-label="${t('Fermer','Close')}">×</button>
     </div>
     <div id="palette-list" role="listbox" aria-label="${t('Résultats','Results')}"></div>
@@ -142,73 +144,93 @@ function choose(index) {
   selection()
   entry.run(normalize(input.value))
 }
+const panel=dialog.querySelector('.palette-panel')
+const wash=dialog.querySelector('.palette-wash')
+const mobile=matchMedia('(max-width:640px)')
+let planes=[], progress=0, frame, travel, bottom, destination, timer
+let pulling=false
+
+// Le haut de la feuille reste dans le même repère quand le clavier réduit
+// le viewport. Seule sa destination change, sans remonter le dialogue.
+function place(value) {
+  const offset=bottom+(destination-bottom)*value
+  panel.style.transform='translate3d(0,'+offset+'px,0)'
+}
 function fit() {
   const viewport=window.visualViewport
-  dialog.style.setProperty('--visible-height',(viewport?.height ?? innerHeight)+'px')
-  dialog.style.setProperty('--visible-top',(viewport?.offsetTop ?? 0)+'px')
+  const height=viewport?.height ?? innerHeight
+  const top=viewport?.offsetTop ?? 0
+  const sheet=mobile.matches
+  const size=sheet ? Math.min(innerHeight*.68,height) : Math.max(0,Math.min(508,height-32))
+  bottom=top+height
+  destination=top+(height-size)*(sheet ? 1 : .5)
+  panel.style.height=size+'px'
+  place(progress)
 }
-// Les éléments convergent vers le champ avec le même avancement que le voile.
-// Animer séparément les plans évite de transformer le dialogue ou de déplacer
-// le repère des éléments fixes de la page entière.
-let layers=[], progress=0, frame
-function startPull() {
+function startPull(y) {
   cancelAnimationFrame(frame)
-  if (reduced.matches || layers.length) return
-  const target=innerHeight*(innerWidth<=640 ? .36 : .46)
-  const planes=document.querySelectorAll('body > :is(header,main,nav,footer,#root,.tvrs-launch)')
-  for (const layer of planes) {
+  frame=0
+  for (const plane of planes) plane.motion.cancel()
+  planes=[]
+  progress=0
+  fit()
+  travel=Math.max(100,y-destination)
+  wash.style.opacity='0'
+  if (reduced.matches) return
+  const target=destination+32
+  const layers=document.querySelectorAll('body > :is(header,main,nav,footer,#root,.tvrs-launch)')
+  for (const layer of layers) {
     const rect=layer.getBoundingClientRect()
     if (!rect.height || rect.bottom<0 || rect.top>innerHeight) continue
-    const center=rect.top+rect.height/2
-    const y=(target-center)*.28
-    const animation=layer.animate([
-      {scale:'1',translate:'0 0'},
-      {scale:'.84',translate:'0 '+y+'px'}
-    ],{duration:1000,fill:'both',composite:'add'})
-    animation.pause()
-    layers.push(animation)
+    const dy=(target-rect.top-rect.height/2)*.28
+    const pose=value=>({transform:'translate3d(0,'+dy*value+'px,0) scale('+(1-.16*value)+')'})
+    const motion=layer.animate([pose(0),pose(1)],{duration:1000,fill:'both',composite:'add'})
+    motion.pause()
+    planes.push({motion,pose})
   }
 }
+// Une écriture par image, sans mesure du DOM pendant le glissement.
 function pull(value) {
   progress=value
-  if (dialog.isConnected) dialog.style.setProperty('--progress',value)
-  for (const layer of layers) layer.currentTime=value*1000
+  place(value)
+  wash.style.opacity=value
+  for (const {motion} of planes) motion.currentTime=value*1000
 }
-function settle(to) {
+function settle(to,speed=0) {
   cancelAnimationFrame(frame)
-  const from=progress
-  const start=performance.now()
-  function step(now) {
-    const t=reduced.matches || to===from ? 1 : Math.min(1,Math.max(0,(now-start)/(to ? 335 : 270)))
-    pull(to+(from-to)*(1-t)**3)
-    if (t<1) frame=requestAnimationFrame(step)
-    else if (!to) {
-      for (const layer of layers) layer.cancel()
-      layers=[]
-      if (dialog.inert) {
-        dialog.remove()
-        dialog.removeAttribute('open')
-      }
-    }
+  frame=0
+  const remaining=Math.abs(to-progress)
+  const duration=reduced.matches ? 0 : Math.round(Math.max(100,(155+150*remaining)/(1+speed*.45)))
+  panel.style.transitionDuration=wash.style.transitionDuration=duration+'ms'
+  for (const {motion,pose} of planes) {
+    const effect=motion.effect
+    effect.setKeyframes([pose(progress),pose(to)])
+    effect.updateTiming({duration,easing:'cubic-bezier(.2,.72,.24,1)'})
+    motion.currentTime=0
+    motion.play()
+    if (!to) motion.onfinish=()=>motion.cancel()
   }
-  step(start)
+  progress=to
+  place(to)
+  wash.style.opacity=to
+  return duration
 }
-function prepare(bar) {
+function prepare(bar,y=innerHeight) {
   origin=document.activeElement
   entries=commands(bar)
   input.value=''
+  panel.style.transitionDuration=wash.style.transitionDuration='0ms'
   document.body.append(dialog)
-  fit()
+  startPull(y)
   render()
-  startPull()
-}
-function open(bar) {
-  if (!dialog.isConnected) prepare(bar)
-  // Sortir de l’aperçu avant de donner le focus au champ dans la couche modale.
-  if (dialog.open) dialog.close()
-  dialog.inert=false
-  settle(1)
+  panel.inert=true
   dialog.showModal()
+}
+function open(bar,speed=0) {
+  if (!dialog.isConnected) prepare(bar)
+  const duration=settle(1,speed)
+  timer=setTimeout(()=>dialog.classList.add('settled'),duration)
+  panel.inert=false
   input.focus({preventScroll:true})
   if (document.activeElement!==input) requestAnimationFrame(()=>{
     if (dialog.matches(':modal')) input.focus({preventScroll:true})
@@ -217,15 +239,20 @@ function open(bar) {
   window.visualViewport?.addEventListener('scroll',fit)
   selection()
 }
+function dismiss() {
+  clearTimeout(timer)
+  dialog.classList.remove('settled')
+  dialog.close()
+  dialog.remove()
+  if (origin?.isConnected && document.activeElement!==origin) origin.focus({preventScroll:true})
+}
 function close() {
-  if (dialog.matches(':modal')) {
-    dialog.close()
-    dialog.remove()
-  }
-  settle(0)
   window.visualViewport?.removeEventListener('resize',fit)
   window.visualViewport?.removeEventListener('scroll',fit)
-  if (origin?.isConnected && document.activeElement!==origin) origin.focus({preventScroll:true})
+  const duration=settle(0)
+  if (pulling && duration) timer=setTimeout(dismiss,duration)
+  else dismiss()
+  pulling=false
 }
 dialog.oncancel=e=>{ e.preventDefault(); close() }
 dialog.onclick=e=>{ if (e.target===dialog || e.target.closest('button')) close() }
@@ -266,10 +293,11 @@ function attach(bar) {
   grip.onclick=()=>{ if (!dialog.isConnected) open(bar) }
 
   // Verrouiller un seul axe. Un glissement horizontal reste entièrement au carrousel.
-  let start, gesture, pulling=false, suppress=false
+  let start, gesture, last, speed, next, suppress=false
   bar.addEventListener('pointerdown',e=>{
     if (!e.isPrimary || e.button!==0 || dialog.isConnected || start) return
-    start=e
+    last=start=e
+    speed=0
     suppress=false
     gesture=new AbortController()
     const options={signal:gesture.signal,capture:true}
@@ -292,14 +320,20 @@ function attach(bar) {
       suppress=true
       if (bar.isConnected) bar.setPointerCapture(e.pointerId)
       if (!reduced.matches) {
-        prepare(bar)
-        dialog.inert=true
-        dialog.setAttribute('open','')
+        prepare(bar,start.clientY)
       }
     }
     if (!dialog.isConnected) return
-    const progress=Math.max(0,Math.min(1,dy/145))
-    pull(progress)
+    const elapsed=e.timeStamp-last.timeStamp
+    if (elapsed>0) speed=Math.max(0,Math.min(2,(last.clientY-e.clientY)/elapsed))
+    last=e
+    const ratio=Math.max(0,dy/travel)
+    // Amortir les derniers pixels sans butée lorsque le doigt dépasse le champ.
+    next=ratio<.84 ? ratio : 1-.16/(1+(ratio-.84)/.16)
+    if (!frame) frame=requestAnimationFrame(()=>{
+      frame=0
+      pull(next)
+    })
   }
   function end(e) {
     if (start?.pointerId!==e.pointerId) return
@@ -307,9 +341,11 @@ function attach(bar) {
     gesture.abort()
     start=null
     if (!pulling) return
-    pulling=false
-    if (e.type==='pointerup' && dy>=42) open(bar)
-    else if (dialog.isConnected) close()
+    if (e.type==='pointerup' && dy>=42) {
+      pulling=false
+      open(bar,e.timeStamp-last.timeStamp<80 ? speed : 0)
+    } else if (dialog.isConnected) close()
+    else pulling=false
   }
   bar.addEventListener('click',e=>{
     if (!suppress || !e.detail) return
