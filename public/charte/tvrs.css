@@ -1013,14 +1013,16 @@ dialog.tvrs-palette[open] { display:block; outline:none }
     -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
     mask-image:linear-gradient(transparent,#000);
   }
-  dialog.tvrs-palette.settled::before {
+  dialog.tvrs-palette::before {
     content:""; position:absolute; inset:0; pointer-events:none;
+    opacity:0; visibility:hidden;
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
   }
+  dialog.tvrs-palette.settled::before { opacity:1; visibility:visible }
 }
 @media (prefers-reduced-motion:no-preference) {
-  dialog.tvrs-palette.settled::before { animation:palette-focus 160ms ease-out }
-  @keyframes palette-focus { from { opacity:0 } }
+  dialog.tvrs-palette::before { transition:opacity 85ms ease-out, visibility 0s 85ms }
+  dialog.tvrs-palette.settled::before { transition:opacity 160ms ease-out }
 }
 .tvrs-palette .palette-head {
   display:flex; align-items:center; flex:none; gap:8px;
@@ -1040,7 +1042,7 @@ dialog.tvrs-palette[open] { display:block; outline:none }
   font:26px/1 var(--tvrs-text); padding:0; margin-right:-10px; text-decoration:none;
 }
 #palette-list {
-  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  overflow:auto; overscroll-behavior:none; scrollbar-width:thin;
   padding:8px; scroll-padding:8px; touch-action:pan-y;
 }
 .tvrs-palette .palette-group, .tvrs-palette .palette-empty {
