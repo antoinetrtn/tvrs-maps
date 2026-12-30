@@ -1,5 +1,4 @@
-.maps-bar.mode-picker,
-.maps-bar.card-actions {
+.maps-bar.mode-picker {
   padding-inline: 0;
   min-width: 0;
 }
@@ -13,9 +12,4 @@
 }
 .mode-picker .deck-stage {
   cursor: grab;
-}
-.maps-bar.card-actions {
-  grid-template-columns: 1fr;
-  align-items: stretch;
-  grid-template-rows: minmax(var(--tvrs-primary), auto);
 }

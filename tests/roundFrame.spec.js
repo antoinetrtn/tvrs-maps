@@ -17,7 +17,7 @@ test("a globe tap keeps the flag secret until the quiz offers four choices", asy
   page.on("request", (req) => {
     if (new URL(req.url()).pathname.startsWith("/flags/")) flagRequests.push(req.url());
   });
-  await page.locator(".card-actions button").click();
+  await page.locator(".tvrs-launch > button.tvrs-inverse").click();
   const target = page.locator(".globe-label-element .upgrade-pill");
   await expect(target).toHaveText("???", { timeout: 30_000 });
   await expect(target).toHaveCSS("pointer-events", "none");
@@ -59,16 +59,23 @@ test("the Maps header keeps game stats for the round and the keyboard clears the
   await expect(home.locator('[aria-haspopup="dialog"]')).toHaveCount(2);
   await expect(home.locator(".home-rules,.match-clock")).toHaveCount(0);
   await expect(page.locator(".home-bottom-right button")).toHaveCount(0);
-  await expect(page.locator(".card-actions button")).toHaveText("Jouer en solo");
+  const launch = page.locator(".tvrs-launch > button.tvrs-inverse");
+  await expect(launch).toHaveText("Jouer en solo");
+  const play = await launch.boundingBox();
+  const above = await page.locator(".mode-picker").boundingBox();
+  expect(play.height).toBeGreaterThanOrEqual(56);
+  expect(play.height).toBeLessThanOrEqual(68);
   if (page.viewportSize().width <= 640) {
-    const above = await page.locator(".mode-picker").boundingBox();
-    const play = await page.locator(".card-actions .ui-btn--cta").boundingBox();
     const below = page.viewportSize().height;
     const gap = play.y - (above.y + above.height);
     expect(gap).toBeGreaterThanOrEqual(12);
     expect(below - (play.y + play.height)).toBeGreaterThanOrEqual(10);
+    expect(Math.abs(play.width - above.width)).toBeLessThan(1);
+  } else {
+    expect(above.x + above.width).toBeLessThan(play.x);
+    expect(Math.abs(above.y + above.height / 2 - play.y - play.height / 2)).toBeLessThan(1);
   }
-  await page.locator(".card-actions .ui-btn--cta").click({ timeout: 60_000 });
+  await launch.click({ timeout: 60_000 });
   const action = page.locator(".hud-round-action");
   await expect(action).toBeVisible();
   await expect(page.locator(".game-layout .globe-backdrop canvas")).toBeVisible();

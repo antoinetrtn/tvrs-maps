@@ -29,8 +29,3 @@
   background: var(--player-color, var(--tvrs-ivory));
   box-shadow: 1px 1px var(--tvrs-print-ink);
 }
-
-.maps-updated .home-stage-container .maps-bar.card-actions,
-.maps-updated .home-stage-container .maps-bar.mode-picker {
-  padding-inline: 0;
-}

@@ -3,8 +3,28 @@ import React, { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import HomeScreenCategoryCarousel from "../components/HomeScreenCategoryCarousel";
+import { modes } from "../maps/modes";
+import { modeList } from "../maps/round";
 
 describe("HomeScreenCategoryCarousel & ModeCard", () => {
+  it("keeps the live mode picker and its illustrated action in the same launch grid", () => {
+    const start = vi.fn();
+    render(
+      <HomeScreenCategoryCarousel
+        homeMode="solo"
+        items={modeList(modes, "fr", false)}
+        setHomeMode={vi.fn()}
+        lang="fr"
+        onStartGame={start}
+      />
+    );
+    const play = screen.getByRole("button", { name: "Jouer en solo" });
+    expect(play.matches(".tvrs-launch > .tvrs-picker + button.tvrs-inverse")).toBe(true);
+    expect(play.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    fireEvent.click(play);
+    expect(start).toHaveBeenCalledWith("solo");
+  });
+
   it("DeckArrow is a real button with accessible label and calls handler", () => {
     const setHomeMode = vi.fn();
     render(
@@ -23,7 +43,8 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     const picker = prevButton.closest(".tvrs-picker");
     expect(picker.querySelectorAll(".tvrs-arrow")).toHaveLength(2);
     expect(picker.querySelectorAll('.tvrs-reel [aria-current="true"]')).toHaveLength(1);
-    expect(bar.querySelector(".tvrs-inverse")).toBeTruthy();
+    expect(picker.parentElement).toBe(bar);
+    expect(bar.querySelectorAll(":scope > button.tvrs-inverse")).toHaveLength(1);
     expect(prevButton.tagName).toBe("BUTTON");
     expect(prevButton.getAttribute("type")).toBe("button");
     expect(prevButton.className).toContain("ui-icon-btn--ghost");
