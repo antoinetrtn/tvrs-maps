@@ -10,6 +10,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 
 import App from "./App.jsx";
+import { finishLogin } from "./services/accountReturn";
+
+await finishLogin();
 
 // Escape hatch for a stalled GPU probe, outside the React tree.
 const boot = document.querySelector(".globe-start");

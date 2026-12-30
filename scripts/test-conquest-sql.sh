@@ -11,3 +11,4 @@ for f in supabase/migrations/*.sql; do
 done
 psql -v ON_ERROR_STOP=1 -q -o /dev/null -d "$DB" -f supabase/tests/conquest_test.sql
 echo "Conquest SQL tests passed"
+psql -v ON_ERROR_STOP=1 -q -d "$DB" -f supabase/tests/accounts.sql
