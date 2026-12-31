@@ -32,10 +32,11 @@ function ensureIosHapticSwitch() {
   try {
     const label = document.createElement("label");
     label.setAttribute("aria-hidden", "true");
-    label.style.cssText =
-      "position:fixed;top:-99px;left:-99px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;";
+    label.hidden = true;
+    label.addEventListener("click", (event) => event.stopPropagation());
     const input = document.createElement("input");
     input.type = "checkbox";
+    input.tabIndex = -1;
     input.setAttribute("switch", "");
     label.appendChild(input);
     document.body.appendChild(label);

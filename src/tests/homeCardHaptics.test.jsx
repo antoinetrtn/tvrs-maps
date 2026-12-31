@@ -1,5 +1,5 @@
-import { render } from "@testing-library/react";
-import React from "react";
+import { act, fireEvent, render } from "@testing-library/react";
+import React, { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import HomeScreenCategoryCarousel from "../components/HomeScreenCategoryCarousel";
@@ -22,6 +22,32 @@ const setMatchMedia = (reduced) => {
   }));
 };
 
+function Deck() {
+  const [mode, setMode] = useState("countries");
+  return (
+    <HomeScreenCategoryCarousel
+      homeMode={mode}
+      setHomeMode={setMode}
+      lang="fr"
+      onStartGame={vi.fn()}
+    />
+  );
+}
+
+function touchDeck() {
+  const { container } = render(<Deck />);
+  const rail = container.querySelector(".tvrs-reel");
+  const active = () => rail.querySelector('[aria-current="true"]');
+  for (const tile of rail.children) tile.getBoundingClientRect = () => ({ width: 80 });
+  const point = (clientX) => ({ clientX, clientY: 210, pointerType: "touch", isPrimary: true });
+  return {
+    active,
+    start: () => fireEvent.pointerDown(rail, point(240)),
+    move: (x) => fireEvent.pointerMove(rail, point(x)),
+    end: (x) => fireEvent.pointerUp(rail, point(x)),
+  };
+}
+
 describe("home card change haptics", () => {
   let vibrate;
   beforeEach(() => {
@@ -36,6 +62,56 @@ describe("home card change haptics", () => {
   });
   afterEach(() => {
     delete navigator.vibrate;
+    delete navigator.userActivation;
+    delete HTMLInputElement.prototype.switch;
+    vi.useRealTimers();
+  });
+
+  it("recovers a blocked first tick once, then commits the next swipe before re-grab", () => {
+    vi.useFakeTimers();
+    const activation = { hasBeenActive: false };
+    Object.defineProperty(navigator, "userActivation", { value: activation, configurable: true });
+    const { start, move, end, active } = touchDeck();
+    const first = active();
+    start();
+    move(160);
+    act(() => vi.advanceTimersByTime(17));
+    expect(active()).toBe(first.nextElementSibling);
+    expect(vibrate).not.toHaveBeenCalled();
+    activation.hasBeenActive = true;
+    end(160);
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    start();
+    end(320);
+    start();
+    expect(active()).toBe(first);
+    end(240);
+    act(() => vi.advanceTimersByTime(300));
+    expect(vibrate).toHaveBeenCalledTimes(2);
+  });
+
+  it("toggles the native switch inside the touch event, including a flick landing", () => {
+    vi.useFakeTimers();
+    delete navigator.vibrate;
+    Object.defineProperty(HTMLInputElement.prototype, "switch", {
+      value: false,
+      configurable: true,
+    });
+    const { start, move, end, active } = touchDeck();
+    const first = active();
+    start();
+    move(160);
+    const input = document.querySelector("input[switch]");
+    expect(input.checked).toBe(true);
+    expect(active()).toBe(first.nextElementSibling);
+    end(160);
+    start();
+    end(290);
+    expect(active()).toBe(first);
+    expect(input.checked).toBe(false);
+    act(() => vi.advanceTimersByTime(300));
+    expect(input.checked).toBe(false);
+    expect(document.activeElement).not.toBe(input);
   });
 
   it("vibrates 10ms with an explicit navigator", () => {

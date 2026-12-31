@@ -24,7 +24,8 @@ function pulse(duration,reel=false) {
         input.tabIndex = -1
         label = document.createElement('label')
         label.setAttribute('aria-hidden','true')
-        label.style.cssText = 'position:fixed;left:-100px;top:-100px;opacity:0;pointer-events:none'
+        // Aucune surface à peindre ni cible de focus pendant le glissement.
+        label.hidden = true
         label.addEventListener('click', event=>event.stopPropagation())
         label.append(input)
       }

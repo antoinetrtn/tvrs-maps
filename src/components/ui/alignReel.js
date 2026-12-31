@@ -11,7 +11,11 @@ export function alignReel(rail, active) {
     const jump = old !== "" && Math.abs(Number(old) - slot) > half;
     item.toggleAttribute("data-wrap", jump && !moving);
     if (old !== String(slot)) item.style.setProperty("--slot", String(slot));
-    item.toggleAttribute("data-away", Math.abs(slot) > 1);
+    if (Math.abs(slot) <= 1) item.removeAttribute("data-away");
+    else {
+      const away = Math.abs(slot) === 2 ? "edge" : "far";
+      if (item.dataset.away !== away) item.dataset.away = away;
+    }
     const tab = slot ? -1 : 0;
     if (item.tabIndex !== tab) item.tabIndex = tab;
   });
@@ -50,19 +54,28 @@ function landing(offset, span, speed, crossed) {
 }
 
 export function trackReel(rail, start, options) {
-  const { vertical, reduced, turn, preview, onDrag, onEnd } = options;
+  const { vertical, reduced, turn, preview, onDrag, onEnd, onActivate } = options;
   const tile = rail.querySelector('[aria-current="true"]');
   const rolling = tile && rail.children.length > 2;
   const span = rolling ? tile.getBoundingClientRect()[vertical ? "height" : "width"] : 0;
   const axis = vertical ? "clientY" : "clientX";
   const cross = vertical ? "clientX" : "clientY";
-  // Reprendre une roue encore en mouvement exactement où le doigt la touche.
-  const carry = reduced ? 0 : (options.carry ?? 0);
+  // Mesurer avant d'enlever le décalage précédent. Une lecture entre son
+  // retrait et sa reprise lancerait une transition CSS vers le centre.
+  const residual = options.resume?.() ?? 0;
+  const carry = reduced ? 0 : residual;
   let origin = start[axis] - carry;
   let dragging = false;
   let crossed = false;
+  let awaitingActivation = false;
   let position = carry;
   const velocity = releaseSpeed(start, axis);
+  // WebKit vérifie que le clic du commutateur appartient encore au geste.
+  // Un callback d'animation n'a plus ce contexte, même une image plus tard.
+  const nativeSwitch =
+    start.pointerType === "touch" &&
+    typeof navigator.vibrate !== "function" &&
+    "switch" in HTMLInputElement.prototype;
   let frame;
   let pending;
 
@@ -77,22 +90,25 @@ export function trackReel(rail, start, options) {
     preview?.(offset);
   }
 
-  function advance(point) {
-    let offset = point - origin;
-    if (span > 1) {
-      // Un point reçu peut couvrir plusieurs cases. Ne pas produire de
-      // sélections intermédiaires invisibles ou de vibrations superposées.
-      const steps = Math.sign(offset) * Math.floor((Math.abs(offset) + 0.5) / span);
-      if (steps) {
-        origin += steps * span;
-        offset = point - origin;
-        crossed = true;
-        paint(offset);
-        turn(-steps);
-        return;
-      }
-    }
-    paint(offset);
+  function stepsAt(offset) {
+    return span > 1 ? Math.sign(offset) * Math.floor((Math.abs(offset) + 0.5) / span) : 0;
+  }
+
+  // Un point reçu peut couvrir plusieurs cases. Ne pas produire de
+  // sélections intermédiaires invisibles ou de vibrations superposées.
+  function advance(point, steps = stepsAt(point - origin)) {
+    origin += steps * span;
+    paint(point - origin);
+    if (!steps) return;
+    crossed = true;
+    turn(-steps);
+    // Au premier contact tactile, Chrome peut attendre pointerup avant
+    // d'autoriser le moteur. Ne retenir que le dernier choix visible.
+    awaitingActivation =
+      !reduced &&
+      start.pointerType === "touch" &&
+      typeof navigator.vibrate === "function" &&
+      navigator.userActivation?.hasBeenActive === false;
   }
 
   function move(event) {
@@ -102,7 +118,10 @@ export function trackReel(rail, start, options) {
     if (Math.max(distance, sideways) < (rolling ? 4 : 8)) return;
     if (sideways > distance) return;
     dragging = true;
-    if (!reduced && tile && !rail.hasAttribute("data-moving")) rail.dataset.moving = "";
+    if (!reduced && tile) {
+      for (const item of rail.querySelectorAll("[data-wrap]")) item.removeAttribute("data-wrap");
+      if (!rail.hasAttribute("data-moving")) rail.dataset.moving = "";
+    }
     onDrag();
   }
 
@@ -111,7 +130,7 @@ export function trackReel(rail, start, options) {
     move(event);
     if (!dragging) {
       const sideways = Math.abs(event[cross] - start[cross]);
-      if (sideways >= (rolling ? 4 : 8)) cancel();
+      if (sideways >= 8) cancel();
       return;
     }
     if (!rolling) return advance(event[axis]);
@@ -119,7 +138,7 @@ export function trackReel(rail, start, options) {
       if (point.timeStamp < event.timeStamp) velocity(point);
     }
     velocity(event);
-    if (reduced) return advance(event[axis]);
+    if (reduced || nativeSwitch) return advance(event[axis]);
     // Translate immediately within a slot. Only commit the latest crossing
     // of the frame, so the motor never reports a logo that was not painted.
     pending = event[axis];
@@ -168,7 +187,11 @@ export function trackReel(rail, start, options) {
       // Keep transitions off through the landing paint, especially if
       // pointerup supplied the final coordinates before the next frame.
       if (reduced) cleanup();
-      else frame = requestAnimationFrame(cleanup);
+      else if (distance < 0.5) {
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(cleanup);
+        });
+      } else frame = requestAnimationFrame(cleanup);
     }
     function settle(now) {
       const t = Math.max(0, (now - started) / duration);
@@ -198,12 +221,26 @@ export function trackReel(rail, start, options) {
     }
     if (frame) cancelAnimationFrame(frame);
     const speed = velocity(event);
-    function release() {
-      advance(event[axis]);
-      snap(landing(position, span, speed, crossed), speed);
+    // Valider le dernier point avant qu'une nouvelle prise puisse annuler
+    // son image. Seul le recentrage peut encore être interrompu.
+    const steps = stepsAt(dx);
+    const target = landing(dx - steps * span, span, speed, crossed || steps !== 0);
+    if (nativeSwitch && target && !reduced) {
+      // Valider le lancer dans pointerup et changer de repère sans déplacer
+      // les logos. Seule la distance restante est animée après le lâcher.
+      advance(event[axis], steps + Math.sign(target));
+      return snap(0, speed);
     }
-    if (!reduced && Math.abs(dx) >= span - 0.5) frame = requestAnimationFrame(release);
-    else release();
+    advance(event[axis], steps);
+    if (
+      awaitingActivation &&
+      !target &&
+      navigator.userActivation.hasBeenActive &&
+      rail.querySelector('[aria-current="true"]') !== tile
+    ) {
+      onActivate?.();
+    }
+    snap(target, speed);
   }
 
   window.addEventListener("pointermove", follow);

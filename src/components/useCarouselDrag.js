@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { triggerSelectionHaptic } from "../utils/haptics";
 import { trackReel } from "./ui/alignReel";
 
 export default function useCarouselDrag({
@@ -28,14 +29,14 @@ export default function useCarouselDrag({
   const handlePointerDown = useCallback(
     (e) => {
       if (exiting || e.isPrimary === false || e.button > 0) return;
-      const carry = cleanup.current?.();
       const stage = stageRef.current;
       clearTimeout(release.current);
       block.current = false;
       setIsDragging(true);
       cleanup.current = trackReel(stage, e, {
         reduced: reducedMotion,
-        carry,
+        resume: cleanup.current,
+        onActivate: triggerSelectionHaptic,
         onDrag() {
           block.current = true;
         },
