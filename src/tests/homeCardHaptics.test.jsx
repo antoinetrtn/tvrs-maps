@@ -44,10 +44,10 @@ describe("home card change haptics", () => {
     expect(nav.vibrate).toHaveBeenCalledWith(SELECTION_HAPTIC_TICK_MS);
   });
 
-  it("preserves each real detent even in a single frame", () => {
+  it("shortens closely spaced detents and restores the normal pulse after a pause", () => {
     const nav = { vibrate: vi.fn(() => true) };
-    for (let i = 0; i < 3; i++) triggerSelectionHaptic(nav, 1000, true);
-    expect(nav.vibrate.mock.calls).toEqual([[10], [10], [10]]);
+    for (const time of [1000, 1016, 1120]) triggerSelectionHaptic(nav, time, true);
+    expect(nav.vibrate.mock.calls).toEqual([[10], [6], [10]]);
   });
 
   it("throttles rapid card changes", () => {

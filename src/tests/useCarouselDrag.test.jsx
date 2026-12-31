@@ -73,16 +73,22 @@ describe("useCarouselDrag", () => {
         window.dispatchEvent(new MouseEvent(type, { clientX, clientY: 210 }));
       });
     act(() => result.current.handlePointerDown({ clientX: 300, clientY: 210 }));
+    const paint = () => act(() => vi.advanceTimersByTime(17));
     move(240);
     expect(select).not.toHaveBeenCalled();
     expect(stage.style.getPropertyValue("--drag-x")).toBe("-60px");
     move(220);
+    paint();
     expect(select.mock.calls).toEqual([[1]]);
+    move(140);
     move(50);
+    paint();
     expect(stage.style.getPropertyValue("--drag-x")).toBe("-10px");
     move(220);
     move(220, "pointerup");
-    expect(select.mock.calls).toEqual([[1], [2], [3], [2], [1]]);
+    paint();
+    paint();
+    expect(select.mock.calls).toEqual([[1], [3], [1]]);
     expect(stage.hasAttribute("data-moving")).toBe(false);
   });
 

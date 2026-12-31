@@ -3,13 +3,17 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let lastPulse = -Infinity, lastSelection = -Infinity, label
 
-function pulse(duration,force=false) {
-  if (reduced.matches || document.hidden || navigator.userActivation?.hasBeenActive === false) return
+function pulse(duration,reel=false) {
+  if (reduced.matches || document.hidden) return
   const now = performance.now()
-  if (!force && (duration===10 ? now-lastSelection<90 : now-lastPulse<22)) return
+  // La roue valide au plus un choix par image. Sur les écrans rapides,
+  // raccourcir les impulsions rapprochées pour garder deux crans distincts.
+  const gap = now-lastSelection
+  if (!reel && (duration===10 ? gap<90 : now-lastPulse<22)) return
+  const length = reel && gap<45 ? 6 : duration
   try {
     if (navigator.vibrate) {
-      if (!navigator.vibrate(duration)) return
+      if (navigator.userActivation?.hasBeenActive === false || !navigator.vibrate(length)) return
     } else {
       // Safari sur iPhone actionne le moteur via le commutateur natif.
       if (!navigator.maxTouchPoints || !('switch' in HTMLInputElement.prototype)) return
@@ -39,9 +43,8 @@ function pulse(duration,force=false) {
   } catch { /* Le navigateur ou le système peut refuser la vibration. */ }
 }
 
-// Le commutateur iOS ne permet pas de doser les impulsions d’approche.
-export function tick({tension}={}) {
-  if (!tension || navigator.vibrate) pulse(tension ?? 1)
+export function tick() {
+  pulse(1)
 }
 
 // La mise à jour de la page peut elle-même demander une vibration.

@@ -150,12 +150,6 @@ function tryNativeVibrate(nav, durationMs, { force = false } = {}) {
   }
 }
 
-export function triggerReelTension(duration) {
-  if (!prefersReducedMotion() && typeof navigator?.vibrate === "function") {
-    tryNativeVibrate(navigator, duration);
-  }
-}
-
 export function triggerSubtleHapticTick(
   durationMs = ZOOM_HAPTIC_TICK_MS,
   nav = typeof navigator !== "undefined" ? navigator : null,
@@ -339,7 +333,8 @@ export function triggerSelectionHaptic(
   detent = false
 ) {
   if (!detent && now - lastSelectionAt < SELECTION_HAPTIC_COOLDOWN_MS) return false;
-  const ok = triggerSubtleHapticTick(SELECTION_HAPTIC_TICK_MS, nav, { force: true });
+  const duration = detent && now - lastSelectionAt < 45 ? 6 : SELECTION_HAPTIC_TICK_MS;
+  const ok = triggerSubtleHapticTick(duration, nav, { force: true });
   if (ok) lastSelectionAt = now;
   return ok;
 }
