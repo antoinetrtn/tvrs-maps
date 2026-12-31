@@ -250,7 +250,7 @@ function settle(to,speed=0) {
     effect.updateTiming({duration,easing:'cubic-bezier(.2,.72,.24,1)'})
     motion.currentTime=0
     motion.play()
-    if (!to) motion.onfinish=()=>motion.cancel()
+    motion.onfinish=to ? null : ()=>motion.cancel()
   }
   progress=to
   place(to)
@@ -261,6 +261,13 @@ function prepare(bar,y=innerHeight) {
   lastWheel=-Infinity
   suppressClick=false
   origin=document.activeElement
+  // Un geste trop court laisse l’aperçu en train de redescendre.
+  // Reprendre sa position et ses lignes sans attendre sa disparition.
+  if (dialog.isConnected) {
+    const from=grab()
+    travel=Math.max(100,y-destination)
+    return from
+  }
   entries=commands(bar)
   input.value=''
   panel.style.transitionDuration=wash.style.transitionDuration='0ms'
@@ -273,13 +280,15 @@ function prepare(bar,y=innerHeight) {
     panel.inert=true
   }
   document.body.append(dialog)
+  return 0
 }
 function settleOpen(speed=0) {
   const duration=settle(1,speed)
   timer=setTimeout(()=>dialog.classList.add('settled'),duration)
 }
 function open(bar,speed=0) {
-  if (!dialog.isConnected) prepare(bar)
+  if (!cancelPull || !dialog.isConnected) prepare(bar)
+  cancelPull=null
   // Le dernier mouvement et le lâcher peuvent arriver dans la même image.
   if (frame) {
     cancelAnimationFrame(frame)
@@ -464,7 +473,7 @@ window.addEventListener('keydown',e=>{
     else if (e.key==='Enter' && e.target===input) choose(active)
     else return
     e.preventDefault()
-  } else if (shortcut && !e.repeat && !dialog.isConnected &&
+  } else if (shortcut && !e.repeat && !dialog.open &&
       !document.querySelector('dialog:modal,[aria-modal=true]:not([aria-hidden=true],[inert])')) {
     e.preventDefault()
     const frame=document.querySelector('iframe[data-ouverte]')
@@ -496,14 +505,14 @@ function attach(bar) {
   grip.setAttribute('aria-keyshortcuts','Meta+k Control+k')
   grip.setAttribute('aria-haspopup','dialog')
   bar.append(grip)
-  const show=()=>{ if (!dialog.isConnected) open(bar) }
+  const show=()=>{ if (!dialog.open && !cancelPull) open(bar) }
   grip.onclick=show
   for (const trigger of bar.querySelectorAll('[data-palette-open]')) trigger.onclick=show
 
   // Verrouiller un seul axe. Un glissement horizontal reste entièrement au carrousel.
-  let start, gesture, last, speed, suppress=false
+  let start, gesture, last, speed, from, suppress=false
   bar.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button!==0 || dialog.isConnected || start || e.target.closest('[data-dock-ready]')) return
+    if (!e.isPrimary || e.button!==0 || dialog.open || cancelPull || start || e.target.closest('[data-dock-ready]')) return
     last=start=e
     speed=0
     suppress=false
@@ -535,15 +544,13 @@ function attach(bar) {
       cancelPull=cancel
       suppress=true
       if (bar.isConnected) bar.setPointerCapture(e.pointerId)
-      if (!reduced.matches) {
-        prepare(bar,start.clientY)
-      }
+      if (!reduced.matches) from=prepare(bar,start.clientY)
     }
-    if (!dialog.isConnected) return
+    if (reduced.matches || !dialog.isConnected) return
     const elapsed=e.timeStamp-last.timeStamp
     if (elapsed>0) speed=Math.max(0,Math.min(2,(last.clientY-e.clientY)/elapsed))
     last=e
-    const ratio=Math.max(0,dy/travel)
+    const ratio=Math.max(0,from+dy/travel)
     // Amortir les derniers pixels sans butée lorsque le doigt dépasse le champ.
     queuePull(ratio<.84 ? ratio : 1-.16/(1+(ratio-.84)/.16))
   }
@@ -563,7 +570,6 @@ function attach(bar) {
     start=null
     if (!cancelPull) return
     if (commit && dy>=42) {
-      cancelPull=null
       open(bar,time-last.timeStamp<80 ? speed : 0)
     } else if (dialog.isConnected) close()
     else cancelPull=null
