@@ -138,6 +138,10 @@ function choose(index) {
 const panel=dialog.querySelector('.palette-panel')
 const wash=dialog.querySelector('.palette-wash')
 const mobile=matchMedia('(max-width:640px)')
+// Dans un lecteur plein écran, seul le document hôte voit le clavier.
+// frameElement est nul si le parent est d’une autre origine.
+const embedded=window.frameElement?.hasAttribute('data-maquette')
+const viewport=(embedded ? window.parent : window).visualViewport
 let planes=[], progress=0, frame, travel, bottom, destination, timer
 let pulling=false, returning, next, suppressClick=false
 let wheelEnd, lastWheel=-Infinity
@@ -148,7 +152,6 @@ function place(value) {
 }
 // Le clavier borne les résultats, mais le fond descend jusqu’au bord de l’écran.
 function measurePanel() {
-  const viewport=window.visualViewport
   const height=viewport?.height ?? innerHeight
   const top=viewport?.offsetTop ?? 0
   const sheet=mobile.matches
@@ -177,7 +180,8 @@ function startPull(y) {
   if (reduced.matches) return
   const target=destination+32
   const shrink=.16
-  const layers=document.querySelectorAll('body > :is(header,main,nav,footer,#root,.tvrs-launch)')
+  const scene=document.querySelector('[data-palette-scene]') || document.body
+  const layers=scene.querySelectorAll(':scope > :is(header,main,nav,footer,#root,.tvrs-launch)')
   for (const layer of layers) {
     const rect=layer.getBoundingClientRect()
     if (!rect.height || rect.bottom<0 || rect.top>innerHeight) continue
@@ -248,8 +252,8 @@ function open(bar,speed=0) {
   if (document.activeElement!==input) requestAnimationFrame(()=>{
     if (dialog.matches(':modal')) input.focus({preventScroll:true})
   })
-  window.visualViewport?.addEventListener('resize',fit)
-  window.visualViewport?.addEventListener('scroll',fit)
+  viewport?.addEventListener('resize',fit)
+  viewport?.addEventListener('scroll',fit)
   selection()
 }
 function dismiss() {
@@ -265,8 +269,8 @@ function close(speed=0) {
   returning=null
   clearTimeout(timer)
   dialog.classList.remove('settled')
-  window.visualViewport?.removeEventListener('resize',fit)
-  window.visualViewport?.removeEventListener('scroll',fit)
+  viewport?.removeEventListener('resize',fit)
+  viewport?.removeEventListener('scroll',fit)
   if (slide) {
     panel.inert=true
     bottom=Math.max(bottom,innerHeight)
@@ -388,6 +392,8 @@ dialog.addEventListener('click',e=>{
   }
 },true)
 dialog.oncancel=e=>{ e.preventDefault(); close() }
+// Le retour au sélecteur peut fermer le dialogue depuis le document hôte.
+dialog.onclose=()=>{ if (dialog.isConnected && !dialog.open) close() }
 dialog.onclick=e=>{ if (e.target===dialog || e.target.closest('button')) close() }
 list.onmousedown=e=>e.preventDefault()
 input.oninput=render
@@ -436,6 +442,11 @@ function attach(bar) {
     const options={signal:gesture.signal,capture:true}
     window.addEventListener('pointermove',move,options)
     for (const type of ['pointerup','pointercancel']) window.addEventListener(type,end,options)
+    if (embedded && e.pointerType==='touch') {
+      // Si la prise du pointeur se perd au passage en dialogue modal,
+      // le dernier contact termine tout de même le geste dans le lecteur.
+      for (const type of ['touchend','touchcancel']) window.addEventListener(type,endTouch,options)
+    }
   })
   function move(e) {
     if (start?.pointerId!==e.pointerId) return
@@ -466,13 +477,19 @@ function attach(bar) {
   }
   function end(e) {
     if (start?.pointerId!==e.pointerId) return
-    const dy=start.clientY-e.clientY
+    finish(e.clientY,e.timeStamp,e.type==='pointerup')
+  }
+  function endTouch(e) {
+    if (!e.touches.length) finish(e.changedTouches[0].clientY,e.timeStamp,e.type==='touchend')
+  }
+  function finish(y,time,commit) {
+    const dy=start.clientY-y
     gesture.abort()
     start=null
     if (!pulling) return
-    if (e.type==='pointerup' && dy>=42) {
+    if (commit && dy>=42) {
       pulling=false
-      open(bar,e.timeStamp-last.timeStamp<80 ? speed : 0)
+      open(bar,time-last.timeStamp<80 ? speed : 0)
     } else if (dialog.isConnected) close()
     else pulling=false
   }

@@ -81,13 +81,13 @@ function useGameModesList(onOpenConquest, homeMode, items) {
 }
 
 // Haptic tick each time the active mode changes after mount (not on first render).
-function useCardChangeHaptic(activeIndex) {
+function useCardChangeHaptic(activeIndex, stageRef) {
   const prevRef = useRef(activeIndex);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (prevRef.current === activeIndex) return;
     prevRef.current = activeIndex;
-    triggerSelectionHaptic();
-  }, [activeIndex]);
+    triggerSelectionHaptic(undefined, undefined, stageRef.current?.hasAttribute("data-moving"));
+  }, [activeIndex, stageRef]);
 }
 
 function useCarouselKeyboardNav(goToNext, goToPrev, exiting) {
@@ -249,7 +249,7 @@ const HomeScreenCategoryCarousel = ({
   const deckRef = useRef(null);
   useModeWheel(deckRef, goToNext, goToPrev, exiting, reducedMotion);
   useCarouselKeyboardNav(goToNext, goToPrev, exiting);
-  useCardChangeHaptic(activeIndex);
+  useCardChangeHaptic(activeIndex, stageRef);
   const nextMode = gameModesCarousel[(activeIndex + 1) % totalModes];
 
   return (

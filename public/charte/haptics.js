@@ -3,10 +3,10 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let lastPulse = -Infinity, lastSelection = -Infinity, label
 
-function pulse(duration) {
+function pulse(duration,force=false) {
   if (reduced.matches || document.hidden || navigator.userActivation?.hasBeenActive === false) return
   const now = performance.now()
-  if (duration===10 ? now-lastSelection<90 : now-lastPulse<22) return
+  if (!force && (duration===10 ? now-lastSelection<90 : now-lastPulse<22)) return
   try {
     if (navigator.vibrate) {
       if (!navigator.vibrate(duration)) return
@@ -40,7 +40,24 @@ function pulse(duration) {
 }
 
 export const tick = () => pulse(1)
-export const selection = () => pulse(10)
+let turning = false
+export const selection = () => { if (!turning) pulse(10) }
+
+// Le commutateur iOS ne permet pas de doser les impulsions d’approche.
+export function tension(duration) {
+  if (navigator.vibrate) pulse(duration)
+}
+
+// La mise à jour de la page peut elle-même demander une vibration.
+// N’en émettre qu’une, après validation du nouveau choix, même à grande vitesse.
+export function reelStep(rail,turn) {
+  const current = () => rail.querySelector('[aria-current=true]')
+  const before = current()
+  turning = true
+  try { turn() } finally { turning = false }
+  const after = current()
+  if (after && after!==before) pulse(10,true)
+}
 
 // Certains navigateurs n’appliquent :active qu’au relâchement. Suivre le
 // contact sans capturer le pointeur ni anticiper le clic ou la vibration.
