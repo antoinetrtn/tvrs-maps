@@ -39,18 +39,17 @@ function pulse(duration,force=false) {
   } catch { /* Le navigateur ou le système peut refuser la vibration. */ }
 }
 
-export const tick = () => pulse(1)
-let turning = false
-export const selection = () => { if (!turning) pulse(10) }
-
 // Le commutateur iOS ne permet pas de doser les impulsions d’approche.
-export function tension(duration) {
-  if (navigator.vibrate) pulse(duration)
+export function tick({tension}={}) {
+  if (!tension || navigator.vibrate) pulse(tension ?? 1)
 }
 
 // La mise à jour de la page peut elle-même demander une vibration.
 // N’en émettre qu’une, après validation du nouveau choix, même à grande vitesse.
-export function reelStep(rail,turn) {
+let turning = false
+export function selection({rail,turn}={}) {
+  if (turning) return
+  if (!turn) return pulse(10)
   const current = () => rail.querySelector('[aria-current=true]')
   const before = current()
   turning = true
