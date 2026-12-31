@@ -26,6 +26,7 @@ Cette exception ne s’applique ni à l’Atelier ni aux autres expériences.
 - Si une décision reste ambiguë après examen des consignes et de l’existant, poser à Antoine un QCM court avec les options concrètes et leurs conséquences. Attendre son choix avant de modifier la partie concernée. Poursuivre les tâches indépendantes.
 - Dans Branding, seuls les sélecteurs font défiler les modèles au geste. Les vignettes des orchidées et des cartes utilisent la même roue centrée que la barre, avec un cran par vignette parcourue. La sélection, le visuel et le retour haptique suivent le doigt dès le franchissement du cran. Le relâchement ne déclenche aucun deuxième cran. Le grand logo garde son modèle. Le clic et le toucher bref retournent la carte autour de l’axe vertical (rotateY). Préparer les deux faces en petit format et remplacer chaque dessin après décodage, sans passage par un fond vide. La carte suit simultanément les deux axes, y compris les diagonales et les changements de direction en cours de geste, sans loupe. Au relâchement, la face la plus visible se repose doucement, texte à l’endroit. Sur la tranche, la carte revient à sa face de départ. Sur l’accueil, conserver les règles de `home/AGENTS.md` pour Contact et Camera.
 - Pendant le défilement, conserver la distance exacte sous le doigt, y compris à la reprise du recentrage. Un seul retour haptique par changement visible. Ne pas vibrer à l’approche du cran, en double au relâchement ou en rafale pour les positions intermédiaires d’un même événement. Toujours passer par `charte/haptics.js` et respecter la réduction des animations.
+- Pour chaque tirage, projeter la feuille avec `bindPaper` et suivre le geste avec `followPaper`. L’ombre suit la prise, les deux axes et le retour, sans ovale fixe ni découpe à la limite du sélecteur. Conserver la cible tactile immobile. Vérifier les deux faces et le dégagement de la légende sur petit écran.
 - Vérifier ces comportements dans `outils/atelier.test.mjs` et dans les tests Chromium de `outils/qualite/sections.mjs`.
 
 ## Démarrer une expérience
@@ -132,6 +133,13 @@ Pour les menus et dialogues à sections, employer `tvrs-sections` et un corps
 jamais de la liste affichée. Tester les onglets les plus courts et les plus
 longs. Vérifier la hauteur du panneau, les positions de son titre et de sa
 navigation, le cadrage du sujet et l’accès au dernier élément par défilement.
+
+Dans les feuilles de confirmation TVRS, « Fermer × » et Échap annulent la
+confirmation et rendent la main à l’écran précédent. Ne pas ajouter de bouton
+« Annuler » qui ferait doublon. Garder une seule action en bas, pleine largeur,
+avec un verbe explicite. À l’ouverture, placer le focus sur la fermeture pour
+éviter toute validation accidentelle. Réserver « Annuler » aux commandes qui
+défont une action déjà effectuée.
 
 ## Composants CSS
 

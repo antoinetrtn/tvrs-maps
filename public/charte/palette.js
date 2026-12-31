@@ -13,10 +13,11 @@ function commands(bar) {
   const entries = []
   const menu = t('Carrousel','Carousel')
   const options = t('Options','Actions')
-  const add = (group,label,keywords,run,source) => {
-    const name=normalize(label)
+  const add = (group,text,keywords,run,source) => {
+    const {label,subtitle}=typeof text==='string' ? {label:text} : text
+    const name=normalize(subtitle ? label+' '+subtitle : label)
     const keys=normalize(keywords)
-    if (name) entries.push({name,keys,words:(name+' '+keys).split(' '),group,label,run,source})
+    if (name) entries.push({name,keys,words:(name+' '+keys).split(' '),group,label,subtitle,run,source})
   }
   function control(el,group) {
     const label = el.dataset.palette || el.getAttribute('aria-label') || el.textContent.trim() || el.title
@@ -35,7 +36,7 @@ function commands(bar) {
     ...document.querySelectorAll('[data-palette],.tvrs-views button,.tvrs-header button,.home-hero button,.tvrs-dock-item')
   ])
   for (const el of tools) {
-    if (visible(el) && !el.closest('.tvrs-reel')) control(el,options)
+    if (visible(el) && !el.matches('[data-palette-open]') && !el.closest('.tvrs-reel')) control(el,options)
   }
   // Les pages fournissent aussi des choix qui se trouvent dans un volet fermé.
   document.dispatchEvent(new CustomEvent('tvrs:palette',{detail:add}))
@@ -43,11 +44,14 @@ function commands(bar) {
     if (new URL(url).hostname===location.hostname || entries.some(e=>e.source?.href===url && e.group===menu)) continue
     add('TVRS',label,keys,()=>location.assign(url))
   }
+  // Le bouton, le geste et le raccourci partagent le même groupe prioritaire.
+  const first=bar?.querySelector('[data-palette-open]')?.dataset.paletteOpen
+  if (first) entries.sort((a,b)=>Number(b.group===first)-Number(a.group===first))
   return entries
 }
 
 const dialog = document.createElement('dialog')
-dialog.autofocus = true
+dialog.id = 'tvrs-palette'
 dialog.className = 'tvrs-palette'
 dialog.setAttribute('aria-label',title)
 dialog.innerHTML = `
@@ -66,11 +70,13 @@ const input = dialog.querySelector('input')
 const list = dialog.querySelector('#palette-list')
 const empty = dialog.querySelector('.palette-empty')
 let entries, results, active, rows, origin
+const batch=24
 
 function highlight(index,scroll=true) {
   if (!results.length) return
   rows[active]?.setAttribute('aria-selected','false')
   active=(index+results.length)%results.length
+  if (!rows[active]) appendRows(active+batch)
   const row=rows[active]
   row.setAttribute('aria-selected','true')
   input.setAttribute('aria-activedescendant',row.id)
@@ -82,21 +88,33 @@ function highlight(index,scroll=true) {
 function render() {
   results=search(entries,input.value)
   list.replaceChildren()
+  rows=[]
   input.removeAttribute('aria-activedescendant')
   empty.hidden=Boolean(results.length)
-  let group
-  rows=results.map((entry,index)=>{
-    if (!input.value.trim() && group!==entry.group) {
-      group=entry.group
+  appendRows(batch)
+  active=0
+  highlight(0,false)
+  list.scrollTop=0
+}
+// Garder l’index complet, mais ne construire que les lignes à portée du
+// défilement. Les flèches peuvent toujours rejoindre un résultat hors champ.
+function appendRows(limit) {
+  const fragment=document.createDocumentFragment()
+  const grouped=!input.value.trim()
+  for (let index=rows.length;index<Math.min(limit,results.length);index++) {
+    const entry=results[index]
+    if (grouped && results[index-1]?.group!==entry.group) {
       const heading=document.createElement('div')
       heading.className='palette-group'
       heading.setAttribute('role','presentation')
-      heading.textContent=group
-      list.append(heading)
+      heading.textContent=entry.group
+      fragment.append(heading)
     }
     const row=document.createElement('div')
     row.id='palette-option-'+index
     row.setAttribute('role','option')
+    row.setAttribute('aria-posinset',index+1)
+    row.setAttribute('aria-setsize',results.length)
     row.setAttribute('aria-selected','false')
     const image=entry.source?.querySelector('img')
     if (image) {
@@ -115,25 +133,34 @@ function render() {
     }
     const label=document.createElement('span')
     label.textContent=entry.label
+    if (entry.subtitle) {
+      const subtitle=document.createElement('small')
+      subtitle.className='tvrs-meta'
+      subtitle.textContent=entry.subtitle
+      label.append(document.createElement('br'),subtitle)
+    }
     row.append(label)
     if (entry.source?.matches('[aria-current=true],[aria-pressed=true]')) {
       row.setAttribute('aria-current','true')
     }
     row.onpointermove=e=>{ if (e.pointerType==='mouse' && index!==active) highlight(index,false) }
     row.onclick=()=>choose(index)
-    list.append(row)
-    return row
-  })
-  active=0
-  highlight(0,false)
-  list.scrollTop=0
+    fragment.append(row)
+    rows.push(row)
+  }
+  list.append(fragment)
 }
+list.addEventListener('scroll',()=>{
+  if (!dialog.open || rows.length===results.length) return
+  if (list.scrollHeight-list.scrollTop-list.clientHeight<360) appendRows(rows.length+batch)
+},{passive:true})
 function choose(index) {
   const entry=results[index]
   if (!entry || panel.inert || !dialog.matches(':modal')) return
+  const query=normalize(input.value)
   close()
   selection()
-  entry.run(normalize(input.value))
+  entry.run(query)
 }
 const panel=dialog.querySelector('.palette-panel')
 const wash=dialog.querySelector('.palette-wash')
@@ -143,7 +170,7 @@ const mobile=matchMedia('(max-width:640px)')
 const embedded=window.frameElement?.hasAttribute('data-maquette')
 const viewport=(embedded ? window.parent : window).visualViewport
 let planes=[], progress=0, frame, travel, bottom, destination, timer
-let pulling=false, returning, next, suppressClick=false
+let cancelPull, returning, next, suppressClick=false
 let wheelEnd, lastWheel=-Infinity
 
 function place(value) {
@@ -182,9 +209,12 @@ function startPull(y) {
   const shrink=.16
   const scene=document.querySelector('[data-palette-scene]') || document.body
   const layers=scene.querySelectorAll(':scope > :is(header,main,nav,footer,#root,.tvrs-launch)')
-  for (const layer of layers) {
-    const rect=layer.getBoundingClientRect()
-    if (!rect.height || rect.bottom<0 || rect.top>innerHeight) continue
+  // Mesurer toute la scène avant de démarrer la première animation.
+  const height=innerHeight
+  const bounds=Array.from(layers,layer=>layer.getBoundingClientRect())
+  for (const [index,layer] of layers.entries()) {
+    const rect=bounds[index]
+    if (!rect.height || rect.bottom<0 || rect.top>height) continue
     // À la réouverture du plan, son bord supérieur ne doit pas remonter.
     const shift=(target-rect.top-rect.height/2)*.28
     const dy=mobile.matches ? Math.min(shift,-rect.height*shrink/2) : shift
@@ -220,7 +250,7 @@ function settle(to,speed=0) {
     effect.updateTiming({duration,easing:'cubic-bezier(.2,.72,.24,1)'})
     motion.currentTime=0
     motion.play()
-    if (!to) motion.onfinish=()=>motion.cancel()
+    motion.onfinish=to ? null : ()=>motion.cancel()
   }
   progress=to
   place(to)
@@ -231,24 +261,45 @@ function prepare(bar,y=innerHeight) {
   lastWheel=-Infinity
   suppressClick=false
   origin=document.activeElement
+  // Un geste trop court laisse l’aperçu en train de redescendre.
+  // Reprendre sa position et ses lignes sans attendre sa disparition.
+  if (dialog.isConnected) {
+    const from=grab()
+    travel=Math.max(100,y-destination)
+    return from
+  }
   entries=commands(bar)
   input.value=''
   panel.style.transitionDuration=wash.style.transitionDuration='0ms'
-  document.body.append(dialog)
   startPull(y)
   render()
-  panel.inert=true
-  dialog.showModal()
+  // Garder le pointeur sur la barre. Le passage dans la couche modale
+  // force la mise en page et le focus, même si le geste est ensuite annulé.
+  if (cancelPull) {
+    dialog.dataset.preview=''
+    panel.inert=true
+  }
+  document.body.append(dialog)
+  return 0
 }
 function settleOpen(speed=0) {
   const duration=settle(1,speed)
   timer=setTimeout(()=>dialog.classList.add('settled'),duration)
 }
 function open(bar,speed=0) {
-  if (!dialog.isConnected) prepare(bar)
-  settleOpen(speed)
+  if (!cancelPull || !dialog.isConnected) prepare(bar)
+  cancelPull=null
+  // Le dernier mouvement et le lâcher peuvent arriver dans la même image.
+  if (frame) {
+    cancelAnimationFrame(frame)
+    frame=0
+    pull(next)
+  }
   panel.inert=false
-  input.focus({preventScroll:true})
+  dialog.showModal()
+  delete dialog.dataset.preview
+  settleOpen(speed)
+  if (document.activeElement!==input) input.focus({preventScroll:true})
   if (document.activeElement!==input) requestAnimationFrame(()=>{
     if (dialog.matches(':modal')) input.focus({preventScroll:true})
   })
@@ -261,10 +312,17 @@ function dismiss() {
   dialog.classList.remove('settled')
   dialog.close()
   dialog.remove()
+  delete dialog.dataset.preview
+  // Ne pas garder les résultats privés ou la saisie entre deux ouvertures.
+  entries=[]
+  results=[]
+  rows=[]
+  list.replaceChildren()
+  input.value=''
   if (origin?.isConnected && document.activeElement!==origin) origin.focus({preventScroll:true})
 }
 function close(speed=0) {
-  const slide=pulling || returning?.active
+  const slide=cancelPull || returning?.active
   clearTimeout(wheelEnd)
   returning=null
   clearTimeout(timer)
@@ -278,7 +336,7 @@ function close(speed=0) {
   const duration=settle(0,speed)
   if (slide && duration) timer=setTimeout(dismiss,duration)
   else dismiss()
-  pulling=false
+  cancelPull=null
 }
 // Reprendre la position affichée, même si le doigt revient avant la fin
 // de l’ouverture. Les animations de fond retrouvent leur course complète.
@@ -300,7 +358,7 @@ function grab() {
   return value
 }
 function beginReturn(point,time) {
-  if (panel.inert || pulling || !dialog.open) return
+  if (panel.inert || cancelPull || !dialog.open) return
   clearTimeout(wheelEnd)
   suppressClick=false
   returning={x:point.clientX,y:point.clientY,last:point.clientY,time,speed:0}
@@ -393,13 +451,19 @@ dialog.addEventListener('click',e=>{
 },true)
 dialog.oncancel=e=>{ e.preventDefault(); close() }
 // Le retour au sélecteur peut fermer le dialogue depuis le document hôte.
-dialog.onclose=()=>{ if (dialog.isConnected && !dialog.open) close() }
+dialog.onclose=()=>{ if (dialog.isConnected && !dialog.open && !dialog.hasAttribute('data-preview')) close() }
 dialog.onclick=e=>{ if (e.target===dialog || e.target.closest('button')) close() }
 list.onmousedown=e=>e.preventDefault()
 input.oninput=render
 
 window.addEventListener('keydown',e=>{
   const shortcut=(e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase()==='k'
+  if (cancelPull) {
+    e.stopImmediatePropagation()
+    e.preventDefault()
+    if (shortcut || e.key==='Escape') cancelPull()
+    return
+  }
   if (dialog.matches(':modal')) {
     e.stopImmediatePropagation()
     if (e.isComposing) return
@@ -409,7 +473,7 @@ window.addEventListener('keydown',e=>{
     else if (e.key==='Enter' && e.target===input) choose(active)
     else return
     e.preventDefault()
-  } else if (shortcut && !e.repeat && !dialog.isConnected &&
+  } else if (shortcut && !e.repeat && !dialog.open &&
       !document.querySelector('dialog:modal,[aria-modal=true]:not([aria-hidden=true],[inert])')) {
     e.preventDefault()
     const frame=document.querySelector('iframe[data-ouverte]')
@@ -417,6 +481,18 @@ window.addEventListener('keydown',e=>{
     else open([...document.querySelectorAll('.tvrs-launch')].find(visible))
   }
 },true)
+
+// Actualiser des résultats asynchrones sans perdre la requête ni le clavier.
+export function refreshPalette(bar) {
+  if (!dialog.isConnected || (!dialog.open && !cancelPull)) return
+  entries=commands(bar)
+  render()
+}
+
+export function closePalette() {
+  if (cancelPull) cancelPull()
+  else if (dialog.open) close()
+}
 
 function attach(bar) {
   if (bar.querySelector('.tvrs-grip')) return
@@ -429,12 +505,14 @@ function attach(bar) {
   grip.setAttribute('aria-keyshortcuts','Meta+k Control+k')
   grip.setAttribute('aria-haspopup','dialog')
   bar.append(grip)
-  grip.onclick=()=>{ if (!dialog.isConnected) open(bar) }
+  const show=()=>{ if (!dialog.open && !cancelPull) open(bar) }
+  grip.onclick=show
+  for (const trigger of bar.querySelectorAll('[data-palette-open]')) trigger.onclick=show
 
   // Verrouiller un seul axe. Un glissement horizontal reste entièrement au carrousel.
-  let start, gesture, last, speed, suppress=false
+  let start, gesture, last, speed, from, suppress=false
   bar.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button!==0 || dialog.isConnected || start || e.target.closest('[data-dock-ready]')) return
+    if (!e.isPrimary || e.button!==0 || dialog.open || cancelPull || start || e.target.closest('[data-dock-ready]')) return
     last=start=e
     speed=0
     suppress=false
@@ -442,9 +520,9 @@ function attach(bar) {
     const options={signal:gesture.signal,capture:true}
     window.addEventListener('pointermove',move,options)
     for (const type of ['pointerup','pointercancel']) window.addEventListener(type,end,options)
+    for (const type of ['blur','pagehide']) window.addEventListener(type,cancel,{signal:gesture.signal})
     if (embedded && e.pointerType==='touch') {
-      // Si la prise du pointeur se perd au passage en dialogue modal,
-      // le dernier contact termine tout de même le geste dans le lecteur.
+      // Si le lecteur perd le pointeur, le dernier contact termine le geste.
       for (const type of ['touchend','touchcancel']) window.addEventListener(type,endTouch,options)
     }
   })
@@ -452,26 +530,27 @@ function attach(bar) {
     if (start?.pointerId!==e.pointerId) return
     const dy=start.clientY-e.clientY
     const dx=Math.abs(start.clientX-e.clientX)
-    if (!pulling) {
-      if (Math.max(dx,Math.abs(dy))<8) return
+    if (!cancelPull) {
+      // Le carrousel peut déjà avoir pris la main à 4 px. Une diagonale
+      // ultérieure ne doit alors ni lancer la recherche ni couper son cran.
+      const horizontal=dx>=4 && dx>=Math.abs(dy)
+      if (!horizontal && Math.max(dx,Math.abs(dy))<8) return
       if (dy<dx*1.25) {
         suppress=start.target===grip
         gesture.abort()
         start=null
         return
       }
-      pulling=true
+      cancelPull=cancel
       suppress=true
       if (bar.isConnected) bar.setPointerCapture(e.pointerId)
-      if (!reduced.matches) {
-        prepare(bar,start.clientY)
-      }
+      if (!reduced.matches) from=prepare(bar,start.clientY)
     }
-    if (!dialog.isConnected) return
+    if (reduced.matches || !dialog.isConnected) return
     const elapsed=e.timeStamp-last.timeStamp
     if (elapsed>0) speed=Math.max(0,Math.min(2,(last.clientY-e.clientY)/elapsed))
     last=e
-    const ratio=Math.max(0,dy/travel)
+    const ratio=Math.max(0,from+dy/travel)
     // Amortir les derniers pixels sans butée lorsque le doigt dépasse le champ.
     queuePull(ratio<.84 ? ratio : 1-.16/(1+(ratio-.84)/.16))
   }
@@ -482,16 +561,18 @@ function attach(bar) {
   function endTouch(e) {
     if (!e.touches.length) finish(e.changedTouches[0].clientY,e.timeStamp,e.type==='touchend')
   }
+  function cancel() {
+    finish(start.clientY,start.timeStamp,false)
+  }
   function finish(y,time,commit) {
     const dy=start.clientY-y
     gesture.abort()
     start=null
-    if (!pulling) return
+    if (!cancelPull) return
     if (commit && dy>=42) {
-      pulling=false
       open(bar,time-last.timeStamp<80 ? speed : 0)
     } else if (dialog.isConnected) close()
-    else pulling=false
+    else cancelPull=null
   }
   bar.addEventListener('click',e=>{
     if (!suppress || !e.detail) return
