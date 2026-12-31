@@ -6,4 +6,5 @@ export const sites = [
   ["Earth", "https://earth.tvrs.fr/", "affiches panneaux campagne"],
   ["Contact", "https://contact.tvrs.fr/", "vcard LinkedIn Antoine Trontin"],
   ["Camera", "https://camera.tvrs.fr/", "photo pellicules"],
+  ["SLOP", "https://slop.tvrs.fr/", "jeu collage bestiaire cadavre exquis pigeon"],
 ];
