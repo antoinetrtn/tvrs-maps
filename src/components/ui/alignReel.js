@@ -10,80 +10,125 @@ export function alignReel(rail, active) {
     const old = item.style.getPropertyValue("--slot");
     const jump = old !== "" && Math.abs(Number(old) - slot) > half;
     item.toggleAttribute("data-wrap", jump && !moving);
-    item.style.setProperty("--slot", String(slot));
+    if (old !== String(slot)) item.style.setProperty("--slot", String(slot));
     item.toggleAttribute("data-away", Math.abs(slot) > 1);
-    item.tabIndex = slot ? -1 : 0;
+    const tab = slot ? -1 : 0;
+    if (item.tabIndex !== tab) item.tabIndex = tab;
   });
   if (focused) rail.children[active].focus({ preventScroll: true });
 }
 
-// Keep the unconsumed distance under the pointer. The selected tile moves
-// back to slot zero at each crossing, including coalesced pointer events.
+// Estimate release speed from the last part of the stroke. A pause or
+// reversal clears the previous impulse, even after a long, slow start.
+function releaseSpeed(start, axis) {
+  let last = start;
+  let speed = 0;
+  return (point) => {
+    const dt = point.timeStamp - last.timeStamp;
+    const dx = point[axis] - last[axis];
+    if (dt > 64) speed = 0;
+    else if (dx) {
+      const sample = dx / Math.max(dt, 8);
+      const weight = speed * dx <= 0 ? 1 : Math.min(1, dt / 24);
+      speed += (sample - speed) * weight;
+    } else speed *= Math.max(0, 1 - dt / 48);
+    last = point;
+    return speed;
+  };
+}
+
+// A short flick can finish the current interval. Never queue inertia
+// beyond the next tile or continue in the opposite direction on release.
+function landing(offset, span, speed, crossed) {
+  const distance = Math.abs(offset);
+  const towards = speed * Math.sign(offset);
+  const threshold = crossed ? span * 0.36 : Math.min(22, span * 0.27);
+  const flick = towards >= 0.45 && distance >= threshold;
+  const projected = distance + Math.max(-0.3 * span, Math.min(0.35 * span, towards * 42));
+  const commit = flick || (distance >= span / 2 && projected >= span / 2);
+  return commit ? Math.sign(offset) * span : 0;
+}
+
 export function trackReel(rail, start, options) {
-  const { vertical, reduced, turn, tension, preview, onDrag, onEnd } = options;
+  const { vertical, reduced, turn, preview, onDrag, onEnd } = options;
   const tile = rail.querySelector('[aria-current="true"]');
   const rolling = tile && rail.children.length > 2;
   const span = rolling ? tile.getBoundingClientRect()[vertical ? "height" : "width"] : 0;
   const axis = vertical ? "clientY" : "clientX";
   const cross = vertical ? "clientX" : "clientY";
-  let origin = start[axis];
-  let since = start.timeStamp;
+  // Reprendre une roue encore en mouvement exactement où le doigt la touche.
+  const carry = reduced ? 0 : (options.carry ?? 0);
+  let origin = start[axis] - carry;
   let dragging = false;
   let crossed = false;
-  let level = 0;
+  let position = carry;
+  const velocity = releaseSpeed(start, axis);
   let frame;
+  let pending;
 
   function paint(offset) {
+    position = offset;
     if (reduced) return;
     if (tile) {
-      rail.dataset.moving = offset < 0 ? "next" : "previous";
+      const side = offset < 0 ? "next" : "previous";
+      if (rail.dataset.moving !== side) rail.dataset.moving = side;
       rail.style.setProperty("--drag-x", `${offset}px`);
     }
     preview?.(offset);
   }
 
-  function advance(position, time) {
-    let offset = position - origin;
+  function advance(point) {
+    let offset = point - origin;
     if (span > 1) {
-      // Allow for subpixel rounding of touch coordinates and CSS thirds.
-      while (Math.abs(offset) >= span - 0.5) {
-        const direction = Math.sign(offset);
-        origin += direction * span;
-        offset = position - origin;
+      // Un point reçu peut couvrir plusieurs cases. Ne pas produire de
+      // sélections intermédiaires invisibles ou de vibrations superposées.
+      const steps = Math.sign(offset) * Math.floor((Math.abs(offset) + 0.5) / span);
+      if (steps) {
+        origin += steps * span;
+        offset = point - origin;
         crossed = true;
-        since = time;
-        level = 0;
-        turn(-direction);
+        paint(offset);
+        turn(-steps);
+        return;
       }
-      const progress = Math.abs(offset) / span;
-      const next = progress >= 0.88 ? 2 : progress >= 0.72 ? 1 : 0;
-      if (next > level && time - since >= 320) tension?.(next);
-      level = Math.max(level, next);
-      if (Math.abs(offset) < 1) offset = 0;
     }
     paint(offset);
-    return offset;
   }
 
   function move(event) {
     if (event.pointerId !== start.pointerId || dragging) return;
     const distance = Math.abs(event[axis] - start[axis]);
     const sideways = Math.abs(event[cross] - start[cross]);
-    if (Math.max(distance, sideways) < 8) return;
-    if (sideways > distance) {
-      cleanup();
-      onEnd?.();
-      return;
-    }
+    if (Math.max(distance, sideways) < (rolling ? 4 : 8)) return;
+    if (sideways > distance) return;
     dragging = true;
-    if (!reduced && tile) rail.dataset.moving = "";
+    if (!reduced && tile && !rail.hasAttribute("data-moving")) rail.dataset.moving = "";
     onDrag();
   }
 
   function follow(event) {
     if (event.pointerId !== start.pointerId) return;
     move(event);
-    if (dragging) advance(event[axis], event.timeStamp);
+    if (!dragging) {
+      const sideways = Math.abs(event[cross] - start[cross]);
+      if (sideways >= (rolling ? 4 : 8)) cancel();
+      return;
+    }
+    if (!rolling) return advance(event[axis]);
+    for (const point of event.getCoalescedEvents?.() ?? []) {
+      if (point.timeStamp < event.timeStamp) velocity(point);
+    }
+    velocity(event);
+    if (reduced) return advance(event[axis]);
+    // Translate immediately within a slot. Only commit the latest crossing
+    // of the frame, so the motor never reports a logo that was not painted.
+    pending = event[axis];
+    if (frame) return;
+    if (Math.abs(pending - origin) < span - 0.5) return paint(pending - origin);
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      advance(pending);
+    });
   }
 
   function detach() {
@@ -96,6 +141,7 @@ export function trackReel(rail, start, options) {
   function cleanup() {
     detach();
     if (frame) cancelAnimationFrame(frame);
+    position = 0;
     delete rail.dataset.moving;
     rail.style.removeProperty("--drag-x");
   }
@@ -106,18 +152,29 @@ export function trackReel(rail, start, options) {
     onEnd?.();
   }
 
-  function snap(offset) {
-    const target = Math.sign(offset) * span;
+  function snap(target, speed) {
+    const from = position;
+    const distance = Math.abs(target - from);
+    const towards = Math.max(0, speed * Math.sign(target - from));
+    if (reduced || distance < 0.5) return land();
+    const duration = Math.min(
+      60 + (85 * distance) / span,
+      (2 * distance) / Math.max(0.01, towards)
+    );
     const started = performance.now();
-    const duration = reduced ? 0 : 65 + 90 * (1 - Math.abs(offset) / span);
+    function land() {
+      paint(0);
+      if (target) turn(-Math.sign(target));
+      // Keep transitions off through the landing paint, especially if
+      // pointerup supplied the final coordinates before the next frame.
+      if (reduced) cleanup();
+      else frame = requestAnimationFrame(cleanup);
+    }
     function settle(now) {
-      if (now - started >= duration) {
-        turn(-Math.sign(target));
-        cleanup();
-        return;
-      }
-      const remaining = (1 - (now - started) / duration) ** 2;
-      paint(target + (offset - target) * remaining);
+      const t = Math.max(0, (now - started) / duration);
+      const remaining = distance * Math.max(0, 1 - t) ** 2;
+      if (remaining < 0.5) return land();
+      paint(target + Math.sign(from - target) * remaining);
       frame = requestAnimationFrame(settle);
     }
     settle(started);
@@ -125,7 +182,10 @@ export function trackReel(rail, start, options) {
 
   function finish(event) {
     if (event.pointerId !== start.pointerId) return;
-    if (event.type === "pointercancel" || !dragging) return cancel();
+    if (event.type === "pointercancel") return cancel();
+    // A very short swipe may arrive as down/up without a pointermove.
+    if (!dragging) move(event);
+    if (!dragging) return cancel();
     detach();
     onEnd?.();
     const dx = event[axis] - origin;
@@ -136,15 +196,24 @@ export function trackReel(rail, start, options) {
       else preview?.(0);
       return;
     }
-    const offset = advance(event[axis], event.timeStamp);
-    const flick = !crossed && event.timeStamp - since < 180 && Math.abs(offset) >= 24;
-    if (Math.abs(offset) >= span / 2 || flick) snap(offset);
-    else cleanup();
+    if (frame) cancelAnimationFrame(frame);
+    const speed = velocity(event);
+    function release() {
+      advance(event[axis]);
+      snap(landing(position, span, speed, crossed), speed);
+    }
+    if (!reduced && Math.abs(dx) >= span - 0.5) frame = requestAnimationFrame(release);
+    else release();
   }
 
   window.addEventListener("pointermove", follow);
   window.addEventListener("pointerup", finish);
   window.addEventListener("pointercancel", finish);
   window.addEventListener("blur", cancel);
-  return cleanup;
+  if (carry) paint(carry);
+  return () => {
+    const residual = position;
+    cleanup();
+    return residual;
+  };
 }

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-import { triggerReelTension } from "../utils/haptics";
 import { trackReel } from "./ui/alignReel";
 
 export default function useCarouselDrag({
@@ -29,14 +28,14 @@ export default function useCarouselDrag({
   const handlePointerDown = useCallback(
     (e) => {
       if (exiting || e.isPrimary === false || e.button > 0) return;
-      cleanup.current?.();
+      const carry = cleanup.current?.();
       const stage = stageRef.current;
       clearTimeout(release.current);
       block.current = false;
       setIsDragging(true);
       cleanup.current = trackReel(stage, e, {
         reduced: reducedMotion,
-        tension: triggerReelTension,
+        carry,
         onDrag() {
           block.current = true;
         },
@@ -49,8 +48,10 @@ export default function useCarouselDrag({
         turn(step) {
           const current = latest.current;
           if (current.exiting || !current.totalModes) return;
-          const index = (current.activeIndex + step + current.totalModes) % current.totalModes;
-          // Commit each crossed mode before handling the next one in this event.
+          const index =
+            (current.activeIndex + (step % current.totalModes) + current.totalModes) %
+            current.totalModes;
+          // Align the new mode and its haptic in the same paint as the offset.
           flushSync(() => current.onSelectIndex(index));
         },
       });
