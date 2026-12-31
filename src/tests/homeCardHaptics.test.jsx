@@ -44,6 +44,12 @@ describe("home card change haptics", () => {
     expect(nav.vibrate).toHaveBeenCalledWith(SELECTION_HAPTIC_TICK_MS);
   });
 
+  it("preserves each real detent even in a single frame", () => {
+    const nav = { vibrate: vi.fn(() => true) };
+    for (let i = 0; i < 3; i++) triggerSelectionHaptic(nav, 1000, true);
+    expect(nav.vibrate.mock.calls).toEqual([[10], [10], [10]]);
+  });
+
   it("throttles rapid card changes", () => {
     const nav = { vibrate: vi.fn(() => true) };
     triggerSelectionHaptic(nav, 1000);

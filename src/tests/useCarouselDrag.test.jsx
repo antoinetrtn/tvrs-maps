@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import useCarouselDrag from "../components/useCarouselDrag";
@@ -47,6 +48,42 @@ describe("useCarouselDrag", () => {
     });
 
     expect(result.current.isDragging).toBe(true);
+  });
+
+  it("commits only at tile centers and traverses several modes in both directions", () => {
+    const select = vi.fn();
+    const { result } = renderHook(() => {
+      const [activeIndex, setIndex] = useState(0);
+      return useCarouselDrag({
+        activeIndex,
+        totalModes: 5,
+        onSelectIndex(index) {
+          select(index);
+          setIndex(index);
+        },
+      });
+    });
+    const stage = document.createElement("div");
+    for (let i = 0; i < 5; i++) stage.append(document.createElement("button"));
+    stage.firstChild.setAttribute("aria-current", "true");
+    stage.firstChild.getBoundingClientRect = () => ({ width: 80 });
+    result.current.stageRef.current = stage;
+    const move = (clientX, type = "pointermove") =>
+      act(() => {
+        window.dispatchEvent(new MouseEvent(type, { clientX, clientY: 210 }));
+      });
+    act(() => result.current.handlePointerDown({ clientX: 300, clientY: 210 }));
+    move(240);
+    expect(select).not.toHaveBeenCalled();
+    expect(stage.style.getPropertyValue("--drag-x")).toBe("-60px");
+    move(220);
+    expect(select.mock.calls).toEqual([[1]]);
+    move(50);
+    expect(stage.style.getPropertyValue("--drag-x")).toBe("-10px");
+    move(220);
+    move(220, "pointerup");
+    expect(select.mock.calls).toEqual([[1], [2], [3], [2], [1]]);
+    expect(stage.hasAttribute("data-moving")).toBe(false);
   });
 
   it("leaves upward gestures to the search palette", () => {

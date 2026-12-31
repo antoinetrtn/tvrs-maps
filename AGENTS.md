@@ -19,6 +19,14 @@ L’accueil de tvrs.fr est une exception demandée. Garder la navigation commune
 et le dé en haut à droite, sans bandeau supérieur, index ni encart d’aide.
 Cette exception ne s’applique ni à l’Atelier ni aux autres expériences.
 
+## Réutilisation et choix à confirmer
+
+- Avant de modifier une interaction, retrouver sa référence dans le dépôt et lire ses tests. Réutiliser le composant commun, ses gestes, ses seuils, le clavier et les retours haptiques. Si une variante est nécessaire, étendre le composant existant et tester les usages précédents.
+- Respecter les retraits déjà demandés. Ne réintroduire aucune commande ou interaction supprimée sous une autre forme sans demande explicite.
+- Si une décision reste ambiguë après examen des consignes et de l’existant, poser à Antoine un QCM court avec les options concrètes et leurs conséquences. Attendre son choix avant de modifier la partie concernée. Poursuivre les tâches indépendantes.
+- Dans Branding, seuls les sélecteurs font défiler les modèles au geste. Les vignettes des orchidées et des cartes utilisent la même roue centrée que la barre, avec un cran par vignette parcourue. La sélection, le visuel et le retour haptique suivent le doigt dès le franchissement du cran. Le relâchement ne déclenche aucun deuxième cran. Le grand logo garde son modèle. La carte suit simultanément les deux axes, y compris les diagonales et les changements de direction en cours de geste, sans loupe. Au relâchement, la face la plus visible se repose doucement, texte à l’endroit. Sur la tranche, la carte revient à sa face de départ. Sur l’accueil, conserver les règles de `home/AGENTS.md` pour Contact et Camera.
+- Vérifier ces comportements dans `outils/atelier.test.mjs` et dans les tests Chromium de `outils/qualite/sections.mjs`.
+
 ## Démarrer une expérience
 
 Depuis `tvrs.fr` avec Node 24, lancer `node outils/experience.mjs photo "Photo"`

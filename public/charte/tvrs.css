@@ -927,7 +927,7 @@ button[data-tvrs-sticker]:focus-visible {
     transition: transform 320ms var(--tvrs-ease), opacity var(--tvrs-reveal), color var(--tvrs-reveal),
       box-shadow var(--tvrs-relief-duration,150ms) var(--tvrs-ease);
   }
-  .tvrs-reel > [data-wrap]:not([data-away]) { animation: tvrs-roll-in var(--tvrs-reveal) }
+  .tvrs-reel:not([data-moving]) > [data-wrap]:not([data-away]) { animation: tvrs-roll-in var(--tvrs-reveal) }
   @keyframes tvrs-roll-in {
     from { opacity: 0; translate: calc(var(--slot) * 55%) 0 }
   }
