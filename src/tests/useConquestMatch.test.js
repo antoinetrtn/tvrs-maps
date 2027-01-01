@@ -113,6 +113,25 @@ describe("useConquestMatch", () => {
     expect(hasStoredConquestMatch()).toBe(false);
   });
 
+  it("refreshes during continuous group activity without fetching for every event", async () => {
+    vi.useFakeTimers();
+    localStorage.setItem(CONQUEST_STORAGE_KEY, JSON.stringify(MATCH));
+    api.getMyActiveConquestMatch.mockResolvedValue(MATCH);
+    api.getConquestState.mockResolvedValue(state(1));
+    const { result } = renderHook(() => useConquestMatch({ lang: "fr", displayName: "A" }));
+    await act(async () => {
+      await result.current.resume();
+    });
+    const { onSync } = api.openConquestChannel.mock.calls[0][2];
+    await act(async () => {
+      for (let i = 0; i < 10; i++) {
+        onSync();
+        await vi.advanceTimersByTimeAsync(50);
+      }
+    });
+    expect(api.getConquestState).toHaveBeenCalledTimes(3);
+  });
+
   it("resyncs within 5 s when Realtime is subscribed", async () => {
     vi.useFakeTimers();
     localStorage.setItem(CONQUEST_STORAGE_KEY, JSON.stringify({ id: "m1", code: "ABC123" }));

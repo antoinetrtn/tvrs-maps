@@ -1,4 +1,4 @@
-/* « Conquête » 1v1 — aligned on the UI kit (src/components/ui/ui.css):
+/* « Conquête » — aligned on the UI kit (src/components/ui/ui.css):
    radius-sm, 1px borders, hard offset shadows, Bitcount titles/numbers,
    Space Grotesk text, user accent. Buttons are the shared Button component
    (ui/Button); groups are SettingsSection; ready CTA lives in ConquestReady.css; flag
@@ -174,7 +174,7 @@
 }
 
 .conquest-player-name {
-  flex-shrink: 0;
+  min-width: 0;
   max-width: 12ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -261,6 +261,8 @@
 
 /* End screen rows */
 .conquest-end-row {
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);

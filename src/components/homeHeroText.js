@@ -10,14 +10,14 @@ export const getGameModesMetadata = ({
 } = {}) => {
   const conquestCard = {
     key: HOME_CONQUEST_KEY,
-    titleFr: "Conquête\n1v1",
-    titleEn: "Conquest\n1v1",
-    descFr: "Duel en ligne : capturez des pays, volez ceux de l'adversaire.",
-    descEn: "Online duel: capture countries, steal your opponent's.",
-    badgeFr: "1V1",
-    badgeEn: "1V1",
-    countLabelFr: "1V1 en ligne",
-    countLabelEn: "Online 1v1",
+    titleFr: "Conquête",
+    titleEn: "Conquest",
+    descFr: "Capture des pays et vole ceux des autres joueurs.",
+    descEn: "Capture countries and steal them from other players.",
+    badgeFr: "2–10",
+    badgeEn: "2–10",
+    countLabelFr: "2 à 10 joueurs",
+    countLabelEn: "2–10 players",
   };
 
   return [

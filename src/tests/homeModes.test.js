@@ -32,10 +32,10 @@ describe("homeModes", () => {
     });
 
     expect(list[0].key).toBe(HOME_CONQUEST_KEY);
-    expect(list[0].badgeFr).toBe("1V1");
-    expect(list[0].badgeEn).toBe("1V1");
-    expect(list[0].countLabelFr).toBe("1V1 en ligne");
-    expect(list[0].countLabelEn).toBe("Online 1v1");
+    expect(list[0].badgeFr).toBe("2–10");
+    expect(list[0].badgeEn).toBe("2–10");
+    expect(list[0].countLabelFr).toBe("2 à 10 joueurs");
+    expect(list[0].countLabelEn).toBe("2–10 players");
 
     const countries = list.find((m) => m.key === "countries");
     expect(countries.badgeFr).toBe("236");

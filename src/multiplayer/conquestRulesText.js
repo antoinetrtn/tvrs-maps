@@ -14,7 +14,7 @@ const illustration = (alt, [you, opponent], beats) => ({
 const RULES = {
   fr: {
     title: "Règles de Conquête",
-    subtitle: "Guide rapide du mode 1v1",
+    subtitle: "2 à 10 joueurs",
     close: "Fermer les règles",
     open: "Règles",
     illustration: illustration(
@@ -30,7 +30,7 @@ const RULES = {
     sections: [
       [
         "Match",
-        "Salon privé 1v1 par code, même monde pour les deux ; compte à rebours de 3 s puis 10 minutes. L'horloge du serveur fait foi.",
+        "Salon privé par code. Dès que tout le monde est prêt, l’hôte lance le compte à rebours de 3 s. La partie dure 10 minutes.",
       ],
       [
         "Capture",
@@ -54,7 +54,7 @@ const RULES = {
       ],
       [
         "Fin de match",
-        "Quand le chrono se termine. Classement : points (avec bonus), puis nombre de pays, puis vols ; égalité parfaite = match nul. Quitter en cours = forfait (défaite).",
+        "Au chrono, les points départagent les joueurs, puis les pays et les vols. En cas d’abandon, les pays redeviennent libres si au moins deux joueurs restent. Le dernier en jeu gagne.",
       ],
       [
         "Classement Elo",
@@ -64,7 +64,7 @@ const RULES = {
   },
   en: {
     title: "Conquest Rules",
-    subtitle: "Quick guide to 1v1 mode",
+    subtitle: "2–10 players",
     close: "Close rules",
     open: "Rules",
     illustration: illustration(
@@ -80,7 +80,7 @@ const RULES = {
     sections: [
       [
         "Match",
-        "1v1 private room by code, same world for both; 3-second countdown then 10 minutes. Server clock is the reference.",
+        "Join a private room by code. Once everyone is ready, the host starts a 3-second countdown. Play for 10 minutes.",
       ],
       [
         "Capture",
@@ -104,7 +104,7 @@ const RULES = {
       ],
       [
         "End",
-        "When the timer ends. Ranking: points (incl. bonuses), then number of countries, then steals; fully equal = draw. Leaving during the match = forfeit (loss).",
+        "At time up, points decide, then countries and steals. If someone forfeits, their countries become available again if at least two players remain. The last player left wins.",
       ],
       [
         "Elo",

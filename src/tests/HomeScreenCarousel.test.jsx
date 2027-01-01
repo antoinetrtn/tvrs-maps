@@ -98,7 +98,7 @@ describe("HomeScreenCategoryCarousel & ModeCard", () => {
     expect(Array.from(buttons).filter((button) => button.tabIndex === 0)).toEqual([buttons[1]]);
     expect(screen.getByRole("button", { name: "À vol d’oiseau · 60 s" })).toBeTruthy();
     expect(document.querySelector("[aria-current=true]").title).toBe("Pays du Monde");
-    fireEvent.click(screen.getByRole("button", { name: "Conquête 1v1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Conquête" }));
     expect(setHomeMode).toHaveBeenCalledWith("conquest");
   });
 

@@ -1,7 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 
 import Button from "../components/ui/Button.jsx";
+import Dialog, { DialogTitle } from "../components/ui/Dialog";
 import { Navbar } from "../components/ui/Navigation";
+import PanelCloseButton from "../components/ui/PanelCloseButton";
+import ConquestBoard from "./ConquestBoard";
 import { formatClock, getPaletteEntry } from "./conquestLogic";
 
 const CountryIcon = () => (
@@ -63,6 +66,33 @@ const HudPlayerChip = ({ player, isMe, isLeader, t }) => {
   );
 };
 
+function GroupRank({ standings, me, t }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const rank = standings.indexOf(me) + 1;
+  return (
+    <>
+      <Button
+        variant="ghost"
+        aria-haspopup="dialog"
+        aria-label={`${t.liveBoard} · ${rank}/${standings.length}`}
+        onClick={() => setOpen(true)}
+      >
+        {t.liveBoard} {rank}/{standings.length}
+      </Button>
+      {open && (
+        <Dialog variant="sheet" className="conquest-panel" onClose={close}>
+          <div className="conquest-header-row">
+            <DialogTitle>{t.liveBoard}</DialogTitle>
+            <PanelCloseButton label={t.close} onClick={close} />
+          </div>
+          <ConquestBoard title={t.liveBoard} standings={standings} userId={me.user_id} t={t} />
+        </Dialog>
+      )}
+    </>
+  );
+}
+
 export const HudTopBar = ({ standings, userId, phase, clockMs, t }) => {
   const me = standings.find((p) => p.user_id === userId) || standings[0];
   const opponents = standings.filter((p) => p.user_id !== me?.user_id);
@@ -94,15 +124,19 @@ export const HudTopBar = ({ standings, userId, phase, clockMs, t }) => {
         </div>
       </div>
       <div className="conquest-hud-col conquest-hud-col-opponents">
-        {opponents.map((opponent) => (
-          <HudPlayerChip
-            key={opponent.user_id}
-            player={opponent}
-            isMe={false}
-            isLeader={isLeader(opponent)}
-            t={t}
-          />
-        ))}
+        {opponents.length > 1 ? (
+          <GroupRank standings={standings} me={me} t={t} />
+        ) : (
+          opponents.map((opponent) => (
+            <HudPlayerChip
+              key={opponent.user_id}
+              player={opponent}
+              isMe={false}
+              isLeader={isLeader(opponent)}
+              t={t}
+            />
+          ))
+        )}
       </div>
     </Navbar>
   );

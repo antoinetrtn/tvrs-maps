@@ -58,7 +58,7 @@ const hintInset = (w) =>
     : { left: 12, right: 12, top: 128, bottom: 100 };
 
 /** Sends the local camera centre + selected country (throttled) while the match is live. */
-function useCursorSender({ live, userId, sendCursor, selectedCountryId }) {
+function useCursorSender({ live, userId, sendCursor, selectedCountryId, playerCount }) {
   const lastRef = useRef(null);
   const selectedRef = useRef(selectedCountryId);
   selectedRef.current = selectedCountryId || null;
@@ -70,12 +70,12 @@ function useCursorSender({ live, userId, sendCursor, selectedCountryId }) {
       if (!pov) return;
       const now = Date.now();
       const next = { lat: pov.lat, lng: pov.lng, country: selectedRef.current };
-      if (!shouldSendCursor(lastRef.current, next, now)) return;
+      if (!shouldSendCursor(lastRef.current, next, now, playerCount)) return;
       lastRef.current = { ...next, at: now };
       sendCursor?.(buildCursorPayload(userId, next));
     }, CURSOR_SEND_INTERVAL_MS / 2);
     return () => clearInterval(id);
-  }, [live, userId, sendCursor]);
+  }, [live, userId, sendCursor, playerCount]);
 }
 
 /** admin → feature, plus a resolver for the ids the match uses (codes / names). */
@@ -473,6 +473,7 @@ const ConquestCursorLayer = ({
     live,
     userId: conquest?.userId,
     sendCursor: conquest?.sendCursor,
+    playerCount: conquest?.players?.length,
     selectedCountryId,
   });
   useCursorRenderer({

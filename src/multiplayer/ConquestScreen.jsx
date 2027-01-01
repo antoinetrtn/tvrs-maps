@@ -28,7 +28,7 @@ const ConquestRulesSheet = React.lazy(() => import("./ConquestRulesSheet.jsx"));
 const TICK_MS = 250;
 
 /**
- * « Conquête » 1v1 overlay. Owns no globe: it reports owner colours through
+ * « Conquête » multiplayer overlay. Owns no globe: it reports owner colours through
  * `onOverlayChange` so App can paint the shared globe.
  */
 const ConquestScreen = ({

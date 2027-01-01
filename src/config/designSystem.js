@@ -393,6 +393,12 @@ export const CONQUEST_PLAYER_COLORS = {
   amber: "#e0664a",
   red: THEME.dark.error,
   green: THEME.dark.success,
+  blue: "#5374db",
+  pink: "#dc528b",
+  violet: "#a379d4",
+  lime: "#b9d951",
+  sky: "#70c7f5",
+  sand: "#ffd584",
   /** Globe outline marking patterned (non-solid) players for colour-blind play. */
   ink: THEME.dark.textMain,
   /** Unclaimed world: a quiet slate, distinct from every player colour. */

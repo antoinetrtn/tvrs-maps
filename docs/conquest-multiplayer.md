@@ -1,6 +1,16 @@
-# Mode « Conquête » — 1v1 privé (phase 1)
+# Conquête privée de 2 à 10 joueurs
 
-## État
+La migration `20270101220000_conquest_ten_players.sql` ouvre dix places par nouveau salon et par revanche. Les salons déjà créés gardent leur capacité. L’hôte peut lancer dès que deux joueurs au moins participent et que tout le monde est prêt.
+
+- Chaque couleur est unique dans le salon. Garder la même liste dans `conquest_colors()` et `CONQUEST_PALETTE`.
+- À partir de trois joueurs, un abandon retire le joueur du classement, libère ses pays et laisse la partie continuer. Une déconnexion seule permet toujours de reprendre la partie. Le dernier joueur en lice gagne.
+- Seuls les duels entre deux comptes inscrits peuvent modifier l’Elo. Une partie de groupe reste amicale après des abandons.
+- En développement, `?conquestPreview=lobby&full=1&ready=1` ouvre un salon complet simulé. Utiliser aussi `live` et `finished` pour contrôler les classements.
+- Le script `scripts/test-conquest-sql.sh` crée une base de test jetable sur PostgreSQL. Il vérifie les duels, les dix places, le refus du onzième joueur et la revanche.
+
+## Historique du lancement en duel
+
+### État initial
 - Code client livré **désactivé** : le bouton « Conquête 1v1 » n'apparaît que si
   Supabase est configuré **et** `VITE_ENABLE_CONQUEST=true`.
 - Migrations fournies, **non appliquées** sur le projet Supabase `tehmjpgghrqjmdfakiic`.
