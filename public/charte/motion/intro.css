@@ -17,7 +17,7 @@ dialog.tvrs-loading button{
 dialog.tvrs-loading button:active{opacity:1}
 /* Le bouton occupe tout l’écran. Le repère clavier reste sous le signe. */
 dialog.tvrs-loading button:focus-visible{outline-color:transparent}
-dialog.tvrs-loading button:focus-visible .meter{height:3px;background-color:rgb(255 255 255 / 45%)}
+dialog.tvrs-loading button:focus-visible .meter{height:3px;background-color:color-mix(in srgb, currentColor 45%, transparent)}
 
 .tvrs-loading[data-ready] .press { padding:0 }
 .tvrs-loading[data-ready] .press:has(canvas:not([hidden])) img { display:none }
@@ -36,7 +36,7 @@ dialog.tvrs-loading button:focus-visible .meter{height:3px;background-color:rgb(
   }
 }
 
-/* Même rideau pour un dialogue et une scène. Garder le bleu et la dernière
+/* Même rideau pour un dialogue et une scène. Garder le papier et la dernière
    signature ensemble jusqu’à ce que le navigateur ait peint la page dessous. */
 .tvrs-loading[data-ready=true][data-reveal] {
   visibility: visible;
@@ -65,7 +65,7 @@ dialog.tvrs-loading button:focus-visible .meter{height:3px;background-color:rgb(
     animation: tvrs-signature-out 540ms cubic-bezier(.53,0,.4,1) both;
   }
   /* Le bord inférieur dévoile l’application sans repeindre de masque
-     plein écran. Le signe accompagne le départ du bleu. */
+     plein écran. Le signe accompagne le départ du rideau. */
   @keyframes tvrs-unveil {
     from { transform: translate3d(0,0,0) }
     to { transform: translate3d(0,-101%,0) }

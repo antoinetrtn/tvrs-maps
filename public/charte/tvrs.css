@@ -152,12 +152,15 @@
   .tvrs-cercle { filter: invert(1) }
 }
 
-/* Le bleu du tirage reste le même dans les deux thèmes, avant la première image. */
+/* Le papier suit le système dès la première image, avant le démarrage du film. */
 .tvrs-loading {
-  color: white;
-  background: var(--tvrs-brand);
+  color: var(--tvrs-ink);
+  background: var(--tvrs-paper);
 }
-.tvrs-loading :is(canvas, img) { filter: brightness(0) invert(1) }
+.tvrs-loading :is(canvas, img) { filter: brightness(0) }
+@media (prefers-color-scheme: dark) {
+  .tvrs-loading :is(canvas, img) { filter: brightness(0) invert(1) }
+}
 
 /* Maps et Maison gardent leur signature jusqu’au premier rendu 3D. */
 .tvrs-loading[data-ready] {
@@ -183,7 +186,7 @@
   width: clamp(100px, 28vmin, 174px);
   height: 2px;
   overflow: hidden;
-  background: rgb(255 255 255 / 28%);
+  background: color-mix(in srgb, currentColor 28%, transparent);
 }
 .tvrs-loading .meter > i {
   display: block;
@@ -1035,6 +1038,16 @@ button[data-tvrs-sticker]:focus-visible {
 .tvrs-launch > .tvrs-grip:focus-visible::before { color:var(--tvrs-blue); opacity:1 }
 @media (max-width:640px) {
   .tvrs-launch:has(> .tvrs-grip) { padding-top:18px }
+}
+/* Sur un téléphone court en paysage, les barres à deux choix et action
+   courte peuvent garder une seule ligne. La prise reste au-dessus des cibles. */
+@media (min-width:480px) and (max-width:640px) and (max-height:420px) {
+  .tvrs-launch[data-compact] {
+    grid-template-columns: minmax(0,1fr) 38%;
+    grid-template-rows: var(--tvrs-primary);
+  }
+  .tvrs-launch[data-compact] > :is(a,button).tvrs-inverse { font-size:clamp(17px,3vw,20px) }
+  .tvrs-launch[data-compact] > button.tvrs-grip { top:-26px }
 }
 @media (prefers-reduced-motion:no-preference) {
   .tvrs-grip::before { transition:width var(--tvrs-reveal),opacity var(--tvrs-reveal) }
