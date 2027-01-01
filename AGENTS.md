@@ -102,8 +102,9 @@ ni de règles locales de taille ou de placement de la barre. Côté React,
 utiliser le même cadre et `alignReel` dans les composants de navigation.
 Vérifier le rendu avec deux destinations et avec une liste plus longue.
 
-Pour toute ouverture, utiliser le film bleu de `charte/motion/intro.js` et
-`intro.css`. Charger `ouverture.js` sur les pages simples, ou `scene.js` avec
+Pour toute ouverture, utiliser le film de `charte/motion/intro.js` et
+`intro.css`. Le papier, la signature et le filet suivent le thème de l’appareil
+dès la première image. Charger `ouverture.js` sur les pages simples, ou `scene.js` avec
 `data-ready` pour attendre le premier rendu 3D. Ne pas créer de séquence locale.
 Laisser le rideau et sa signature sortir ensemble. Pour retirer le chargeur
 d’une scène, passer `data-ready` à `true`, puis attendre `panel.tvrsExit`.
@@ -115,7 +116,7 @@ Maison et Maps contrôlent aussi les empreintes des fichiers et les points
 d’entrée dans `./tvrs check`. Ne pas modifier le manifeste à la main. Le test
 quotidien compare chaque domaine public à la charte. Juju reste privé.
 
-Dans Maison, afficher le rideau bleu commun avant le sélecteur. Préparer
+Dans Maison, afficher le rideau commun avant le sélecteur. Préparer
 chaque scène 3D jusqu’au premier rendu et réutiliser cette scène pour le
 zoom d’ouverture. Garder une sortie si WebGL ou une ressource échoue.
 Le sélecteur ne contient ni « À propos » ni menu secondaire. Arcades est

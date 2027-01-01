@@ -126,7 +126,13 @@ test("first globe, dark veils and dimmed terrain survive both themes", async ({
     ).toHaveClass(/sr-only/);
     await expect(page.locator(".geo-status-wrapper")).toHaveCount(0);
     await expect(print.locator(".meter")).toBeVisible();
-    await expect(print).toHaveCSS("background-color", "rgb(8, 3, 222)");
+    await expect(print).toHaveCSS("background-color", "rgb(248, 247, 239)");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(print).toHaveCSS("background-color", "rgb(30, 37, 41)");
+    await expect(print.locator(".meter")).toHaveCSS("color", "rgb(242, 239, 225)");
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(print).toHaveCSS("background-color", "rgb(248, 247, 239)");
+    await expect(print.locator(".meter")).toHaveCSS("color", "rgb(16, 16, 16)");
     await expect(print.locator(".meter > i")).toBeVisible();
     const reduced = await page.evaluate(
       () => matchMedia("(prefers-reduced-motion: reduce)").matches
