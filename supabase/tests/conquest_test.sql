@@ -510,3 +510,91 @@ DO $$ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'ok  outsider cannot rematch';
 END $$;
 RESET ROLE;
+
+-- Groupe complet, revanche, puis abandons jusqu'au dernier joueur.
+INSERT INTO auth.users (id) SELECT md5('group-' || i)::uuid FROM generate_series(1,11) AS i;
+SET ROLE authenticated;
+DO $$
+DECLARE
+  room public.matches;
+BEGIN
+  PERFORM set_config('test.uid', md5('group-1'), true);
+  room := conquest_create_match('Hôte', 'teal');
+  PERFORM pg_temp.eq('room capacity', room.max_players, 10);
+  FOR i IN 2..10 LOOP
+    PERFORM set_config('test.uid', md5('group-' || i), true);
+    PERFORM conquest_join_match(room.code, 'Joueur ' || i, 'amber', NULL, 'red');
+    IF i < 10 THEN PERFORM conquest_set_ready(room.id, true); END IF;
+  END LOOP;
+  PERFORM pg_temp.eq('ten colours', (SELECT count(DISTINCT color)::int FROM match_players WHERE match_id = room.id), 10);
+  PERFORM pg_temp.eq('reconnect in full room', (conquest_join_match(room.code, 'Retour', 'red')).id, room.id);
+  PERFORM set_config('test.uid', md5('group-11'), true);
+  BEGIN
+    PERFORM conquest_join_match(room.code, 'De trop', 'green');
+    RAISE EXCEPTION 'eleventh player joined';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'match_full' THEN RAISE; END IF;
+  END;
+  PERFORM set_config('test.uid', md5('group-1'), true);
+  BEGIN
+    PERFORM conquest_start_match(room.id);
+    RAISE EXCEPTION 'started before everyone was ready';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'players_not_ready' THEN RAISE; END IF;
+  END;
+  PERFORM set_config('test.uid', md5('group-10'), true);
+  PERFORM conquest_set_ready(room.id, true);
+  PERFORM set_config('test.uid', md5('group-1'), true);
+  PERFORM pg_temp.eq('start with ten', (conquest_start_match(room.id)).status, 'live');
+  PERFORM set_config('test.group_id', room.id::text, false);
+END $$;
+RESET ROLE;
+UPDATE matches SET ends_at = now() - interval '1 second', started_at = now() - interval '601 seconds'
+ WHERE id = current_setting('test.group_id')::uuid;
+SET ROLE authenticated;
+DO $$
+DECLARE
+  mid uuid := current_setting('test.group_id')::uuid;
+  replay public.matches;
+  snapshot jsonb;
+BEGIN
+  PERFORM set_config('test.uid', md5('group-1'), true);
+  snapshot := conquest_get_state(mid);
+  PERFORM pg_temp.eq('ten places on final board', jsonb_array_length(snapshot #> '{match,result,standings}'), 10);
+  PERFORM pg_temp.eq('group unrated', (snapshot #> '{match,result}') ? 'elo', false);
+  FOR i IN 1..10 LOOP
+    PERFORM set_config('test.uid', md5('group-' || i), true);
+    replay := conquest_rematch(mid);
+  END LOOP;
+  PERFORM set_config('test.uid', md5('group-1'), true);
+  PERFORM pg_temp.eq('ten ready in rematch', (SELECT count(*)::int FROM match_players WHERE match_id = replay.id AND ready), 10);
+  PERFORM conquest_start_match(replay.id);
+  PERFORM set_config('test.replay_id', replay.id::text, false);
+END $$;
+RESET ROLE;
+UPDATE matches SET started_at = now() - interval '1 second' WHERE id = current_setting('test.replay_id')::uuid;
+SET ROLE authenticated;
+DO $$
+DECLARE
+  mid uuid := current_setting('test.replay_id')::uuid;
+  snapshot jsonb;
+BEGIN
+  PERFORM set_config('test.uid', md5('group-1'), true);
+  PERFORM pg_temp.eq('host captures', claim_country(mid, 'France')->>'ok', 'true');
+  FOR i IN 1..8 LOOP
+    PERFORM set_config('test.uid', md5('group-' || i), true);
+    PERFORM pg_temp.eq('group forfeit', conquest_leave_match(mid)->>'status', 'forfeit');
+    PERFORM pg_temp.eq('no resume after forfeit', (conquest_my_active_match()).id IS NULL, true);
+  END LOOP;
+  PERFORM set_config('test.uid', md5('group-9'), true);
+  snapshot := conquest_get_state(mid);
+  PERFORM pg_temp.eq('two still playing', snapshot #>> '{match,status}', 'live');
+  PERFORM pg_temp.eq('remaining players', jsonb_array_length(snapshot->'players'), 2);
+  PERFORM pg_temp.eq('country free again', claim_country(mid, 'France')->>'ok', 'true');
+  PERFORM conquest_leave_match(mid);
+  PERFORM set_config('test.uid', md5('group-10'), true);
+  snapshot := conquest_get_state(mid);
+  PERFORM pg_temp.eq('last standing wins', snapshot #>> '{match,result,winner}', auth.uid()::text);
+  PERFORM pg_temp.eq('still unrated after forfeits', (snapshot #> '{match,result}') ? 'elo', false);
+END $$;
+RESET ROLE;

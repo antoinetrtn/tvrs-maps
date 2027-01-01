@@ -11,9 +11,9 @@ export const modes = [
     "conquest",
     "Multi",
     "conquest",
-    "Marque plus de points que ton adversaire",
-    "Score more points than your opponent",
-    "1 vs 1",
+    "Marque le plus de points · 2 à 10 joueurs",
+    "Score the most points · 2–10 players",
+    "10 min",
   ],
   [
     "flight",

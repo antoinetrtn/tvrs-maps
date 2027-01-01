@@ -293,3 +293,26 @@ it("uses one fading glass pin instead of duplicate labels, then prunes the stale
   view.unmount();
   expect(scene.getObjectByName("conquest-cursors")).toBeUndefined();
 });
+
+it("opens all ten scores from the live rank and returns to a duel after forfeits", () => {
+  const { refresh } = round();
+  const group = [
+    ...players,
+    ...Array.from({ length: 8 }, (_, i) => ({
+      user_id: String(i),
+      display_name: `Player ${i + 3}`,
+      score: 100 + i,
+      color: "blue",
+    })),
+  ];
+  refresh({ players: group });
+  fireEvent.click(button("Classement · 9/10"));
+  expect(
+    screen.getByRole("dialog", { name: "Classement" }).querySelectorAll(".conquest-end-row")
+  ).toHaveLength(10);
+  expect(document.querySelector(".conquest-end-row").textContent).toContain("Player 10");
+  fireEvent.click(button("Fermer"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  refresh({ players });
+  expect(screen.getByText("Lou")).toBeTruthy();
+});

@@ -262,7 +262,9 @@ const ConquestLobby = ({ dock, lang, conquest, onBack, onRules }) => {
           </div>
         </div>
         <p className="conquest-subtitle">
-          {t.subtitle}
+          {match?.max_players
+            ? `${t.players} · ${players.length}/${match.max_players}`
+            : t.subtitle}
           {onRules && (
             <>
               {" · "}

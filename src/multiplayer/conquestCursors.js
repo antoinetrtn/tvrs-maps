@@ -53,11 +53,14 @@ export function angularDistanceDeg(a, b) {
  * Throttle decision for the sender. A change of selected country is sent as
  * soon as the rate limit allows, even if the camera did not move.
  */
-export function shouldSendCursor(last, next, now) {
+export function shouldSendCursor(last, next, now, playerCount = 2) {
   if (!next) return false;
   if (!last) return true;
   const elapsed = now - last.at;
-  if (elapsed < CURSOR_SEND_INTERVAL_MS) return false;
+  // Each camera update fans out to the other players. Aim for at most
+  // 100 cursor messages/s per room including sends and deliveries.
+  const interval = Math.max(CURSOR_SEND_INTERVAL_MS, (1000 * playerCount ** 2) / 100);
+  if (elapsed < interval) return false;
   if (elapsed >= CURSOR_HEARTBEAT_MS) return true;
   if ((last.country || null) !== (next.country || null)) return true;
   return angularDistanceDeg(last, next) >= CURSOR_MIN_MOVE_DEG;

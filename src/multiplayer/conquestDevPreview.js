@@ -1,6 +1,6 @@
 import { countryDataMap } from "../data/gameData";
 import { buildCursorPayload, conquestCursorStore } from "./conquestCursors";
-import { normalizeRoomCode } from "./conquestLogic";
+import { CONQUEST_PALETTE, normalizeRoomCode } from "./conquestLogic";
 import { markRulesSeen } from "./useConquestRulesAutoOpen";
 
 const PREVIEW_CODE = "TVRS42";
@@ -11,6 +11,7 @@ function readPreviewOptions(loc = globalThis.location) {
     const q = new URLSearchParams(loc?.search || "");
     return {
       phase: (q.get("conquestPreview") || "lobby").trim().toLowerCase(),
+      full: q.get("full") === "1",
       ready: q.get("ready") === "1",
       waiting: q.get("waiting") === "1",
       urgent: q.get("urgent") === "1",
@@ -67,7 +68,7 @@ function computePreviewResult(isFinished) {
   };
 }
 
-function buildPreviewMatch(phase, baseMs, urgent, rematch = false) {
+function buildPreviewMatch(phase, baseMs, urgent, { rematch, full }) {
   if (phase === "idle" || phase === "home") return null;
   const isFinished = phase === "finished";
 
@@ -77,13 +78,13 @@ function buildPreviewMatch(phase, baseMs, urgent, rematch = false) {
     host_id: "me",
     region: "world",
     rules: { steal_fail_cooldown_seconds: 20 },
-    max_players: 2,
+    max_players: CONQUEST_PALETTE.length,
     duration_seconds: PREVIEW_DURATION_SEC,
     status: computePreviewStatus(phase),
     started_at: computePreviewStartedAt(phase, baseMs),
     ends_at: computePreviewEndsAt(phase, baseMs, urgent),
     rematch_id: isFinished && rematch ? "preview-rematch-lobby" : null,
-    result: computePreviewResult(isFinished),
+    result: full && isFinished ? { winner: "me" } : computePreviewResult(isFinished),
   };
 }
 
@@ -110,6 +111,19 @@ function buildPreviewPlayers(phase, displayName, opts) {
       steals: 0,
       ready: true,
     });
+  }
+  if (opts.full && !opts.waiting) {
+    for (const { id, pattern } of CONQUEST_PALETTE.slice(2)) {
+      list.push({
+        user_id: id,
+        display_name: `Player ${list.length + 1}`,
+        color: id,
+        pattern,
+        score: phase === "lobby" ? 0 : 10,
+        steals: 0,
+        ready: true,
+      });
+    }
   }
   return list;
 }
@@ -251,13 +265,13 @@ export function createConquestPreview({
   let activeFortifyCountry = null;
   let state = {
     userId: "me",
-    match: buildPreviewMatch(currentPhase, baseMs, opts.urgent, opts.rematch),
+    match: buildPreviewMatch(currentPhase, baseMs, opts.urgent, opts),
     players: buildPreviewPlayers(currentPhase, displayName, opts),
     claims: buildPreviewClaims(currentPhase, baseMs, opts.empty),
     events: buildPreviewEvents(currentPhase, baseMs, opts.empty, opts.lockout),
     bonuses: currentPhase === "finished" ? [{ user_id: "me", continent: "Europe", bonus: 5 }] : [],
     clockOffset: 0,
-    online: ["me", "opp"],
+    online: opts.full ? [] : ["me", "opp"],
     realtimeUp: true,
     error: opts.error,
     busy: false,
@@ -295,7 +309,7 @@ export function createConquestPreview({
     if (nextPhase !== "live") conquestCursorStore.clear();
     else updateOpponentCursor();
     emit({
-      match: buildPreviewMatch(nextPhase, now, opts.urgent, opts.rematch),
+      match: buildPreviewMatch(nextPhase, now, opts.urgent, opts),
       players: buildPreviewPlayers(nextPhase, displayName, opts),
       claims: buildPreviewClaims(nextPhase, now, opts.empty),
       events: buildPreviewEvents(nextPhase, now, opts.empty, opts.lockout),
@@ -313,7 +327,7 @@ export function createConquestPreview({
         emit({ error: "Salon introuvable" });
         return null;
       }
-      const match = { ...buildPreviewMatch("lobby", Date.now(), false, opts.rematch), code };
+      const match = { ...buildPreviewMatch("lobby", Date.now(), false, opts), code };
       setPhase("lobby", { match });
       return match;
     },

@@ -17,3 +17,30 @@ describe("carte de création Conquête", () => {
     expect(screen.getByRole("button", { name: /Créer/ })).toBeTruthy();
   });
 });
+
+it("requires every player in a ten-seat room to be ready", () => {
+  const players = Array.from({ length: 10 }, (_, i) => ({
+    user_id: `u${i}`,
+    display_name: `Player ${i}`,
+    ready: i !== 9,
+    color: "sky",
+  }));
+  const game = {
+    ...conquest,
+    match: { code: "ABC123", host_id: "u1", max_players: 10 },
+    players,
+    start: vi.fn(),
+  };
+  const view = render(<ConquestLobby lang="fr" conquest={game} />);
+  expect(screen.getByText("Joueurs · 10/10")).toBeTruthy();
+  const start = screen.getByRole("button", { name: "Lancer" });
+  expect(start.disabled).toBe(true);
+  view.rerender(
+    <ConquestLobby
+      lang="fr"
+      conquest={{ ...game, players: players.map((p) => ({ ...p, ready: true })) }}
+    />
+  );
+  fireEvent.click(start);
+  expect(game.start).toHaveBeenCalledOnce();
+});

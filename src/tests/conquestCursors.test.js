@@ -33,6 +33,8 @@ describe("conquest spatial cursors", () => {
 
   it("throttles sends (rate, min move, heartbeat)", () => {
     const last = { lat: 10, lng: 10, at: 0 };
+    expect(shouldSendCursor(last, { lat: 20, lng: 10 }, 999, 10)).toBe(false);
+    expect(shouldSendCursor(last, { lat: 20, lng: 10 }, 1000, 10)).toBe(true);
     expect(shouldSendCursor(null, { lat: 0, lng: 0 }, 0)).toBe(true);
     expect(shouldSendCursor(last, { lat: 20, lng: 10 }, CURSOR_SEND_INTERVAL_MS - 1)).toBe(false);
     expect(shouldSendCursor(last, { lat: 20, lng: 10 }, CURSOR_SEND_INTERVAL_MS)).toBe(true);

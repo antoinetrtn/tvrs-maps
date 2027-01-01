@@ -35,7 +35,7 @@ const RESYNC_DEGRADED_MS = 5000;
 // Filet de sécurité court, un broadcast perdu ne doit pas laisser le globe périmé plus de 5 s.
 const RESYNC_REALTIME_MS = 5000;
 const RESYNC_FINISHED_MS = 8000;
-const SYNC_DEBOUNCE_MS = 250;
+const SYNC_BATCH_MS = 250;
 const CLOCK_SAMPLES = 5;
 export const CONQUEST_STORAGE_KEY = "tvrs-conquest-match";
 const EMPTY_STATE = { match: null, players: [], claims: [], events: [], bonuses: [], version: 0 };
@@ -118,10 +118,14 @@ export function useConquestMatch({ lang, displayName }) {
     }
   }, [lang, applyState]);
 
-  // Broadcast bursts (or a spammer on the room code) collapse into one fetch.
+  // Keep the first deadline: continuous play in a crowded room must not
+  // postpone every refresh until the 5 s safety poll.
   const scheduleRefresh = useCallback(() => {
-    clearTimeout(syncTimerRef.current);
-    syncTimerRef.current = setTimeout(refresh, SYNC_DEBOUNCE_MS);
+    if (syncTimerRef.current !== null) return;
+    syncTimerRef.current = setTimeout(() => {
+      syncTimerRef.current = null;
+      void refresh();
+    }, SYNC_BATCH_MS);
   }, [refresh]);
 
   const openChannel = useCallback(
@@ -314,6 +318,7 @@ export function useConquestMatch({ lang, displayName }) {
 
   const reset = useCallback(() => {
     clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = null;
     channelRef.current?.close();
     channelRef.current = null;
     conquestCursorStore.clear();
@@ -376,6 +381,7 @@ export function useConquestMatch({ lang, displayName }) {
   useEffect(
     () => () => {
       clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
       channelRef.current?.close();
     },
     []

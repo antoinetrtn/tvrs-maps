@@ -94,3 +94,18 @@ describe("ConquestEnd rematch flow", () => {
     expect(screen.getByRole("button", { name: t.rematchJoin })).toBeTruthy();
   });
 });
+
+it("does not attribute a group rematch to an arbitrary player", () => {
+  const data = makeConquest();
+  data.players.push({ user_id: "third", display_name: "Camille", color: "sky", score: 12 });
+  data.match.rematch_id = "next";
+  render(<ConquestEnd lang="fr" conquest={data} />);
+  expect(screen.getByText("Revanche ouverte")).toBeTruthy();
+});
+
+it("ranks the remaining player ahead of a higher scoring quitter", () => {
+  const data = makeConquest();
+  data.match.result = { winner: "opp", forfeit_by: "me" };
+  render(<ConquestEnd lang="fr" conquest={data} />);
+  expect(document.querySelector(".conquest-end-row").textContent).toContain("Lea");
+});

@@ -10,11 +10,17 @@ const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ROOM_CODE_LENGTH = 6;
 
 /** Player palette (atlas tones) — each entry pairs a colour with a pattern for colour-blind play. */
-const CONQUEST_PALETTE = [
+export const CONQUEST_PALETTE = [
   { id: "teal", hex: CONQUEST_PLAYER_COLORS.teal, pattern: "solid" },
   { id: "amber", hex: CONQUEST_PLAYER_COLORS.amber, pattern: "dots" },
   { id: "red", hex: CONQUEST_PLAYER_COLORS.red, pattern: "hatch" },
   { id: "green", hex: CONQUEST_PLAYER_COLORS.green, pattern: "cross" },
+  { id: "blue", hex: CONQUEST_PLAYER_COLORS.blue, pattern: "solid" },
+  { id: "pink", hex: CONQUEST_PLAYER_COLORS.pink, pattern: "hatch" },
+  { id: "violet", hex: CONQUEST_PLAYER_COLORS.violet, pattern: "dots" },
+  { id: "lime", hex: CONQUEST_PLAYER_COLORS.lime, pattern: "solid" },
+  { id: "sky", hex: CONQUEST_PLAYER_COLORS.sky, pattern: "cross" },
+  { id: "sand", hex: CONQUEST_PLAYER_COLORS.sand, pattern: "hatch" },
 ];
 
 export const getPaletteEntry = (colorId) =>
