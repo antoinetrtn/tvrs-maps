@@ -1,5 +1,24 @@
 import { expect, showMode, test } from "./helpers/fixtures.js";
 
+// The cover must work before the renderer, React, or the motion module starts.
+const firstPaint = test.extend({ javaScriptEnabled: false, reducedMotion: "reduce" });
+firstPaint("the loading screen follows the system before scripts run", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const cover = page.locator('.globe-start[data-ready="false"]');
+  const sign = cover.locator("img.tvrs-film");
+  const meter = cover.locator(".meter");
+  await expect(cover).toBeVisible();
+  await expect(cover).toHaveCSS("background-color", "rgb(30, 37, 41)");
+  await expect(sign).toBeVisible();
+  await expect(sign).toHaveCSS("filter", "brightness(0) invert(1)");
+  await expect(meter).toHaveCSS("color", "rgb(242, 239, 225)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(cover).toHaveCSS("background-color", "rgb(248, 247, 239)");
+  await expect(sign).toHaveCSS("filter", "brightness(0)");
+  await expect(meter).toHaveCSS("color", "rgb(16, 16, 16)");
+});
+
 test("the Finistère demo stays fully visible on narrow screens", async ({ guestPage: page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await showMode(page, "departments");
