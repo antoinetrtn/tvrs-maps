@@ -2,16 +2,17 @@
 // the reel instead of animating it across the selected item.
 export function alignReel(rail, active) {
   const count = rail.children.length;
+  const finite = rail.hasAttribute("data-finite");
   const half = Math.floor(count / 2);
   const moving = rail.hasAttribute("data-moving");
   const focused = rail.contains(rail.ownerDocument.activeElement);
   Array.from(rail.children).forEach((item, index) => {
-    const slot = ((index - active + half + count) % count) - half;
+    const slot = finite ? index - active : ((index - active + half + count) % count) - half;
     const old = item.style.getPropertyValue("--slot");
-    const jump = old !== "" && Math.abs(Number(old) - slot) > half;
+    const jump = !finite && old !== "" && Math.abs(Number(old) - slot) > half;
     item.toggleAttribute("data-wrap", jump && !moving);
     if (old !== String(slot)) item.style.setProperty("--slot", String(slot));
-    if (Math.abs(slot) <= 1) item.removeAttribute("data-away");
+    if (finite || Math.abs(slot) <= 1) item.removeAttribute("data-away");
     else {
       const away = Math.abs(slot) === 2 ? "edge" : "far";
       if (item.dataset.away !== away) item.dataset.away = away;
@@ -56,7 +57,9 @@ function landing(offset, span, speed, crossed) {
 export function trackReel(rail, start, options) {
   const { vertical, reduced, turn, preview, onDrag, onEnd, onActivate } = options;
   const tile = rail.querySelector('[aria-current="true"]');
-  const rolling = tile && rail.children.length > 2;
+  const count = rail.children.length;
+  const finite = rail.hasAttribute("data-finite");
+  const rolling = tile && count > (finite ? 1 : 2);
   const span = rolling ? tile.getBoundingClientRect()[vertical ? "height" : "width"] : 0;
   const axis = vertical ? "clientY" : "clientX";
   const cross = vertical ? "clientX" : "clientY";
@@ -65,6 +68,7 @@ export function trackReel(rail, start, options) {
   const residual = options.resume?.() ?? 0;
   const carry = reduced ? 0 : residual;
   let origin = start[axis] - carry;
+  let index = finite ? Array.from(rail.children).indexOf(tile) : 0;
   let dragging = false;
   let crossed = false;
   let awaitingActivation = false;
@@ -78,6 +82,15 @@ export function trackReel(rail, start, options) {
     "switch" in HTMLInputElement.prototype;
   let frame;
   let pending;
+
+  // Absorber la course au-delà des deux butées, y compris si plusieurs
+  // crans arrivent en une image. Le retour suit le doigt dès le premier pixel.
+  function constrain(point) {
+    if (!finite || !span) return;
+    const min = (index + 1 - count) * span;
+    const max = index * span;
+    origin = point - Math.max(min, Math.min(max, point - origin));
+  }
 
   function paint(offset) {
     position = offset;
@@ -97,6 +110,7 @@ export function trackReel(rail, start, options) {
   // Un point reçu peut couvrir plusieurs cases. Ne pas produire de
   // sélections intermédiaires invisibles ou de vibrations superposées.
   function advance(point, steps = stepsAt(point - origin)) {
+    index -= steps;
     origin += steps * span;
     paint(point - origin);
     if (!steps) return;
@@ -138,6 +152,7 @@ export function trackReel(rail, start, options) {
       if (point.timeStamp < event.timeStamp) velocity(point);
     }
     velocity(event);
+    constrain(event[axis]);
     if (reduced || nativeSwitch) return advance(event[axis]);
     // Translate immediately within a slot. Only commit the latest crossing
     // of the frame, so the motor never reports a logo that was not painted.
@@ -211,6 +226,7 @@ export function trackReel(rail, start, options) {
     if (!dragging) return cancel();
     detach();
     onEnd?.();
+    constrain(event[axis]);
     const dx = event[axis] - origin;
     // The pair of fixed buttons and the 3D scene have no rotating slots.
     if (!span) {

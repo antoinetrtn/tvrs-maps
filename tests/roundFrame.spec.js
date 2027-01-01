@@ -204,3 +204,46 @@ test("profile sections scroll inside a stable frame", async ({ guestPage: page }
     await expect(body).toHaveJSProperty("scrollTop", 0);
   }
 });
+
+test("mobile keyboard keeps the profile or login action within reach", async ({
+  guestPage: page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".maps-tools .maps-star").click();
+  const panel = page.locator(".sheet-panel.profile-panel.open");
+  await expect(panel).toBeVisible();
+  if (await panel.locator(".profile-guest").isVisible()) {
+    await panel.locator(".profile-guest button").click();
+    await page.locator(".auth-modal-initial-flow button").nth(1).click();
+  }
+  const input = page.locator("#profile-username-input, .auth-modal-form input[type=email]").first();
+  await input.focus();
+  await page.evaluate(() => {
+    Object.defineProperties(visualViewport, {
+      height: { configurable: true, value: 330 },
+      offsetTop: { configurable: true, value: 56 },
+    });
+    visualViewport.dispatchEvent(new Event("resize"));
+  });
+  const button = page.locator("[data-tvrs-keyboard] button[type=submit]").first();
+  await expect(button).toBeVisible();
+  for (const control of [input, button]) {
+    await expect
+      .poll(() =>
+        control.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return [r.y + 2, r.bottom - 2].every(
+            (y) => y >= 56 && y <= 386 && el.contains(document.elementFromPoint(r.x + 5, y))
+          );
+        })
+      )
+      .toBe(true);
+  }
+  await page.evaluate(() => {
+    Reflect.deleteProperty(visualViewport, "height");
+    Reflect.deleteProperty(visualViewport, "offsetTop");
+    visualViewport.dispatchEvent(new Event("resize"));
+  });
+  await expect(page.locator("[data-tvrs-keyboard]")).toHaveCount(0);
+});

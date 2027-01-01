@@ -6,10 +6,10 @@ export const sites = [
   ["Earth", "https://earth.tvrs.fr/", "affiches panneaux campagne"],
   ["Contact", "https://contact.tvrs.fr/", "vcard LinkedIn Antoine Trontin"],
   ["Camera", "https://camera.tvrs.fr/", "photo pellicules"],
-  ["SLOP", "https://slop.tvrs.fr/", "jeu collage bestiaire cadavre exquis pigeon"],
   [
     "Music",
     "https://music.tvrs.fr/",
     "rap musique lettrages pochettes EPHMR Timeout JUL Tyngaa Kaiho Green Montana Hamza Booba Zola Orelsan SCH BLUUME",
   ],
+  ["Undercover", "https://undercover.tvrs.fr/", "jeu soirée bluff mot intrus table"],
 ];

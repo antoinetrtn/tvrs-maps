@@ -251,6 +251,7 @@ const ConquestLobby = ({ dock, lang, conquest, onBack, onRules }) => {
 
   return (
     <div
+      data-tvrs-panel=""
       className={`conquest-panel conquest-surface px-cascade ${match ? "conquest-panel--room" : ""}`}
     >
       <header className="conquest-header">
