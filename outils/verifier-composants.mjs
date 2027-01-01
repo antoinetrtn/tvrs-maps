@@ -10,7 +10,10 @@ export function divergence(source,css=false) {
   if (localState.test(source)) return 'état du clavier réservé à charte/saisie.js'
   if (!css && /\bvisualViewport\b/.test(source) && component.test(source)) return 'géométrie du dialogue réservée à charte/saisie.js'
   if (!css) return
-  for (const [,selector,body] of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const blocks = source.split(/[{}]/)
+  for (let i=1;i<blocks.length;i++) {
+    const selector = blocks[i-1]
+    const body = blocks[i]
     const redefines = selector.split(',').some(part=>/\.tvrs-(?:form|form-box|fields|confirm|form-error)\b/.test(part)
       || /^\s*(?:dialog)?\.tvrs-(?:dialog|panel-head)\s*$/.test(part))
     if (redefines && geometry.test(body)) return 'géométrie commune à modifier dans charte/tvrs.css'
@@ -19,7 +22,7 @@ export function divergence(source,css=false) {
 
 async function check(project) {
   const pattern = {'tvrs.fr':'**','tvrs-home':'dist/**','tvrs-maps':'src/**'}[project]
-  if (!pattern) throw Error('Projet TVRS inconnu')
+  if (!pattern) throw new Error('Projet TVRS inconnu')
   const exclude=['**/node_modules/**','**/charte/**','**/outils/**','**/tests/**','**/*.test.*','applications/*/dist/**']
   if (project==='tvrs.fr') exclude.push('dist/**')
   for await (const path of glob(pattern+'/*.{js,jsx,html,css}',{exclude})) {

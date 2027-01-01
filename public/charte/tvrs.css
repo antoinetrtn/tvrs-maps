@@ -68,6 +68,8 @@
 
 :root {
   color-scheme: light;
+  --tvrs-origin: 0px;
+  --tvrs-visible: 100dvh;
   --tvrs-print-ink: #101010;
   --tvrs-ink: var(--tvrs-print-ink);
   --tvrs-brand: #0803de;
@@ -591,10 +593,6 @@ button[data-tvrs-sticker]:focus-visible {
 .tvrs-dialog > .tvrs-inverse { font-size: 1.15em }
 /* Saisie commune. Le navigateur peut déplacer la zone visible sans
    redimensionner la page. Laisser le zoom d’accessibilité à l’utilisateur. */
-:root {
-  --tvrs-origin: 0px;
-  --tvrs-visible: 100dvh;
-}
 :is(.tvrs-dialog.tvrs-panel,[data-tvrs-panel])[data-tvrs-keyboard] {
   --keyboard-edge: max(6px, env(safe-area-inset-top));
   position: fixed;
