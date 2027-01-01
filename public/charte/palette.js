@@ -1,3 +1,4 @@
+import { viewport } from './saisie.js'
 import { sites } from './sites.js'
 import { selection, tick } from './haptics.js'
 import { normalize, search } from './recherche.js'
@@ -168,7 +169,6 @@ const mobile=matchMedia('(max-width:640px)')
 // Dans un lecteur plein écran, seul le document hôte voit le clavier.
 // frameElement est nul si le parent est d’une autre origine.
 const embedded=window.frameElement?.hasAttribute('data-maquette')
-const viewport=(embedded ? window.parent : window).visualViewport
 let planes=[], progress=0, frame, travel, bottom, destination, timer
 let cancelPull, returning, next, suppressClick=false
 let wheelEnd, lastWheel=-Infinity

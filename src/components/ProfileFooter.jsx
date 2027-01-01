@@ -7,7 +7,7 @@ export default function ProfileFooter({ t, disabled, isSaving, showSignOut, onSi
   const saveLabel = isSaving ? t("saving") : t("save_profile");
 
   return (
-    <div className="profile-sticky-footer">
+    <div className="profile-sticky-footer" data-tvrs-actions="">
       <Button type="submit" variant="primary" disabled={disabled} className="tvrs-inverse">
         {saveLabel}
       </Button>

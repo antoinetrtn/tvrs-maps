@@ -68,6 +68,8 @@
 
 :root {
   color-scheme: light;
+  --tvrs-origin: 0px;
+  --tvrs-visible: 100dvh;
   --tvrs-print-ink: #101010;
   --tvrs-ink: var(--tvrs-print-ink);
   --tvrs-brand: #0803de;
@@ -589,6 +591,95 @@ button[data-tvrs-sticker]:focus-visible {
   padding-block-start: 0;
 }
 .tvrs-dialog > .tvrs-inverse { font-size: 1.15em }
+/* Saisie commune. Le navigateur peut déplacer la zone visible sans
+   redimensionner la page. Laisser le zoom d’accessibilité à l’utilisateur. */
+:is(.tvrs-dialog.tvrs-panel,[data-tvrs-panel])[data-tvrs-keyboard] {
+  --keyboard-edge: max(6px, env(safe-area-inset-top));
+  position: fixed;
+  inset: calc(var(--tvrs-origin) + var(--keyboard-edge)) 0 calc(100% - var(--tvrs-origin) - var(--tvrs-visible) + 6px);
+  margin: auto;
+  max-height: calc(var(--tvrs-visible) - var(--keyboard-edge) - 6px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+[data-tvrs-keyboard] [data-tvrs-submit] {
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+[data-tvrs-keyboard] :is(.tvrs-actions,[data-tvrs-actions])[data-tvrs-submit] { background:var(--tvrs-paper) }
+[data-tvrs-keyboard] :where(input,textarea,[contenteditable=true]) { scroll-margin-block: 4px var(--tvrs-primary) }
+[data-tvrs-keyboard=compact] :is(input,textarea) { font-size: max(16px,1em) }
+.tvrs-panel.tvrs-dialog[data-tvrs-short] {
+  --compact-inset: min(var(--tvrs-inset),max(6px,calc((var(--tvrs-visible) - 116px) / 2)));
+  padding-inline: var(--compact-inset);
+  padding-bottom: var(--compact-inset);
+}
+.tvrs-panel[data-tvrs-short] .tvrs-panel-head { min-height:44px }
+.tvrs-panel[data-tvrs-short] textarea { min-height:44px; max-height:clamp(44px,calc(var(--tvrs-visible) - 138px),78px) }
+.tvrs-panel[data-tvrs-short] form:has(textarea) { gap:6px }
+
+/* Formulaire à action principale. Seul le groupe de champs défile. */
+.tvrs-form > .tvrs-inverse, .tvrs-dialog .tvrs-confirm {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-height:var(--tvrs-primary);
+  padding:.33em .6em;
+  margin-top:1em;
+  width:100%;
+  font-size:1.25em;
+}
+.tvrs-form .tvrs-fields label {display:block;margin:1.1em auto 0}
+.tvrs-form .tvrs-fields input {
+  display:block;
+  margin:.16em 0 .35em;
+  border:0;
+  border-radius:0;
+  padding:.32em 0;
+  border-bottom:var(--tvrs-rule);
+  background:none;
+  color:var(--tvrs-ink);
+  font:350 1.65em/1.1 var(--tvrs-serif);
+  width:100%;
+}
+.tvrs-form .tvrs-fields input.tvrs-code {font:1.5em/1.2 var(--tvrs-mono);text-transform:uppercase;letter-spacing:.1em}
+.tvrs-form input::placeholder {color:var(--tvrs-muted);opacity:.69}
+.tvrs-form input:focus-visible {outline:none;border-color:var(--tvrs-blue);box-shadow:0 2px var(--tvrs-blue)}
+.tvrs-form .tvrs-hint {color:var(--tvrs-muted);font-size:.92em}
+.tvrs-panel.tvrs-dialog[data-tvrs-keyboard]:has(.tvrs-form:not([hidden])) {
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+[data-tvrs-keyboard] :is(.tvrs-form-box,.tvrs-form):not([hidden]) {display:flex;flex-direction:column;min-height:0}
+[data-tvrs-keyboard] .tvrs-fields {min-height:0;overflow:auto;overscroll-behavior:contain}
+[data-tvrs-keyboard] .tvrs-form > .tvrs-inverse {flex:none;margin-top:var(--tvrs-inset)}
+.tvrs-form-error {background:var(--tvrs-ink);color:var(--tvrs-paper);padding:.65em 1em;text-align:center;font-size:1rem;margin:1em 0 0}
+[data-tvrs-keyboard] .tvrs-form-error {margin:8px 0 0;padding:.35em;font-size:15px}
+[data-tvrs-keyboard=compact] .tvrs-form .tvrs-hint {display:none}
+[data-tvrs-keyboard=compact] .tvrs-fields label {margin:4px 0 0;font-size:15px;line-height:1.15}
+[data-tvrs-keyboard=compact] .tvrs-form .tvrs-fields input {margin:0;height:44px;font-size:21px;padding:.2em 0}
+[data-tvrs-keyboard=compact] .tvrs-form > .tvrs-inverse {min-height:44px}
+[data-tvrs-short] .tvrs-fields {display:flex;gap:10px}
+[data-tvrs-short] .tvrs-fields label {min-width:0;flex:1}
+[data-tvrs-short] .tvrs-form-error {margin:4px 0 0;padding:3px;font-size:14px;line-height:1.2}
+@media (min-width:500px) {
+  [data-tvrs-short] .tvrs-form:not([hidden]) {flex-direction:row;align-items:end;gap:12px}
+  [data-tvrs-short] .tvrs-fields {flex:1}
+  [data-tvrs-short] .tvrs-fields label {margin-top:0}
+  [data-tvrs-short] .tvrs-form > .tvrs-inverse {width:auto;padding-inline:.6em;margin-top:0}
+  .tvrs-dialog[data-tvrs-short]:has(.tvrs-form-error:not([hidden])) .tvrs-panel-head .tvrs-title {visibility:hidden}
+  [data-tvrs-short] .tvrs-form-error {
+    position:absolute;
+    inset:0 calc(var(--tvrs-inset) + 88px) auto var(--tvrs-inset);
+    max-height:calc(var(--tvrs-head-height) - 6px);
+    overflow:auto;
+  }
+}
+
 /* La géométrie d’un menu dépend de la fenêtre, jamais de l’onglet actif.
    Les dialogues à onglets ARIA héritent aussi de cette règle sans classe. */
 :where(.tvrs-sections, .tvrs-panel:has([role=tablist])) {
@@ -618,6 +709,7 @@ button[data-tvrs-sticker]:focus-visible {
   border-bottom: var(--tvrs-rule);
   font: var(--tvrs-size)/1.15 var(--tvrs-text);
 }
+.tvrs-panel.tvrs-sections:not(.tvrs-dialog) > .tvrs-panel-head {padding-inline:var(--tvrs-inset)}
 .tvrs-panel-head .tvrs-title { text-wrap: balance; overflow-wrap: anywhere }
 .tvrs-panel-head .tvrs-close {
   flex: none;
@@ -722,8 +814,9 @@ button[data-tvrs-sticker]:focus-visible {
     margin-inline: calc(-1 * var(--tvrs-touch-space));
   }
   .tvrs-panel-head .tvrs-close {
-    padding-inline: var(--tvrs-touch-space);
-    margin-inline-end: calc(-1 * var(--tvrs-touch-space));
+    --close-pad: min(var(--tvrs-touch-space),var(--compact-inset,var(--tvrs-inset)));
+    padding-inline: var(--close-pad);
+    margin-inline-end: calc(-1 * var(--close-pad));
   }
   .tvrs-views {
     gap: 4px;
