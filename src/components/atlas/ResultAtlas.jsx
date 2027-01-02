@@ -9,6 +9,7 @@ import { useTranslation } from "../../config/i18n";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import { getLevelAndProgress } from "../../utils/gamification";
 import { formatTime } from "../../utils/utils";
+import ReplayButton from "../ReplayButton";
 import Button from "../ui/Button";
 import { actions } from "./atlasActions";
 import AtlasHeader from "./AtlasHeader";
@@ -427,18 +428,23 @@ export default function ResultAtlas(props) {
           </div>
         )}
         <div className="print-nav">
-          {!props.dock && (
+          {!props.dock && score && <ReplayButton label={backLabel} fr={fr} onClick={onBack} />}
+          {!props.dock && !score && (
             <Button variant="ghost" onClick={onBack}>
               {backLabel}
             </Button>
           )}
-          <Button
-            variant="primary"
-            ref={next}
-            onClick={progress && score ? () => trail.open(null) : proceed}
-          >
-            {action} →
-          </Button>
+          {proceed && proceed === props.onReplay ? (
+            <ReplayButton ref={next} label={action} fr={fr} onClick={proceed} />
+          ) : (
+            <Button
+              variant="primary"
+              ref={next}
+              onClick={progress && score ? () => trail.open(null) : proceed}
+            >
+              {action} →
+            </Button>
+          )}
         </div>
       </div>
     </div>

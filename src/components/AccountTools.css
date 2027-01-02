@@ -17,7 +17,14 @@
   height: var(--tvrs-target);
   overflow: visible;
 }
-.profile-sticker {
+.maps-replay {
+  min-width: var(--tvrs-target);
+  min-height: var(--tvrs-target);
+  justify-self: center;
+  align-self: center;
+}
+.profile-sticker,
+.maps-replay [data-badge] {
   width: var(--tvrs-target);
   flex: none;
 }

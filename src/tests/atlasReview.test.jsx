@@ -62,6 +62,9 @@ it("regroupe les commandes du bilan dans le dock et garde l'action de révision 
   const nav = screen.getByRole("navigation", { name: "Maps" });
   expect(nav.contains(button(/Rejouer/))).toBe(true);
   expect(nav.contains(button(/2 à revoir/))).toBe(false);
+  expect(button(/Rejouer/).querySelector('[data-badge="hologramme"] em').textContent).toBe(
+    "Rejouer"
+  );
   click(/Rejouer/);
   expect(props.onReplay).toHaveBeenCalledOnce();
   click(/Explorer le globe/);
@@ -91,6 +94,9 @@ it("ne repropose que les erreurs et accepte la touche correspondant au bon choix
   expect(option.disabled).toBe(true);
   expect(screen.getByText("Bien vu !")).toBeTruthy();
   click(/Résultats/);
+  expect(button(/Rejouer/).querySelector('[data-badge="hologramme"] em').textContent).toBe(
+    "Rejouer"
+  );
   click(/Rejouer/);
   expect(props.onReplay).toHaveBeenCalledOnce();
 });

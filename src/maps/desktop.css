@@ -72,7 +72,7 @@
     height: 26px;
     stroke-width: 2;
   }
-  .maps-launch .tvrs-dock .profile-sticker {
+  .maps-updated .tvrs-dock [data-badge] {
     width: 33px;
   }
   .maps-updated .tvrs-dock .maps-navigation-icon {

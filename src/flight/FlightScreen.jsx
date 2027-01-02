@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 
+import ReplayButton from "../components/ReplayButton";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
 import MapsDock from "../components/ui/MapsDock";
@@ -67,9 +68,7 @@ function Result({ result, fr, challenge, onReplay, onNew }) {
         </p>
       )}
       <div className="flight-actions">
-        <Button look="flight" variant="primary" onClick={onReplay}>
-          {fr ? "Rejouer" : "Replay"}
-        </Button>
+        <ReplayButton label={fr ? "Rejouer" : "Replay"} fr={fr} onClick={onReplay} />
         <Button look="flight" onClick={onNew}>
           {fr ? "Autre parcours" : "New route"}
         </Button>

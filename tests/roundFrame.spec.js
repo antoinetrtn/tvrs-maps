@@ -313,3 +313,35 @@ test("the Seine darkens with terrain while Paris stays bright", async ({ guestPa
   expect(near.blue, message).toBeLessThan(day.blue);
   expect(near.blue, message).toBeLessThan(75);
 });
+
+quizTest(
+  "Maps uses Cobalt for the avatar and Hologramme to replay",
+  async ({ guestPage: page, isMobile }) => {
+    test.setTimeout(180_000);
+    page.setDefaultTimeout(30_000);
+    const checkBadge = async (control, finish) => {
+      const badge = control.locator('[data-tvrs-sticker="icon"]');
+      await expect(badge).toHaveAttribute("data-badge", finish, { timeout: 30_000 });
+      await expect(badge).toBeInViewport({ ratio: 1 });
+      await badge.locator("img").evaluate((img) => img.decode());
+      const print = await badge.evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
+      expect(print).toContain(finish === "cobalt" ? "cobalt.svg" : "repeating-radial-gradient");
+      const box = await control.boundingBox();
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    };
+    const profile = page.locator(".maps-tools .maps-star");
+    await checkBadge(profile, "cobalt");
+    await expect(profile.locator(".invader-avatar")).toHaveCSS("fill", "rgb(255, 255, 255)");
+    await page.locator(".tvrs-launch > button.tvrs-inverse").click();
+    const action = page.locator(".hud-round-action");
+    await expect(action).toBeVisible();
+    if ((await action.getAttribute("data-running")) === "false") await action.click();
+    await page.locator('.hud-round-action[data-running="true"]').click();
+    await page.locator(".modal-actions .confirm").click();
+    const replay = page.getByRole("button", { name: "Rejouer" });
+    await checkBadge(replay, "hologramme");
+    if (isMobile) await replay.tap();
+    else await replay.press("Enter");
+    await expect(action).toBeVisible();
+  }
+);
