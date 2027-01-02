@@ -95,11 +95,7 @@ export function TopHudBar(p) {
           )}
         </MapsDock>
       )}
-      <Navbar
-        data-tvrs-flush=""
-        className={`top-hud-bar ${isLearn ? "learn-mode" : ""}`}
-        style={p.topBarStyle}
-      >
+      <Navbar className={`top-hud-bar ${isLearn ? "learn-mode" : ""}`} style={p.topBarStyle}>
         <div className="hud-top-left">
           {!p.dock && back}
           {!isLearn && (

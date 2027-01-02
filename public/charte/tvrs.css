@@ -270,7 +270,7 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   tvrs-trace > .tvrs-cercle + canvas { filter: invert(1) }
 }
 
-/* Cadre d'Atelier. Le dessin occupe toute la page, le filet s'arrête aux marges. */
+/* Cadre d’Atelier. Le voile couvre la largeur de la scène. */
 .tvrs-bar {
   --link: var(--tvrs-blue);
   display: grid;
@@ -305,25 +305,61 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   padding-bottom: env(safe-area-inset-bottom);
   min-height: calc(var(--tvrs-height) + env(safe-area-inset-bottom));
 }
-/* Repères de coupe aux quarts de la grille. Les affiches gardent leur encre. */
-.tvrs-header::after, .tvrs-register::after {
+/* Les graduations restent réservées aux repères intérieurs et à l’impression. */
+.tvrs-register::after {
   content: "";
   position: absolute;
-  inset-inline: var(--tvrs-edge);
+  inset: auto 0 0;
   height: 7px;
   border-top: 1px solid;
   background: var(--tvrs-register);
   background-repeat: no-repeat;
+  transform: scaleY(-1);
   pointer-events: none;
 }
-.tvrs-register::after { inset-inline: 0 }
-.tvrs-header::after, .tvrs-register::after { bottom: 0; transform: scaleY(-1) }
 
-/* La mise au point se fait sur une bande étroite, hors des commandes.
-   Le papier est opaque et les repères restent nets même sans filtre. */
+/* Même courbe que sur le globe de Maps. Le masque traverse le bord du
+   bandeau et atténue ensemble la couleur et le flou, sans arrêt sur le bord.
+   Les scènes superposées peuvent ajuster la portée et la couleur du voile. */
+:where(.tvrs-header:not([data-tvrs-flush]), header.tvrs-veil) {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+:where(.tvrs-header:not([data-tvrs-flush]), .tvrs-veil)::before,
+:where(.tvrs-veil-double)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  --reach: var(--veil-reach, clamp(46px, 8dvh, 86px));
+  inset: 0 var(--veil-inset, 0px) calc(-1 * var(--reach));
+  background: color-mix(in srgb, var(--veil-paper, var(--tvrs-paper)) 56%, transparent);
+  mask-image: linear-gradient(
+    var(--veil-direction, to top),
+    transparent,
+    rgb(0 0 0 / 2%) calc(var(--reach) * .14),
+    rgb(0 0 0 / 9%) calc(var(--reach) * .32),
+    rgb(0 0 0 / 26%) calc(var(--reach) * .56),
+    rgb(0 0 0 / 56%) calc(var(--reach) * .82),
+    rgb(0 0 0 / 78%) var(--reach),
+    rgb(0 0 0 / 95%) calc(var(--reach) + 22px),
+    black calc(100% - var(--veil-tail, 0px)),
+    var(--veil-end, black)
+  );
+}
+@media not (prefers-reduced-transparency: reduce) {
+  :where(.tvrs-header:not([data-tvrs-flush]), .tvrs-veil)::before,
+  :where(.tvrs-veil-double)::after {
+    -webkit-backdrop-filter: blur(var(--veil-blur, 2px));
+    backdrop-filter: blur(var(--veil-blur, 2px));
+  }
+}
+
+/* Les pieds de page et les panneaux conservent leur transition courte. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   @media not (prefers-reduced-transparency: reduce) {
-    :is(.tvrs-header, .tvrs-footer, .tvrs-fade):not([data-tvrs-flush])::before {
+    :is(.tvrs-footer, .tvrs-fade):not([data-tvrs-flush])::before {
       content: "";
       position: absolute;
       inset-inline: 0;
@@ -334,11 +370,6 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
       mask-image: linear-gradient(to top, #000, #0006 43%, transparent);
-    }
-    .tvrs-header:not([data-tvrs-flush])::before {
-      bottom: auto;
-      top: 100%;
-      mask-image: linear-gradient(to bottom, #000, #0006 43%, transparent);
     }
     .tvrs-panel::backdrop, .tvrs-scrim.open {
       -webkit-backdrop-filter: blur(3px);
@@ -368,7 +399,7 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   gap: var(--tvrs-gap);
   font: var(--tvrs-size)/1.15 var(--tvrs-text);
 }
-.tvrs-menu, .tvrs-toggle, .tvrs-inverse, button[data-tvrs-sticker] {
+.tvrs-menu, .tvrs-toggle, .tvrs-inverse {
   font-family: var(--tvrs-serif);
   font-weight: var(--tvrs-title-weight);
   letter-spacing: var(--tvrs-title-tracking);
@@ -407,68 +438,77 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   .tvrs-inverse:hover:not(:disabled) { background: var(--tvrs-hover) }
 }
 
-/* Pastille métallisée. La feuille et la gravure tournent sans déplacer la cible. */
-button[data-tvrs-sticker]:where(:not(.tvrs-inverse)) {
-  --foil-angle: -6deg;
-  --foil-light: 41%;
-  --foil-inset: 2px;
+/* Étiquette de PC. Le bandeau imprimé reçoit une signature facultative.
+   L’action reste lisible sur la plaque en aluminium, même sans les reflets. */
+button[data-tvrs-sticker]:not(.tvrs-inverse) {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr);
+  place-items: center;
   min-height: var(--tvrs-target);
-  padding-inline: 1.25em;
-  color: var(--tvrs-print-ink);
-  background: transparent;
-  white-space: nowrap;
-  font-style: italic;
+  min-width: var(--tvrs-target);
+  padding: 2px .5em 3px;
+  border: 1px solid #141d2a;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 2px),
+    linear-gradient(118deg, #f8ffff, #abb3bd 17%, #fff 36%, #bec7cf 59%, #f7fbff 85%, #99a6b0);
+  box-shadow: inset 0 1px #fff, inset 0 -1px #77818d;
+  color: #0c1932;
+  font: 800 16px/1.1 var(--tvrs-text);
+  letter-spacing: -.035em;
   text-decoration: none;
+  white-space: nowrap;
 }
-button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::before,
-button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::after {
+button[data-tvrs-sticker]:not(.tvrs-inverse):has(> img) { padding-inline: 2px }
+button[data-tvrs-sticker]:not(.tvrs-inverse)::before {
+  content: "";
+  grid-area: 1 / 1;
+  place-self: stretch;
+  min-height: 12px;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 2px #011030, 0 1px #fff;
+  background:
+    radial-gradient(ellipse 122% 127% at 0 -28%, transparent 93%, #c1fbff 94%, #149bff 96%, #042b8b 99%, transparent 100%),
+    radial-gradient(ellipse 118% 139% at 3% -30%, transparent 91%, #f6ff90 92%, #b4eb00 94%, #77be00 100%, #004060 101%, #011539 110%),
+    linear-gradient(155deg, #24c2ff, #0047ad 35%, #001541 72%, var(--tvrs-brand));
+}
+button[data-tvrs-sticker] > img {
+  grid-area: 1 / 1;
+  width: 76%;
+  height: auto;
+  margin-bottom: 4px;
+  filter: brightness(0) invert(1);
+  pointer-events: none;
+}
+button[data-tvrs-sticker]:not(.tvrs-inverse)::after {
   content: "";
   position: absolute;
+  inset: 1px;
+  border-radius: 4px;
   pointer-events: none;
-  z-index: -1;
-  inset: var(--foil-inset) 0;
-  rotate: var(--foil-angle);
-  border-radius: 50%;
-}
-button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::before {
-  border: 1px solid #16182a;
-  box-shadow: inset 0 0 0 1px #fff9, 0 1px 0 #07091c;
-  background: linear-gradient(155deg, #34394b, #eef5ff 21%, #90949c 31%, #fff 40%, #585976 65%, #e8faff 81%, #727a8f);
-}
-button[data-tvrs-sticker]:where(:not(.tvrs-inverse))::after {
-  inset: calc(var(--foil-inset) + 3px) 3px;
-  border: 1px solid #13204fce;
-  background:
-    linear-gradient(113deg, transparent 32%, #fffd 38%, transparent 42% 56%, #fff8 57%, transparent 63%) var(--foil-light) / 190% 100%,
-    radial-gradient(ellipse at center, #fffde28c 10%, #ffffff3d 39%, transparent 69%),
-    repeating-radial-gradient(ellipse at 38% 160%, #160a552b 0 .45px, transparent .9px 2px),
-    repeating-conic-gradient(from 25deg at 14% 60%, #fff6 0deg, #4a2d731f 8deg, #fff6 8.5deg, transparent 16deg),
-    linear-gradient(115deg, #ecfaff 10%, #997aff 19%, #87defe 26%, #ffe36e 34%, #ff7ac4 44%, #878eff 51%, #6df7ff 60%, #62ffb0 65%, #f3fc79 73%, #ff82c5 81%, #959de4 87%) var(--foil-light) / 160% 100%;
+  background: linear-gradient(118deg, transparent 37%, #fff5 44%, #fff1 45%, transparent 54%) 83% 0 / 235% 100%;
 }
 button[data-tvrs-sticker]:focus-visible {
   outline: 2px dashed var(--tvrs-blue);
-  outline-offset: 1px;
-}
-@media (max-height: 500px) {
-  button[data-tvrs-sticker]:where(:not(.tvrs-inverse)) { --foil-inset: 5px }
+  outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  button[data-tvrs-sticker]:not(.tvrs-inverse)::after {
+    transition: background-position 340ms var(--tvrs-ease);
+  }
   @media (hover: hover) and (pointer: fine) {
-    button[data-tvrs-sticker]:hover { --foil-angle: -3deg; --foil-light: 83% }
+    button[data-tvrs-sticker]:not(.tvrs-inverse):hover::after { background-position: 18% 0 }
   }
-  button[data-tvrs-sticker]:focus-visible { --foil-angle: -3deg; --foil-light: 83% }
-  button[data-tvrs-sticker]:active { --foil-angle: -2deg; --foil-light: 19% }
-  button[data-tvrs-sticker]::before, button[data-tvrs-sticker]::after {
-    transition: rotate var(--tvrs-reveal), background-position 540ms var(--tvrs-ease);
-  }
-  button[data-tvrs-sticker]:active::before, button[data-tvrs-sticker]:active::after {
+  button[data-tvrs-sticker]:not(.tvrs-inverse):active::after {
+    background-position: 44% 0;
     transition-duration: var(--tvrs-tick);
   }
 }
 @media (forced-colors: active) {
-  button[data-tvrs-sticker]::after { display: none }
+  button[data-tvrs-sticker]::after, button[data-tvrs-sticker] > img { display: none }
+  button[data-tvrs-sticker]:not(.tvrs-inverse)::before { display: none }
 }
 
 /* Galerie. Le pot et les logos utilisent les mêmes commandes, légendes et

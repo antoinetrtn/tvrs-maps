@@ -1,44 +1,26 @@
-/* Spread the transition across the scene, even when the keyboard shrinks dvh.
-   The first pass is nearly clear. Each following pass starts further in.
-   A separate ink ramp keeps the strongest blur from drawing a dark stripe. */
-.maps-bar:is(.home-hero, .top-hud-bar, .bottom-hud-islands)::before,
-.maps-bar.bottom-hud-islands::after,
-.bottom-hud-container::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: var(--z-below);
-  --reach: clamp(110px, 18dvh, 180px);
-  --fade: to top;
-  inset: 0 0 calc(-1 * var(--reach));
-  background: color-mix(in srgb, var(--black) 56%, transparent);
-  mask-image: linear-gradient(
-    var(--fade),
-    transparent,
-    color-mix(in srgb, black 2%, transparent) calc(var(--reach) * 0.14),
-    color-mix(in srgb, black 9%, transparent) calc(var(--reach) * 0.32),
-    color-mix(in srgb, black 26%, transparent) calc(var(--reach) * 0.56),
-    color-mix(in srgb, black 56%, transparent) calc(var(--reach) * 0.82),
-    color-mix(in srgb, black 78%, transparent) var(--reach),
-    color-mix(in srgb, black 95%, transparent) calc(var(--reach) + 22px),
-    black calc(100% - var(--tail, 0px)),
-    var(--end, black)
-  );
+/* La courbe et le flou viennent de la charte. Le ciel de Maps reste sombre
+   dans les deux thèmes, avec un voile plus long au-dessus du globe. */
+.maps-bar:is(.home-hero, .top-hud-bar) {
+  --veil-reach: clamp(110px, 18dvh, 180px);
+  --veil-paper: var(--black);
 }
 .bottom-hud-container {
   --feather: clamp(150px, 25dvh, 224px);
 }
 .bottom-hud-container.keyboard-mode:has(:focus-within, .suggestions-list) {
-  --tail: 112px;
-  --end: transparent;
+  --veil-tail: 112px;
+  --veil-end: transparent;
 }
 .bottom-hud-container::before,
 .maps-bar.bottom-hud-islands::before,
 .maps-bar.bottom-hud-islands::after {
   --reach: var(--feather);
-  --fade: to bottom;
-  inset: calc(-1 * var(--reach)) 0 calc(-1 * var(--tail, 0px));
+  --veil-direction: to bottom;
+  inset: calc(-1 * var(--reach)) 0 calc(-1 * var(--veil-tail, 0px));
   background: none;
+}
+.bottom-hud-container::before {
+  --veil-blur: 1px;
 }
 .maps-bar.bottom-hud-islands::before {
   --reach: calc(var(--feather) * 0.83);
@@ -46,18 +28,5 @@
 }
 .maps-bar.bottom-hud-islands::after {
   --reach: calc(var(--feather) * 0.58);
-}
-@media not (prefers-reduced-transparency: reduce) {
-  .bottom-hud-container::before {
-    -webkit-backdrop-filter: blur(1px);
-    backdrop-filter: blur(1px);
-  }
-  .maps-bar:is(.home-hero, .top-hud-bar, .bottom-hud-islands)::before {
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-  }
-  .maps-bar.bottom-hud-islands::after {
-    -webkit-backdrop-filter: blur(3.5px);
-    backdrop-filter: blur(3.5px);
-  }
+  --veil-blur: 3.5px;
 }

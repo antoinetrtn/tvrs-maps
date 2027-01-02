@@ -83,7 +83,7 @@ const HomeScreen = ({
         inert={exiting}
         aria-hidden={exiting ? "true" : undefined}
       >
-        <Navbar className="home-hero" data-tvrs-flush="">
+        <Navbar className="home-hero">
           <div className="home-hero-brand">
             <h1 className="home-hero-title tvrs-title" aria-label="Maps">
               <a
