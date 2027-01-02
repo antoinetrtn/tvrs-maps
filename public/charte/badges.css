@@ -1,0 +1,109 @@
+/* Finitions des étiquettes PC. La plaque, le reflet et le focus viennent de tvrs.css. */
+:is(button, span)[data-tvrs-sticker][data-badge]:not(.tvrs-inverse) {
+  padding: 0;
+  grid-template: 1fr / 1fr;
+  container-type: inline-size;
+  text-transform: uppercase;
+  color: #071e3c;
+  box-shadow: inset 0 0 0 1px #ffffff90, inset 0 -1px 1px #334056, 0 1px 2px #12182840;
+}
+:is(button, span)[data-tvrs-sticker][data-badge]:not(.tvrs-inverse)::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  pointer-events: none;
+}
+:is(button, span)[data-tvrs-sticker][data-badge] > img {
+  position: absolute;
+  margin: 0;
+  width: 76%;
+  top: 32%;
+  translate: 0 -50%;
+}
+:is(button, span)[data-badge="cobalt"][data-tvrs-sticker]:not(.tvrs-inverse)::before {
+  background: url(./cobalt.svg) center / 100% 100% no-repeat;
+}
+:is(button, span)[data-badge="hologramme"][data-tvrs-sticker]:not(.tvrs-inverse)::before {
+  background:
+    linear-gradient(110deg, #071c52, #122781 42%, #140859) center top / 100% 22% no-repeat,
+    repeating-radial-gradient(ellipse 96% 60% at 19% 0%, transparent 0 5%, #47589b55 5.5% 6%, transparent 6.5% 8%) center top / 100% 72% no-repeat,
+    linear-gradient(70deg,#97a5bc,#efe8fa 13%,#acdbec 22%,#bdebd7 32%,#ebecca 39%,#dcd2e8 54%,#a8b1ce 68%,#bce3f8 75%,#f0fcfb 83%,#d5bbd9);
+}
+:is(button, span)[data-tvrs-sticker][data-badge="hologramme"] > img { top: 12%; width: 66% }
+
+/* Un avatar prend la place de la signature dans l’orbite.
+   Le lettrage passe alors sur le métal sous le bandeau. */
+[data-badge="cobalt"][data-tvrs-sticker="icon"] > svg {
+  position: absolute;
+  width: 43%;
+  height: 33%;
+  top: 34%;
+  margin: 0;
+  translate: 0 -50%;
+  color: white;
+}
+[data-badge="cobalt"][data-tvrs-sticker="icon"] > svg + img {
+  width: 66%;
+  top: 82%;
+  filter: brightness(0);
+}
+
+/* Texte et pictogramme gardent les mêmes bords que la signature du lecteur. */
+[data-badge] > span {
+  position: absolute;
+  top: 81%;
+  translate: 0 -50%;
+  display: grid;
+  grid-template-columns: .56em minmax(0,1fr);
+  align-items: center;
+  width: 76%;
+  gap: .16em;
+  font-size: 23cqw;
+}
+[data-badge] em {
+  text-box: trim-both cap alphabetic;
+  text-align: center;
+  font-weight: 850;
+  font-style: italic;
+  font-variation-settings: "wdth" 84;
+  letter-spacing: 0;
+}
+[data-badge] i {
+  height: 1cap;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
+[data-playing] [data-badge] em { font-variation-settings: "wdth" 68 }
+[data-playing] [data-badge] i {
+  clip-path: none;
+  background: none;
+  border-inline: .2em solid;
+}
+[data-badge][data-retry] i { display: none }
+[data-badge][data-retry] em {
+  grid-column: 1 / -1;
+  font-size: .85em;
+  font-variation-settings: "wdth" 63;
+  text-transform: none;
+}
+[data-badge="hologramme"] > span {
+  display: block;
+  width: 100%;
+  color: #0c195b;
+}
+[data-badge="hologramme"] svg {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 34cqw);
+  translate: -50% -50%;
+  width: 37cqw;
+  height: 37cqw;
+  fill: currentColor;
+}
+[data-badge="hologramme"] em { display: block }
+@media (forced-colors: active) {
+  [data-badge] i { display: none }
+  [data-badge] em { grid-column: 1 / -1 }
+  [data-badge] svg { fill: ButtonText }
+}

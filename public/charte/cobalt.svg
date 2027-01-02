@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 104" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="bleu" cx="12%" cy="0%" r="92%">
+      <stop stop-color="#00b9ff"/>
+      <stop offset="1" stop-color="#001145"/>
+    </radialGradient>
+    <linearGradient id="orbite" x2="96%" y2="12%">
+      <stop stop-color="#028bec"/>
+      <stop offset=".36" stop-color="#96edff"/>
+      <stop offset=".54" stop-color="#fff"/>
+      <stop offset=".79" stop-color="#35bfff"/>
+      <stop offset="1" stop-color="#0061b0"/>
+    </linearGradient>
+    <clipPath id="cadre">
+      <path d="M9 5H91Q95 5 95 10V63Q58 76 5 66V10Q5 5 9 5Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cadre)">
+    <path fill="url(#bleu)" d="M5 5H95V71H5Z"/>
+    <path fill="#062698" opacity=".54" d="M-5 68Q66 39 110 3V81H-5Z"/>
+    <path fill="url(#orbite)" d="M-3 61Q65 78 110 31Q68 81 -3 68Z"/>
+    <path fill="none" stroke="#fff" d="M3 63Q60 76 96 48"/>
+    <path fill="url(#orbite)" opacity=".95" d="M37 19C94 -4 114 34 48 53C-17 72 -1 32 31 23C2 37 4 61 47 49C110 30 88 0 37 19Z"/>
+    <path fill="#fff" opacity=".12" d="M4 4H96V25Q62 43 4 46Z"/>
+  </g>
+</svg>

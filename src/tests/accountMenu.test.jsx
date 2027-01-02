@@ -52,7 +52,9 @@ describe("Commandes du haut", () => {
     expect(screen.getAllByRole("button")).toHaveLength(2);
     expect(button("Profil").getAttribute("aria-haspopup")).toBe("dialog");
     expect(
-      button("Profil").querySelector('[data-tvrs-sticker="icon"] .invader-avatar')
+      button("Profil").querySelector(
+        '[data-tvrs-sticker="icon"][data-badge="cobalt"] .invader-avatar'
+      )
     ).toBeTruthy();
     fireEvent.click(button("Profil"));
     fireEvent.click(button("Réglages"));

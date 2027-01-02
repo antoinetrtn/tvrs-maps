@@ -2,6 +2,7 @@ import React from "react";
 
 import Logo from "../Logo";
 import { ModeIllustration } from "../ModeIllustration";
+import ReplayButton from "../ReplayButton";
 import Button from "../ui/Button";
 import IconButton from "../ui/IconButton";
 import MapsDock from "../ui/MapsDock";
@@ -38,7 +39,8 @@ export default function AtlasHeader({
           >
             {opening ? <NavigationIcon name="forward" /> : <ModeIllustration modeKey="countries" />}
           </IconButton>
-          {!opening && (
+          {!opening && score && <ReplayButton dock label={backLabel} fr={fr} onClick={onBack} />}
+          {!opening && !score && (
             <IconButton
               className="tvrs-dock-item"
               variant="ghost"
@@ -47,7 +49,7 @@ export default function AtlasHeader({
               data-tip={backLabel}
               onClick={onBack}
             >
-              <NavigationIcon name={score ? "play" : "previous"} />
+              <NavigationIcon name="previous" />
             </IconButton>
           )}
         </MapsDock>

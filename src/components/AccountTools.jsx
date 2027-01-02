@@ -10,8 +10,14 @@ import NavigationIcon from "./ui/NavigationIcon";
 
 export function ProfileSticker({ avatarId }) {
   return (
-    <span className="profile-sticker" data-tvrs-sticker="icon" aria-hidden="true">
+    <span
+      className="profile-sticker"
+      data-tvrs-sticker="icon"
+      data-badge="cobalt"
+      aria-hidden="true"
+    >
       <InvaderAvatar invaderId={avatarId} color="currentColor" size={22} />
+      <img src="/charte/tvrs-orbite.png" alt="" draggable="false" />
     </span>
   );
 }
