@@ -154,14 +154,17 @@
   .tvrs-cercle { filter: invert(1) }
 }
 
-/* Le papier suit le système dès la première image, avant le démarrage du film. */
+/* Le film s’ouvre en bleu et blanc. Seul le thème sombre reprend le papier de la page. */
 .tvrs-loading {
-  color: var(--tvrs-ink);
-  background: var(--tvrs-paper);
+  color: white;
+  background: var(--tvrs-brand);
 }
-.tvrs-loading :is(canvas, img) { filter: brightness(0) }
+.tvrs-loading :is(canvas, img) { filter: brightness(0) invert(1) }
 @media (prefers-color-scheme: dark) {
-  .tvrs-loading :is(canvas, img) { filter: brightness(0) invert(1) }
+  .tvrs-loading {
+    color: var(--tvrs-ink);
+    background: var(--tvrs-paper);
+  }
 }
 
 /* Maps et Maison gardent leur signature jusqu’au premier rendu 3D. */
