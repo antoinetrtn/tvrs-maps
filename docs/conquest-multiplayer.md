@@ -1,6 +1,6 @@
 # Conquête privée de 2 à 10 joueurs
 
-La migration `20270101220000_conquest_ten_players.sql` ouvre dix places par nouveau salon et par revanche. Les salons déjà créés gardent leur capacité. L’hôte peut lancer dès que deux joueurs au moins participent et que tout le monde est prêt.
+La migration `20270102010252_conquest_ten_players.sql` ouvre dix places par nouveau salon et par revanche. Les salons déjà créés gardent leur capacité. L’hôte peut lancer dès que deux joueurs au moins participent et que tout le monde est prêt.
 
 - Chaque couleur est unique dans le salon. Garder la même liste dans `conquest_colors()` et `CONQUEST_PALETTE`.
 - À partir de trois joueurs, un abandon retire le joueur du classement, libère ses pays et laisse la partie continuer. Une déconnexion seule permet toujours de reprendre la partie. Le dernier joueur en lice gagne.
