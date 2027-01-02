@@ -198,7 +198,7 @@ function fit() {
 function startPull(y) {
   cancelAnimationFrame(frame)
   frame=0
-  for (const plane of planes) plane.motion.cancel()
+  for (const plane of planes) plane.release()
   planes=[]
   progress=0
   fit()
@@ -219,9 +219,17 @@ function startPull(y) {
     const shift=(target-rect.top-rect.height/2)*.28
     const dy=mobile.matches ? Math.min(shift,-rect.height*shrink/2) : shift
     const pose=value=>({transform:'translate3d(0,'+dy*value+'px,0) scale('+(1-shrink*value)+')'})
+    // Garder le dessin à sa résolution initiale pendant le zoom piloté
+    // au doigt. Une animation en pause ne suffit pas à éviter sa rastérisation.
+    layer.dataset.palettePlane=''
     const motion=layer.animate([pose(0),pose(1)],{duration:1000,fill:'both',composite:'add'})
     motion.pause()
-    planes.push({motion,pose})
+    const release=()=>{
+      motion.onfinish=null
+      motion.cancel()
+      delete layer.dataset.palettePlane
+    }
+    planes.push({motion,pose,release})
   }
 }
 // Une écriture par image, sans mesure du DOM pendant le glissement.
@@ -244,13 +252,13 @@ function settle(to,speed=0) {
   const remaining=Math.abs(to-progress)
   const duration=reduced.matches ? 0 : Math.round(Math.max(100,(155+150*remaining)/(1+speed*.45)))
   panel.style.transitionDuration=wash.style.transitionDuration=duration+'ms'
-  for (const {motion,pose} of planes) {
+  for (const {motion,pose,release} of planes) {
     const effect=motion.effect
     effect.setKeyframes([pose(progress),pose(to)])
     effect.updateTiming({duration,easing:'cubic-bezier(.2,.72,.24,1)'})
     motion.currentTime=0
     motion.play()
-    motion.onfinish=to ? null : ()=>motion.cancel()
+    motion.onfinish=to ? null : release
   }
   progress=to
   place(to)
@@ -350,6 +358,7 @@ function grab() {
   dialog.classList.remove('settled')
   panel.style.transitionDuration=wash.style.transitionDuration='0ms'
   for (const {motion,pose} of planes) {
+    motion.onfinish=null
     motion.pause()
     motion.effect.setKeyframes([pose(0),pose(1)])
     motion.effect.updateTiming({duration:1000,easing:'linear'})
