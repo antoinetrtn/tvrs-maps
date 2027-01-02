@@ -41,6 +41,8 @@ describe("game opening", () => {
     render(<App />);
     const solo = screen.getByRole("button", { name: "Solo" });
     expect(solo.closest(".tvrs-dock")).toBeTruthy();
+    expect(solo.closest(".tvrs-picker")).toBeTruthy();
+    expect(solo.querySelector("span")?.textContent).toBe("Solo");
     solo.focus();
     fireEvent.keyDown(solo, { key: "ArrowDown" });
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Multi" }));

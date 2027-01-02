@@ -270,7 +270,7 @@ const HomeScreenCategoryCarousel = ({
             <DeckArrow side="left" label={t("previous")} onClick={goToPrev} disabled={exiting} />
           )}
           <div
-            className={`deck-stage deck-dots-row ${dock ? "tvrs-dock-group" : "tvrs-reel"}`}
+            className={`deck-stage deck-dots-row ${dock ? "tvrs-dock-group tvrs-picker" : "tvrs-reel"}`}
             ref={stageRef}
             onPointerDown={dock ? undefined : handlePointerDown}
             onClickCapture={dock ? undefined : guardClick}
@@ -293,9 +293,7 @@ const HomeScreenCategoryCarousel = ({
                   ) : (
                     <ModeIllustration modeKey={item.figure ?? item.key} />
                   )}
-                  {!dock && (
-                    <span>{item.caption ?? captions[item.key][lang === "fr" ? 0 : 1]}</span>
-                  )}
+                  <span>{item.caption ?? captions[item.key][lang === "fr" ? 0 : 1]}</span>
                 </Pressable>
               );
             })}

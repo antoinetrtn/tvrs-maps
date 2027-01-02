@@ -1328,7 +1328,8 @@ dialog.tvrs-palette[data-preview] { pointer-events:none }
 @media (min-width:960px) and (min-height:540px) and ((orientation: landscape) or (pointer: fine)) {
   :root {
     --tvrs-dock-left:max(20px,env(safe-area-inset-left));
-    --tvrs-dock-space:calc(var(--tvrs-dock-left) + 84px);
+    --tvrs-dock-width:64px;
+    --tvrs-dock-space:calc(var(--tvrs-dock-left) + var(--tvrs-dock-width) + 20px);
     --tvrs-size:clamp(16px,1.1vw,18px);
     --tvrs-height:52px;
     --tvrs-primary:46px;
@@ -1373,7 +1374,7 @@ dialog.tvrs-palette[data-preview] { pointer-events:none }
     display:flex;
     flex-flow:column nowrap;
     align-items:center;
-    width:64px;
+    width:var(--tvrs-dock-width);
     height:auto;
     min-height:0;
     max-height:calc(100dvh - 32px);
@@ -1408,10 +1409,10 @@ dialog.tvrs-palette[data-preview] { pointer-events:none }
     touch-action:pan-y pinch-zoom;
   }
   /* Une longue série défile entre les commandes, qui restent accessibles. */
-  .tvrs-dock .tvrs-picker:not([hidden]) {
+  .tvrs-dock .tvrs-picker:not([hidden],.tvrs-dock-group) {
     flex:0 1 auto;
     min-height:44px;
-    width:60px;
+    width:calc(var(--tvrs-dock-width) - 4px);
     overflow:hidden auto;
     scrollbar-width:none;
     overscroll-behavior:contain;
@@ -1475,6 +1476,51 @@ dialog.tvrs-palette[data-preview] { pointer-events:none }
   .tvrs-dock.tvrs-launch > .tvrs-inverse:not([hidden]) svg { width:19px; height:19px }
   .tvrs-dock > .tvrs-inverse:not(:has(svg))::before { content:"↗" / ""; font:24px/1 var(--tvrs-text) }
   .tvrs-dock > .tvrs-inverse[download]:not(:has(svg))::before { content:"↓" / "" }
+  /* Sans survol, garder le nom dans la cible tactile et la même hauteur de ligne.
+     Le sélecteur conserve 8 px de chaque côté pour le témoin et le focus. */
+  @media (hover:none), (pointer:coarse) {
+    :root:has(.tvrs-dock:not([hidden]) > .tvrs-picker:not([hidden])) {
+      --tvrs-dock-width:168px;
+    }
+    .tvrs-dock .tvrs-picker .tvrs-reel, .tvrs-dock .tvrs-picker.tvrs-dock-group {
+      width:calc(var(--tvrs-dock-width) - 20px);
+    }
+    .tvrs-dock .tvrs-picker :is(.tvrs-reel > a,.tvrs-reel > button,.tvrs-dock-item):not([hidden]) {
+      display:grid;
+      grid-template-columns:44px minmax(0,1fr);
+      justify-items:center;
+      gap:6px;
+      width:100%;
+      padding-right:6px;
+      font-size:15px;
+    }
+    .tvrs-dock .tvrs-picker :is(a,button) > span:not([aria-hidden=true]) {
+      grid-column:2;
+      justify-self:start;
+      text-align:left;
+    }
+    .tvrs-dock:has(> .tvrs-picker) > .tvrs-inverse:not([hidden]) {
+      width:100%;
+      padding-inline:6px;
+      gap:4px;
+      font-size:14px;
+      letter-spacing:normal;
+      text-wrap:balance;
+      &:has(> span)::before { content:none }
+      /* Contact et Branding ont déjà une flèche dans leur texte. */
+      &:is(a) > svg.tvrs-desktop-only { display:none }
+    }
+    .tvrs-dock .tvrs-picker :is(a,button) > span:not([aria-hidden=true]),
+    .tvrs-dock:has(> .tvrs-picker) > .tvrs-inverse > span:not([aria-hidden=true]) {
+      position:static;
+      width:auto;
+      height:auto;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      line-height:1.15;
+      clip-path:none;
+    }
+  }
   .tvrs-dock .tvrs-switch::before {
     content:""; width:32px; height:24px; background:currentColor;
     mask:url("./motion/tvrs.svg") center/contain no-repeat;
