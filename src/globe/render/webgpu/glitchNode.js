@@ -264,8 +264,10 @@ function glitchBase(u, lit) {
     vec3(1, 0.79, 0.27),
     hatch.mul(0.36).add(0.13).add(sweep.mul(0.14)).mul(lightProg)
   );
+  const tint = u.uShowcaseLights.mul(float(1).sub(hatch)).mul(0.52);
+  const tintedLand = mix(selLand, vec3(...graphiteRgb("selected")), tint);
   const staticVec = mix(
-    mix(mix(lit, selLand, float(1).sub(side)), wallTone, wallOn),
+    mix(mix(lit, tintedLand, float(1).sub(side)), wallTone, wallOn),
     vec3(1, 0.91, 0.65),
     cityOn.mul(lamps.r.mul(0.32).add(0.68))
   );

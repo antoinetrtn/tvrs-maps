@@ -40,7 +40,14 @@ const CULL_REFRESH_MS = 250;
  * render/horizonCulling.js). Hooked on scene.onBeforeRender so it runs for
  * every frame the globe actually draws, whatever triggered it.
  */
-function useGlobeHorizonCulling(globeEl, dialRef) {
+function useGlobeHorizonCulling(globeEl, dialRef, polygons, strokeWidth) {
+  // A reused polygon group retains its initial (possibly dormant) datum.
+  // Read widths from the current features instead, once per layer/selection.
+  const widths = useRef(null);
+  useEffect(() => {
+    widths.current = new Map((polygons ?? []).map((d) => [d.__id, strokeWidth(d)]));
+  }, [polygons, strokeWidth]);
+
   useEffect(() => {
     let scene = null;
     let previous = null;
@@ -67,6 +74,7 @@ function useGlobeHorizonCulling(globeEl, dialRef) {
         const moved =
           Math.abs(p.x - last.x) + Math.abs(p.y - last.y) + Math.abs(p.z - last.z) > 0.01;
         if (
+          last.widths !== widths.current ||
           moved ||
           camera.aspect !== last.aspect ||
           camera.fov !== last.fov ||
@@ -74,7 +82,8 @@ function useGlobeHorizonCulling(globeEl, dialRef) {
           sc.__tvrsForceNextCull ||
           now - last.at > CULL_REFRESH_MS
         ) {
-          cullPolygonsBeyondHorizon(sc, camera, radius);
+          cullPolygonsBeyondHorizon(sc, camera, radius, widths.current);
+          last.widths = widths.current;
           last.aspect = camera.aspect;
           last.fov = camera.fov;
           last.x = p.x;
@@ -100,8 +109,8 @@ const globeCovered = () =>
   document.hidden ||
   Boolean(document.querySelector("dialog.tvrs-palette:is([data-preview], [open])"));
 
-export function useGlobeVisibilityPause(globeEl, dialRef) {
-  useGlobeHorizonCulling(globeEl, dialRef);
+export function useGlobeVisibilityPause(globeEl, dialRef, polygons, strokeWidth) {
+  useGlobeHorizonCulling(globeEl, dialRef, polygons, strokeWidth);
   useEffect(() => {
     let paused = false;
     const handleVisibility = () => {
