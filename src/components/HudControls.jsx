@@ -97,7 +97,7 @@ export function TopHudBar(p) {
       )}
       <Navbar
         data-tvrs-flush=""
-        className={`top-hud-bar ${isLearn ? "learn-mode" : ""}`}
+        className={`top-hud-bar tvrs-veil ${isLearn ? "learn-mode" : ""}`}
         style={p.topBarStyle}
       >
         <div className="hud-top-left">
