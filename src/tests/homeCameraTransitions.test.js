@@ -32,6 +32,23 @@ const createMockGlobe = (initialPov = { lat: 16, lng: 28, altitude: 1.6 }) => {
 describe("useGlobeCamera home mode transitions", () => {
   const viewport = { width: 1440, height: 900 };
 
+  it("keeps the home focus in Learn and preserves close zoom on the first pick", () => {
+    const globeEl = createMockGlobe();
+    const gameDataMap = { France: { lat: 48.86, lng: 2.35 } };
+    const { rerender } = renderHook(
+      (props) => useGlobeCamera({ globeEl, viewport, gameDataMap, ...props }),
+      {
+        initialProps: { isHomeScreen: true, mode: "countries" },
+      }
+    );
+    globeEl.current.pointOfView({ lat: 47, lng: 1, altitude: 3 });
+    rerender({ isHomeScreen: false, mode: "learn" });
+    expect(globeEl.current.pointOfView()).toEqual({ lat: 47, lng: 1, altitude: 1.05 });
+    globeEl.current.pointOfView({ lat: 47, lng: 1, altitude: 0.35 });
+    rerender({ isHomeScreen: false, mode: "learn", selectedCountry: "France" });
+    expect(globeEl.current.pointOfView()).toEqual({ ...gameDataMap.France, altitude: 0.35 });
+  });
+
   it("targets world home desktop POV when idle in world mode on home screen", () => {
     const globeEl = createMockGlobe();
     renderHook(() =>

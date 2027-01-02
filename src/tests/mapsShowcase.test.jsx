@@ -8,7 +8,9 @@ import { modeList } from "../maps/round";
 import { useShowcase } from "../maps/useShowcase";
 
 const eye = { x: 0, y: 0, z: 1000 };
-const coords = { x: 150, y: 230 };
+const coords = { x: 150.25, y: 230.625 };
+const rendered = vi.fn();
+const globeScene = { onAfterRender: rendered };
 const place = { lat: 48, lng: 2 };
 let scene;
 function Home({ mode = "solo", lang = "fr", ready = true }) {
@@ -29,6 +31,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   vi.stubGlobal("__TVRS_GLOBE_EL__", {
+    scene: () => globeScene,
     camera: () => ({ position: eye }),
     renderer: () => ({ domElement: { getBoundingClientRect: () => ({ top: 7, left: 10 }) } }),
     getScreenCoords: () => coords,
@@ -47,13 +50,16 @@ it("décrit les quatre étapes du Solo puis rend la main sans changer la carte",
   view.rerender(<Home />);
   tick(600);
   const pin = view.container.querySelector(".maps-demo");
+  globeScene.onAfterRender();
+  expect(rendered).toHaveBeenCalled();
   expect(pin.hidden).toBe(false);
-  expect(pin.style.getPropertyValue("--pin-x")).toBe("160px");
-  expect(pin.style.getPropertyValue("--pin-y")).toBe("237px");
+  expect(pin.style.getPropertyValue("--pin-x")).toBe("160.25px");
+  expect(pin.style.getPropertyValue("--pin-y")).toBe("237.625px");
   expect(pin.textContent).toBe("France+10");
   const ink = scene.conquestOverlay.colors.France;
   eye.z = -1000;
   tick(35);
+  globeScene.onAfterRender();
   expect(pin.hidden).toBe(true);
   eye.z = 1000;
   tick(1415);
@@ -64,6 +70,7 @@ it("décrit les quatre étapes du Solo puis rend la main sans changer la carte",
   tick(1450);
   expect(view.container.textContent).toBe("Monet+3");
   tick(1450);
+  expect(globeScene.onAfterRender).toBe(rendered);
   expect(scene.conquestOverlay).toBeUndefined();
   expect(view.container.childElementCount).toBe(0);
 });
@@ -90,6 +97,7 @@ it.each([
   tick(2000);
   expect(view.container.childElementCount).toBe(0);
   expect(scene.foundList).toBeUndefined();
+  expect(globeScene.onAfterRender).toBe(rendered);
   expect(scene.conquestOverlay).toBeUndefined();
 });
 

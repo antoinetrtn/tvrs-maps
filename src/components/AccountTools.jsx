@@ -3,7 +3,6 @@ import "./AccountTools.css";
 import React from "react";
 
 import { useTranslation } from "../config/i18n";
-import AccountSticker from "./AccountSticker";
 import InvaderAvatar from "./InvaderAvatar";
 import IconButton from "./ui/IconButton";
 import { BarAction } from "./ui/Navigation";
@@ -11,9 +10,8 @@ import NavigationIcon from "./ui/NavigationIcon";
 
 export function ProfileSticker({ avatarId }) {
   return (
-    <span className="profile-sticker" aria-hidden="true">
-      <AccountSticker />
-      <InvaderAvatar invaderId={avatarId} color="var(--tvrs-brand)" size={22} />
+    <span className="profile-sticker" data-tvrs-sticker="icon" aria-hidden="true">
+      <InvaderAvatar invaderId={avatarId} color="currentColor" size={22} />
     </span>
   );
 }

@@ -109,7 +109,8 @@ const GameDataPanel = ({
 
   const panelTitle = resolvePanelTitle();
 
-  const scoreLabel = score !== undefined && total !== undefined ? `${score}/${total}` : null;
+  const scoreLabel =
+    !isLearnMode && score !== undefined && total !== undefined ? `${score}/${total}` : null;
 
   return (
     <aside
@@ -149,6 +150,17 @@ const GameDataPanel = ({
               placeholder={t("search_placeholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(event) => {
+                if (
+                  !isLearnMode ||
+                  !normalizedQuery ||
+                  event.key !== "Enter" ||
+                  event.nativeEvent.isComposing
+                )
+                  return;
+                const first = filteredRegions[regionsToRender[0]]?.[0];
+                if (first) onSelectCountry?.(first.key);
+              }}
               aria-label={t("search_placeholder")}
             />
           </div>

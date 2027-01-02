@@ -63,13 +63,15 @@ const createOrbitControlHandlers = (ctx) => {
         maxAltitude: GLOBE_MAX_ALTITUDE,
       });
     }
-    if (isInteractingRef.current) return;
+    if (isInteractingRef.current && !ctx.learn) return;
     if (isHomeCardFlyActive()) return;
     const pov = readClampedGlobePov(globeEl.current);
     if (!pov) return;
-    setZoomLevel((prev) => (Math.abs(prev - pov.altitude) > 0.08 ? pov.altitude : prev));
+    setZoomLevel((prev) =>
+      Math.abs(prev - pov.altitude) > (ctx.learn ? 0.015 : 0.08) ? pov.altitude : prev
+    );
     setCameraPOV((prev) => {
-      const threshold = isHomeScreen ? 15 : 10;
+      const threshold = ctx.learn ? Math.min(1, pov.altitude * 0.75) : isHomeScreen ? 15 : 10;
       return Math.abs(prev.lat - pov.lat) > threshold || Math.abs(prev.lng - pov.lng) > threshold
         ? { lat: pov.lat, lng: pov.lng }
         : prev;
@@ -195,6 +197,7 @@ export function useGlobeCamera(props) {
             isMobileRef,
             isRegionalMapRef,
             isHomeScreen,
+            learn: mode === "learn",
             setZoomLevel,
             setCameraPOV,
             zoomHapticTracker,
@@ -242,6 +245,7 @@ export function useGlobeCamera(props) {
     perfProfile?.pixelRatio,
     perfProfile?.isMobile,
     isHomeScreen,
+    mode,
     isRegionalMap,
     reducedMotion,
     globeEl,
@@ -331,6 +335,7 @@ export function useGlobeCamera(props) {
       !isHomeScreen
     ) {
       applyIdleCameraPointOfView({
+        learn: mode === "learn",
         globeEl,
         viewport,
         isEndScreen,

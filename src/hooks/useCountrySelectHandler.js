@@ -14,7 +14,6 @@ export function useCountrySelectHandler({
   resetNavigationTrail,
   setPopupError,
   extInputRef,
-  onAfterSelect,
   isLearnMode = false,
 }) {
   return useCallback(
@@ -35,7 +34,6 @@ export function useCountrySelectHandler({
         } else if (document.activeElement && typeof document.activeElement.blur === "function") {
           document.activeElement.blur();
         }
-        onAfterSelect?.(c);
       }
     },
     [
@@ -44,7 +42,6 @@ export function useCountrySelectHandler({
       resetNavigationTrail,
       setPopupError,
       extInputRef,
-      onAfterSelect,
       isLearnMode,
     ]
   );

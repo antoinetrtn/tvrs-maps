@@ -57,7 +57,7 @@ export function BottomHudBar(p) {
 
   return (
     <div
-      className={`bottom-hud-container tvrs-veil ${p.isKeyboardMode ? "keyboard-mode" : ""} ${p.mode === "learn" ? "learn-search-bar" : ""}`}
+      className={`bottom-hud-container tvrs-veil ${p.isKeyboardMode ? "keyboard-mode" : ""}`}
       style={bottomStyle}
     >
       <MenuBar
@@ -174,7 +174,6 @@ const GameHUD = ({
   hideAnswer = false,
   confirmAnswer,
   countryPrompt,
-  hideLearnInput = false,
   hideHudPlayStop = false,
   livesLeft = null,
   isHardcoreRun = false,
@@ -291,7 +290,7 @@ const GameHUD = ({
         prompt={!inputProps.value && countryPrompt}
         compactSuggestions={Boolean(confirmAnswer)}
         onSubmit={validate ? submit : undefined}
-        hide={hideAnswer || (hideLearnInput && mode === "learn")}
+        hide={hideAnswer || mode === "learn"}
         mode={mode}
         isKeyboardMode={isKeyboardMode}
         viewport={viewport}

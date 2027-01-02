@@ -3,6 +3,7 @@
   left: 0;
   top: 0;
   transform: translate3d(var(--pin-x), var(--pin-y), 0);
+  will-change: transform;
   pointer-events: none;
   z-index: var(--z-raised);
 }

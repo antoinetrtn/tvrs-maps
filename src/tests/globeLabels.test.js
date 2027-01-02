@@ -1,4 +1,5 @@
 import { cleanup, renderHook } from "@testing-library/react";
+import { PerspectiveCamera } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getThemeColors } from "../config/designSystem";
@@ -183,4 +184,50 @@ describe("étiquettes du globe", () => {
     rerender({ zoomLevel: 3 });
     expect(result.current.labelsData).toEqual([]);
   });
+});
+
+it("Learn privilégie le pays cadré, écarte les collisions et ignore la face cachée", () => {
+  const viewport = { width: 390, height: 844 };
+  const camera = new PerspectiveCamera(50, viewport.width / viewport.height, 1, 2000);
+  camera.position.z = 200;
+  const { result, rerender } = renderLabels({
+    mode: "learn",
+    globeEl: { current: { camera: () => camera } },
+    viewport,
+    cameraPOV: { lat: 0, lng: 0 },
+    zoomLevel: 2.4,
+    gameDataMap: {
+      Near: { lat: 0, lng: 0 },
+      Wide: { lat: 10, lng: 70 },
+      Back: { lat: 0, lng: 180 },
+      South: { lat: -10, lng: 0 },
+      Edge: { lat: 0, lng: -20 },
+    },
+    selectableFeatureIndex: [
+      {
+        admin: "Wide",
+        bounds: { minLat: -5, maxLat: 12, minLng: -5, maxLng: 75 },
+        polygons: [
+          [
+            [
+              [-5, -5],
+              [75, -5],
+              [75, 12],
+              [-5, 12],
+            ],
+          ],
+        ],
+      },
+    ],
+  });
+  const keys = () => result.current.labelsData.map((d) => d.admin);
+  expect(keys()).toEqual(["Wide", "South"]);
+  expect(result.current.labelsData[0]).toMatchObject({ lat: 0, lng: 0 });
+  rerender({ selectedCountry: "Near" });
+  expect(keys()).toEqual(["Near", "South"]);
+  camera.aspect = 1200 / 844;
+  camera.updateProjectionMatrix();
+  rerender({ viewport: { width: 1200, height: 844 } });
+  expect(keys()).toContain("Edge");
+  expect(keys()).not.toContain("Back");
 });

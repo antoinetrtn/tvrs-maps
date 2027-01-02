@@ -145,6 +145,7 @@ describe("Maps match controls on mobile", () => {
     render(<Round mode="learn" isHardcoreRun={false} setShowLearnPanel={setShowLearnPanel} />);
     expect(screen.queryByRole("timer")).toBeNull();
     expect(screen.queryByText("Lancer le chrono")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Tableau des données", expanded: false }));
     expect(setShowLearnPanel).toHaveBeenCalledOnce();
   });

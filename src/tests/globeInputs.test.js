@@ -67,6 +67,23 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 describe("gestes du globe", () => {
+  it("Learn sélectionne le nom touché sans intercepter les glissements", () => {
+    const { input, wrapper, select, globe } = setup({ mode: "learn" });
+    wrapper.innerHTML = '<div class="learn-pin" data-admin="France"><span>France</span></div>';
+    wrapper.querySelector("span").getBoundingClientRect = () => ({
+      left: 10,
+      right: 90,
+      top: 25,
+      bottom: 45,
+    });
+    input.handlePointerDown(pointer("touch"));
+    input.handlePointerUp(pointer("touch", 80));
+    expect(select).not.toHaveBeenCalled();
+    input.handlePointerDown(pointer("touch"));
+    input.handlePointerUp(pointer("touch"));
+    expect(select).toHaveBeenCalledWith("France");
+    expect(globe.toGlobeCoords).not.toHaveBeenCalled();
+  });
   it("limite le zoom après un double appui et rétablit la rotation au relâchement", () => {
     const { input, controls, globe } = setup({
       mode: "us_states",
