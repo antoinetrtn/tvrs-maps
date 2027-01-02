@@ -1,3 +1,4 @@
+import { measureCartography } from "./measureCartography.js";
 import { expect, showMode, test } from "./helpers/fixtures.js";
 
 // The cover must work before the renderer, React, or the motion module starts.
@@ -246,4 +247,21 @@ test("mobile keyboard keeps the profile or login action within reach", async ({
     visualViewport.dispatchEvent(new Event("resize"));
   });
   await expect(page.locator("[data-tvrs-keyboard]")).toHaveCount(0);
+});
+
+test("rivers keep a fine continuous stroke and city lamps stay below saturation", async ({
+  page,
+}) => {
+  await page.route("**/cartography-test", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<html></html>" })
+  );
+  await page.goto("/cartography-test");
+  const samples = await page.evaluate(measureCartography);
+  expect(samples).toHaveLength(30);
+  for (const sample of samples) {
+    expect(sample.width, JSON.stringify(sample)).toBeGreaterThan(1.1);
+    expect(sample.width, JSON.stringify(sample)).toBeLessThan(1.8);
+    expect(sample.peak).toBeGreaterThan(0.42);
+    expect(sample.peak).toBeLessThan(0.6);
+  }
 });

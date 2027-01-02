@@ -43,3 +43,7 @@ These rules standardize the retro TV static glitch animation and country polygon
 ---
 
 *These rules are backed up by the `GLITCH_EFFECT_SETTINGS` exported configuration in [designSystem.js](file:///Users/atrtn/.gemini/antigravity/scratch/tvrs-maps/src/designSystem.js).*
+
+## 10. Globe and map labels
+- Use MapPill or MapPill.createElement from src/components/ui/MapPill.jsx for demo, target and Learn labels. Keep the shared skin in src/maps/play/glass.css. Test the rendered element in every affected mode, including touch selection.
+- Check river width in CSS pixels and city-light brightness at the same coordinates and sky phase at distant, intermediate and close zoom. Keep WebGL and WebGPU in sync.

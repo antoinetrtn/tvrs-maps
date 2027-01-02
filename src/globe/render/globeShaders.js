@@ -402,7 +402,6 @@ ${SELECT_CITY_DEFS}
 ${REGIONAL_GLSL}
       // Fade coarse ridges as the finer atlas takes over.
       float cellFootprint = fwidth(cartUv.y) * 1800.0;
-      float farInk = smoothstep(0.12, 0.55, cellFootprint);
       float stamps = (1.0 - uIsGhost) * mix(0.16, 1.0, smoothstep(0.14, 0.65, cellFootprint));
       float reliefMask = stamps * (1.0 - 0.64 * homeActive()) * mix(1.0, 0.36 * cityPower, uIsRegionalMode);
       float spurMask = reliefMask * (1.0 - uIsRegionalMode);
@@ -430,7 +429,7 @@ ${FEAT.FEATURE_SURFACE_CHUNK}
 ${HOME_TERRAIN_GLSL}
       float isRegionalPin = mix(step(0.975,cityAura), regMicroSpark,uIsRegionalMode);
       float worldAura = (isRegionalPin > 0.5 && cityDensity < 0.25) ? 0.0 : cityAura;
-      float effectiveAura = mix(worldAura, max(isRegionalPin,plate.g * plate.g * 2.5), uIsRegionalMode)
+      float effectiveAura = mix(worldAura, max(isRegionalPin,plate * plate * 2.5), uIsRegionalMode)
         * (1.0 - uFeatureMode);
 
       // A city cell can span dozens of pixels up close. Leave a small round lamp
@@ -438,13 +437,14 @@ ${HOME_TERRAIN_GLSL}
       vec2 lampOffset = fract(cartUv * vec2(3600.0, 1800.0)) - 0.5;
       lampOffset += (vec2(cityHash, cityHash2) - 0.5) * 0.42;
       float lampCore = 1.0 - smoothstep(0.045, 0.27, length(lampOffset));
-      float lampInk = mix(0.065 + 0.76 * lampCore, 1.0, farInk);
-      effectiveAura *= mix(0.32, 1.0, max(farInk, uIsRegionalMode));
+      // Keep subpixel lamps visible without restoring full-strength cells.
+      float lampInk = lampIntensity(lampCore,cellFootprint);
+      effectiveAura *= mix(0.34, 1.0, uIsRegionalMode);
       float trafficWave = 0.80 + 0.20 * sin(uTime * 2.8 - worldAura * 8.5 + cityHash * 6.2831853);
       float satTwinkle = 0.78 + 0.22 * sin(uTime * 4.2 + cityHash2 * 6.2831853);
-      float tierPinpoint = step(0.82, cityDensity);
-      float tierArterial = (1.0 - tierPinpoint) * step(0.55, cityDensity);
-      float tierTentacle = (1.0 - max(tierPinpoint, tierArterial)) * step(0.25, cityDensity);
+      float tierPinpoint = smoothstep(0.73,0.94,cityDensity);
+      float tierArterial = (1.0 - tierPinpoint) * smoothstep(0.44,0.67,cityDensity);
+      float tierTentacle = (1.0 - tierPinpoint - tierArterial) * smoothstep(0.14,0.39,cityDensity);
 
       vec3 auraColor = mix(
         vec3(0.68, 0.40, 0.12),

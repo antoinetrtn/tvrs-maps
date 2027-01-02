@@ -44,6 +44,7 @@ import { applyFeatureMode } from "./featureNodes";
 import { homeActive, lightHomeTerrain } from "./homeLightNodes";
 import { buildIgnition, homeShowcase, igniteSpark } from "./igniteNodes";
 import { blackoutOceanOutputNode } from "./oceanNodes";
+import { riverCoverage } from "./riverNodes";
 import { displayOutput, hash, litDisplayColor, mirrorUniform } from "./tslCommon";
 
 export { blackoutOceanOutputNode };
@@ -119,21 +120,13 @@ function buildTerrainReliefAndRivers(p) {
   const riverMask = ghostMask
     .mul(float(1).sub(homeActive.mul(0.18)))
     .mul(mix(float(1.0), cityPower.mul(0.78), uRegionalNode));
-  const riverDetail = max(p.farInk, uFeatureNode);
   const channel = smoothstep(0.46, 0.9, capitalSample.a);
-  const margin = min(p.local, vec2(1).sub(p.local));
-  const fineRiver = smoothstep(0, 0.06, min(margin.x, margin.y)).mul(float(1).sub(riverDetail));
-  const riverCore = mix(
-    channel.mul(mix(0.34, 1, riverDetail)),
-    p.plate.r,
-    max(fineRiver, uRegionalNode.mul(p.inPlate))
-  ).mul(riverMask);
-  const riverBank = float(1.0)
+  const riverCore = mix(riverCoverage(cartUv), channel, uFeatureNode).mul(riverMask);
+  const riverBank = float(1)
     .sub(channel)
     .mul(smoothstep(0.2, 0.38, capitalSample.a))
-    .mul(riverDetail)
-    .mul(riverMask)
-    .mul(float(1.0).sub(uRegionalNode));
+    .mul(uFeatureNode)
+    .mul(riverMask);
   const riverShimmer = sin(uTimeNode.mul(2.2).add(cartUv.x.mul(140.0)).add(cartUv.y.mul(90.0)))
     .mul(0.22)
     .add(0.78);
@@ -194,15 +187,10 @@ function buildCityLightsLayer(p) {
   );
   const inPlate = step(0, min(local.x, local.y)).mul(step(max(local.x, local.y), 1));
   const printUv = vec2(local.x, local.y.add(east).mul(0.5));
-  const plate = texture(getRegionalAtlas(), printUv).rg.mul(inPlate);
+  const plate = texture(getRegionalAtlas(), printUv).r.mul(inPlate);
   const pinRadius = clamp(fwidth(printUv.y).mul((1536 * 2.2) / 11), 0.12, 0.56);
-  const lamp = step(float(1).sub(pinRadius), plate.g);
-  const farInk = smoothstep(0.12, 0.55, fwidth(cartUv.y).mul(1800));
+  const lamp = step(float(1).sub(pinRadius), plate);
   const { terrainLit: terrain } = buildTerrainReliefAndRivers({
-    farInk,
-    local,
-    plate,
-    inPlate,
     ...p,
     capitalSample,
     cityHash,
@@ -212,23 +200,31 @@ function buildCityLightsLayer(p) {
   const worldAura = cityAura.mul(float(1.0).sub(isRegionalPin.mul(step(cityDensity, 0.25))));
   const effectiveAura = mix(
     worldAura,
-    max(isRegionalPin, plate.g.mul(plate.g).mul(2.5)),
+    max(isRegionalPin, plate.mul(plate).mul(2.5)),
     uRegionalNode
   ).mul(float(1.0).sub(uFeatureNode));
   const lampOffset = fract(cartUv.mul(vec2(3600, 1800)))
     .sub(0.5)
     .add(vec2(cityHash, cityHash2).sub(0.5).mul(0.42));
   const lampCore = float(1).sub(smoothstep(0.045, 0.27, length(lampOffset)));
-  const lampInk = mix(lampCore.mul(0.76).add(0.065), 1, farInk);
+  const footprint = fwidth(cartUv.y).mul(1800);
+  const lampInk = mix(lampCore, 0.82, smoothstep(0.16, 0.72, footprint))
+    .mul(0.455)
+    .add(0.105);
   const trafficWave = sin(uTimeNode.mul(2.8).sub(worldAura.mul(8.5)).add(cityHash.mul(6.2831853)))
     .mul(0.2)
     .add(0.8);
   const satTwinkle = sin(uTimeNode.mul(4.2).add(cityHash2.mul(6.2831853)))
     .mul(0.22)
     .add(0.78);
-  const tierPinpoint = step(0.82, cityDensity);
-  const tierArterial = float(1.0).sub(tierPinpoint).mul(step(0.55, cityDensity));
-  const tierTentacle = float(1.0).sub(max(tierPinpoint, tierArterial)).mul(step(0.25, cityDensity));
+  const tierPinpoint = smoothstep(0.73, 0.94, cityDensity);
+  const tierArterial = float(1.0)
+    .sub(tierPinpoint)
+    .mul(smoothstep(0.44, 0.67, cityDensity));
+  const tierTentacle = float(1)
+    .sub(tierPinpoint)
+    .sub(tierArterial)
+    .mul(smoothstep(0.14, 0.39, cityDensity));
 
   const auraColor = mix(
     vec3(0.68, 0.4, 0.12),
@@ -239,7 +235,7 @@ function buildCityLightsLayer(p) {
     terrainLit,
     max(terrainLit, auraColor),
     effectiveAura
-      .mul(mix(0.32, 1, max(farInk, uRegionalNode)))
+      .mul(mix(0.34, 1, uRegionalNode))
       .mul(0.32)
       .mul(cityPower)
   );

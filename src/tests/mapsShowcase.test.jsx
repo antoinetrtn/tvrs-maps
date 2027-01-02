@@ -85,7 +85,7 @@ it.each([
 ])("présente %s dans la langue active et s'efface au premier geste", (mode, label, id) => {
   const view = render(<Home mode={mode} lang="en" />);
   tick(600);
-  expect(view.container.textContent).toContain(label);
+  expect(view.container.querySelector(".maps-demo > .upgrade-pill").textContent).toContain(label);
   if (id) expect(scene.foundList).toEqual([id]);
   if (mode === "conquest") {
     tick(1450);

@@ -19,10 +19,6 @@
   white-space: nowrap;
   width: max-content;
 }
-.maps-demo small {
-  font: 14px/1 var(--tvrs-mono);
-  color: var(--player-color, var(--tvrs-ivory));
-}
 .maps-demo::after {
   content: "";
   position: absolute;

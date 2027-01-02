@@ -31,13 +31,13 @@ export function layoutLearnLabels(labels, { camera, viewport, isPanelOpen, featu
     let y = (-point.y * height) / 2;
     const half = Math.min(
       halfWidth - 12,
-      118,
-      18 + learnCaption(label).length * 4.1 + (label.iso2 ? 11 : 0)
+      125,
+      19 + learnCaption(label).length * 4.85 + (label.iso2 ? 11 : 0)
     );
     const fits =
       facing &&
       Math.abs(x) + half < halfWidth - 5 &&
-      y > 114 - height / 2 &&
+      y > 128 - height / 2 &&
       y < viewport.height - height / 2 - 12;
     let entry = label;
     if (!fits) {
@@ -55,7 +55,7 @@ export function layoutLearnLabels(labels, { camera, viewport, isPanelOpen, featu
     if (
       placed.some(
         (other) =>
-          Math.abs(pin.y - other.y) < 52 && Math.abs(pin.x - other.x) < pin.half + other.half
+          Math.abs(pin.y - other.y) < 62 && Math.abs(pin.x - other.x) < pin.half + other.half
       )
     )
       continue;
