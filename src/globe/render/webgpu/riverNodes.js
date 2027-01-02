@@ -1,25 +1,19 @@
 import {
-  abs,
   clamp,
   dFdx,
   dFdy,
-  dot,
-  float,
   floor,
   fract,
   length,
   log2,
   max,
-  min,
   mix,
   smoothstep,
-  sqrt,
-  step,
   texture,
   vec2,
 } from "three/tsl";
 
-import { getRiverSegments, GRID, RIVER_WIDTH, SLOTS } from "../riverSegments";
+import { ATLAS, GRID, onRiverAtlasReady, RIVER_PAINT, riverUniforms, TILE } from "../riverAtlas";
 import { OUTLINE_CSS_PX, selectionOutlinePx } from "../selectionOutline";
 import { mirrorUniform } from "./tslCommon";
 
@@ -33,27 +27,19 @@ export function mapDetail(uv) {
   return clamp(log2(max(0.001, footprint)).div(-3.75), 0, 1);
 }
 
+const index = texture(riverUniforms.uRiverIndex.value);
+const ink = texture(riverUniforms.uRiverInk.value);
+onRiverAtlasReady(({ uRiverIndex, uRiverInk }) => {
+  index.value = uRiverIndex;
+  ink.value = uRiverInk;
+});
+
 export function riverCoverage(uv, detail) {
-  const grid = vec2(...GRID),
-    p = uv.mul(grid);
-  const dx = dFdx(p),
-    dy = dFdy(p);
-  const det = max(abs(dx.x.mul(dy.y).sub(dy.x.mul(dx.y))), 1e-9);
-  const project = (q) =>
-    vec2(dy.y.mul(q.x).sub(dy.x.mul(q.y)), dx.x.mul(q.y).sub(dx.y.mul(q.x))).div(det);
-  const offset = fract(p).sub(0.5);
-  let best = float(100);
-  for (const [x, y] of SLOTS) {
-    const location = floor(p)
-      .add(vec2(x * 0.5 + 0.25, y * 0.5 + 0.25))
-      .div(grid);
-    const ends = texture(getRiverSegments(), location).mul(255).sub(128).div(50);
-    const a = project(ends.xy.sub(offset)),
-      v = project(ends.zw.sub(ends.xy));
-    const vv = dot(v, v);
-    const delta = a.sub(v.mul(clamp(dot(a, v).div(max(vv, 1e-6)), -1, 0)));
-    best = min(best, dot(delta, delta).add(float(1).sub(step(1e-6, vv)).mul(100)));
-  }
-  const radius = outlinePx.mul(mix(...RIVER_WIDTH, detail)).div(2 * OUTLINE_CSS_PX);
-  return float(1).sub(smoothstep(radius.sub(0.65), radius.add(0.65), sqrt(best)));
+  const tile = floor(index.sample(uv).rg.mul(255).add(0.5));
+  const offset = tile
+    .mul(TILE + 2)
+    .add(1)
+    .add(fract(uv.mul(vec2(...GRID))).mul(TILE));
+  const coverage = ink.sample(offset.div(vec2(...ATLAS))).r;
+  return coverage.mul(mix(RIVER_PAINT.distant, RIVER_PAINT.close, smoothstep(0.03, 0.86, detail)));
 }

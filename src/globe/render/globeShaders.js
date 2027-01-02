@@ -482,8 +482,6 @@ ${HOME_TERRAIN_GLSL}
       // Leading edge of the ignition wave burns in the existing win gold.
       sparkColor = mix(sparkColor, vec3(0.96, 0.68, 0.22) * 1.25, igniteFlash);
       vec3 capRgb = mix(withAura, sparkColor, clamp(sparkAlpha, 0.0, 1.0));
-      // Preserve the channel through illuminated cities, after night shading.
-      capRgb = nightRiver(capRgb, shadowAmt * riverCore * (1.0 - uFeatureMode), detail);
       // After a correct answer, lanterns appear just ahead of the ignition front.
       float preLit = isAwakenedCap * (1.0 - igniteMask) * (1.0 - uIsRegionalMode) * step(0.25, cityDensity);
       capRgb = mix(capRgb, SELECT_CITY_AMBER, preLit * SELECT_CITY_ALPHA);

@@ -38,6 +38,7 @@ import { isGlobeWebGPU } from "../globeRendererFlag";
 import { polygonGlitchUniforms } from "../polygonGlitchShader";
 import { getRegionalAtlas } from "../regionalAtlas";
 import { LIGHT } from "../regionalShader";
+import { RIVER_PAINT } from "../riverAtlas";
 import { applyBiomePalette } from "./biomeNodes";
 import { blackoutRiverTone, buildBlackoutLand } from "./blackoutNodes.js";
 import { applyDiscoveryAmber, revealLand, wakePower } from "./discoveryNodes";
@@ -119,7 +120,7 @@ function buildTerrainReliefAndRivers(p) {
   const reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
 
   const riverMask = ghostMask
-    .mul(float(1).sub(homeActive.mul(0.18)))
+    .mul(mix(1, RIVER_PAINT.home, homeActive))
     .mul(mix(float(1.0), cityPower.mul(0.78), uRegionalNode));
   const channel = smoothstep(0.46, 0.9, capitalSample.a);
   const detail = mapDetail(cartUv);
@@ -143,7 +144,7 @@ function buildTerrainReliefAndRivers(p) {
   const awakeRiverTone = mix(soloRiverColor, conquestRiverColor, isConquestOwned);
   // A centre texel can fall between pixels at world scale. Tint the stamped bank too.
   const riverInk = mix(
-    riverCore.mul(0.96).add(riverBank.mul(0.56)),
+    riverCore.mul(RIVER_PAINT.opacity).add(riverBank.mul(0.56)),
     riverCore.mul(0.88),
     isConquestOwned
   );
@@ -154,7 +155,6 @@ function buildTerrainReliefAndRivers(p) {
   );
 
   return {
-    riverCore,
     detail,
     terrainLit: applyFeatureMode({
       baseLit,
@@ -195,11 +195,7 @@ function buildCityLightsLayer(p) {
   const plate = texture(getRegionalAtlas(), printUv).r.mul(inPlate);
   const pinRadius = clamp(fwidth(printUv.y).mul((1536 * 2.2) / 11), 0.12, 0.56);
   const lamp = step(float(1).sub(pinRadius), plate);
-  const {
-    terrainLit: terrain,
-    riverCore,
-    detail,
-  } = buildTerrainReliefAndRivers({
+  const { terrainLit: terrain, detail } = buildTerrainReliefAndRivers({
     ...p,
     capitalSample,
     cityHash,
@@ -279,11 +275,7 @@ function buildCityLightsLayer(p) {
     .mul(cityPower)
     .mul(float(1.0).sub(uFeatureNode));
   const lit = mix(withAura, sparkColor, clamp(sparkAlpha, 0.0, 1.0));
-  const water = shadow
-    .mul(riverCore)
-    .mul(float(1).sub(uFeatureNode))
-    .mul(mix(0.25, 0.9, detail));
-  return { capRgb: mix(lit, vec3(...LIGHT.water), water) };
+  return { capRgb: lit };
 }
 
 let grainNode = null;

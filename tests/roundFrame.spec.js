@@ -1,4 +1,4 @@
-import { measureCartography, parisAtNight } from "./measureCartography.js";
+import { measureCartography, parisWindow } from "./measureCartography.js";
 import { expect, showMode, test } from "./helpers/fixtures.js";
 
 // The cover must work before the renderer, React, or the motion module starts.
@@ -258,29 +258,31 @@ test("zoom reveals the river and city lights without washing out the terrain", a
   expect(samples).toHaveLength(30);
   for (const [i, sample] of samples.entries()) {
     const message = JSON.stringify(sample);
-    expect(sample.width, message).toBeGreaterThan(1.1);
+    // Coverage is geographic now. A distant stream should be subpixel.
+    expect(sample.width, message).toBeGreaterThan(0);
     expect(sample.width, message).toBeLessThan(3.1);
+    if (sample.zoom <= 14) {
+      expect(sample.width, message).toBeLessThan(0.1);
+      expect(sample.riverPeak, message).toBeLessThan(0.1);
+    }
     expect(sample.peak, message).toBeLessThan(0.9);
     expect(sample.light, message).toBeGreaterThan(0.42);
     expect(sample.light, message).toBeGreaterThan(sample.unlit + 0.13);
-    expect(sample.contrast, message).toBeGreaterThan(0.12);
     const prev = samples[i - 1];
     if (prev?.name === sample.name && prev.dpr === sample.dpr) {
       expect(sample.width, message).toBeGreaterThan(prev.width);
       expect(sample.light, message).toBeGreaterThan(prev.light);
-      expect(sample.contrast, message).toBeGreaterThan(prev.contrast);
+      expect(sample.riverPeak, message).toBeGreaterThan(prev.riverPeak);
     }
     if (sample.zoom === 125) {
-      expect(sample.width, message).toBeGreaterThan(2.7);
+      expect(sample.width, message).toBeGreaterThan(2.2);
       expect(sample.light, message).toBeGreaterThan(0.54);
-      expect(sample.contrast, message).toBeGreaterThan(0.48);
+      expect(sample.riverPeak, message).toBeGreaterThan(0.32);
     }
   }
 });
 
-test("Paris and the Seine remain visible together on the night globe", async ({
-  guestPage: page,
-}) => {
+test("the Seine darkens with terrain while Paris stays bright", async ({ guestPage: page }) => {
   test.setTimeout(150_000);
   await page.locator(".maps-demo:not([hidden]) .upgrade-pill").first().waitFor({ timeout: 30000 });
   await page.evaluate(() => {
@@ -291,14 +293,23 @@ test("Paris and the Seine remain visible together on the night globe", async ({
       animation.currentTime = animation.effect.getTiming().duration * 0.97;
     }
   });
-  const far = await parisAtNight(page, 1.4);
-  const mid = await parisAtNight(page, 0.65);
-  const near = await parisAtNight(page, 0.225);
-  const message = JSON.stringify({ far, mid, near });
+  const far = await parisWindow(page, 1.4);
+  const mid = await parisWindow(page, 0.65);
+  const near = await parisWindow(page, 0.225);
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      if (["sky-paper", "sky-ink"].includes(animation.animationName))
+        animation.currentTime = animation.effect.getTiming().duration * 0.06;
+    }
+  });
+  const day = await parisWindow(page, 0.225);
+  const message = JSON.stringify({ far, mid, near, day });
   // Allow for subpixel alignment and twinkling at the smallest scale.
   expect(near.light, message).toBeGreaterThan(105);
   expect(mid.light, message).toBeGreaterThan(far.light - 5);
   expect(near.light, message).toBeGreaterThan(far.light);
-  expect(near.blue, message).toBeGreaterThan(far.blue + 20);
-  expect(near.blue, message).toBeGreaterThan(100);
+  // An emissive blue stroke over the city would invert this relationship.
+  expect(day.blue, message).toBeGreaterThan(25);
+  expect(near.blue, message).toBeLessThan(day.blue);
+  expect(near.blue, message).toBeLessThan(75);
 });

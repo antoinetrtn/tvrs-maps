@@ -1,4 +1,5 @@
 import { RIVER_INK } from "../../config/worldPaletteTokens";
+import { RIVER_PAINT } from "./riverAtlas";
 
 // Match the close-up plates sampled in webgpu/surfaceNodes.js.
 export const REGIONAL_GLSL = `
@@ -13,7 +14,8 @@ export const REGIONAL_GLSL = `
       float regMicroSpark = mix(step(0.975,cityAura),lamp,inPlate);`;
 
 export const RIVER_GLSL = `
-      float riverMask = (1.0 - uIsGhost) * (1.0 - 0.18 * homeActive()) * mix(1.0, 0.78 * cityPower, uIsRegionalMode);
+      float riverMask = (1.0 - uIsGhost) * mix(1.0, ${RIVER_PAINT.home}, homeActive())
+        * mix(1.0, 0.78 * cityPower, uIsRegionalMode);
       // The quiz keeps the authored feature mask for hit-testing and reveals.
       float channel = smoothstep(0.46, 0.9, riverVal);
       float detail = mapDetail(cartUv);
@@ -25,7 +27,7 @@ export const RIVER_GLSL = `
       vec3 soloRiverColor = mix(vec3(${RIVER_INK.deep.join(", ")}), vec3(${RIVER_INK.light.join(", ")}), riverShimmer);
       vec3 conquestRiverColor = mix(vec3(0.05, 0.12, 0.34), vec3(0.36, 0.66, 0.98), riverShimmer * 0.6);
       vec3 awakeRiverTone = mix(soloRiverColor, conquestRiverColor, isConquestOwned);
-      float riverInk = mix(riverCore * 0.96 + riverBank * 0.56, riverCore * 0.88, isConquestOwned);
+      float riverInk = mix(riverCore * ${RIVER_PAINT.opacity} + riverBank * 0.56, riverCore * 0.88, isConquestOwned);
       vec3 awakeRiverLit = mix(reliefLit * (1.0 - riverBank * 0.22), awakeRiverTone, riverInk);
       vec3 terrainLit = mix(darkRiverLit, awakeRiverLit, terrainPower);`;
 
@@ -40,7 +42,6 @@ export const LIGHT = {
   contrast: 0.535,
   nightLift: 0.95,
   ceiling: 0.89,
-  water: [0.21, 0.6, 0.94],
 };
 
 export const LAMP_GLSL = `
@@ -50,7 +51,4 @@ float lampIntensity(vec2 offset, float detail, float shadow) {
   float ink = ${LIGHT.base} + ${LIGHT.gain} * detail + ${LIGHT.contrast} * resolved * (core - ${LIGHT.mean});
   // Lift midtones at night while protecting the brightest lamp cores.
   return ink + shadow * ${LIGHT.nightLift} * ink * (${LIGHT.ceiling} - ink);
-}
-vec3 nightRiver(vec3 land, float coverage, float detail) {
-  return mix(land, vec3(${LIGHT.water.join(", ")}), coverage * mix(0.25, 0.90, detail));
 }`;

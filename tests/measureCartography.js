@@ -1,7 +1,9 @@
 // Runs in Chromium on an isolated canvas. Integrate the antialiased coverage
 // perpendicular to a real river, in CSS pixels, independent of terrain colour.
 export async function measureCartography() {
-  const { getRiverSegments } = await import("/src/globe/render/riverSegments.js");
+  const { ensureRiverAtlas, riverUniforms, RIVER_PAINT } =
+    await import("/src/globe/render/riverAtlas.js");
+  await ensureRiverAtlas();
   const { RIVER_DECLARATIONS } = await import("/src/globe/render/riverShader.js");
   const { setSelectionOutlineDpr, selectionOutlinePx } =
     await import("/src/globe/render/selectionOutline.js");
@@ -39,31 +41,40 @@ export async function measureCartography() {
       vec2 degrees=center+(n*(gl_FragCoord.x-8.)+tangent*(gl_FragCoord.y-8.))/scale;
       vec2 uv=degrees/vec2(360.,180.)+0.5;
       float detail=mapDetail(uv);
-      float river=riverCoverage(uv,detail);
+      // Keep the 0.16-degree cross section fixed at every resolution.
+      float pixel=gl_FragCoord.x-8.+gl_FragCoord.y/16.-0.5;
+      vec2 transect=(center+n*pixel*0.01)/vec2(360.,180.)+0.5;
+      float river=riverCoverage(transect,detail);
       // Integrate an entire cell, including the space between dots.
       vec2 offset=gl_FragCoord.xy/16.0-0.5;
       float lamp=lampIntensity(offset,detail,1.0);
       float unlit=lampIntensity(offset,detail,0.0);
-      vec3 water=nightRiver(vec3(0.35),river*0.82,detail);
-      result=vec4(river,lamp,water.b-water.r,unlit);
+      result=vec4(river,lamp,0.,unlit);
     }`
   );
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
     throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const { width, height, data } = getRiverSegments().image;
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  for (const param of [gl.TEXTURE_MAG_FILTER, gl.TEXTURE_MIN_FILTER])
-    gl.texParameteri(gl.TEXTURE_2D, param, gl.NEAREST);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
   const uniform = (name) => gl.getUniformLocation(program, name);
+  function bind(name, unit, internal, format, filter) {
+    const { width, height, data } = riverUniforms[name].value.image;
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.uniform1i(uniform(name), unit);
+    for (const param of [gl.TEXTURE_MAG_FILTER, gl.TEXTURE_MIN_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, param, filter);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, width, height, 0, format, gl.UNSIGNED_BYTE, data);
+  }
+  bind("uRiverIndex", 0, gl.RG8, gl.RG, gl.NEAREST);
+  bind("uRiverInk", 1, gl.R8, gl.RED, gl.LINEAR);
   const result = [];
   const samples = new Uint8Array(16 * 16 * 4);
   for (const [name, x, y, dx, dy] of [
-    ["Nil", 32, 26.6, -1.8, 5],
-    ["Amazone", -65, -3.4, 10, 0.6],
-    ["Seine", 0.9, 49.35, -1.4, 0.3],
+    ["Nil", 30.816173, 28.061591, -0.071, 0.062],
+    ["Amazone", -64.596099, -3.387709, -0.064, 0.048],
+    ["Seine", 3.293875, 48.431708, -0.113, -0.015],
   ]) {
     const length = Math.hypot(dx, dy);
     gl.uniform2f(uniform("center"), x, y);
@@ -79,27 +90,24 @@ export async function measureCartography() {
           light = 0,
           unlit = 0,
           peak = 0,
-          contrast = 0;
+          riverPeak = 0;
         for (let i = 0; i < samples.length; i += 4) {
           light += samples[i + 1];
           unlit += samples[i + 3];
           peak = Math.max(peak, samples[i + 1]);
-          // Only the central four rows intersect the reference stretch at all scales.
-          const row = Math.floor(i / 64);
-          if (row >= 6 && row < 10) {
-            ink += samples[i];
-            contrast += samples[i + 2];
-          }
+          ink += samples[i];
+          riverPeak = Math.max(riverPeak, samples[i]);
         }
         result.push({
           name,
           zoom,
           dpr,
-          width: ink / (255 * 4 * dpr),
+          // Equivalent full-ink width on the lit home terrain.
+          width: (ink * 0.16 * zoom * RIVER_PAINT.opacity * RIVER_PAINT.home) / (255 * 256),
           peak: peak / 255,
           light: light / (255 * 256),
           unlit: unlit / (255 * 256),
-          contrast: contrast / ink,
+          riverPeak: riverPeak / 255,
         });
       }
     }
@@ -109,7 +117,7 @@ export async function measureCartography() {
 
 // Compare the same geographic window in the final composite. A peak-only
 // test misses the dark gaps that open up as individual lamps resolve.
-export async function parisAtNight(page, altitude) {
+export async function parisWindow(page, altitude) {
   const clip = await page.evaluate(async (zoom) => {
     const globe = window.__TVRS_GLOBE_EL__;
     const lat = 48.8566,

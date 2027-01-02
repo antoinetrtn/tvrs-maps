@@ -16,7 +16,7 @@ import {
 import { polygonGlitchUniforms } from "./polygonGlitchShader";
 import { getRegionalAtlas } from "./regionalAtlas";
 import { LAMP_GLSL } from "./regionalShader";
-import { getRiverSegments } from "./riverSegments";
+import { riverUniforms } from "./riverAtlas";
 import { RIVER_DECLARATIONS } from "./riverShader";
 import { selectionOutlinePx } from "./selectionOutline";
 
@@ -65,7 +65,7 @@ export function applyCountrySurfaceGrainShader(
   shader.uniforms.uIsGhost = { value: isGhostCountry ? 1.0 : 0.0 };
   shader.uniforms.uIgniteSelf = igniteHolder ? igniteHolder.self : { value: 0.0 };
   shader.uniforms.uCapitalLightsMap = { value: getCapitalLightsTexture() };
-  shader.uniforms.uRiverSegments = { value: getRiverSegments() };
+  Object.assign(shader.uniforms, riverUniforms);
   shader.uniforms.uSurfaceOutlinePx = selectionOutlinePx;
   shader.uniforms.uRegionalAtlas = { value: getRegionalAtlas() };
   shader.uniforms.uBiomeMap = { value: getBiomeTexture() };

@@ -318,7 +318,7 @@ export function getFeatureSeed(item, idx = 0) {
   return (item?.lat || idx) * 19.31 + (item?.lng || idx) * 11.73 + idx * 7.1;
 }
 
-export function forEachRiver(draw) {
+function forEachRiver(draw) {
   Object.values(riversMountainsDataMap).forEach((item, idx) => {
     if (item?.type === "river" && item.path) draw(item.path, getFeatureSeed(item, idx));
   });
