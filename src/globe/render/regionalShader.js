@@ -38,14 +38,18 @@ export const LIGHT = {
   base: 0.285,
   gain: 0.13,
   contrast: 0.535,
+  nightLift: 0.95,
+  ceiling: 0.89,
   water: [0.21, 0.6, 0.94],
 };
 
 export const LAMP_GLSL = `
-float lampIntensity(vec2 offset, float detail) {
+float lampIntensity(vec2 offset, float detail, float shadow) {
   float core = 1.0 - smoothstep(${LIGHT.inner}, ${LIGHT.outer}, length(offset));
   float resolved = smoothstep(0.04,0.56,detail);
-  return ${LIGHT.base} + ${LIGHT.gain} * detail + ${LIGHT.contrast} * resolved * (core - ${LIGHT.mean});
+  float ink = ${LIGHT.base} + ${LIGHT.gain} * detail + ${LIGHT.contrast} * resolved * (core - ${LIGHT.mean});
+  // Lift midtones at night while protecting the brightest lamp cores.
+  return ink + shadow * ${LIGHT.nightLift} * ink * (${LIGHT.ceiling} - ink);
 }
 vec3 nightRiver(vec3 land, float coverage, float detail) {
   return mix(land, vec3(${LIGHT.water.join(", ")}), coverage * mix(0.25, 0.90, detail));

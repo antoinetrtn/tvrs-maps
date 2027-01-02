@@ -261,7 +261,8 @@ test("zoom reveals the river and city lights without washing out the terrain", a
     expect(sample.width, message).toBeGreaterThan(1.1);
     expect(sample.width, message).toBeLessThan(3.1);
     expect(sample.peak, message).toBeLessThan(0.9);
-    expect(sample.light, message).toBeGreaterThan(0.26);
+    expect(sample.light, message).toBeGreaterThan(0.42);
+    expect(sample.light, message).toBeGreaterThan(sample.unlit + 0.13);
     expect(sample.contrast, message).toBeGreaterThan(0.12);
     const prev = samples[i - 1];
     if (prev?.name === sample.name && prev.dpr === sample.dpr) {
@@ -271,7 +272,7 @@ test("zoom reveals the river and city lights without washing out the terrain", a
     }
     if (sample.zoom === 125) {
       expect(sample.width, message).toBeGreaterThan(2.7);
-      expect(sample.light, message).toBeGreaterThan(0.39);
+      expect(sample.light, message).toBeGreaterThan(0.54);
       expect(sample.contrast, message).toBeGreaterThan(0.48);
     }
   }
@@ -295,6 +296,7 @@ test("Paris and the Seine remain visible together on the night globe", async ({
   const near = await parisAtNight(page, 0.225);
   const message = JSON.stringify({ far, mid, near });
   // Allow for subpixel alignment and twinkling at the smallest scale.
+  expect(near.light, message).toBeGreaterThan(105);
   expect(mid.light, message).toBeGreaterThan(far.light - 5);
   expect(near.light, message).toBeGreaterThan(far.light);
   expect(near.blue, message).toBeGreaterThan(far.blue + 20);

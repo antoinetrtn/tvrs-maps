@@ -438,7 +438,7 @@ ${HOME_TERRAIN_GLSL}
       // at its centre and let the underlying geography show through the halo.
       vec2 lampOffset = fract(lampGrid) - 0.5;
       lampOffset += (vec2(cityHash, cityHash2) - 0.5) * 0.24;
-      float lampInk = lampIntensity(lampOffset,detail);
+      float lampInk = lampIntensity(lampOffset, detail, shadowAmt);
       effectiveAura *= mix(0.34, 1.0, uIsRegionalMode);
       float trafficWave = 0.80 + 0.20 * sin(uTime * 2.8 - worldAura * 8.5 + cityHash * 6.2831853);
       float satTwinkle = 0.78 + 0.22 * sin(uTime * 4.2 + cityHash2 * 6.2831853);
