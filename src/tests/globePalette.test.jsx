@@ -9,12 +9,16 @@ it("pauses during the palette gesture and resumes only when the globe is visible
   const { unmount } = renderHook(() => useGlobeVisibilityPause(ref));
   const palette = document.createElement("dialog");
   palette.className = "tvrs-palette";
-  palette.open = true;
+  palette.dataset.preview = "";
   const hidden = vi.spyOn(document, "hidden", "get");
   try {
     document.body.append(palette);
     await Promise.resolve();
     expect(globe.pauseAnimation).toHaveBeenCalledTimes(1);
+    palette.open = true;
+    delete palette.dataset.preview;
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(globe.resumeAnimation).not.toHaveBeenCalled();
     hidden.mockReturnValue(true);
     document.dispatchEvent(new Event("visibilitychange"));
     palette.remove();
@@ -23,6 +27,9 @@ it("pauses during the palette gesture and resumes only when the globe is visible
     hidden.mockReturnValue(false);
     document.dispatchEvent(new Event("visibilitychange"));
     expect(globe.resumeAnimation).toHaveBeenCalledTimes(1);
+    // A short swipe dismisses the preview without ever opening the modal.
+    palette.open = false;
+    palette.dataset.preview = "";
     document.body.append(palette);
     await Promise.resolve();
     palette.remove();

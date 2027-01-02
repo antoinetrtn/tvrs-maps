@@ -65,9 +65,10 @@ Les pages intégrées au site principal chargent directement la charte commune.
   Dans Logos, c’est le dessin. Dans Maison, c’est la maquette manipulable.
   Placer les commandes en bordure, alignées sur des filets gradués aux quarts.
   Réserver le bouton rectangulaire bleu à l’action principale. Garder
-  les liens secondaires soulignés. Une petite pastille métallisée peut signaler
-  une collection. Limiter le flou progressif au bord du cadre et au voile des
-  dialogues. Garder les textes et les repères nets.
+  les liens secondaires soulignés. Pour les stickers, reprendre les étiquettes
+  de PC avec un bandeau bleu et une plaque argentée. Limiter le flou
+  progressif au bord du cadre et au voile des dialogues. Garder les textes
+  et les repères nets.
 - Composer le texte et les commandes en Archivo légèrement condensée
   (`--tvrs-text`). Réserver Crimson Pro (`--tvrs-serif`) aux grands noms en
   350, aux titres, menus et actions principales en 400. Courier reste dédié
@@ -175,7 +176,7 @@ dimensions, aux points de rupture et aux comportements propres à la page.
 | `tvrs-meta` | Références, mesures et légendes en chasse fixe. |
 | `tvrs-actions` | Groupe de boutons ou liens. Utiliser aria-pressed ou aria-current avec la valeur true pour la sélection en bleu inversé. |
 | `tvrs-inverse` | Action principale rectangulaire sur fond bleu. |
-| `data-tvrs-sticker` | Petite pastille de collection sur un bouton secondaire sans `tvrs-inverse`. Laisser sa cible fixe. |
+| `data-tvrs-sticker` | Étiquette rectangulaire sur un bouton sans `tvrs-inverse`. Signature facultative en haut et action en bas. Garder la cible fixe. Dans Music, aligner Play à gauche dans les deux vues. |
 | `tvrs-panel` | Dialogue, panneau ou menu sur papier avec filet et voile pour les dialogues. |
 | `tvrs-sections`, `tvrs-scroll` | Cadre de hauteur stable et contenu défilant. Ajuster `--section-height` sur le cadre si nécessaire. |
 | `tvrs-dialog` | Avec `tvrs-panel` sur un dialogue natif ou accessible en React. Utiliser `tvrs-scrim` pour un voile non natif. |

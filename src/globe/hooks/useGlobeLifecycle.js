@@ -97,7 +97,8 @@ function useGlobeHorizonCulling(globeEl, dialRef) {
 // Keep the last rendered frame for the palette's parallax instead of drawing
 // the whole globe beneath each frame of the gesture.
 const globeCovered = () =>
-  document.hidden || Boolean(document.querySelector("dialog.tvrs-palette[open]"));
+  document.hidden ||
+  Boolean(document.querySelector("dialog.tvrs-palette:is([data-preview], [open])"));
 
 export function useGlobeVisibilityPause(globeEl, dialRef) {
   useGlobeHorizonCulling(globeEl, dialRef);
