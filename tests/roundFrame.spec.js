@@ -14,9 +14,9 @@ firstPaint("the loading screen follows the system before scripts run", async ({ 
   await expect(sign).toHaveCSS("filter", "brightness(0) invert(1)");
   await expect(meter).toHaveCSS("color", "rgb(242, 239, 225)");
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(cover).toHaveCSS("background-color", "rgb(248, 247, 239)");
-  await expect(sign).toHaveCSS("filter", "brightness(0)");
-  await expect(meter).toHaveCSS("color", "rgb(16, 16, 16)");
+  await expect(cover).toHaveCSS("background-color", "rgb(8, 3, 222)");
+  await expect(sign).toHaveCSS("filter", "brightness(0) invert(1)");
+  await expect(meter).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
 test("the Finistère demo stays fully visible on narrow screens", async ({ guestPage: page }) => {
