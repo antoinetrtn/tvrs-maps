@@ -7,8 +7,11 @@ import {
   float,
   floor,
   fract,
+  length,
+  log2,
   max,
   min,
+  mix,
   smoothstep,
   sqrt,
   step,
@@ -21,7 +24,16 @@ import { OUTLINE_CSS_PX, selectionOutlinePx } from "../selectionOutline";
 import { mirrorUniform } from "./tslCommon";
 
 // Keep the projection and antialiasing identical to riverShader.js.
-export function riverCoverage(uv) {
+const outlinePx = mirrorUniform(selectionOutlinePx);
+export function mapDetail(uv) {
+  const lat = uv.y.mul(1800);
+  const footprint = length(vec2(dFdx(lat), dFdy(lat)))
+    .mul(outlinePx)
+    .div(OUTLINE_CSS_PX);
+  return clamp(log2(max(0.001, footprint)).div(-3.75), 0, 1);
+}
+
+export function riverCoverage(uv, detail) {
   const grid = vec2(...GRID),
     p = uv.mul(grid);
   const dx = dFdx(p),
@@ -42,6 +54,6 @@ export function riverCoverage(uv) {
     const delta = a.sub(v.mul(clamp(dot(a, v).div(max(vv, 1e-6)), -1, 0)));
     best = min(best, dot(delta, delta).add(float(1).sub(step(1e-6, vv)).mul(100)));
   }
-  const radius = mirrorUniform(selectionOutlinePx).mul(RIVER_WIDTH / 2 / OUTLINE_CSS_PX);
+  const radius = outlinePx.mul(mix(...RIVER_WIDTH, detail)).div(2 * OUTLINE_CSS_PX);
   return float(1).sub(smoothstep(radius.sub(0.65), radius.add(0.65), sqrt(best)));
 }

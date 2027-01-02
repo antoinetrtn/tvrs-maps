@@ -16,7 +16,8 @@ export const RIVER_GLSL = `
       float riverMask = (1.0 - uIsGhost) * (1.0 - 0.18 * homeActive()) * mix(1.0, 0.78 * cityPower, uIsRegionalMode);
       // The quiz keeps the authored feature mask for hit-testing and reveals.
       float channel = smoothstep(0.46, 0.9, riverVal);
-      float riverCore = mix(riverCoverage(cartUv),channel,uFeatureMode) * riverMask;
+      float detail = mapDetail(cartUv);
+      float riverCore = mix(riverCoverage(cartUv, detail),channel,uFeatureMode) * riverMask;
       float riverBank = (1.0-channel)*smoothstep(0.2,0.38,riverVal)*uFeatureMode*riverMask;
       float riverShimmer = 0.78 + 0.22 * sin(uTime * 2.2 + (cartUv.x * 140.0 + cartUv.y * 90.0));
       vec3 darkRiverTone = mix(vec3(0.08, 0.14, 0.19), vec3(0.10, 0.105, 0.11), blackoutAmt);
@@ -28,7 +29,24 @@ export const RIVER_GLSL = `
       vec3 awakeRiverLit = mix(reliefLit * (1.0 - riverBank * 0.22), awakeRiverTone, riverInk);
       vec3 terrainLit = mix(darkRiverLit, awakeRiverLit, terrainPower);`;
 
+// Average of the radial core over a cell, including the antialiased edge.
+// Subtract it before adding detail so resolving the dots never dims the city.
+export const LIGHT = {
+  inner: 0.06,
+  outer: 0.38,
+  mean: 0.168,
+  base: 0.285,
+  gain: 0.13,
+  contrast: 0.535,
+  water: [0.21, 0.6, 0.94],
+};
+
 export const LAMP_GLSL = `
-float lampIntensity(float core, float footprint) {
-  return 0.105 + 0.455 * mix(core,0.82,smoothstep(0.16,0.72,footprint));
+float lampIntensity(vec2 offset, float detail) {
+  float core = 1.0 - smoothstep(${LIGHT.inner}, ${LIGHT.outer}, length(offset));
+  float resolved = smoothstep(0.04,0.56,detail);
+  return ${LIGHT.base} + ${LIGHT.gain} * detail + ${LIGHT.contrast} * resolved * (core - ${LIGHT.mean});
+}
+vec3 nightRiver(vec3 land, float coverage, float detail) {
+  return mix(land, vec3(${LIGHT.water.join(", ")}), coverage * mix(0.25, 0.90, detail));
 }`;
