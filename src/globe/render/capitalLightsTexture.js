@@ -358,7 +358,7 @@ function stampInterCityCorridor(data, lat1, lng1, lat2, lng2, seed) {
 }
 
 /**
- * Lazily builds a 3600x1800 NearestFilter DataTexture (0.10 deg/texel) of crisp,
+ * Lazily builds a 3600x1800 filtered DataTexture (0.10 deg/texel) of crisp,
  * pixel-art cartographic night lights, topographic mountain relief, and hydrographic rivers:
  * - R channel: crisp 1px dendritic highway tentacles, inter-city corridors, & metropolitan core
  * - G channel: warm nocturnal sodium-amber urban ground aura
@@ -404,7 +404,7 @@ export function getCapitalLightsTexture() {
   tex.wrapT = THREE.ClampToEdgeWrapping;
   // Interpolate adjacent stamps only when magnified. Keep the distant atlas crisp.
   tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.LinearFilter;
   tex.flipY = false;
   tex.generateMipmaps = false;
   tex.needsUpdate = true;

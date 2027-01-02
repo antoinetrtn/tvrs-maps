@@ -1,3 +1,4 @@
+import { MapPill } from "../../components/ui/MapPill";
 import { shouldScrambleLabel } from "../../config/gameConfig";
 import { countryDataMap } from "../../data/gameData";
 import { riversMountainsDataMap } from "../../data/riversMountainsData";
@@ -87,8 +88,7 @@ function renderTargetPill(el, isError, t) {
   const marker = document.createElement("div");
   marker.className = "globe-label-element globe-target";
   marker.innerHTML = '<span class="globe-cross" aria-hidden="true"></span>';
-  const pill = document.createElement("span");
-  pill.className = "upgrade-pill";
+  const pill = MapPill.createElement();
   pill.textContent = isError ? t("error") : t("unrevealed_placeholder");
   if (!isError) {
     pill.setAttribute("role", "img");
@@ -321,8 +321,8 @@ export function createGlobeLabelElement(
     marker.className = "globe-label-element learn-pin";
     marker.dataset.selected = String(Boolean(d.isSelected));
     marker.dataset.admin = d.admin;
-    const badge = document.createElement("span");
-    badge.className = "normal-text-container";
+    const badge = MapPill.createElement();
+    if (d.isSelected) badge.dataset.selected = "true";
     const icon = itemData?.type === "river" ? "💧 " : "🏔️ ";
     if (d.mode !== "rivers_mountains") badge.innerHTML = buildGlobeLabelFlagHtml(d.iso2, true);
     badge.append((d.mode === "rivers_mountains" ? icon : "") + learnCaption(d));

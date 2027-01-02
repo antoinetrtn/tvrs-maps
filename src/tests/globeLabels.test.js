@@ -231,3 +231,22 @@ it("Learn privilégie le pays cadré, écarte les collisions et ignore la face c
   expect(keys()).toContain("Edge");
   expect(keys()).not.toContain("Back");
 });
+
+it.each(["countries", "capitals", "departments", "us_states", "rivers_mountains"])(
+  "uses the shared map pill for Learn (%s), including the selected label",
+  (mode) => {
+    const { result } = renderLabels({
+      mode: "learn",
+      learnSubMode: mode,
+      isRiversMountainsMode: mode === "rivers_mountains",
+      isDepartmentMode: ["departments", "us_states"].includes(mode),
+      selectedCountry: "France",
+    });
+    for (const d of result.current.labelsData) {
+      const marker = result.current.createLabelElement(d).querySelector(".learn-pin");
+      expect(marker.firstElementChild.matches("span.upgrade-pill")).toBe(true);
+      expect(marker.firstElementChild.hasAttribute("data-selected")).toBe(d.isSelected);
+    }
+    expect(result.current.labelsData[0].isSelected).toBe(true);
+  }
+);

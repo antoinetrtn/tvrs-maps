@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from "react";
 
+import { MapPill } from "../components/ui/MapPill";
 import { llToXyz } from "../globe/render/countryHighlight";
 
 export default function DemoPin({ entry, place, lang, tint }) {
@@ -44,11 +45,11 @@ export default function DemoPin({ entry, place, lang, tint }) {
       aria-hidden="true"
       style={{ "--player-color": tint }}
     >
-      <span className="upgrade-pill">
+      <MapPill>
         {text ? <Icon width={16} height={16} /> : <img src="/flags/fr.svg" width="21" alt="" />}
         {lang === "en" && english ? english : text}
         {points > 0 && <small>+{points}</small>}
-      </span>
+      </MapPill>
     </div>
   );
 }

@@ -15,6 +15,10 @@ import {
 } from "./paintedTerrain";
 import { polygonGlitchUniforms } from "./polygonGlitchShader";
 import { getRegionalAtlas } from "./regionalAtlas";
+import { LAMP_GLSL } from "./regionalShader";
+import { getRiverSegments } from "./riverSegments";
+import { RIVER_DECLARATIONS } from "./riverShader";
+import { selectionOutlinePx } from "./selectionOutline";
 
 // Terrain detail goes in right before the found-land reveal mask (globeShaders.js).
 const PAINTED_ANCHOR = "      // Found land (solo tone or Conquête";
@@ -61,6 +65,8 @@ export function applyCountrySurfaceGrainShader(
   shader.uniforms.uIsGhost = { value: isGhostCountry ? 1.0 : 0.0 };
   shader.uniforms.uIgniteSelf = igniteHolder ? igniteHolder.self : { value: 0.0 };
   shader.uniforms.uCapitalLightsMap = { value: getCapitalLightsTexture() };
+  shader.uniforms.uRiverSegments = { value: getRiverSegments() };
+  shader.uniforms.uSurfaceOutlinePx = selectionOutlinePx;
   shader.uniforms.uRegionalAtlas = { value: getRegionalAtlas() };
   shader.uniforms.uBiomeMap = { value: getBiomeTexture() };
   Object.assign(shader.uniforms, paintedTerrainUniforms);
@@ -105,6 +111,8 @@ export function applyCountrySurfaceGrainShader(
     uniform float uHomeWake;
     uniform sampler2D uCapitalLightsMap;
     uniform sampler2D uRegionalAtlas;
+    ${RIVER_DECLARATIONS}
+    ${LAMP_GLSL}
     uniform sampler2D uBiomeMap;
 ${PAINTED_GLSL_DECLARATIONS}    ${GLSL_BAYER_4X4_FN}
     float cityCellHash(vec2 p) {

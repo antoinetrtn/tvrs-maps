@@ -2,6 +2,7 @@ import { Check } from "pixelarticons/react";
 import React, { useEffect, useRef, useState } from "react";
 
 import { BottomHudBar } from "../../components/GameHUD";
+import { MapPill } from "../../components/ui/MapPill";
 import NavigationIcon from "../../components/ui/NavigationIcon";
 import Pressable from "../../components/ui/Pressable";
 import { useTranslation } from "../../config/i18n";
@@ -25,12 +26,12 @@ export function Upgrade({ row, id = row?.id, lang, open }) {
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => open(id)}
     >
-      <span className="upgrade-pill">
+      <MapPill>
         <span aria-hidden="true">+</span>
         <span>
           {action} {nameOf(id, lang)}
         </span>
-      </span>
+      </MapPill>
     </Pressable>
   );
 }

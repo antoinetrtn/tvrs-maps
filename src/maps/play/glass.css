@@ -86,6 +86,14 @@ body:has(.maps-updated) :is(.ui-toast-viewport, .achievement-stack[data-in-round
   align-items: center;
   gap: 6px;
 }
+.maps-updated .upgrade-pill > small {
+  font: 14px/1 var(--tvrs-mono);
+  color: var(--player-color, var(--tvrs-ivory));
+}
+.maps-updated .upgrade-pill[data-selected="true"] {
+  border-color: var(--tvrs-ivory);
+  font-weight: 700;
+}
 .maps-updated .upgrade-pill > span:first-child {
   font: normal 17px/1 var(--tvrs-mono);
 }

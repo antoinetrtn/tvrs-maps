@@ -2,7 +2,6 @@ import * as THREE from "three";
 
 import { departmentsDataMap } from "../../data/departmentsData";
 import { usStatesDataMap } from "../../data/usStatesData";
-import { forEachRiver } from "./globeTopographyStamper";
 
 // The state centres used by the camera are often far from the statehouse.
 const seats = {
@@ -63,46 +62,29 @@ export function stateSeat(code) {
   return seat ? { lat: seat[0], lng: seat[1] } : null;
 }
 
-// A local plate for each close-up. Red carries river coverage, green a
-// distance field for prefectures and state capitals. No extra scene objects.
+// Single-channel distance field for prefectures and state capitals.
 const size = 1536;
 let atlas;
 export function getRegionalAtlas() {
   if (atlas) return atlas;
-  const pixels = new Uint8Array(size * size * 2);
+  const pixels = new Uint8Array(size * size);
   function plate(west, south, width, height, offset, locations) {
     const xy = ([lat, lng]) => [
       ((lng - west) * size) / width,
       ((lat - south) * size) / (2 * height) + offset,
     ];
-    const stamp = (x, y, r, channel) => {
+    const stamp = (x, y, r) => {
       for (let j = Math.floor(y - r); j <= y + r; j++) {
         if (j < offset || j >= offset + size / 2) continue;
         for (let i = Math.floor(x - r); i <= x + r; i++) {
           if (i < 0 || i >= size) continue;
           const d = Math.hypot(i + 0.5 - x, j + 0.5 - y);
-          const idx = 2 * (j * size + i) + channel;
+          const idx = j * size + i;
           pixels[idx] = Math.max(pixels[idx], Math.round(255 * (1 - d / r)));
         }
       }
     };
-    forEachRiver((path) => {
-      for (let i = 1; i < path.length; i++) {
-        const [x, y] = xy(path[i - 1]),
-          [u, v] = xy(path[i]);
-        if (
-          Math.max(x, u) < 0 ||
-          Math.min(x, u) >= size ||
-          Math.max(y, v) < offset ||
-          Math.min(y, v) >= offset + size / 2
-        )
-          continue;
-        const steps = Math.ceil(Math.hypot(u - x, v - y) * 2);
-        for (let j = 0; j < steps; j++)
-          stamp(x + ((u - x) * j) / steps, y + ((v - y) * j) / steps, 1.35, 0);
-      }
-    });
-    for (const point of locations) stamp(...xy(point), 11, 1);
+    for (const point of locations) stamp(...xy(point), 11);
   }
   plate(
     -126,
@@ -120,7 +102,7 @@ export function getRegionalAtlas() {
     size / 2,
     Object.values(departmentsDataMap).map((d) => [d.lat, d.lng])
   );
-  atlas = new THREE.DataTexture(pixels, size, size, THREE.RGFormat);
+  atlas = new THREE.DataTexture(pixels, size, size, THREE.RedFormat);
   atlas.magFilter = atlas.minFilter = THREE.LinearFilter;
   atlas.needsUpdate = true;
   return atlas;
