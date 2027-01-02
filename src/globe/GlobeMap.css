@@ -239,3 +239,35 @@
     animation: light-seat var(--dur-slow) var(--steps-band) both;
   }
 }
+
+.globe-label-element.learn-pin {
+  animation: none;
+  color: var(--tvrs-ivory);
+}
+.learn-pin::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: currentColor;
+  box-shadow: 0 0 0 1px var(--tvrs-print-ink);
+}
+.learn-pin .normal-text-container {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(230px, 85vw);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: color-mix(in srgb, var(--tvrs-print-ink) 77%, transparent);
+  padding: 4px 7px;
+  border-radius: var(--radius-sm);
+  font: 500 13px/1.15 var(--tvrs-text);
+}
+.learn-pin[data-selected="true"] .normal-text-container {
+  background: var(--tvrs-ivory);
+  color: var(--tvrs-print-ink);
+  font-weight: 700;
+}

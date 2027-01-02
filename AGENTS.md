@@ -56,14 +56,14 @@ Les pages intégrées au site principal chargent directement la charte commune.
 - Sur toutes les interfaces TVRS, laisser les angles libres autour des logos,
   images, cartes, maquettes et panneaux. Ne pas ajouter de coins décoratifs
   en L, de chevrons aux quatre angles ni de traits de coupe, quel que soit
-  le procédé utilisé. Conserver les filets gradués et les flèches de navigation.
+  le procédé utilisé. Conserver les repères intérieurs et les flèches de navigation.
 - Écrire le moins possible. Conserver uniquement les mots qui guident une
   action, distinguent les choix ou expliquent un état utile. Ne pas répéter
   le titre ni décrire ce que montre déjà l’image. Dans le sélecteur Maison,
   aucun sous-titre sous le nom. Réserver les précisions aux options.
 - Donner la place centrale à une seule chose. Sur l’accueil, c’est la composition.
   Dans Logos, c’est le dessin. Dans Maison, c’est la maquette manipulable.
-  Placer les commandes en bordure, alignées sur des filets gradués aux quarts.
+  Placer les commandes en bordure. En tête, utiliser le fondu commun sans filet.
   Réserver le bouton rectangulaire bleu à l’action principale. Garder
   les liens secondaires soulignés. Pour les stickers, reprendre les étiquettes
   de PC avec un bandeau bleu et une plaque argentée. Limiter le flou
@@ -160,7 +160,8 @@ dimensions, aux points de rupture et aux comportements propres à la page.
 | --- | --- |
 | `tvrs-ui` | Sur le body pour le papier, le texte, les liens, boutons et focus. |
 | `tvrs-bar` | En-tête ou navigation à trois colonnes avec centre indépendant des côtés. |
-| `tvrs-header`, `tvrs-footer` | Avec `tvrs-bar` pour les hauteurs, marges, encoches et filets. |
+| `tvrs-header`, `tvrs-footer` | Avec `tvrs-bar` pour les hauteurs, marges, encoches et fondus. |
+| `tvrs-veil` | Fondu de l’en-tête seul, sans barre. La courbe est commune à Maps. |
 | `tvrs-register` | Filet gradué seul sur une manchette intérieure. |
 | `tvrs-fade`, `data-tvrs-flush` | La classe ajoute une transition floue au-dessus d'un bloc positionné. L’attribut la retire d’une barre accolée à une autre. |
 | `tvrs-page`, `tvrs-stage` | Page et espace central du modèle de départ. |

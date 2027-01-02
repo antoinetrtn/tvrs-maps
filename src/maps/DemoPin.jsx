@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 
 import { llToXyz } from "../globe/render/countryHighlight";
 
@@ -6,13 +6,16 @@ export default function DemoPin({ entry, place, lang, tint }) {
   const ref = useRef(null);
   const [, Icon, text, points, , english] = entry;
   const { lat, lng } = place;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current,
       [a, b, c] = llToXyz(lat, lng, 100);
-    let frame;
-    function follow() {
-      frame = requestAnimationFrame(follow);
-      const globe = window.__TVRS_GLOBE_EL__;
+    const globe = window.__TVRS_GLOBE_EL__;
+    const scene = globe?.scene?.();
+    if (!scene) return;
+    // Use the matrices of the frame just drawn, including damping and lens changes.
+    const previous = scene.onAfterRender;
+    function follow(...args) {
+      previous?.apply(this, args);
       const eye = globe?.camera?.()?.position;
       if (!eye || a * eye.x + b * eye.y + c * eye.z <= 10000) {
         node.hidden = true;
@@ -24,12 +27,14 @@ export default function DemoPin({ entry, place, lang, tint }) {
         y = pos.y + bounds.top;
       node.hidden = y < 110 || y > window.innerHeight - 64 || x < 24 || x > window.innerWidth - 24;
       if (!node.hidden) {
-        node.style.setProperty("--pin-x", `${Math.round(x)}px`);
-        node.style.setProperty("--pin-y", `${Math.round(y)}px`);
+        node.style.setProperty("--pin-x", `${x}px`);
+        node.style.setProperty("--pin-y", `${y}px`);
       }
     }
-    follow();
-    return () => cancelAnimationFrame(frame);
+    scene.onAfterRender = follow;
+    return () => {
+      if (scene.onAfterRender === follow) scene.onAfterRender = previous;
+    };
   }, [lat, lng]);
   return (
     <div

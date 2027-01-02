@@ -215,6 +215,7 @@ const buildSelectedCountryCameraTarget = (opts) => {
 };
 
 export const applyIdleCameraPointOfView = ({
+  learn,
   globeEl,
   viewport,
   isEndScreen,
@@ -243,6 +244,15 @@ export const applyIdleCameraPointOfView = ({
     return;
   }
   if (wasHomeScreen) {
+    if (learn) {
+      const { lat, lng, altitude } = globeEl.current.pointOfView();
+      animateGlobePov(
+        globeEl.current,
+        { lat, lng, altitude: Math.min(altitude, 1.05) },
+        cameraDuration(CAMERA_MS.gameStart, reduced)
+      );
+      return;
+    }
     const startView = getRandomGameStartView();
     const alt =
       viewport.width < BREAKPOINTS.mobile ? resolveDefaultTargetAltitude(false, true) : 1.35;
@@ -283,14 +293,21 @@ export function handleSelectedCountryCamera({
       !selectionChanged && pt && (isGlobePovTweenActive() || isHomeCardFlyActive())
         ? pt
         : globeEl.current.pointOfView();
-    const target = buildSelectedCountryCameraTarget({
-      ...props,
-      data,
-      customPOV,
-      hasPreviousSelection,
-      selectionChanged,
-      currentPOV,
-    });
+    const target =
+      props.mode === "learn"
+        ? {
+            lat: data.lat,
+            lng: data.lng,
+            altitude: Math.min(currentPOV.altitude, customPOV?.altitude ?? 1.05),
+          }
+        : buildSelectedCountryCameraTarget({
+            ...props,
+            data,
+            customPOV,
+            hasPreviousSelection,
+            selectionChanged,
+            currentPOV,
+          });
     const targetChanged =
       !pt ||
       Math.abs(pt.lat - target.lat) >= 0.001 ||

@@ -336,6 +336,8 @@ const GlobeMap = (props) => {
   });
 
   const { labelsData, createLabelElement, getHtmlAltitude } = useGlobeLabels({
+    viewport,
+    selectableFeatureIndex,
     mode,
     isHomeScreen,
     isEndScreen,

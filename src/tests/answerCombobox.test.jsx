@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import GameDataPanel from "../components/GameDataPanel";
 import GameHUD from "../components/GameHUD";
 import { dockViewport } from "./dockViewport";
 
@@ -339,51 +340,23 @@ describe("answerCombobox (<GameHUD> integration)", () => {
     expect(input.value).toBe("");
   });
 
-  it("(e) mode learn: Entrée valide la première suggestion sans selectedCountry", () => {
-    let learnVal = "";
-    const onLearnSearchChangeMock = vi.fn().mockImplementation((val) => {
-      learnVal = val;
-    });
-
-    const { rerender } = renderHUD({
-      mode: "learn",
-      selectedCountry: null,
-      learnSearchQuery: learnVal,
-      onLearnSearchChange: onLearnSearchChangeMock,
-    });
-
-    const input = screen.getByRole("combobox");
-    expect(input.getAttribute("placeholder")).toBe("Rechercher...");
-
-    fireEvent.change(input, { target: { value: "paris" } });
-
-    rerender(
-      <GameHUD
-        mode="learn"
-        lang="fr"
-        score={0}
-        totalPossible={10}
-        timeLeft={300}
-        isPlaying={true}
-        isGameOver={false}
-        onEnter={onEnterMock}
-        onGoHome={vi.fn()}
-        onStop={vi.fn()}
-        onInfo={vi.fn()}
-        onNavigateFocus={vi.fn()}
-        viewport={{ width: 1200, height: 800, top: 0 }}
-        foundList={[]}
-        countryDataMap={mockCountryDataMap}
-
-        selectedCountry={null}
-        learnSearchQuery={learnVal}
-        onLearnSearchChange={onLearnSearchChangeMock}
+  it("Learn garde la recherche et la validation par Entrée dans le tableau", () => {
+    renderHUD({ mode: "learn" });
+    expect(screen.queryByRole("combobox")).toBeNull();
+    const select = vi.fn();
+    render(
+      <GameDataPanel
+        isLearnMode
+        dataMap={mockCountryDataMap}
+        mode="countries"
+        onSelectCountry={select}
       />
     );
-
-    // In learn mode, pressing Enter directly validates suggestions[0]
-    fireEvent.keyDown(input, { key: "Enter" });
-    expect(onEnterMock).toHaveBeenCalledWith("Paris");
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "paris" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(select).toHaveBeenCalledWith("FRA");
+    expect(onEnterMock).not.toHaveBeenCalled();
   });
 
   it("anti-triche : 3 lettres ne déroulent plus la liste", () => {

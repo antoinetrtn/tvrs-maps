@@ -388,6 +388,24 @@ export function useGlobeInteractions({
         onPreserveInputFocus?.();
       }
 
+      // Labels stay transparent to drags. A short tap on a name picks that
+      // name even if the badge extends into a neighbouring polygon.
+      if (mode === "learn") {
+        const labels = globeContentWrapperRef.current?.querySelectorAll(".learn-pin") ?? [];
+        for (const label of labels) {
+          const box = label.firstElementChild.getBoundingClientRect();
+          if (
+            event.clientX >= box.left &&
+            event.clientX <= box.right &&
+            event.clientY >= box.top &&
+            event.clientY <= box.bottom
+          ) {
+            selectCountry(label.dataset.admin);
+            return;
+          }
+        }
+      }
+
       let clientX = event.clientX;
       let clientY = event.clientY;
       if (window.visualViewport) {
@@ -410,6 +428,8 @@ export function useGlobeInteractions({
       isKeyboardMode,
       onPreserveInputFocus,
       resetGlobeNudge,
+      globeContentWrapperRef,
+      mode,
       selectCountryAtLngLat,
       selectCountry,
       viewport.width,

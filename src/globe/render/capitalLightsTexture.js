@@ -402,7 +402,8 @@ export function getCapitalLightsTexture() {
   const tex = new THREE.DataTexture(data, TEX_WIDTH, TEX_HEIGHT, THREE.RGBAFormat);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.NearestFilter;
+  // Interpolate adjacent stamps only when magnified. Keep the distant atlas crisp.
+  tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.NearestFilter;
   tex.flipY = false;
   tex.generateMipmaps = false;

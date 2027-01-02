@@ -115,13 +115,6 @@
 .account-identity .profile-sticker,
 .profile-guest .profile-sticker {
   width: clamp(64px, 18vw, 82px);
-  rotate: -7deg;
-}
-.account-identity .profile-sticker .maps-navigation-icon {
-  width: 50%;
-  height: 50%;
-  color: var(--tvrs-brand);
-  position: relative;
 }
 .account-identity strong,
 .account-identity input {

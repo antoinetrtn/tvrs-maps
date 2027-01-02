@@ -51,6 +51,9 @@ describe("Commandes du haut", () => {
     render(<AccountTools actions={actions} userProfile={player} lang="fr" />);
     expect(screen.getAllByRole("button")).toHaveLength(2);
     expect(button("Profil").getAttribute("aria-haspopup")).toBe("dialog");
+    expect(
+      button("Profil").querySelector('[data-tvrs-sticker="icon"] .invader-avatar')
+    ).toBeTruthy();
     fireEvent.click(button("Profil"));
     fireEvent.click(button("Réglages"));
     expect(actions.profile).toHaveBeenCalledOnce();

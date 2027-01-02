@@ -288,8 +288,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .maps-updated .card-actions .tvrs-inverse > span,
-  .maps-demo > .upgrade-pill {
+  .maps-updated .card-actions .tvrs-inverse > span {
     animation: maps-arrive var(--tvrs-reveal) both;
   }
   @keyframes maps-claim {

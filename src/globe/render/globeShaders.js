@@ -1,9 +1,8 @@
 import { graphiteGlsl } from "../../config/graphiteNight";
-import { RIVER_INK } from "../../config/worldPaletteTokens";
 import { DISCOVERY_DEFS, discoveryLandFn } from "./discoveryShaderChunks";
 import * as FEAT from "./featureModeShaderChunks";
 import { HOME_TERRAIN_GLSL } from "./homeLight";
-import { REGIONAL_GLSL } from "./regionalShader";
+import { REGIONAL_GLSL, RIVER_GLSL } from "./regionalShader";
 import { DIM_AMBIENT, DIM_EXPOSURE, SELECTION_STYLE_DEFS } from "./selectionStyle";
 
 const dimTerrain = (source) =>
@@ -402,7 +401,9 @@ ${SELECT_CITY_DEFS}
 
 ${REGIONAL_GLSL}
       // Fade coarse ridges as the finer atlas takes over.
-      float stamps = (1.0 - uIsGhost) * mix(0.16, 1.0, smoothstep(0.14, 0.65, fwidth(cartUv.y) * 1800.0));
+      float cellFootprint = fwidth(cartUv.y) * 1800.0;
+      float farInk = smoothstep(0.12, 0.55, cellFootprint);
+      float stamps = (1.0 - uIsGhost) * mix(0.16, 1.0, smoothstep(0.14, 0.65, cellFootprint));
       float reliefMask = stamps * (1.0 - 0.64 * homeActive()) * mix(1.0, 0.36 * cityPower, uIsRegionalMode);
       float spurMask = reliefMask * (1.0 - uIsRegionalMode);
       float rawCrest = step(0.76, mountainRelief);
@@ -423,18 +424,7 @@ ${REGIONAL_GLSL}
       awakeReliefLit = mix(awakeReliefLit, awakenedCrestTone, ridgeCrest * 0.86);
       vec3 reliefLit = mix(darkReliefLit, awakeReliefLit, terrainPower);
 
-      float riverMask = (1.0 - uIsGhost) * (1.0 - 0.18 * homeActive()) * mix(1.0, 0.78 * cityPower, uIsRegionalMode);
-      float riverCore = mix(step(0.65,riverVal),plate.r,uIsRegionalMode * inPlate) * riverMask;
-      float riverBank = (1.0 - step(0.65, riverVal)) * step(0.25, riverVal) * riverMask * (1.0 - uIsRegionalMode);
-      float riverShimmer = 0.78 + 0.22 * sin(uTime * 2.2 + (cartUv.x * 140.0 + cartUv.y * 90.0));
-      vec3 darkRiverTone = mix(vec3(0.08, 0.14, 0.19), vec3(0.10, 0.105, 0.11), blackoutAmt);
-      vec3 darkRiverLit = mix(reliefLit * (1.0 - riverBank * 0.10), darkRiverTone, riverCore * mix(0.58, 0.34, blackoutAmt));
-      vec3 soloRiverColor = mix(vec3(${RIVER_INK.deep.join(", ")}), vec3(${RIVER_INK.light.join(", ")}), riverShimmer);
-      vec3 conquestRiverColor = mix(vec3(0.05, 0.12, 0.34), vec3(0.36, 0.66, 0.98), riverShimmer * 0.6);
-      vec3 awakeRiverTone = mix(soloRiverColor, conquestRiverColor, isConquestOwned);
-      float riverInk = mix(riverCore * 0.96 + riverBank * 0.56, riverCore * 0.88, isConquestOwned);
-      vec3 awakeRiverLit = mix(reliefLit * (1.0 - riverBank * 0.22), awakeRiverTone, riverInk);
-      vec3 terrainLit = mix(darkRiverLit, awakeRiverLit, terrainPower);
+${RIVER_GLSL}
 
 ${FEAT.FEATURE_SURFACE_CHUNK}
 ${HOME_TERRAIN_GLSL}
@@ -443,6 +433,13 @@ ${HOME_TERRAIN_GLSL}
       float effectiveAura = mix(worldAura, max(isRegionalPin,plate.g * plate.g * 2.5), uIsRegionalMode)
         * (1.0 - uFeatureMode);
 
+      // A city cell can span dozens of pixels up close. Leave a small round lamp
+      // at its centre and let the underlying geography show through the halo.
+      vec2 lampOffset = fract(cartUv * vec2(3600.0, 1800.0)) - 0.5;
+      lampOffset += (vec2(cityHash, cityHash2) - 0.5) * 0.42;
+      float lampCore = 1.0 - smoothstep(0.045, 0.27, length(lampOffset));
+      float lampInk = mix(0.065 + 0.76 * lampCore, 1.0, farInk);
+      effectiveAura *= mix(0.32, 1.0, max(farInk, uIsRegionalMode));
       float trafficWave = 0.80 + 0.20 * sin(uTime * 2.8 - worldAura * 8.5 + cityHash * 6.2831853);
       float satTwinkle = 0.78 + 0.22 * sin(uTime * 4.2 + cityHash2 * 6.2831853);
       float tierPinpoint = step(0.82, cityDensity);
@@ -480,7 +477,8 @@ ${HOME_TERRAIN_GLSL}
         tierTentacle * (0.50 + 0.24 * cityHash2) * satTwinkle
       );
       float regionalSparkAlpha = isRegionalPin * (0.88 + 0.12 * satTwinkle);
-      float sparkAlpha = mix(worldSparkAlpha, regionalSparkAlpha, uIsRegionalMode) * cityPower * (1.0 - uFeatureMode);
+      float sparkAlpha = mix(worldSparkAlpha * lampInk, regionalSparkAlpha, uIsRegionalMode)
+        * cityPower * (1.0 - uFeatureMode);
       // Leading edge of the ignition wave burns in the existing win gold.
       sparkColor = mix(sparkColor, vec3(0.96, 0.68, 0.22) * 1.25, igniteFlash);
       vec3 capRgb = mix(withAura, sparkColor, clamp(sparkAlpha, 0.0, 1.0));

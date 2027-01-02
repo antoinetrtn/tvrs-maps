@@ -1,6 +1,7 @@
 import { shouldScrambleLabel } from "../../config/gameConfig";
 import { countryDataMap } from "../../data/gameData";
 import { riversMountainsDataMap } from "../../data/riversMountainsData";
+import { learnCaption } from "./learnLabels";
 
 function buildGlobeLabelFlagHtml(iso2, compact) {
   if (!iso2 || iso2.length < 2) return "";
@@ -315,6 +316,20 @@ export function createGlobeLabelElement(
 
   const itemData =
     gameDataMap?.[d.admin] || countryDataMap[d.admin] || riversMountainsDataMap[d.admin];
+  if (mode === "learn") {
+    const marker = document.createElement("div");
+    marker.className = "globe-label-element learn-pin";
+    marker.dataset.selected = String(Boolean(d.isSelected));
+    marker.dataset.admin = d.admin;
+    const badge = document.createElement("span");
+    badge.className = "normal-text-container";
+    const icon = itemData?.type === "river" ? "💧 " : "🏔️ ";
+    if (d.mode !== "rivers_mountains") badge.innerHTML = buildGlobeLabelFlagHtml(d.iso2, true);
+    badge.append((d.mode === "rivers_mountains" ? icon : "") + learnCaption(d));
+    marker.append(badge);
+    el.append(marker);
+    return el;
+  }
   const isRegionalTag = isDeptMode || isUsStatesMode;
   const dims = getLabelTextDimensions({ isFoundMinimized, isRegionalTag });
   const labelBg = getLabelBackground({

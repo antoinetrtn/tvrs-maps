@@ -242,8 +242,7 @@ function Game({ profile }) {
         return;
       }
       begin();
-      const targetMode = selectedMode === "learn" ? (subMode ?? learnSubMode) : selectedMode;
-      resetGame(pickStartTarget(targetMode, pool));
+      resetGame(selectedMode === "learn" ? null : pickStartTarget(selectedMode, pool));
       setMode(selectedMode);
       setTrainingPool(pool?.length ? pool : null);
       if (selectedMode === "learn" && subMode) {
@@ -256,11 +255,12 @@ function Game({ profile }) {
       setShowResultsTable(false);
       setCurrentScreen("game");
 
+      if (selectedMode === "learn") return;
       const refocus = () => tryFocusGameInput(extInputRef.current);
       refocus();
       [50, 150, 300].forEach((ms) => setTimeout(refocus, ms));
     },
-    [resetGame, extInputRef, setTrainingPool, learnSubMode, begin]
+    [resetGame, extInputRef, setTrainingPool, begin]
   );
 
   useEffect(() => {
@@ -335,11 +335,6 @@ function Game({ profile }) {
     setPopupError,
     extInputRef,
     isLearnMode: mode === "learn",
-    onAfterSelect: (key) => {
-      if (mode === "learn" && isMobileViewport && key) {
-        setShowLearnPanel(true);
-      }
-    },
   });
 
   const sessionView = useGameSessionProps({

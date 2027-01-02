@@ -4,6 +4,7 @@ import { getLearnLabelLimit, getPlayVisibleCountryKeys } from "../../config/game
 import { countryDataMap } from "../../data/gameData";
 import { getCanonicalPosition, getLabelRenderRadius } from "../../utils/utils";
 import { createGlobeLabelElement } from "../render/globeLabelBuilder";
+import { layoutLearnLabels } from "../render/learnLabels";
 import { stateSeat } from "../render/regionalAtlas";
 
 function getLabelVisibilityThreshold({
@@ -228,7 +229,7 @@ function resolveLabelEntry({ key, data, modeName, hideCountryLine = false }, ctx
     isRivMount,
     size,
   });
-  if (zoomLevel > visibilityThreshold) return null;
+  if (!ctx.projectLearn && zoomLevel > visibilityThreshold) return null;
 
   const capital = isFound && modeName === "us_states" ? stateSeat(data.code) : null;
   const { lat: useLat, lng: useLng } = capital ?? getLabelCoords(data, key, ctxCanonical);
@@ -240,7 +241,7 @@ function resolveLabelEntry({ key, data, modeName, hideCountryLine = false }, ctx
     zoomLevel,
     isMobile: Boolean(perfProfile?.isMobile),
   });
-  if (!isSelected && distToCenter > labelRadius) return null;
+  if (!ctx.projectLearn && !isSelected && distToCenter > labelRadius) return null;
 
   const learnShowCapitals = modeName === "capitals";
   // The globe reuses DOM nodes by object identity. Never recycle a revealed result in play.
@@ -294,6 +295,8 @@ export function useGlobeLabels({
   foundSet,
   foundList,
   cameraPOV,
+  viewport,
+  selectableFeatureIndex,
   zoomLevel,
   perfProfile,
   gameDataMap,
@@ -336,7 +339,9 @@ export function useGlobeLabels({
       foundList,
     });
 
+    const camera = mode === "learn" && viewport && globeEl.current.camera?.();
     const labelCtx = {
+      projectLearn: Boolean(camera),
       mode,
       selectedCountry,
       foundSet,
@@ -355,15 +360,25 @@ export function useGlobeLabels({
 
     const filtered = labelsToProcess
       .map((entry) => resolveLabelEntry(entry, labelCtx))
-      .filter((d) => d !== null)
-      .sort(sortLabels);
-
-    return sliceLabelsToLimit(filtered, mode, isDepartmentMode, perfProfile);
+      .filter((d) => d !== null);
+    if (camera) {
+      return layoutLearnLabels(filtered, {
+        camera,
+        viewport,
+        isPanelOpen,
+        features: selectableFeatureIndex,
+        pov: cameraPOV,
+        limit: getLearnLabelLimit(perfProfile),
+      });
+    }
+    return sliceLabelsToLimit(filtered.sort(sortLabels), mode, isDepartmentMode, perfProfile);
   }, [
     foundList,
     countrySizes,
     zoomLevel,
     cameraPOV,
+    viewport,
+    selectableFeatureIndex,
     cameraPOV?.lat,
     cameraPOV?.lng,
     lang,
