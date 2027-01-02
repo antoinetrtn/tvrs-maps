@@ -37,6 +37,7 @@ import { getCapitalLightsTexture } from "../capitalLightsTexture";
 import { isGlobeWebGPU } from "../globeRendererFlag";
 import { polygonGlitchUniforms } from "../polygonGlitchShader";
 import { getRegionalAtlas } from "../regionalAtlas";
+import { LIGHT } from "../regionalShader";
 import { applyBiomePalette } from "./biomeNodes";
 import { blackoutRiverTone, buildBlackoutLand } from "./blackoutNodes.js";
 import { applyDiscoveryAmber, revealLand, wakePower } from "./discoveryNodes";
@@ -44,7 +45,7 @@ import { applyFeatureMode } from "./featureNodes";
 import { homeActive, lightHomeTerrain } from "./homeLightNodes";
 import { buildIgnition, homeShowcase, igniteSpark } from "./igniteNodes";
 import { blackoutOceanOutputNode } from "./oceanNodes";
-import { riverCoverage } from "./riverNodes";
+import { mapDetail, riverCoverage } from "./riverNodes";
 import { displayOutput, hash, litDisplayColor, mirrorUniform } from "./tslCommon";
 
 export { blackoutOceanOutputNode };
@@ -121,7 +122,8 @@ function buildTerrainReliefAndRivers(p) {
     .mul(float(1).sub(homeActive.mul(0.18)))
     .mul(mix(float(1.0), cityPower.mul(0.78), uRegionalNode));
   const channel = smoothstep(0.46, 0.9, capitalSample.a);
-  const riverCore = mix(riverCoverage(cartUv), channel, uFeatureNode).mul(riverMask);
+  const detail = mapDetail(cartUv);
+  const riverCore = mix(riverCoverage(cartUv, detail), channel, uFeatureNode).mul(riverMask);
   const riverBank = float(1)
     .sub(channel)
     .mul(smoothstep(0.2, 0.38, capitalSample.a))
@@ -152,6 +154,8 @@ function buildTerrainReliefAndRivers(p) {
   );
 
   return {
+    riverCore,
+    detail,
     terrainLit: applyFeatureMode({
       baseLit,
       valleyGap,
@@ -172,7 +176,8 @@ function buildTerrainReliefAndRivers(p) {
 
 function buildCityLightsLayer(p) {
   const { cartUv, isConquestOwned, uTimeNode, uRegionalNode, uFeatureNode } = p;
-  const cityCellId = floor(cartUv.mul(vec2(3600.0, 1800.0)));
+  const lampGrid = vec2(dot(cartUv, vec2(3200, 820)), dot(cartUv, vec2(-1260, 1660)));
+  const cityCellId = floor(lampGrid);
   const capitalSample = texture(getCapitalLightsTexture(), cartUv);
   const cityDensity = capitalSample.r;
   const cityAura = capitalSample.g;
@@ -190,12 +195,16 @@ function buildCityLightsLayer(p) {
   const plate = texture(getRegionalAtlas(), printUv).r.mul(inPlate);
   const pinRadius = clamp(fwidth(printUv.y).mul((1536 * 2.2) / 11), 0.12, 0.56);
   const lamp = step(float(1).sub(pinRadius), plate);
-  const { terrainLit: terrain } = buildTerrainReliefAndRivers({
+  const {
+    terrainLit: terrain,
+    riverCore,
+    detail,
+  } = buildTerrainReliefAndRivers({
     ...p,
     capitalSample,
     cityHash,
   });
-  const { terrainLit, cityPower } = lightHomeTerrain(terrain, p);
+  const { terrainLit, cityPower, shadow } = lightHomeTerrain(terrain, p);
   const isRegionalPin = mix(step(0.975, cityAura), lamp, inPlate.mul(uRegionalNode));
   const worldAura = cityAura.mul(float(1.0).sub(isRegionalPin.mul(step(cityDensity, 0.25))));
   const effectiveAura = mix(
@@ -203,14 +212,12 @@ function buildCityLightsLayer(p) {
     max(isRegionalPin, plate.mul(plate).mul(2.5)),
     uRegionalNode
   ).mul(float(1.0).sub(uFeatureNode));
-  const lampOffset = fract(cartUv.mul(vec2(3600, 1800)))
-    .sub(0.5)
-    .add(vec2(cityHash, cityHash2).sub(0.5).mul(0.42));
-  const lampCore = float(1).sub(smoothstep(0.045, 0.27, length(lampOffset)));
-  const footprint = fwidth(cartUv.y).mul(1800);
-  const lampInk = mix(lampCore, 0.82, smoothstep(0.16, 0.72, footprint))
-    .mul(0.455)
-    .add(0.105);
+  const lampOffset = fract(lampGrid).sub(0.5).add(vec2(cityHash, cityHash2).sub(0.5).mul(0.24));
+  const lampCore = float(1).sub(smoothstep(LIGHT.inner, LIGHT.outer, length(lampOffset)));
+  const lampInk = detail
+    .mul(LIGHT.gain)
+    .add(LIGHT.base)
+    .add(smoothstep(0.04, 0.56, detail).mul(LIGHT.contrast).mul(lampCore.sub(LIGHT.mean)));
   const trafficWave = sin(uTimeNode.mul(2.8).sub(worldAura.mul(8.5)).add(cityHash.mul(6.2831853)))
     .mul(0.2)
     .add(0.8);
@@ -270,7 +277,12 @@ function buildCityLightsLayer(p) {
   const sparkAlpha = mix(worldSparkAlpha.mul(lampInk), regionalSparkAlpha, uRegionalNode)
     .mul(cityPower)
     .mul(float(1.0).sub(uFeatureNode));
-  return { capRgb: mix(withAura, sparkColor, clamp(sparkAlpha, 0.0, 1.0)) };
+  const lit = mix(withAura, sparkColor, clamp(sparkAlpha, 0.0, 1.0));
+  const water = shadow
+    .mul(riverCore)
+    .mul(float(1).sub(uFeatureNode))
+    .mul(mix(0.25, 0.9, detail));
+  return { capRgb: mix(lit, vec3(...LIGHT.water), water) };
 }
 
 let grainNode = null;

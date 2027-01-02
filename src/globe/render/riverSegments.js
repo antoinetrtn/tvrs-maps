@@ -5,7 +5,7 @@ import { forEachRiver } from "./globeTopographyStamper";
 // Four short vectors per half-degree tile. Store endpoints in hundredths of
 // degrees relative to the centre. Extend past tile edges for continuous joins.
 export const GRID = [720, 360];
-export const RIVER_WIDTH = 1.45;
+export const RIVER_WIDTH = [1.24, 2.95];
 export const SLOTS = [
   [0, 0],
   [1, 0],

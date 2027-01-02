@@ -43,5 +43,5 @@ export function lightHomeTerrain(terrain, p) {
     .mul(float(1).sub(p.isConquestOwned.mul(0.42)))
     .mul(float(1).sub(contextAmt))
     .mul(float(1).sub(homeActive).add(shadow));
-  return { terrainLit, cityPower };
+  return { terrainLit, cityPower, shadow };
 }

@@ -390,7 +390,9 @@ ${SELECT_CITY_DEFS}
       vec3 engrave = landSurface * (parallelLine * 0.04 + crossTick * 0.09) + vec3(rimSheen);
       vec3 baseLit = landSurface * limbFactor + engrave;
 
-      vec2 cityCellId = floor(cartUv * vec2(3600.0, 1800.0));
+      // Tilt the lamp pattern independently of the geographic density texture.
+      vec2 lampGrid = mat2(3200.0, -1260.0, 820.0, 1660.0) * cartUv;
+      vec2 cityCellId = floor(lampGrid);
       vec4 capitalSample = texture2D(uCapitalLightsMap, cartUv);
       float cityDensity = capitalSample.r;
       float cityAura = capitalSample.g;
@@ -434,11 +436,9 @@ ${HOME_TERRAIN_GLSL}
 
       // A city cell can span dozens of pixels up close. Leave a small round lamp
       // at its centre and let the underlying geography show through the halo.
-      vec2 lampOffset = fract(cartUv * vec2(3600.0, 1800.0)) - 0.5;
-      lampOffset += (vec2(cityHash, cityHash2) - 0.5) * 0.42;
-      float lampCore = 1.0 - smoothstep(0.045, 0.27, length(lampOffset));
-      // Keep subpixel lamps visible without restoring full-strength cells.
-      float lampInk = lampIntensity(lampCore,cellFootprint);
+      vec2 lampOffset = fract(lampGrid) - 0.5;
+      lampOffset += (vec2(cityHash, cityHash2) - 0.5) * 0.24;
+      float lampInk = lampIntensity(lampOffset,detail);
       effectiveAura *= mix(0.34, 1.0, uIsRegionalMode);
       float trafficWave = 0.80 + 0.20 * sin(uTime * 2.8 - worldAura * 8.5 + cityHash * 6.2831853);
       float satTwinkle = 0.78 + 0.22 * sin(uTime * 4.2 + cityHash2 * 6.2831853);
@@ -482,6 +482,8 @@ ${HOME_TERRAIN_GLSL}
       // Leading edge of the ignition wave burns in the existing win gold.
       sparkColor = mix(sparkColor, vec3(0.96, 0.68, 0.22) * 1.25, igniteFlash);
       vec3 capRgb = mix(withAura, sparkColor, clamp(sparkAlpha, 0.0, 1.0));
+      // Preserve the channel through illuminated cities, after night shading.
+      capRgb = nightRiver(capRgb, shadowAmt * riverCore * (1.0 - uFeatureMode), detail);
       // After a correct answer, lanterns appear just ahead of the ignition front.
       float preLit = isAwakenedCap * (1.0 - igniteMask) * (1.0 - uIsRegionalMode) * step(0.25, cityDensity);
       capRgb = mix(capRgb, SELECT_CITY_AMBER, preLit * SELECT_CITY_ALPHA);
