@@ -57,14 +57,14 @@ export function BottomHudBar(p) {
 
   return (
     <div
-      className={`bottom-hud-container ${p.isKeyboardMode ? "keyboard-mode" : ""} ${p.mode === "learn" ? "learn-search-bar" : ""}`}
+      className={`bottom-hud-container tvrs-veil ${p.isKeyboardMode ? "keyboard-mode" : ""} ${p.mode === "learn" ? "learn-search-bar" : ""}`}
       style={bottomStyle}
     >
       <MenuBar
         footer
         data-tvrs-flush=""
         data-compact-hints={p.compactSuggestions || undefined}
-        className="bottom-hud-islands"
+        className="bottom-hud-islands tvrs-veil tvrs-veil-double"
         aria-label={p.t("quiz_answer")}
       >
         {p.prompt}

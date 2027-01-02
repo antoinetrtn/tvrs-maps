@@ -47,6 +47,7 @@ async function inspectPixels(page, screenshot) {
 
 async function checkVeil(page, selector, screenshot) {
   const bar = page.locator(selector);
+  await expect(bar).toHaveClass(/\btvrs-veil\b/);
   const docked = await page.locator(".tvrs-dock").isVisible();
   const veil = await bar.evaluate((el) => {
     const layer = getComputedStyle(el, "::before");

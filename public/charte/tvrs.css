@@ -270,7 +270,7 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   tvrs-trace > .tvrs-cercle + canvas { filter: invert(1) }
 }
 
-/* Cadre d'Atelier. Le dessin occupe toute la page, le filet s'arrête aux marges. */
+/* Cadre d’Atelier. Le voile couvre la largeur de la scène. */
 .tvrs-bar {
   --link: var(--tvrs-blue);
   display: grid;
@@ -305,25 +305,69 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   padding-bottom: env(safe-area-inset-bottom);
   min-height: calc(var(--tvrs-height) + env(safe-area-inset-bottom));
 }
-/* Repères de coupe aux quarts de la grille. Les affiches gardent leur encre. */
-.tvrs-header::after, .tvrs-register::after {
+/* Les graduations restent réservées aux repères intérieurs et à l’impression. */
+.tvrs-register::after {
   content: "";
   position: absolute;
-  inset-inline: var(--tvrs-edge);
+  inset: auto 0 0;
   height: 7px;
   border-top: 1px solid;
   background: var(--tvrs-register);
   background-repeat: no-repeat;
+  transform: scaleY(-1);
   pointer-events: none;
 }
-.tvrs-register::after { inset-inline: 0 }
-.tvrs-header::after, .tvrs-register::after { bottom: 0; transform: scaleY(-1) }
 
-/* La mise au point se fait sur une bande étroite, hors des commandes.
-   Le papier est opaque et les repères restent nets même sans filtre. */
+/* Même courbe que sur le globe de Maps. Le masque traverse le bord du
+   bandeau et atténue ensemble la couleur et le flou, sans arrêt sur le bord.
+   Les scènes superposées peuvent ajuster la portée et la couleur du voile. */
+:where(.tvrs-header:not([data-tvrs-flush]), header.tvrs-veil) {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+/* Quand le dessin commence au bord du bandeau, couvrir entièrement la
+   première ligne. Sur une scène continue, laisser le fond traverser. */
+.tvrs-veil-join {
+  --veil-opacity: 100%;
+  --veil-shoulder: 86%;
+  --veil-edge: 100%;
+  --veil-blur: 8px;
+}
+:where(.tvrs-header:not([data-tvrs-flush]), .tvrs-veil)::before,
+:where(.tvrs-veil-double)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  --reach: var(--veil-reach, clamp(46px, 8dvh, 86px));
+  inset: 0 var(--veil-inset, 0px) calc(-1 * var(--reach));
+  background: color-mix(in srgb, var(--veil-paper, var(--tvrs-paper)) var(--veil-opacity, 56%), transparent);
+  mask-image: linear-gradient(
+    var(--veil-direction, to top),
+    transparent,
+    rgb(0 0 0 / 2%) calc(var(--reach) * .14),
+    rgb(0 0 0 / 9%) calc(var(--reach) * .32),
+    rgb(0 0 0 / 26%) calc(var(--reach) * .56),
+    rgb(0 0 0 / var(--veil-shoulder, 56%)) calc(var(--reach) * .82),
+    rgb(0 0 0 / var(--veil-edge, 78%)) var(--reach),
+    rgb(0 0 0 / max(95%, var(--veil-edge, 78%))) calc(var(--reach) + 22px),
+    black calc(100% - var(--veil-tail, 0px)),
+    var(--veil-end, black)
+  );
+}
+@media not (prefers-reduced-transparency: reduce) {
+  :where(.tvrs-header:not([data-tvrs-flush]), .tvrs-veil)::before,
+  :where(.tvrs-veil-double)::after {
+    -webkit-backdrop-filter: blur(var(--veil-blur, 2px));
+    backdrop-filter: blur(var(--veil-blur, 2px));
+  }
+}
+
+/* Les pieds de page et les panneaux conservent leur transition courte. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   @media not (prefers-reduced-transparency: reduce) {
-    :is(.tvrs-header, .tvrs-footer, .tvrs-fade):not([data-tvrs-flush])::before {
+    :is(.tvrs-footer, .tvrs-fade):not([data-tvrs-flush])::before {
       content: "";
       position: absolute;
       inset-inline: 0;
@@ -334,11 +378,6 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
       mask-image: linear-gradient(to top, #000, #0006 43%, transparent);
-    }
-    .tvrs-header:not([data-tvrs-flush])::before {
-      bottom: auto;
-      top: 100%;
-      mask-image: linear-gradient(to bottom, #000, #0006 43%, transparent);
     }
     .tvrs-panel::backdrop, .tvrs-scrim.open {
       -webkit-backdrop-filter: blur(3px);
@@ -409,7 +448,7 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
 
 /* Étiquette de PC. Le bandeau imprimé reçoit une signature facultative.
    L’action reste lisible sur la plaque en aluminium, même sans les reflets. */
-button[data-tvrs-sticker]:not(.tvrs-inverse) {
+:is(button, span)[data-tvrs-sticker]:not(.tvrs-inverse) {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -430,8 +469,8 @@ button[data-tvrs-sticker]:not(.tvrs-inverse) {
   text-decoration: none;
   white-space: nowrap;
 }
-button[data-tvrs-sticker]:not(.tvrs-inverse):has(> img) { padding-inline: 2px }
-button[data-tvrs-sticker]:not(.tvrs-inverse)::before {
+:is(button, span)[data-tvrs-sticker]:not(.tvrs-inverse):has(> img) { padding-inline: 2px }
+:is(button, span)[data-tvrs-sticker]:not(.tvrs-inverse)::before {
   content: "";
   grid-area: 1 / 1;
   place-self: stretch;
@@ -443,7 +482,7 @@ button[data-tvrs-sticker]:not(.tvrs-inverse)::before {
     radial-gradient(ellipse 118% 139% at 3% -30%, transparent 91%, #f6ff90 92%, #b4eb00 94%, #77be00 100%, #004060 101%, #011539 110%),
     linear-gradient(155deg, #24c2ff, #0047ad 35%, #001541 72%, var(--tvrs-brand));
 }
-button[data-tvrs-sticker] > img {
+:is(button, span)[data-tvrs-sticker] > img {
   grid-area: 1 / 1;
   width: 76%;
   height: auto;
@@ -451,7 +490,7 @@ button[data-tvrs-sticker] > img {
   filter: brightness(0) invert(1);
   pointer-events: none;
 }
-button[data-tvrs-sticker]:not(.tvrs-inverse)::after {
+:is(button, span)[data-tvrs-sticker]:not(.tvrs-inverse)::after {
   content: "";
   position: absolute;
   inset: 1px;
@@ -459,25 +498,43 @@ button[data-tvrs-sticker]:not(.tvrs-inverse)::after {
   pointer-events: none;
   background: linear-gradient(118deg, transparent 37%, #fff5 44%, #fff1 45%, transparent 54%) 83% 0 / 235% 100%;
 }
+/* Le pictogramme occupe le bandeau. Le rebord inférieur reste en métal. */
+:is(button, span)[data-tvrs-sticker="icon"]:not(.tvrs-inverse) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 1;
+  padding: 2px 2px 6px;
+  color: white;
+}
+span[data-tvrs-sticker="icon"]:not(.tvrs-inverse) {
+  min-width: 0;
+  min-height: 0;
+}
+[data-tvrs-sticker="icon"] > svg {
+  grid-area: 1 / 1;
+  width: 60%;
+  height: 66%;
+  margin-bottom: 7%;
+  position: relative;
+}
 button[data-tvrs-sticker]:focus-visible {
   outline: 2px dashed var(--tvrs-blue);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  button[data-tvrs-sticker]:not(.tvrs-inverse)::after {
+  :is(button, span)[data-tvrs-sticker]:not(.tvrs-inverse)::after {
     transition: background-position 340ms var(--tvrs-ease);
   }
   @media (hover: hover) and (pointer: fine) {
-    button[data-tvrs-sticker]:not(.tvrs-inverse):hover::after { background-position: 18% 0 }
+    :is(button[data-tvrs-sticker], button span[data-tvrs-sticker]):not(.tvrs-inverse):hover::after { background-position: 18% 0 }
   }
-  button[data-tvrs-sticker]:not(.tvrs-inverse):active::after {
+  :is(button[data-tvrs-sticker], button span[data-tvrs-sticker]):not(.tvrs-inverse):active::after {
     background-position: 44% 0;
     transition-duration: var(--tvrs-tick);
   }
 }
 @media (forced-colors: active) {
-  button[data-tvrs-sticker]::after, button[data-tvrs-sticker] > img { display: none }
-  button[data-tvrs-sticker]:not(.tvrs-inverse)::before { display: none }
+  :is(button, span)[data-tvrs-sticker]::after, :is(button, span)[data-tvrs-sticker] > img { display: none }
+  :is(button, span)[data-tvrs-sticker]:not(.tvrs-inverse)::before { display: none }
 }
 
 /* Galerie. Le pot et les logos utilisent les mêmes commandes, légendes et
