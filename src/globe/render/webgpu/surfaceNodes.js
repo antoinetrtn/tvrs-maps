@@ -214,10 +214,11 @@ function buildCityLightsLayer(p) {
   ).mul(float(1.0).sub(uFeatureNode));
   const lampOffset = fract(lampGrid).sub(0.5).add(vec2(cityHash, cityHash2).sub(0.5).mul(0.24));
   const lampCore = float(1).sub(smoothstep(LIGHT.inner, LIGHT.outer, length(lampOffset)));
-  const lampInk = detail
+  const ink = detail
     .mul(LIGHT.gain)
     .add(LIGHT.base)
     .add(smoothstep(0.04, 0.56, detail).mul(LIGHT.contrast).mul(lampCore.sub(LIGHT.mean)));
+  const lampInk = ink.add(shadow.mul(LIGHT.nightLift).mul(ink).mul(float(LIGHT.ceiling).sub(ink)));
   const trafficWave = sin(uTimeNode.mul(2.8).sub(worldAura.mul(8.5)).add(cityHash.mul(6.2831853)))
     .mul(0.2)
     .add(0.8);

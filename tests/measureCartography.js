@@ -41,9 +41,11 @@ export async function measureCartography() {
       float detail=mapDetail(uv);
       float river=riverCoverage(uv,detail);
       // Integrate an entire cell, including the space between dots.
-      float lamp=lampIntensity(gl_FragCoord.xy/16.0-0.5,detail);
+      vec2 offset=gl_FragCoord.xy/16.0-0.5;
+      float lamp=lampIntensity(offset,detail,1.0);
+      float unlit=lampIntensity(offset,detail,0.0);
       vec3 water=nightRiver(vec3(0.35),river*0.82,detail);
-      result=vec4(river,lamp,water.b-water.r,1.);
+      result=vec4(river,lamp,water.b-water.r,unlit);
     }`
   );
   gl.linkProgram(program);
@@ -75,10 +77,12 @@ export async function measureCartography() {
         gl.readPixels(0, 0, 16, 16, gl.RGBA, gl.UNSIGNED_BYTE, samples);
         let ink = 0,
           light = 0,
+          unlit = 0,
           peak = 0,
           contrast = 0;
         for (let i = 0; i < samples.length; i += 4) {
           light += samples[i + 1];
+          unlit += samples[i + 3];
           peak = Math.max(peak, samples[i + 1]);
           // Only the central four rows intersect the reference stretch at all scales.
           const row = Math.floor(i / 64);
@@ -94,6 +98,7 @@ export async function measureCartography() {
           width: ink / (255 * 4 * dpr),
           peak: peak / 255,
           light: light / (255 * 256),
+          unlit: unlit / (255 * 256),
           contrast: contrast / ink,
         });
       }
