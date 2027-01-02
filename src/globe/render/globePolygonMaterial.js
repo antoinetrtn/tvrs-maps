@@ -24,6 +24,7 @@ import {
   polygonGlitchUniforms,
   syncPolygonShaderUniforms,
 } from "./polygonGlitchShader";
+import { ensureRiverAtlas } from "./riverAtlas";
 import { setSelectionOutline } from "./selectionOutline";
 import {
   countryBorderOutputNode,
@@ -257,6 +258,7 @@ function updatePolygonGlitchEnvironment({
   // the camera hook already set the blend target; do not snap it back to the
   // still-settled world mode.
   ensurePaintedTerrain();
+  ensureRiverAtlas();
   setRegionalModeTarget(Boolean(isDepartmentMode), { durationMs: 420 });
   polygonGlitchUniforms.uFeatureMode.value = isRiversMountainsMode ? 1.0 : 0.0;
 }
