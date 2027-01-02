@@ -326,6 +326,14 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   z-index: 1;
   isolation: isolate;
 }
+/* Quand le dessin commence au bord du bandeau, couvrir entièrement la
+   première ligne. Sur une scène continue, laisser le fond traverser. */
+.tvrs-veil-join {
+  --veil-opacity: 100%;
+  --veil-shoulder: 86%;
+  --veil-edge: 100%;
+  --veil-blur: 8px;
+}
 :where(.tvrs-header:not([data-tvrs-flush]), .tvrs-veil)::before,
 :where(.tvrs-veil-double)::after {
   content: "";
@@ -334,16 +342,16 @@ tvrs-trace:has(> canvas:not([hidden])) > img { opacity: 0 }
   z-index: -1;
   --reach: var(--veil-reach, clamp(46px, 8dvh, 86px));
   inset: 0 var(--veil-inset, 0px) calc(-1 * var(--reach));
-  background: color-mix(in srgb, var(--veil-paper, var(--tvrs-paper)) 56%, transparent);
+  background: color-mix(in srgb, var(--veil-paper, var(--tvrs-paper)) var(--veil-opacity, 56%), transparent);
   mask-image: linear-gradient(
     var(--veil-direction, to top),
     transparent,
     rgb(0 0 0 / 2%) calc(var(--reach) * .14),
     rgb(0 0 0 / 9%) calc(var(--reach) * .32),
     rgb(0 0 0 / 26%) calc(var(--reach) * .56),
-    rgb(0 0 0 / 56%) calc(var(--reach) * .82),
-    rgb(0 0 0 / 78%) var(--reach),
-    rgb(0 0 0 / 95%) calc(var(--reach) + 22px),
+    rgb(0 0 0 / var(--veil-shoulder, 56%)) calc(var(--reach) * .82),
+    rgb(0 0 0 / var(--veil-edge, 78%)) var(--reach),
+    rgb(0 0 0 / max(95%, var(--veil-edge, 78%))) calc(var(--reach) + 22px),
     black calc(100% - var(--veil-tail, 0px)),
     var(--veil-end, black)
   );
