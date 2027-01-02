@@ -131,14 +131,18 @@ ${PAINTED_GLSL_DECLARATIONS}    ${GLSL_BAYER_4X4_FN}
 }
 
 export function applyCountryBorderDitherShader(shader) {
+  const wide = shader.vertexShader.includes("attribute vec3 instanceStart");
+  const vertex = wide ? "#include <fog_vertex>" : "#include <begin_vertex>";
+  const fragment = wide ? "#include <fog_fragment>" : "#include <dithering_fragment>";
+  const point = wide ? "(position.y < 0.5 ? instanceStart : instanceEnd)" : "position";
   shader.uniforms.uPixelScale = polygonGlitchUniforms.uPixelScale;
   shader.vertexShader = `
     varying vec3 vBorderWorldPos;
     uniform float uPixelScale;
     ${shader.vertexShader.replace(
-      "#include <begin_vertex>",
-      `#include <begin_vertex>
-      vBorderWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+      vertex,
+      `${vertex}
+      vBorderWorldPos = (modelMatrix * vec4(${point}, 1.0)).xyz;
       `
     )}
   `;
@@ -147,8 +151,8 @@ export function applyCountryBorderDitherShader(shader) {
     uniform float uPixelScale;
     ${GLSL_BAYER_4X4_FN}
     ${shader.fragmentShader.replace(
-      "#include <dithering_fragment>",
-      `#include <dithering_fragment>
+      fragment,
+      `${fragment}
       vec3 borderDir = normalize(vBorderWorldPos);
       float borderLat = asin(clamp(borderDir.y, -1.0, 1.0));
       float borderLng = atan(borderDir.z, borderDir.x);

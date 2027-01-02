@@ -13,6 +13,7 @@ import { Frustum, Matrix4, Sphere } from "three";
 
 import { publishLayerTestVisible } from "../../dev/layerTestHook";
 import { stylePolygonBorderLine } from "./globePolygonMaterial";
+import { syncPolygonStroke } from "./polygonStroke";
 
 const DEG = Math.PI / 180;
 // Extra angle so extruded caps / borders near the limb never pop.
@@ -81,6 +82,7 @@ function warmDormantPolygon(obj, scene, batch) {
   if (batch.length >= MAX_VBO_WARM_PER_FRAME) return;
 
   stylePolygonBorderLine(stroke);
+  syncPolygonStroke(stroke, 1);
   featureCap(obj.__data);
   obj.__vboWarm = true;
   obj.visible = true;
@@ -183,7 +185,7 @@ function classifyVisibleMesh(obj, counts) {
  * Hide/show polygon objects of `scene` for `camera`. Returns the number of
  * polygons hidden. Objects are matched by three-globe's `__globeObjType`.
  */
-export function cullPolygonsBeyondHorizon(scene, camera, globeRadius = 100) {
+export function cullPolygonsBeyondHorizon(scene, camera, globeRadius = 100, widths) {
   let hidden = 0;
   const batch = [];
   let departments = 0;
@@ -216,7 +218,11 @@ export function cullPolygonsBeyondHorizon(scene, camera, globeRadius = 100) {
         hidden += 1;
       } else {
         classifyVisibleMesh(obj, counts);
-        if (obj.children?.[1]) stylePolygonBorderLine(obj.children[1]);
+        const stroke = obj.children?.[1];
+        if (stroke) {
+          stylePolygonBorderLine(stroke);
+          syncPolygonStroke(stroke, widths?.get(getPolygonFeatureId(obj)) ?? 1);
+        }
       }
       return;
     }

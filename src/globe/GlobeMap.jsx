@@ -260,7 +260,7 @@ const GlobeMap = (props) => {
   });
 
   useGlobeNativeTouch(globeContainerRef, { handleTouchStart, handleTouchMove, handleTouchEnd });
-  useGlobeVisibilityPause(globeEl, dialRef);
+  useGlobeVisibilityPause(globeEl, dialRef, polygonsData, getPolygonStrokeWidth);
   // Pixel beacons on every micro-territory (lazy layer, world modes only).
   useMicroBeacons(globeEl, {
     foundList,
@@ -502,7 +502,6 @@ const GlobeMap = (props) => {
             polygonSideColor={null}
             polygonSideMaterial={getPolygonSideMaterial}
             polygonStrokeColor={getPolygonStrokeColorWrapped}
-            polygonStrokeWidth={getPolygonStrokeWidth}
             polygonAltitudeUpdateMs={isHomeScreen ? 0 : 50}
             // Homepage switches must not tween polygon geometry (main-thread hitch + pop).
             polygonsTransitionDuration={

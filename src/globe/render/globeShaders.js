@@ -228,6 +228,9 @@ export const GLITCH_FRAGMENT_BODY = `
   float hatch = step(6.0, mod(row, 8.0));
   float sweep = step(0.88, fract(row / 112.0 - phase / 24.0)) * (1.0 - uReducedMotion);
   selLand = mix(selLand, vec3(1.0, 0.79, 0.27), (0.13 + hatch * 0.36 + sweep * 0.14) * lightProg);
+  // Keep the amber screen distinct even on sunlit sand.
+  float tint = uShowcaseLights * (1.0 - hatch) * 0.52;
+  selLand = mix(selLand, ${graphiteGlsl("selected")}, tint);
   vec3 wallTone = vec3(1.0, 0.74, 0.3) / max(uSideShade, 0.001);
   vec3 staticVec = mix(mix(litRestingColor, selLand, 1.0 - isWall), wallTone, wallOn);
   staticVec = mix(staticVec, vec3(1.0,0.91,0.65), cityOn * (0.68 + lamps.r * 0.32));
